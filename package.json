@@ -13,10 +13,17 @@
     "watch-del": "watchman watch-del '/Users/bogdanboksan/Work/Projects/Pigeon/pigeon' ; watchman watch-project '/Users/bogdanboksan/Work/Projects/Pigeon/pigeon'"
   },
   "dependencies": {
+    "@realm/react": "^0.4.3",
+    "bs58": "^5.0.0",
+    "crypto-js": "^4.1.1",
+    "multihashes": "^4.0.3",
     "react": "18.2.0",
     "react-native": "0.71.8",
     "react-native-dotenv": "^3.4.8",
-    "react-native-flipper": "0.189.0"
+    "react-native-flipper": "0.189.0",
+    "react-native-keychain": "^8.1.1",
+    "realm": "^11.9.0",
+    "tweetnacl": "^1.0.3"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
@@ -24,6 +31,7 @@
     "@babel/runtime": "^7.20.0",
     "@react-native-community/eslint-config": "^3.2.0",
     "@tsconfig/react-native": "^2.0.2",
+    "@types/crypto-js": "^4.1.1",
     "@types/jest": "^29.2.1",
     "@types/react": "^18.0.24",
     "@types/react-test-renderer": "^18.0.0",

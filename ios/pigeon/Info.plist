@@ -25,6 +25,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
+	<key>NSFaceIDUsageDescription</key>
 	<dict>
 		<key>NSExceptionDomains</key>
 		<dict>

@@ -8,12 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		00E356F31AD99517003FC87E /* pigeonTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* pigeonTests.m */; };
+		0CFF50DDAA85C9C6B46EFB41 /* libPods-pigeon-pigeonTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 37A4CB3FA19A23FACE6516C9 /* libPods-pigeon-pigeonTests.a */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		CE0BD2DAFCAFBEDFA987BAC7 /* Pods_pigeon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3FD30F5EBAD39F05E16845FE /* Pods_pigeon.framework */; };
-		FAF5AFE8318FEB8103551D53 /* Pods_pigeon_pigeonTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5D0465D1C8B18912BCB7ABC9 /* Pods_pigeon_pigeonTests.framework */; };
+		D5AAB7DB7EF9CAB71AFD5C8C /* libPods-pigeon.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 226C21DF6222414FC2114334 /* libPods-pigeon.a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,11 +36,11 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = pigeon/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = pigeon/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = pigeon/main.m; sourceTree = "<group>"; };
+		226C21DF6222414FC2114334 /* libPods-pigeon.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-pigeon.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		37A4CB3FA19A23FACE6516C9 /* libPods-pigeon-pigeonTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-pigeon-pigeonTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B4392A12AC88292D35C810B /* Pods-pigeon.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon.debug.xcconfig"; path = "Target Support Files/Pods-pigeon/Pods-pigeon.debug.xcconfig"; sourceTree = "<group>"; };
-		3FD30F5EBAD39F05E16845FE /* Pods_pigeon.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_pigeon.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5709B34CF0A7D63546082F79 /* Pods-pigeon.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon.release.xcconfig"; path = "Target Support Files/Pods-pigeon/Pods-pigeon.release.xcconfig"; sourceTree = "<group>"; };
 		5B7EB9410499542E8C5724F5 /* Pods-pigeon-pigeonTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon-pigeonTests.debug.xcconfig"; path = "Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests.debug.xcconfig"; sourceTree = "<group>"; };
-		5D0465D1C8B18912BCB7ABC9 /* Pods_pigeon_pigeonTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_pigeon_pigeonTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = pigeon/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		89C6BE57DB24E9ADA2F236DE /* Pods-pigeon-pigeonTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon-pigeonTests.release.xcconfig"; path = "Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
@@ -51,7 +51,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FAF5AFE8318FEB8103551D53 /* Pods_pigeon_pigeonTests.framework in Frameworks */,
+				0CFF50DDAA85C9C6B46EFB41 /* libPods-pigeon-pigeonTests.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,7 +59,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CE0BD2DAFCAFBEDFA987BAC7 /* Pods_pigeon.framework in Frameworks */,
+				D5AAB7DB7EF9CAB71AFD5C8C /* libPods-pigeon.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -100,8 +100,8 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				3FD30F5EBAD39F05E16845FE /* Pods_pigeon.framework */,
-				5D0465D1C8B18912BCB7ABC9 /* Pods_pigeon_pigeonTests.framework */,
+				226C21DF6222414FC2114334 /* libPods-pigeon.a */,
+				37A4CB3FA19A23FACE6516C9 /* libPods-pigeon-pigeonTests.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
