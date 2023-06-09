@@ -1,42 +1,155 @@
-import React from 'react';
-import { StyleSheet, View, ImageBackground } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, View, Button } from 'react-native';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
-import Button from '~components/Button';
 import { colors } from '~constants/colors';
+import {
+  CodeField,
+  useBlurOnFulfill,
+  useClearByFocusCell,
+} from 'react-native-confirmation-code-field';
+import NotificationField from '~components/NotificationField';
+import normalizeSize from '~utils/normalizeSize';
+
+const CELL_COUNT = 6;
 
 const PinCodeView = () => {
+  const [pin, setPin] = useState('');
+  const [savedPin, setSavedPin] = useState('');
+  const [confirmationPin, setConfirmationPin] = useState('');
+  const [notification, setNotification] = useState('');
+
+  // const refPin = useBlurOnFulfill({ value: pin, cellCount: CELL_COUNT });
+  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+    value: pin,
+    setValue: setPin,
+  });
+
+  const refConfirmationPin = useBlurOnFulfill({
+    value: confirmationPin,
+    cellCount: CELL_COUNT,
+  });
+  const [propsConfirmationPin, getCellOnLayoutHandlerConfirmationPin] =
+    useClearByFocusCell({
+      value: confirmationPin,
+      setValue: setConfirmationPin,
+    });
+
+  useEffect(() => {
+    if (pin.length === CELL_COUNT) {
+      setSavedPin(pin);
+      setNotification('Please confirm your pin.');
+    } else {
+      setNotification('');
+    }
+  }, [pin]);
+
+  useEffect(() => {
+    if (confirmationPin.length === CELL_COUNT) {
+      if (confirmationPin === savedPin) {
+        setNotification('Pin code confirmed.');
+      } else {
+        setNotification('Pin code does not match.');
+        setTimeout(() => {
+          restart();
+        }, 1500);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirmationPin]);
+
+  const restart = () => {
+    setPin('');
+    setSavedPin('');
+    setConfirmationPin('');
+    setNotification('');
+  };
+
+  const renderCodeField = () => {
+    if (savedPin) {
+      return (
+        <CodeField
+          ref={refConfirmationPin}
+          {...propsConfirmationPin}
+          caretHidden={true}
+          value={confirmationPin}
+          onChangeText={setConfirmationPin}
+          cellCount={CELL_COUNT}
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          renderCell={({ index, symbol, isFocused }) => (
+            <View
+              key={index}
+              style={[styles.cell, isFocused && styles.focusCell]}
+              onLayout={getCellOnLayoutHandlerConfirmationPin(index)}>
+              <View style={styles.textContainer}>
+                <CustomText
+                  text={symbol ? '●' : ''}
+                  variant={'h5'}
+                  weight={'regular'}
+                  color={colors.primaryBlue}
+                />
+              </View>
+            </View>
+          )}
+        />
+      );
+    }
+
+    return (
+      <CodeField
+        {...props}
+        caretHidden={true}
+        value={pin}
+        onChangeText={setPin}
+        cellCount={CELL_COUNT}
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        renderCell={({ index, symbol, isFocused }) => (
+          <View
+            key={index}
+            style={[styles.cell, isFocused && styles.focusCell]}
+            onLayout={getCellOnLayoutHandler(index)}>
+            <View style={styles.textContainer}>
+              <CustomText
+                text={symbol ? '●' : ''}
+                variant={'h5'}
+                weight={'regular'}
+                color={colors.primaryBlue}
+              />
+            </View>
+          </View>
+        )}
+      />
+    );
+  };
+
   return (
-    <ImageBackground
-      style={styles.container}
-      source={require('~assets/images/welcomeImage.png')}>
-      <View style={styles.textContainer}>
-        <Spacer vertical distance={'h4'} />
-        <CustomText
-          text={'Communicate better.'}
-          variant={'h1'}
-          weight={'semiBold'}
-          color={colors.black}
-        />
-        <CustomText
-          text={'Wherever.'}
-          variant={'h1'}
-          weight={'semiBold'}
-          color={colors.black}
-        />
-        <Spacer vertical distance={'h6'} />
-        <CustomText
-          text={'Connect with your friends quickly and securely.'}
-          variant={'h4'}
-          weight={'light'}
-          color={colors.darkGray}
-        />
-      </View>
-      <View style={styles.buttonContainer}>
-        <Button label={'Set Up'} onPress={() => {}} primary />
-        <Spacer distance={'h2'} vertical />
-      </View>
-    </ImageBackground>
+    <View style={styles.container}>
+      <Spacer vertical distance={'h6'} />
+      <CustomText
+        text={
+          'This pin code will be used every time you want to log in into your Pigeon account.'
+        }
+        variant={'h5'}
+        weight={'light'}
+        color={colors.darkGray}
+      />
+      <Spacer vertical distance={'h2'} />
+      {renderCodeField()}
+      <Spacer vertical distance={'h4'} />
+      <Button title={'Start over'} onPress={restart} />
+      <NotificationField
+        Text={
+          <CustomText
+            color={colors.darkGray}
+            variant={'h5'}
+            weight={'medium'}
+            text={notification}
+          />
+        }
+      />
+    </View>
   );
 };
 
@@ -44,14 +157,36 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
-    justifyContent: 'space-between',
-  },
-  textContainer: {
     paddingHorizontal: 30,
   },
   buttonContainer: {
     width: '100%',
     alignItems: 'center',
+  },
+  cell: {
+    width: normalizeSize(42),
+    height: normalizeSize(58),
+    borderRadius: normalizeSize(10),
+    borderWidth: 1,
+    fontSize: 24,
+    borderColor: colors.bluishWhiteDark,
+    backgroundColor: colors.bluishWhiteLight,
+    textAlign: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  focusCell: {
+    borderColor: colors.bluishWhiteLight,
+    backgroundColor: colors.bluishWhiteDark,
+  },
+  textContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  text: {
+    fontSize: 24,
   },
 });
 

@@ -7,10 +7,24 @@ import { LogoWithText } from '~assets/icons';
 import Header from '~components/Header';
 import SCREENS from '~constants/screens';
 import { RootStackParamList } from '~types/navigation';
+import CustomText from '~components/CustomText';
+import { colors } from '~constants/colors';
 
 const SetUpStack = createNativeStackNavigator<RootStackParamList>();
 
-const CustomHeader = () => <Header Icon={LogoWithText()} />;
+const WelcomeHeader = () => <Header Icon={LogoWithText()} />;
+const PinCodeHeader = () => (
+  <Header
+    Title={
+      <CustomText
+        text={'Please set up your\nlog in pin code'}
+        variant={'h1'}
+        color={colors.black}
+        weight={'semiBold'}
+      />
+    }
+  />
+);
 
 const SetUpStackNavigator = () => {
   return (
@@ -19,14 +33,14 @@ const SetUpStackNavigator = () => {
         name={SCREENS.WELCOME}
         component={Welcome}
         options={{
-          header: CustomHeader,
+          header: WelcomeHeader,
         }}
       />
       <SetUpStack.Screen
         name={SCREENS.PIN_CODE}
         component={PinCode}
         options={{
-          header: CustomHeader,
+          header: PinCodeHeader,
         }}
       />
     </SetUpStack.Navigator>

@@ -18,13 +18,7 @@ const Welcome = () => {
       <View style={styles.textContainer}>
         <Spacer vertical distance={'h4'} />
         <CustomText
-          text={'Communicate better.'}
-          variant={'h1'}
-          weight={'semiBold'}
-          color={colors.black}
-        />
-        <CustomText
-          text={'Wherever.'}
+          text={'Communicate better.\nWherever.'}
           variant={'h1'}
           weight={'semiBold'}
           color={colors.black}

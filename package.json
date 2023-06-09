@@ -25,6 +25,7 @@
     "multihashes": "^4.0.3",
     "react": "18.2.0",
     "react-native": "0.71.8",
+    "react-native-confirmation-code-field": "^7.3.1",
     "react-native-dotenv": "^3.4.8",
     "react-native-flipper": "0.189.0",
     "react-native-keychain": "^8.1.1",

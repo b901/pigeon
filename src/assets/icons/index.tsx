@@ -60,4 +60,51 @@ const LogoWithText = (props?: any) => {
   );
 };
 
-export { LogoWithText };
+const KeyboardDelete = (props?: any) => {
+  return (
+    <Svg
+      width={24}
+      height={18}
+      viewBox="0 0 24 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M21 1H8L1 9l7 8h13a2 2 0 002-2V3a2 2 0 00-2-2zM18 6l-6 6M12 6l6 6"
+        stroke="#B4B4B4"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const KeyboardClear = (props?: any) => {
+  return (
+    <Svg
+      width={24}
+      height={20}
+      viewBox="0 0 24 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M1 1.998v6h6M23 17.998v-6h-6"
+        stroke="#B4B4B4"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M20.49 6.998a9 9 0 00-14.85-3.36L1 7.998m22 4l-4.64 4.36a9 9 0 01-14.85-3.36"
+        stroke="#B4B4B4"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+export { LogoWithText, KeyboardDelete, KeyboardClear };

@@ -9,7 +9,7 @@ import {
 } from '@expo-google-fonts/inter';
 import { fontSizes } from '~constants/fonts';
 
-type TextVariants = 'h1' | 'h2' | 'h3' | 'h4';
+type TextVariants = 'h1' | 'h2' | 'h3' | 'h4' | 'h5';
 
 type TextWeights = 'light' | 'regular' | 'medium' | 'semiBold';
 
@@ -49,6 +49,7 @@ const styles = (weight: string, color: string) =>
     h2: { fontSize: fontSizes.h2, fontFamily: weight, color },
     h3: { fontSize: fontSizes.h3, fontFamily: weight, color },
     h4: { fontSize: fontSizes.h4, fontFamily: weight, color },
+    h5: { fontSize: fontSizes.h5, fontFamily: weight, color },
   });
 
 export default CustomText;
