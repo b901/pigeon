@@ -1,0 +1,99 @@
+import React from 'react';
+import {
+  TouchableOpacity,
+  StyleSheet,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
+import normalizeSize from '~utils/normalizeSize';
+import CustomText from '~components/CustomText';
+import { colors } from '~constants/colors';
+
+interface ButtonProps {
+  label: string;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+  primary?: boolean;
+  secondary?: boolean;
+  disabled?: boolean;
+}
+
+const Button: React.FC<ButtonProps> = ({
+  label,
+  onPress,
+  style,
+  primary,
+  secondary,
+  disabled,
+}) => {
+  let buttonStyle: StyleProp<ViewStyle> = styles.button;
+  let customTextProps: any = null;
+
+  if (primary) {
+    buttonStyle = [buttonStyle, styles.primary];
+    customTextProps = {
+      variant: 'h2',
+      text: label,
+      weight: 'medium',
+      color: colors.white,
+    };
+  }
+
+  if (secondary) {
+    buttonStyle = [buttonStyle, styles.secondary];
+    customTextProps = {
+      variant: 'h2',
+      text: label,
+      weight: 'medium',
+      color: colors.white,
+    };
+  }
+
+  if (disabled) {
+    buttonStyle = [buttonStyle, styles.disabled];
+    customTextProps = {
+      variant: 'h2',
+      text: label,
+      weight: 'medium',
+      color: colors.darkGray,
+    };
+  }
+
+  return (
+    <TouchableOpacity
+      onPress={disabled ? undefined : onPress}
+      style={[buttonStyle, style]}
+      disabled={disabled}>
+      <CustomText {...customTextProps} />
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  button: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: normalizeSize(320),
+    height: normalizeSize(55),
+    borderRadius: normalizeSize(20),
+    shadowColor: colors.primaryBlue,
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.5,
+    shadowRadius: 5,
+    elevation: 10,
+  },
+  primary: {
+    backgroundColor: colors.primaryBlue,
+  },
+  secondary: {
+    backgroundColor: colors.secondaryBlue,
+  },
+  disabled: {
+    backgroundColor: colors.lightGray,
+  },
+});
+
+export default Button;
