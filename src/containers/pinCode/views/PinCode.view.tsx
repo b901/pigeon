@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Button } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
 import { colors } from '~constants/colors';
@@ -9,6 +9,7 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import NotificationField from '~components/NotificationField';
+import Button from '~components/Button';
 import normalizeSize from '~utils/normalizeSize';
 
 const CELL_COUNT = 6;
@@ -124,31 +125,52 @@ const PinCodeView = () => {
     );
   };
 
+  const renderNotificationField = () => {
+    if (notification) {
+      return (
+        <NotificationField
+          Text={
+            <CustomText
+              color={colors.darkGray}
+              variant={'h5'}
+              weight={'medium'}
+              text={notification}
+            />
+          }
+        />
+      );
+    }
+  };
+
+  const renderButton = () => {
+    if (confirmationPin && savedPin && confirmationPin === savedPin) {
+      return (
+        <View style={styles.buttonContainer}>
+          <Button label={'Continue'} onPress={() => {}} primary />
+          <Spacer distance={'h2'} vertical />
+        </View>
+      );
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <Spacer vertical distance={'h6'} />
-      <CustomText
-        text={
-          'This pin code will be used every time you want to log in into your Pigeon account.'
-        }
-        variant={'h5'}
-        weight={'light'}
-        color={colors.darkGray}
-      />
-      <Spacer vertical distance={'h2'} />
-      {renderCodeField()}
-      <Spacer vertical distance={'h4'} />
-      <Button title={'Start over'} onPress={restart} />
-      <NotificationField
-        Text={
-          <CustomText
-            color={colors.darkGray}
-            variant={'h5'}
-            weight={'medium'}
-            text={notification}
-          />
-        }
-      />
+      <View style={styles.pinContainer}>
+        <Spacer vertical distance={'h6'} />
+        <CustomText
+          text={
+            'This pin code will be used every time you want to log in into your Pigeon account.'
+          }
+          variant={'h5'}
+          weight={'light'}
+          color={colors.darkGray}
+        />
+        <Spacer vertical distance={'h2'} />
+        {renderCodeField()}
+        <Spacer vertical distance={'h4'} />
+        {renderNotificationField()}
+      </View>
+      {renderButton()}
     </View>
   );
 };
@@ -158,6 +180,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.white,
     paddingHorizontal: 30,
+    justifyContent: 'space-between',
+  },
+  pinContainer: {
+    width: '100%',
   },
   buttonContainer: {
     width: '100%',
