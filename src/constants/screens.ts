@@ -1,6 +1,8 @@
 enum SCREENS {
   WELCOME = 'WELCOME',
   PIN_CODE = 'PIN_CODE',
+  BIOMETRICS = 'BIOMETRICS',
+  ABOUT_YOU = 'ABOUT_YOU',
 }
 
 export default SCREENS;

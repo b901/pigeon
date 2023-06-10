@@ -2,7 +2,9 @@ import * as React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Welcome from '~containers/welcome/views/Welcome.view';
-import PinCode from '~containers/welcome/views/PinCode.view';
+import PinCodeView from '~containers/pinCode/views/PinCode.view';
+import BiometricsView from '~containers/biometrics/views/Biometrics.view';
+import AboutYouView from '~containers/aboutYou/views/AboutYou.view';
 import { LogoWithText } from '~assets/icons';
 import Header from '~components/Header';
 import SCREENS from '~constants/screens';
@@ -26,6 +28,32 @@ const PinCodeHeader = () => (
   />
 );
 
+const BiometricsHeader = () => (
+  <Header
+    Title={
+      <CustomText
+        text={'Enable biometric\nlog in'}
+        variant={'h1'}
+        color={colors.black}
+        weight={'semiBold'}
+      />
+    }
+  />
+);
+
+const AboutYouHeader = () => (
+  <Header
+    Title={
+      <CustomText
+        text={'Set up your\naccount'}
+        variant={'h1'}
+        color={colors.black}
+        weight={'semiBold'}
+      />
+    }
+  />
+);
+
 const SetUpStackNavigator = () => {
   return (
     <SetUpStack.Navigator>
@@ -38,9 +66,23 @@ const SetUpStackNavigator = () => {
       />
       <SetUpStack.Screen
         name={SCREENS.PIN_CODE}
-        component={PinCode}
+        component={PinCodeView}
         options={{
           header: PinCodeHeader,
+        }}
+      />
+      <SetUpStack.Screen
+        name={SCREENS.BIOMETRICS}
+        component={BiometricsView}
+        options={{
+          header: BiometricsHeader,
+        }}
+      />
+      <SetUpStack.Screen
+        name={SCREENS.ABOUT_YOU}
+        component={AboutYouView}
+        options={{
+          header: AboutYouHeader,
         }}
       />
     </SetUpStack.Navigator>

@@ -32,7 +32,7 @@ const Button: React.FC<ButtonProps> = ({
   if (primary) {
     buttonStyle = [buttonStyle, styles.primary];
     customTextProps = {
-      variant: 'h2',
+      variant: 'h3',
       text: label,
       weight: 'medium',
       color: colors.white,
@@ -42,17 +42,17 @@ const Button: React.FC<ButtonProps> = ({
   if (secondary) {
     buttonStyle = [buttonStyle, styles.secondary];
     customTextProps = {
-      variant: 'h2',
+      variant: 'h3',
       text: label,
       weight: 'medium',
-      color: colors.white,
+      color: colors.primaryBlue,
     };
   }
 
   if (disabled) {
     buttonStyle = [buttonStyle, styles.disabled];
     customTextProps = {
-      variant: 'h2',
+      variant: 'h3',
       text: label,
       weight: 'medium',
       color: colors.darkGray,
@@ -76,7 +76,6 @@ const styles = StyleSheet.create({
     width: normalizeSize(320),
     height: normalizeSize(55),
     borderRadius: normalizeSize(20),
-    shadowColor: colors.primaryBlue,
     shadowOffset: {
       width: 0,
       height: 3,
@@ -87,12 +86,15 @@ const styles = StyleSheet.create({
   },
   primary: {
     backgroundColor: colors.primaryBlue,
+    shadowColor: colors.primaryBlue,
   },
   secondary: {
     backgroundColor: colors.secondaryBlue,
+    shadowColor: colors.secondaryBlue,
   },
   disabled: {
     backgroundColor: colors.lightGray,
+    shadowColor: colors.secondaryBlue,
   },
 });
 

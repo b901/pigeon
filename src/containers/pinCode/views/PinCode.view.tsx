@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
 import { colors } from '~constants/colors';
+import { useNavigation } from '@react-navigation/native';
 import {
   CodeField,
   useBlurOnFulfill,
@@ -11,10 +12,13 @@ import {
 import NotificationField from '~components/NotificationField';
 import Button from '~components/Button';
 import normalizeSize from '~utils/normalizeSize';
+import SCREENS from '~constants/screens';
+import { WelcomeScreenNavigationProp } from '~types/navigation';
 
 const CELL_COUNT = 6;
 
 const PinCodeView = () => {
+  const navigation = useNavigation<WelcomeScreenNavigationProp>();
   const [pin, setPin] = useState('');
   const [savedPin, setSavedPin] = useState('');
   const [confirmationPin, setConfirmationPin] = useState('');
@@ -146,7 +150,11 @@ const PinCodeView = () => {
     if (confirmationPin && savedPin && confirmationPin === savedPin) {
       return (
         <View style={styles.buttonContainer}>
-          <Button label={'Continue'} onPress={() => {}} primary />
+          <Button
+            label={'Continue'}
+            onPress={() => navigation.navigate(SCREENS.BIOMETRICS)}
+            primary
+          />
           <Spacer distance={'h2'} vertical />
         </View>
       );
