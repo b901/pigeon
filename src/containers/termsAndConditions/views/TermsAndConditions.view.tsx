@@ -32,7 +32,7 @@ const TermsAndConditionsView = () => {
             contentContainerStyle={styles.scrollViewContentContainer}>
             <CustomText
               text={TERMS_AND_CONDITIONS}
-              variant={'h5'}
+              variant={'h6'}
               weight={'regular'}
               color={colors.charcoalBlack}
             />

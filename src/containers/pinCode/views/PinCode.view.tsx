@@ -90,7 +90,7 @@ const PinCodeView = () => {
               <View style={styles.textContainer}>
                 <CustomText
                   text={symbol ? '●' : ''}
-                  variant={'h5'}
+                  variant={'h6'}
                   weight={'regular'}
                   color={colors.primaryBlue}
                 />
@@ -118,7 +118,7 @@ const PinCodeView = () => {
             <View style={styles.textContainer}>
               <CustomText
                 text={symbol ? '●' : ''}
-                variant={'h5'}
+                variant={'h6'}
                 weight={'regular'}
                 color={colors.primaryBlue}
               />
@@ -136,7 +136,7 @@ const PinCodeView = () => {
           Text={
             <CustomText
               color={colors.darkGray}
-              variant={'h5'}
+              variant={'h6'}
               weight={'medium'}
               text={notification}
             />
@@ -169,7 +169,7 @@ const PinCodeView = () => {
           text={
             'This pin code will be used every time you want to log in into your Pigeon account.'
           }
-          variant={'h5'}
+          variant={'h6'}
           weight={'light'}
           color={colors.darkGray}
         />
