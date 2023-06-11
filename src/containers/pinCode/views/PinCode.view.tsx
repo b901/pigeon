@@ -13,12 +13,12 @@ import NotificationField from '~components/NotificationField';
 import Button from '~components/Button';
 import normalizeSize from '~utils/normalizeSize';
 import SCREENS from '~constants/screens';
-import { WelcomeScreenNavigationProp } from '~types/navigation';
+import { SetUpStackNavigationProp } from '~types/navigation';
 
 const CELL_COUNT = 6;
 
 const PinCodeView = () => {
-  const navigation = useNavigation<WelcomeScreenNavigationProp>();
+  const navigation = useNavigation<SetUpStackNavigationProp>();
   const [pin, setPin] = useState('');
   const [savedPin, setSavedPin] = useState('');
   const [confirmationPin, setConfirmationPin] = useState('');

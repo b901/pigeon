@@ -15,7 +15,7 @@ import Button from '~components/Button';
 import { ArrowDown } from '~assets/icons';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import { WelcomeScreenNavigationProp } from '~types/navigation';
+import { SetUpStackNavigationProp } from '~types/navigation';
 import normalizeSize from '~utils/normalizeSize';
 
 const PICKER_ITEMS = [
@@ -29,7 +29,7 @@ const DropdownArrowUp = () => <ArrowDown />;
 
 const AboutYouView = () => {
   const [enableNextButton, setEnableNextButton] = useState(false);
-  const navigation = useNavigation<WelcomeScreenNavigationProp>();
+  const navigation = useNavigation<SetUpStackNavigationProp>();
   const [open, setOpen] = useState(false);
 
   const {

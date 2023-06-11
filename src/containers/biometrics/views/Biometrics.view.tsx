@@ -6,10 +6,10 @@ import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import { WelcomeScreenNavigationProp } from '~types/navigation';
+import { SetUpStackNavigationProp } from '~types/navigation';
 
 const BiometricsView = () => {
-  const navigation = useNavigation<WelcomeScreenNavigationProp>();
+  const navigation = useNavigation<SetUpStackNavigationProp>();
 
   return (
     <View style={styles.contentContainer}>

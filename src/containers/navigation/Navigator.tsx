@@ -9,11 +9,11 @@ import TermsAndConditionsView from '~containers/termsAndConditions/views/TermsAn
 import { LogoWithText } from '~assets/icons';
 import Header from '~components/Header';
 import SCREENS from '~constants/screens';
-import { RootStackParamList } from '~types/navigation';
+import { SetUpStackParamList } from '~types/navigation';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 
-const SetUpStack = createNativeStackNavigator<RootStackParamList>();
+const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
 
 const WelcomeHeader = () => <Header Icon={LogoWithText()} />;
 const PinCodeHeader = () => (

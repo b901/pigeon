@@ -1,7 +1,7 @@
 import SCREENS from '~constants/screens';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-export type RootStackParamList = {
+export type SetUpStackParamList = {
   [SCREENS.WELCOME]: undefined;
   [SCREENS.PIN_CODE]: undefined;
   [SCREENS.BIOMETRICS]: undefined;
@@ -9,7 +9,5 @@ export type RootStackParamList = {
   [SCREENS.TERMS_AND_CONDITIONS]: undefined;
 };
 
-export type WelcomeScreenNavigationProp = NativeStackNavigationProp<
-  RootStackParamList,
-  SCREENS.WELCOME
->;
+export type SetUpStackNavigationProp =
+  NativeStackNavigationProp<SetUpStackParamList>;
