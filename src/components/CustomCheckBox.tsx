@@ -11,6 +11,7 @@ interface CustomCheckBoxProps {
 const CustomCheckBox: React.FC<CustomCheckBoxProps> = ({ onPress }) => {
   return (
     <BouncyCheckbox
+      iconStyle={styles.icon}
       innerIconStyle={styles.innerIcon}
       onPress={onPress}
       iconComponent={<View />}
@@ -21,10 +22,19 @@ const CustomCheckBox: React.FC<CustomCheckBoxProps> = ({ onPress }) => {
 };
 
 const styles = StyleSheet.create({
+  icon: {
+    borderRadius: normalizeSize(10),
+    borderWidth: 1,
+    borderColor: colors.bluishWhiteDark,
+    width: 30,
+    height: 30,
+  },
   innerIcon: {
     borderRadius: normalizeSize(10),
     borderWidth: 1,
     borderColor: colors.bluishWhiteDark,
+    width: 30,
+    height: 30,
   },
 });
 
