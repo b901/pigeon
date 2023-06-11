@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import BouncyCheckbox from 'react-native-bouncy-checkbox';
 import Spacer from '~components/Spacer';
 import CustomText from '~components/CustomText';
 import Button from '~components/Button';
+import CustomCheckBox from '~components/CustomCheckBox';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 
@@ -13,6 +13,8 @@ const TERMS_AND_CONDITIONS =
   'Aenean placerat a orci pharetra placerat. Integer fermentum tincidunt elit, sed tristique sem fermentum vel. Aenean vestibulum mattis rutrum. Nulla aliquam scelerisque nunc quis facilisis. Nulla convallis vestibulum tortor. Vestibulum blandit nec turpis ut congue. Donec sit amet volutpat dui. Nam nec dui justo. Etiam quis cursus lacus, a placerat nibh. Duis volutpat sollicitudin metus eget consectetur. Nunc eget tempor arcu. Morbi ligula augue, vestibulum sed turpis ut, hendrerit viverra massa. In congue, ligula vel tincidunt tempor, nulla lacus consequat tellus, in cursus diam mi a nulla. Mauris faucibus at mi id vulputate. Vivamus venenatis nisl et metus convallis maximus. Integer commodo placerat tincidunt. Mauris nisi magna, blandit sed ligula vel, sodales vestibulum mi. Donec sagittis cursus nisi, id porttitor mi ultrices ac. Nulla quis orci nisl. Donec sollicitudin eros mauris, at pellentesque lectus sollicitudin ac. Proin';
 
 const TermsAndConditionsView = () => {
+  const [isAgreedToTC, setIsAgreedToTC] = useState(false);
+
   return (
     <View style={styles.container}>
       <View style={styles.textContainer}>
@@ -37,15 +39,31 @@ const TermsAndConditionsView = () => {
           </ScrollView>
           <LinearGradient
             pointerEvents={'none'}
-            colors={['rgba(250, 251, 255, 0)', '#FAFBFF']}
+            colors={['rgba(250, 251, 255, 0)', colors.bluishWhiteLight]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 0.7632 }}
             style={styles.gradient}
           />
         </View>
       </View>
+      <View style={styles.checkboxContainer}>
+        <CustomCheckBox
+          onPress={(isChecked: boolean) => setIsAgreedToTC(isChecked)}
+        />
+        <CustomText
+          text={'I agree to the Terms and Conditions'}
+          variant={'h5'}
+          weight={'regular'}
+          color={colors.charcoalBlack}
+        />
+      </View>
       <View style={styles.buttonContainer}>
-        <Button label={'Finish'} onPress={() => {}} primary />
+        <Button
+          label={'Finish'}
+          onPress={() => {}}
+          primary
+          disabled={!isAgreedToTC}
+        />
         <Spacer distance={'h2'} vertical />
       </View>
     </View>
@@ -87,6 +105,12 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: '50%',
+  },
+  checkboxContainer: {
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
   },
 });
 
