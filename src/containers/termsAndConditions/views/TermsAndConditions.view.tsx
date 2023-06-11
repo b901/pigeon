@@ -1,0 +1,93 @@
+import React from 'react';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import BouncyCheckbox from 'react-native-bouncy-checkbox';
+import Spacer from '~components/Spacer';
+import CustomText from '~components/CustomText';
+import Button from '~components/Button';
+import { colors } from '~constants/colors';
+import normalizeSize from '~utils/normalizeSize';
+
+const TERMS_AND_CONDITIONS =
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
+  'Aenean placerat a orci pharetra placerat. Integer fermentum tincidunt elit, sed tristique sem fermentum vel. Aenean vestibulum mattis rutrum. Nulla aliquam scelerisque nunc quis facilisis. Nulla convallis vestibulum tortor. Vestibulum blandit nec turpis ut congue. Donec sit amet volutpat dui. Nam nec dui justo. Etiam quis cursus lacus, a placerat nibh. Duis volutpat sollicitudin metus eget consectetur. Nunc eget tempor arcu. Morbi ligula augue, vestibulum sed turpis ut, hendrerit viverra massa. In congue, ligula vel tincidunt tempor, nulla lacus consequat tellus, in cursus diam mi a nulla. Mauris faucibus at mi id vulputate. Vivamus venenatis nisl et metus convallis maximus. Integer commodo placerat tincidunt. Mauris nisi magna, blandit sed ligula vel, sodales vestibulum mi. Donec sagittis cursus nisi, id porttitor mi ultrices ac. Nulla quis orci nisl. Donec sollicitudin eros mauris, at pellentesque lectus sollicitudin ac. Proin';
+
+const TermsAndConditionsView = () => {
+  return (
+    <View style={styles.container}>
+      <View style={styles.textContainer}>
+        <Spacer vertical distance={'h6'} />
+        <CustomText
+          text={'Before you continue, please read our Terms and Conditions.'}
+          variant={'h4'}
+          weight={'light'}
+          color={colors.darkGray}
+        />
+        <Spacer distance={'h3'} vertical />
+        <View style={styles.scrollViewContainer}>
+          <ScrollView
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollViewContentContainer}>
+            <CustomText
+              text={TERMS_AND_CONDITIONS}
+              variant={'h5'}
+              weight={'regular'}
+              color={colors.charcoalBlack}
+            />
+          </ScrollView>
+          <LinearGradient
+            pointerEvents={'none'}
+            colors={['rgba(250, 251, 255, 0)', '#FAFBFF']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 0.7632 }}
+            style={styles.gradient}
+          />
+        </View>
+      </View>
+      <View style={styles.buttonContainer}>
+        <Button label={'Finish'} onPress={() => {}} primary />
+        <Spacer distance={'h2'} vertical />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'space-between',
+    backgroundColor: colors.white,
+    paddingHorizontal: 30,
+  },
+  textContainer: {
+    width: '100%',
+  },
+  scrollViewContainer: {
+    width: '100%',
+    height: normalizeSize(400),
+    position: 'relative',
+    overflow: 'hidden',
+    borderRadius: normalizeSize(10),
+    backgroundColor: colors.bluishWhiteLight,
+  },
+  scrollView: {
+    flex: 1,
+    padding: normalizeSize(25),
+  },
+  scrollViewContentContainer: {
+    paddingBottom: normalizeSize(150),
+  },
+  buttonContainer: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  gradient: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '50%',
+  },
+});
+
+export default TermsAndConditionsView;

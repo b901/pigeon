@@ -1,28 +1,42 @@
 import React from 'react';
 import { TextInput, StyleSheet } from 'react-native';
+import { useFonts, Inter_400Regular } from '@expo-google-fonts/inter';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
+import { fontSizes } from '~constants/fonts';
 
 interface CustomTextInputProps {
   placeholder: string;
   onBlur: () => void;
   onChangeText: () => void;
   value: string;
+  maxLength?: number;
 }
 
-const CustomTextInput = ({
+const CustomTextInput: React.FC<CustomTextInputProps> = ({
   placeholder,
   onBlur,
   onChangeText,
   value,
-}: CustomTextInputProps) => {
+  maxLength = 25,
+}) => {
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+  });
+
+  if (!fontsLoaded) {
+    return null;
+  }
+
   return (
     <TextInput
+      maxLength={maxLength}
       placeholder={placeholder}
       onBlur={onBlur}
       onChangeText={onChangeText}
       value={value}
       style={styles.textInput}
+      placeholderTextColor={colors.darkGray}
     />
   );
 };
@@ -36,6 +50,9 @@ const styles = StyleSheet.create({
     borderColor: colors.bluishWhiteDark,
     backgroundColor: colors.bluishWhiteLight,
     paddingHorizontal: normalizeSize(15),
+    fontFamily: 'Inter_400Regular',
+    fontSize: fontSizes.h5,
+    color: colors.darkGray,
   },
 });
 

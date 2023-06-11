@@ -5,6 +5,7 @@ import Welcome from '~containers/welcome/views/Welcome.view';
 import PinCodeView from '~containers/pinCode/views/PinCode.view';
 import BiometricsView from '~containers/biometrics/views/Biometrics.view';
 import AboutYouView from '~containers/aboutYou/views/AboutYou.view';
+import TermsAndConditionsView from '~containers/termsAndConditions/views/TermsAndConditions.view';
 import { LogoWithText } from '~assets/icons';
 import Header from '~components/Header';
 import SCREENS from '~constants/screens';
@@ -54,6 +55,19 @@ const AboutYouHeader = () => (
   />
 );
 
+const TermsAndConditionsHeader = () => (
+  <Header
+    Title={
+      <CustomText
+        text={'Just one more thing.'}
+        variant={'h1'}
+        color={colors.black}
+        weight={'semiBold'}
+      />
+    }
+  />
+);
+
 const SetUpStackNavigator = () => {
   return (
     <SetUpStack.Navigator>
@@ -83,6 +97,13 @@ const SetUpStackNavigator = () => {
         component={AboutYouView}
         options={{
           header: AboutYouHeader,
+        }}
+      />
+      <SetUpStack.Screen
+        name={SCREENS.TERMS_AND_CONDITIONS}
+        component={TermsAndConditionsView}
+        options={{
+          header: TermsAndConditionsHeader,
         }}
       />
     </SetUpStack.Navigator>

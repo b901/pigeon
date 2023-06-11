@@ -6,6 +6,7 @@ export type RootStackParamList = {
   [SCREENS.PIN_CODE]: undefined;
   [SCREENS.BIOMETRICS]: undefined;
   [SCREENS.ABOUT_YOU]: undefined;
+  [SCREENS.TERMS_AND_CONDITIONS]: undefined;
 };
 
 export type WelcomeScreenNavigationProp = NativeStackNavigationProp<
