@@ -21,7 +21,7 @@ const TermsAndConditionsView = () => {
         <Spacer vertical distance={'h6'} />
         <CustomText
           text={'Before you continue, please read our Terms and Conditions.'}
-          variant={'h4'}
+          variant={'h6'}
           weight={'light'}
           color={colors.darkGray}
         />

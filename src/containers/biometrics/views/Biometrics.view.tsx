@@ -19,7 +19,7 @@ const BiometricsView = () => {
           text={
             'Allow the app to use your devices biometrics to log you into the app.'
           }
-          variant={'h4'}
+          variant={'h6'}
           weight={'light'}
           color={colors.darkGray}
         />

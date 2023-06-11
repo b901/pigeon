@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontFamily: 'Inter_400Regular',
-    fontSize: fontSizes.h5,
+    fontSize: fontSizes.h6,
     color: colors.darkGray,
   },
 });

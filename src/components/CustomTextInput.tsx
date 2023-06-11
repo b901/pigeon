@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bluishWhiteLight,
     paddingHorizontal: normalizeSize(15),
     fontFamily: 'Inter_400Regular',
-    fontSize: fontSizes.h5,
+    fontSize: fontSizes.h6,
     color: colors.darkGray,
   },
 });

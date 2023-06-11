@@ -51,7 +51,7 @@ const AboutYouView = () => {
           <Spacer vertical distance={'h6'} />
           <CustomText
             text={'Enter your basic information, so others can recognize you.'}
-            variant={'h4'}
+            variant={'h6'}
             weight={'light'}
             color={colors.darkGray}
           />
