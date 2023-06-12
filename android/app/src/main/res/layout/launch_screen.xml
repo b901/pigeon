@@ -1,6 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                android:orientation="vertical" android:layout_width="match_parent"
-                android:layout_height="match_parent">
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/launch_screen" android:scaleType="centerCrop" />
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#FFFFFF"
+                android:orientation="vertical"
+                android:gravity="center">
+
+    <ImageView
+        android:id="@+id/splash_image"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:cropToPadding="false"
+        android:duplicateParentState="false"
+        android:scaleType="centerInside"
+        android:src="@drawable/splash_logo" />
+
+    <TextView
+        android:id="@+id/textView3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/splash_image"
+        android:layout_centerInParent="true"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/inter"
+        android:gravity="center_horizontal"
+        android:text="Communicate Better."
+        android:textColor="@color/primary_dark"
+        android:textSize="16sp" />
+
 </RelativeLayout>

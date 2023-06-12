@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
+import { colors } from '~constants/colors';
 
 interface HeaderProps {
   RightButton?: React.FC;
@@ -34,9 +35,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-end',
     width: '100%',
-    height: normalizeSize(130),
+    height: Platform.OS === 'ios' ? normalizeSize(130) : normalizeSize(100),
     paddingHorizontal: normalizeSize(30),
-    // backgroundColor: 'red',
+    backgroundColor: colors.white,
   },
   left: {
     flexDirection: 'row',
