@@ -20,7 +20,7 @@ const PinCodeHeader = () => (
   <Header
     Title={
       <CustomText
-        text={'Please set up your\nlog in pin code'}
+        text={'Please set up your log in pin code'}
         variant={'h1'}
         color={colors.black}
         weight={'semiBold'}
@@ -33,7 +33,7 @@ const BiometricsHeader = () => (
   <Header
     Title={
       <CustomText
-        text={'Enable biometric\nlog in'}
+        text={'Enable biometric log in'}
         variant={'h1'}
         color={colors.black}
         weight={'semiBold'}
@@ -46,7 +46,7 @@ const AboutYouHeader = () => (
   <Header
     Title={
       <CustomText
-        text={'Set up your\naccount'}
+        text={'Set up your account'}
         variant={'h1'}
         color={colors.black}
         weight={'semiBold'}
