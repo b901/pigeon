@@ -73,7 +73,7 @@ const KeyboardDelete = (props?: any) => {
       <Path
         d="M21 1H8L1 9l7 8h13a2 2 0 002-2V3a2 2 0 00-2-2zM18 6l-6 6M12 6l6 6"
         stroke="#B4B4B4"
-        strokeWidth={2}
+        strokeWidth={normalizeSize(2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -93,14 +93,14 @@ const KeyboardClear = (props?: any) => {
       <Path
         d="M1 1.998v6h6M23 17.998v-6h-6"
         stroke="#B4B4B4"
-        strokeWidth={2}
+        strokeWidth={normalizeSize(2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Path
         d="M20.49 6.998a9 9 0 00-14.85-3.36L1 7.998m22 4l-4.64 4.36a9 9 0 01-14.85-3.36"
         stroke="#B4B4B4"
-        strokeWidth={2}
+        strokeWidth={normalizeSize(2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -120,7 +120,7 @@ const ArrowUp = (props?: any) => {
       <Path
         d="M9 1L5 5 1 1"
         stroke="#B4B4B4"
-        strokeWidth={2}
+        strokeWidth={normalizeSize(2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -140,7 +140,7 @@ const ArrowDown = (props?: any) => {
       <Path
         d="M9 1L5 5 1 1"
         stroke="#B4B4B4"
-        strokeWidth={2}
+        strokeWidth={normalizeSize(2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -160,7 +160,7 @@ const HomeBlurred = (props?: any) => {
       <Path
         d="M8 1H1v7h7V1zM19 1h-7v7h7V1zM19 12h-7v7h7v-7zM8 12H1v7h7v-7z"
         stroke="#546B82"
-        strokeWidth={1.2}
+        strokeWidth={normalizeSize(1.2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -171,8 +171,8 @@ const HomeBlurred = (props?: any) => {
 const HomeFocused = (props?: any) => {
   return (
     <Svg
-      width={18}
-      height={18}
+      width={normalizeSize(18)}
+      height={normalizeSize(18)}
       viewBox="0 0 18 18"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -188,8 +188,8 @@ const HomeFocused = (props?: any) => {
 const ChatBlurred = (props?: any) => {
   return (
     <Svg
-      width={20}
-      height={20}
+      width={normalizeSize(20)}
+      height={normalizeSize(20)}
       viewBox="0 0 20 20"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -197,7 +197,7 @@ const ChatBlurred = (props?: any) => {
       <Path
         d="M19 13a2 2 0 01-2 2H5l-4 4V3a2 2 0 012-2h14a2 2 0 012 2v10z"
         stroke="#546B82"
-        strokeWidth={1.2}
+        strokeWidth={normalizeSize(1.2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -208,18 +208,15 @@ const ChatBlurred = (props?: any) => {
 const ChatFocused = (props?: any) => {
   return (
     <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 20 20"
+      width={normalizeSize(18)}
+      height={normalizeSize(18)}
+      viewBox="0 0 18 18"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
-        d="M19 13a2 2 0 01-2 2H5l-4 4V3a2 2 0 012-2h14a2 2 0 012 2v10z"
-        stroke="#546B82"
-        strokeWidth={1.2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M18 12a2 2 0 01-2 2H4l-4 4V2a2 2 0 012-2h14a2 2 0 012 2v10z"
+        fill="#2E63C9"
       />
     </Svg>
   );
@@ -228,8 +225,8 @@ const ChatFocused = (props?: any) => {
 const GroupsBlurred = (props?: any) => {
   return (
     <Svg
-      width={24}
-      height={20}
+      width={normalizeSize(24)}
+      height={normalizeSize(20)}
       viewBox="0 0 24 20"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -237,7 +234,7 @@ const GroupsBlurred = (props?: any) => {
       <Path
         d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 9a4 4 0 100-8 4 4 0 000 8zM23 19v-2a4 4 0 00-3-3.87M16 1.13a4 4 0 010 7.75"
         stroke="#546B82"
-        strokeWidth={1.2}
+        strokeWidth={normalizeSize(1.2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -248,8 +245,8 @@ const GroupsBlurred = (props?: any) => {
 const GroupsFocused = (props?: any) => {
   return (
     <Svg
-      width={24}
-      height={20}
+      width={normalizeSize(24)}
+      height={normalizeSize(20)}
       viewBox="0 0 24 20"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -258,21 +255,21 @@ const GroupsFocused = (props?: any) => {
       <Path
         d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"
         stroke="#3062C2"
-        strokeWidth={1.2}
+        strokeWidth={normalizeSize(1.2)}
         strokeLinejoin="round"
       />
       <Path
         d="M9 9a4 4 0 100-8 4 4 0 000 8z"
         fill="#2F63C6"
         stroke="#3062C2"
-        strokeWidth={1.2}
+        strokeWidth={normalizeSize(1.2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Path
         d="M23 18.5V17a4 4 0 00-3-3.87M16 1.13a4 4 0 010 7.75"
         stroke="#2F63C6"
-        strokeWidth={1.2}
+        strokeWidth={normalizeSize(1.2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -283,8 +280,8 @@ const GroupsFocused = (props?: any) => {
 const ProfileBlurred = (props?: any) => {
   return (
     <Svg
-      width={18}
-      height={20}
+      width={normalizeSize(18)}
+      height={normalizeSize(20)}
       viewBox="0 0 18 20"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -292,7 +289,7 @@ const ProfileBlurred = (props?: any) => {
       <Path
         d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 9a4 4 0 100-8 4 4 0 000 8z"
         stroke="#546B82"
-        strokeWidth={1.2}
+        strokeWidth={normalizeSize(1.2)}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -303,8 +300,8 @@ const ProfileBlurred = (props?: any) => {
 const ProfileFocused = (props?: any) => {
   return (
     <Svg
-      width={18}
-      height={19}
+      width={normalizeSize(18)}
+      height={normalizeSize(19)}
       viewBox="0 0 18 19"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -313,14 +310,34 @@ const ProfileFocused = (props?: any) => {
       <Path
         d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"
         stroke="#2F62C4"
-        strokeWidth={1.2}
+        strokeWidth={normalizeSize(1.2)}
         strokeLinejoin="round"
       />
       <Path
         d="M9 9a4 4 0 100-8 4 4 0 000 8z"
         fill="#2E63CA"
         stroke="#2F62C4"
-        strokeWidth={1.2}
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ChatPlus = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(34)}
+      height={normalizeSize(34)}
+      viewBox="0 0 34 34"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M33 16.111a14.898 14.898 0 01-1.6 6.756 15.111 15.111 0 01-13.511 8.355 14.898 14.898 0 01-6.756-1.6L1 33l3.378-10.133a14.898 14.898 0 01-1.6-6.756A15.111 15.111 0 0111.133 2.6 14.898 14.898 0 0117.89 1h.889A15.075 15.075 0 0133 15.222v.89zM18 10v12M12 16h12"
+        stroke="#FFF5F5"
+        strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -342,4 +359,5 @@ export {
   GroupsFocused,
   ProfileBlurred,
   ProfileFocused,
+  ChatPlus,
 };

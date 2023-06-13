@@ -1,8 +1,11 @@
 export const colors = {
+  darkestBlue: '#131517',
+  darkBlueGray: '#546B82',
+  primaryBlueDark: '#204CAA',
   primaryBlue: '#2E63C8',
   secondaryBlue: '#D9E8FB',
-  white: '#FFFFFF',
   bluishWhiteDark: '#ECF1FB',
+  white: '#FFFFFF',
   bluishWhiteLight: '#FAFBFF',
   paleGray: '#F6F6F6',
   lightGray: '#F2F2F2',
