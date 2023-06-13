@@ -102,7 +102,7 @@ const CustomTabBar = ({
                 weight={'regular'}
                 color={isFocused ? colors.primaryBlue : colors.darkBlueGray}
               />
-              {isFocused && <View style={styles().dot} />}
+              <View>{isFocused && <View style={styles().dot} />}</View>
             </View>
           </TouchableWithoutFeedback>
         );
@@ -128,11 +128,12 @@ const styles = (isChats = false, isGroups = false) =>
       marginLeft: isGroups ? normalizeSize(40) : undefined,
     },
     dot: {
-      width: 4,
-      height: 4,
-      borderRadius: 4 / 2,
+      position: 'absolute',
+      width: normalizeSize(4),
+      height: normalizeSize(4),
+      borderRadius: normalizeSize(4 / 2),
       backgroundColor: colors.primaryBlue,
-      marginTop: 1,
+      marginTop: normalizeSize(1),
     },
   });
 
