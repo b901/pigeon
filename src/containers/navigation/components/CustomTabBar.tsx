@@ -1,4 +1,17 @@
+import React from 'react';
+import {
+  TouchableWithoutFeedback,
+  View,
+  Platform,
+  StyleSheet,
+} from 'react-native';
+import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import Spacer from '~components/Spacer';
+import CustomText from '~components/CustomText';
+import RoundTabNavigationButton from '~components/RoundTabNavigationButton';
 import SCREENS from '~constants/screens';
+import normalizeSize from '~utils/normalizeSize';
+import { colors } from '~constants/colors';
 import {
   ChatBlurred,
   ChatFocused,
@@ -10,14 +23,6 @@ import {
   ProfileBlurred,
   ProfileFocused,
 } from '~assets/icons';
-import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { TouchableWithoutFeedback, View } from 'react-native';
-import { colors } from '~constants/colors';
-import normalizeSize from '~utils/normalizeSize';
-import Spacer from '~components/Spacer';
-import CustomText from '~components/CustomText';
-import RoundTabNavigationButton from '~components/RoundTabNavigationButton';
-import * as React from 'react';
 
 const tabBarOptions = ({ route }: { route: { name: string } }) => {
   const isHome = route.name === SCREENS.HOME;
@@ -61,13 +66,7 @@ const CustomTabBar = ({
   navigation,
 }: BottomTabBarProps) => {
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        backgroundColor: colors.darkestBlue,
-        height: normalizeSize(80),
-        alignItems: 'center',
-      }}>
+    <View style={styles().container}>
       {state.routes.map((route, index) => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { options } = descriptors[route.key];
@@ -94,14 +93,7 @@ const CustomTabBar = ({
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
             onPress={onPress}>
-            <View
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: isChats ? normalizeSize(40) : undefined,
-                marginLeft: isGroups ? normalizeSize(40) : undefined,
-              }}>
+            <View style={styles(isChats, isGroups).buttonInnerContainer}>
               {tabBarOptions({ route }).tabBarIcon({ focused: isFocused })}
               <Spacer distance={'h7'} vertical />
               <CustomText
@@ -110,17 +102,7 @@ const CustomTabBar = ({
                 weight={'regular'}
                 color={isFocused ? colors.primaryBlue : colors.darkBlueGray}
               />
-              {isFocused && (
-                <View
-                  style={{
-                    width: 4,
-                    height: 4,
-                    borderRadius: 4 / 2,
-                    backgroundColor: colors.primaryBlue,
-                    marginTop: 1,
-                  }}
-                />
-              )}
+              {isFocused && <View style={styles().dot} />}
             </View>
           </TouchableWithoutFeedback>
         );
@@ -129,5 +111,29 @@ const CustomTabBar = ({
     </View>
   );
 };
+
+const styles = (isChats = false, isGroups = false) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      backgroundColor: colors.darkestBlue,
+      height: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
+      alignItems: 'center',
+    },
+    buttonInnerContainer: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: isChats ? normalizeSize(40) : undefined,
+      marginLeft: isGroups ? normalizeSize(40) : undefined,
+    },
+    dot: {
+      width: 4,
+      height: 4,
+      borderRadius: 4 / 2,
+      backgroundColor: colors.primaryBlue,
+      marginTop: 1,
+    },
+  });
 
 export default CustomTabBar;

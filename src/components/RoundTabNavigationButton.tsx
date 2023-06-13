@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Pressable, Dimensions } from 'react-native';
+import { StyleSheet, Pressable, Dimensions, Platform } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 
@@ -45,7 +45,10 @@ const styles = StyleSheet.create({
     width: normalizeSize(84),
     height: normalizeSize(84),
     borderRadius: normalizeSize(84 / 2),
-    bottom: normalizeSize(80 - 84 / 2),
+    bottom:
+      Platform.OS === 'ios'
+        ? normalizeSize(100 - 84 / 2)
+        : normalizeSize(80 - 84 / 2),
     left: normalizeSize((Dimensions.get('window').width - 84) / 2),
     alignItems: 'center',
     justifyContent: 'center',
