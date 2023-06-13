@@ -4,6 +4,10 @@ enum SCREENS {
   BIOMETRICS = 'BIOMETRICS',
   ABOUT_YOU = 'ABOUT_YOU',
   TERMS_AND_CONDITIONS = 'TERMS_AND_CONDITIONS',
+  HOME = 'Home',
+  CHATS = 'Chats',
+  GROUPS = 'Groups',
+  PROFILE = 'Profile',
 }
 
 export default SCREENS;

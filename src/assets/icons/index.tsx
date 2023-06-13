@@ -7,12 +7,13 @@ import Svg, {
   Stop,
   ClipPath,
 } from 'react-native-svg';
+import normalizeSize from '~utils/normalizeSize';
 
 const LogoWithText = (props?: any) => {
   return (
     <Svg
-      width={98}
-      height={38}
+      width={normalizeSize(98)}
+      height={normalizeSize(38)}
       viewBox="0 0 98 38"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -63,8 +64,8 @@ const LogoWithText = (props?: any) => {
 const KeyboardDelete = (props?: any) => {
   return (
     <Svg
-      width={24}
-      height={18}
+      width={normalizeSize(24)}
+      height={normalizeSize(18)}
       viewBox="0 0 24 18"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -83,8 +84,8 @@ const KeyboardDelete = (props?: any) => {
 const KeyboardClear = (props?: any) => {
   return (
     <Svg
-      width={24}
-      height={20}
+      width={normalizeSize(24)}
+      height={normalizeSize(20)}
       viewBox="0 0 24 20"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -110,8 +111,8 @@ const KeyboardClear = (props?: any) => {
 const ArrowUp = (props?: any) => {
   return (
     <Svg
-      width={10}
-      height={6}
+      width={normalizeSize(10)}
+      height={normalizeSize(6)}
       viewBox="0 0 10 6"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -130,8 +131,8 @@ const ArrowUp = (props?: any) => {
 const ArrowDown = (props?: any) => {
   return (
     <Svg
-      width={10}
-      height={6}
+      width={normalizeSize(10)}
+      height={normalizeSize(6)}
       viewBox="0 0 10 6"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -147,4 +148,198 @@ const ArrowDown = (props?: any) => {
   );
 };
 
-export { LogoWithText, KeyboardDelete, KeyboardClear, ArrowDown, ArrowUp };
+const HomeBlurred = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(20)}
+      height={normalizeSize(20)}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M8 1H1v7h7V1zM19 1h-7v7h7V1zM19 12h-7v7h7v-7zM8 12H1v7h7v-7z"
+        stroke="#546B82"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const HomeFocused = (props?: any) => {
+  return (
+    <Svg
+      width={18}
+      height={18}
+      viewBox="0 0 18 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M7 0H0v7h7V0zM18 0h-7v7h7V0zM18 11h-7v7h7v-7zM7 11H0v7h7v-7z"
+        fill="#2E63C9"
+      />
+    </Svg>
+  );
+};
+
+const ChatBlurred = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M19 13a2 2 0 01-2 2H5l-4 4V3a2 2 0 012-2h14a2 2 0 012 2v10z"
+        stroke="#546B82"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ChatFocused = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M19 13a2 2 0 01-2 2H5l-4 4V3a2 2 0 012-2h14a2 2 0 012 2v10z"
+        stroke="#546B82"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const GroupsBlurred = (props?: any) => {
+  return (
+    <Svg
+      width={24}
+      height={20}
+      viewBox="0 0 24 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 9a4 4 0 100-8 4 4 0 000 8zM23 19v-2a4 4 0 00-3-3.87M16 1.13a4 4 0 010 7.75"
+        stroke="#546B82"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const GroupsFocused = (props?: any) => {
+  return (
+    <Svg
+      width={24}
+      height={20}
+      viewBox="0 0 24 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" fill="#2F63C6" />
+      <Path
+        d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"
+        stroke="#3062C2"
+        strokeWidth={1.2}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M9 9a4 4 0 100-8 4 4 0 000 8z"
+        fill="#2F63C6"
+        stroke="#3062C2"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M23 18.5V17a4 4 0 00-3-3.87M16 1.13a4 4 0 010 7.75"
+        stroke="#2F63C6"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ProfileBlurred = (props?: any) => {
+  return (
+    <Svg
+      width={18}
+      height={20}
+      viewBox="0 0 18 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 9a4 4 0 100-8 4 4 0 000 8z"
+        stroke="#546B82"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ProfileFocused = (props?: any) => {
+  return (
+    <Svg
+      width={18}
+      height={19}
+      viewBox="0 0 18 19"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" fill="#2E63CA" />
+      <Path
+        d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"
+        stroke="#2F62C4"
+        strokeWidth={1.2}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M9 9a4 4 0 100-8 4 4 0 000 8z"
+        fill="#2E63CA"
+        stroke="#2F62C4"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+export {
+  LogoWithText,
+  KeyboardDelete,
+  KeyboardClear,
+  ArrowDown,
+  ArrowUp,
+  HomeBlurred,
+  HomeFocused,
+  ChatBlurred,
+  ChatFocused,
+  GroupsBlurred,
+  GroupsFocused,
+  ProfileBlurred,
+  ProfileFocused,
+};
