@@ -17,7 +17,7 @@ import { SetUpStackNavigationProp } from '~types/navigation';
 
 const CELL_COUNT = 6;
 
-const PinCodeView = () => {
+const PinCodeSetUpView = () => {
   const navigation = useNavigation<SetUpStackNavigationProp>();
   const [pin, setPin] = useState('');
   const [savedPin, setSavedPin] = useState('');
@@ -224,4 +224,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PinCodeView;
+export default PinCodeSetUpView;

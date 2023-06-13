@@ -2,7 +2,7 @@ import * as React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Welcome from '~containers/welcome/views/Welcome.view';
-import PinCodeView from '~containers/pinCode/views/PinCode.view';
+import PinCodeSetUpView from '~containers/pinCode/views/PinCodeSetUp.view';
 import BiometricsView from '~containers/biometrics/views/Biometrics.view';
 import AboutYouView from '~containers/aboutYou/views/AboutYou.view';
 import TermsAndConditionsView from '~containers/termsAndConditions/views/TermsAndConditions.view';
@@ -79,8 +79,8 @@ const SetUpStackNavigator = () => {
         }}
       />
       <SetUpStack.Screen
-        name={SCREENS.PIN_CODE}
-        component={PinCodeView}
+        name={SCREENS.PIN_CODE_SET_UP}
+        component={PinCodeSetUpView}
         options={{
           header: PinCodeHeader,
         }}

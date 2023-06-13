@@ -34,7 +34,7 @@ const Welcome = () => {
       <View style={styles.buttonContainer}>
         <Button
           label={'Set Up'}
-          onPress={() => navigation.navigate(SCREENS.PIN_CODE)}
+          onPress={() => navigation.navigate(SCREENS.PIN_CODE_SET_UP)}
           primary
         />
         <Spacer distance={'h2'} vertical />
