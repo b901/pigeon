@@ -5,7 +5,11 @@ import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import LinearGradient from 'react-native-linear-gradient';
 
-export const ChatCard = ({ isLast }) => {
+interface ChatCardProps {
+  isLast?: boolean;
+}
+
+export const ChatCard: React.FC<ChatCardProps> = ({ isLast }) => {
   return (
     <View style={styles.container}>
       <Pressable style={styles.pressableContainer}>
