@@ -39,9 +39,9 @@ const TermsAndConditionsView = () => {
           </ScrollView>
           <LinearGradient
             pointerEvents={'none'}
-            colors={['rgba(250, 251, 255, 0)', colors.bluishWhiteLight]}
+            colors={['rgba(255, 255, 255, 0)', colors.bluishWhiteLight]}
             start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 0.7632 }}
+            end={{ x: 0, y: 0.7698 }}
             style={styles.gradient}
           />
         </View>
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-between',
     backgroundColor: colors.white,
-    paddingHorizontal: 30,
+    paddingHorizontal: normalizeSize(30),
   },
   textContainer: {
     width: '100%',

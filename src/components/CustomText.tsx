@@ -9,7 +9,7 @@ import {
 } from '@expo-google-fonts/inter';
 import { fontSizes } from '~constants/fonts';
 
-type TextVariants = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'h7';
+type TextVariants = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'h7' | 'h8';
 
 type TextWeights = 'light' | 'regular' | 'medium' | 'semiBold';
 
@@ -18,9 +18,16 @@ interface TextProps {
   text: string;
   weight: TextWeights;
   color: string;
+  numberOfLines?: number;
 }
 
-const CustomText: React.FC<TextProps> = ({ variant, text, weight, color }) => {
+const CustomText: React.FC<TextProps> = ({
+  variant,
+  text,
+  weight,
+  color,
+  numberOfLines,
+}) => {
   let [fontsLoaded] = useFonts({
     Inter_300Light,
     Inter_400Regular,
@@ -40,7 +47,11 @@ const CustomText: React.FC<TextProps> = ({ variant, text, weight, color }) => {
   };
 
   const style = styles(weights[weight], color)[variant];
-  return <Text style={style}>{text}</Text>;
+  return (
+    <Text style={style} numberOfLines={numberOfLines}>
+      {text}
+    </Text>
+  );
 };
 
 const styles = (weight: string, color: string) =>
@@ -52,6 +63,7 @@ const styles = (weight: string, color: string) =>
     h5: { fontSize: fontSizes.h5, fontFamily: weight, color },
     h6: { fontSize: fontSizes.h6, fontFamily: weight, color },
     h7: { fontSize: fontSizes.h7, fontFamily: weight, color },
+    h8: { fontSize: fontSizes.h8, fontFamily: weight, color },
   });
 
 export default CustomText;

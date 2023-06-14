@@ -1,7 +1,8 @@
 import normalizeSize from '~utils/normalizeSize';
 
 export const fontSizes = {
-  h7: normalizeSize(11),
+  h8: normalizeSize(11),
+  h7: normalizeSize(12),
   h6: normalizeSize(13),
   h5: normalizeSize(14),
   h4: normalizeSize(16),

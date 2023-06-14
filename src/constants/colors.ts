@@ -1,5 +1,6 @@
 export const colors = {
   darkestBlue: '#131517',
+  shadowBlue: '#4E5C76',
   darkBlueGray: '#546B82',
   primaryBlueDark: '#204CAA',
   primaryBlue: '#2E63C8',

@@ -97,7 +97,7 @@ const CustomTabBar = ({
               {tabBarOptions({ route }).tabBarIcon({ focused: isFocused })}
               <Spacer distance={'h7'} vertical />
               <CustomText
-                variant={'h7'}
+                variant={'h8'}
                 text={route.name}
                 weight={'regular'}
                 color={isFocused ? colors.primaryBlue : colors.darkBlueGray}
