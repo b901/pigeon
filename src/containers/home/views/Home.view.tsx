@@ -11,10 +11,7 @@ const HomeView = () => {
   return (
     <View style={styles.container}>
       <FlatList
-        contentContainerStyle={{
-          paddingBottom:
-            Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
-        }}
+        contentContainerStyle={styles.contentContainer}
         data={DATA}
         renderItem={({ item, index }) => (
           <ChatCard isLast={index === DATA.length - 1} />
@@ -25,7 +22,7 @@ const HomeView = () => {
         pointerEvents={'none'}
         colors={['rgba(255, 255, 255, 0)', colors.white]}
         start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 0.7698 }}
+        end={{ x: 0, y: 1 }}
         style={styles.gradient}
       />
     </View>
@@ -43,6 +40,10 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: '30%',
+  },
+  contentContainer: {
+    paddingBottom:
+      Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
   },
 });
 
