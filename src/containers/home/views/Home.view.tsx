@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     top: 0,
-    height: '10%',
+    height: '7%',
     zIndex: 1,
   },
   contentContainer: {
