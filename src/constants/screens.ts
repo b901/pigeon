@@ -8,6 +8,7 @@ enum SCREENS {
   CHATS = 'Chats',
   GROUPS = 'Groups',
   PROFILE = 'Profile',
+  HOME_STACK = 'HOME_STACK',
 }
 
 export default SCREENS;

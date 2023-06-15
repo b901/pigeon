@@ -26,7 +26,15 @@ import {
   ProfileHeader,
 } from './components/headers';
 
+const MainStack = createNativeStackNavigator<any>();
+const HomeStack = createNativeStackNavigator<any>();
+const ChatsStack = createNativeStackNavigator<any>();
+const GroupsStack = createNativeStackNavigator<any>();
+const ProfileStack = createNativeStackNavigator<any>();
+const QRCodeStack = createNativeStackNavigator<any>();
+const NotificationsStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
+const LogInStack = createNativeStackNavigator<any>();
 const MainTab = createBottomTabNavigator<any>();
 
 const SetUpStackNavigator = () => {
