@@ -5,7 +5,7 @@ import ChatCard from '~components/ChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 
-const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10];
+const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
 
 const HomeView = () => {
   return (
