@@ -1,14 +1,16 @@
 enum SCREENS {
-  WELCOME = 'WELCOME',
-  PIN_CODE_SET_UP = 'PIN_CODE_SET_UP',
-  BIOMETRICS = 'BIOMETRICS',
-  ABOUT_YOU = 'ABOUT_YOU',
-  TERMS_AND_CONDITIONS = 'TERMS_AND_CONDITIONS',
+  WELCOME = 'Welcome',
+  PIN_CODE_SET_UP = 'Pin Code Set Up',
+  BIOMETRICS = 'Biometrics',
+  ABOUT_YOU = 'About You',
+  TERMS_AND_CONDITIONS = 'Terms and Conditions',
   HOME = 'Home',
   CHATS = 'Chats',
   GROUPS = 'Groups',
   PROFILE = 'Profile',
-  HOME_STACK = 'HOME_STACK',
+  CHAT = 'Chat',
+  GROUP = 'Group',
+  TAB_NAVIGATOR = 'TAB_NAVIGATOR',
 }
 
 export default SCREENS;

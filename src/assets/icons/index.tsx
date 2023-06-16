@@ -345,6 +345,46 @@ const ChatPlus = (props?: any) => {
   );
 };
 
+const PaperClip = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(22)}
+      height={normalizeSize(23)}
+      viewBox="0 0 22 23"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M20.438 10.662l-9.19 9.19a6.003 6.003 0 11-8.49-8.49l9.19-9.19a4.002 4.002 0 015.66 5.66l-9.2 9.19a2.001 2.001 0 11-2.83-2.83l8.49-8.48"
+        stroke="#546B82"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const PaperPlane = (props?: any) => {
+  return (
+    <Svg
+      width={22}
+      height={22}
+      viewBox="0 0 22 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M21 1L10 12M21 1l-7 20-4-9-9-4 20-7z"
+        stroke="#fff"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -360,4 +400,6 @@ export {
   ProfileBlurred,
   ProfileFocused,
   ChatPlus,
+  PaperClip,
+  PaperPlane,
 };

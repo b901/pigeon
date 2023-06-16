@@ -382,6 +382,8 @@ PODS:
     - React
   - RNCPicker (2.4.10):
     - React-Core
+  - RNFlashList (1.4.3):
+    - React-Core
   - RNKeychain (8.1.1):
     - React-Core
   - RNScreens (3.20.0):
@@ -440,6 +442,7 @@ DEPENDENCIES:
   - ReactCommon/turbomodule/core (from `../node_modules/react-native/ReactCommon`)
   - RealmJS (from `../node_modules/realm`)
   - "RNCPicker (from `../node_modules/@react-native-picker/picker`)"
+  - "RNFlashList (from `../node_modules/@shopify/flash-list`)"
   - RNKeychain (from `../node_modules/react-native-keychain`)
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNSVG (from `../node_modules/react-native-svg`)
@@ -543,6 +546,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/realm"
   RNCPicker:
     :path: "../node_modules/@react-native-picker/picker"
+  RNFlashList:
+    :path: "../node_modules/@shopify/flash-list"
   RNKeychain:
     :path: "../node_modules/react-native-keychain"
   RNScreens:
@@ -601,6 +606,7 @@ SPEC CHECKSUMS:
   ReactCommon: 85c98ab0a509e70bf5ee5d9715cf68dbf495b84c
   RealmJS: 64ae0907c1f21ce8e74bd480a8503032b19804fd
   RNCPicker: 0bc2f0a29abcca7b7ed44a2d036aac9ab6d25700
+  RNFlashList: ade81b4e928ebd585dd492014d40fb8d0e848aab
   RNKeychain: ff836453cba46938e0e9e4c22e43d43fa2c90333
   RNScreens: 218801c16a2782546d30bd2026bb625c0302d70f
   RNSVG: 53c661b76829783cdaf9b7a57258f3d3b4c28315

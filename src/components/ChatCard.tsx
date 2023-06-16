@@ -1,18 +1,24 @@
 import React from 'react';
 import { View, Pressable, Image, StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import LinearGradient from 'react-native-linear-gradient';
+import SCREENS from '~constants/screens';
 
 interface ChatCardProps {
   isLast?: boolean;
 }
 
 export const ChatCard: React.FC<ChatCardProps> = ({ isLast }) => {
+  const navigation = useNavigation<any>();
+
   return (
     <View style={styles.container}>
-      <Pressable style={styles.pressableContainer}>
+      <Pressable
+        style={styles.pressableContainer}
+        onPress={() => navigation.navigate(SCREENS.CHAT)}>
         <View style={styles.imageContainer}>
           <Image
             source={require('~assets/images/avatarPlaceholder.png')}

@@ -12,6 +12,7 @@ import ChatsView from '~containers/chats/views/Chats.view';
 import GroupsView from '~containers/groups/views/Groups.view';
 import ProfileView from '~containers/profile/views/Profile.view';
 import CustomTabBar from '~containers/navigation/components/CustomTabBar';
+import ChatView from '~containers/chat/views/Chat.view';
 import SCREENS from '~constants/screens';
 import { SetUpStackParamList } from '~types/navigation';
 import {
@@ -27,15 +28,9 @@ import {
 } from './components/headers';
 
 const MainStack = createNativeStackNavigator<any>();
-const HomeStack = createNativeStackNavigator<any>();
-const ChatsStack = createNativeStackNavigator<any>();
-const GroupsStack = createNativeStackNavigator<any>();
-const ProfileStack = createNativeStackNavigator<any>();
-const QRCodeStack = createNativeStackNavigator<any>();
-const NotificationsStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
 const LogInStack = createNativeStackNavigator<any>();
-const MainTab = createBottomTabNavigator<any>();
+const Tab = createBottomTabNavigator<any>();
 
 const SetUpStackNavigator = () => {
   return (
@@ -79,45 +74,68 @@ const SetUpStackNavigator = () => {
   );
 };
 
-const MainTabNavigator = () => {
+const TabNavigator = () => {
   return (
-    <MainTab.Navigator tabBar={props => <CustomTabBar {...props} />}>
-      <MainTab.Screen
+    <Tab.Navigator tabBar={props => <CustomTabBar {...props} />}>
+      <Tab.Screen
         name={SCREENS.HOME}
         component={HomeView}
         options={{
           header: HomeHeader,
         }}
       />
-      <MainTab.Screen
+      <Tab.Screen
         name={SCREENS.CHATS}
         component={ChatsView}
         options={{
           header: ChatsHeader,
         }}
       />
-      <MainTab.Screen
+      <Tab.Screen
         name={SCREENS.GROUPS}
         component={GroupsView}
         options={{
           header: GroupsHeader,
         }}
       />
-      <MainTab.Screen
+      <Tab.Screen
         name={SCREENS.PROFILE}
         component={ProfileView}
         options={{
           header: ProfileHeader,
         }}
       />
-    </MainTab.Navigator>
+    </Tab.Navigator>
+  );
+};
+
+const MainStackNavigator = () => {
+  return (
+    <MainStack.Navigator>
+      <MainStack.Screen
+        name={SCREENS.TAB_NAVIGATOR}
+        component={TabNavigator}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <MainStack.Screen
+        name={SCREENS.CHAT}
+        component={ChatView}
+        options={{
+          header: HomeHeader,
+          // headerTransparent: true,
+        }}
+      />
+      {/* Dodati ostale ekrane, ne stekove */}
+    </MainStack.Navigator>
   );
 };
 
 const Navigator = () => {
   return (
     <NavigationContainer>
-      <MainTabNavigator />
+      <MainStackNavigator />
     </NavigationContainer>
   );
 };
