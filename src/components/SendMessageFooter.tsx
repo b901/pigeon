@@ -8,17 +8,7 @@ import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
 import { Inter_400Regular, useFonts } from '@expo-google-fonts/inter';
 
-interface ISendMessageFooterProps {
-  onFocus: () => void;
-  onBlur: () => void;
-  keyboardOpened: boolean;
-}
-
-const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
-  onFocus,
-  onBlur,
-  keyboardOpened,
-}) => {
+const SendMessageFooter: React.FC = () => {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
   });
@@ -28,13 +18,10 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   }
 
   return (
-    <View
-      style={[styles.container, { marginBottom: keyboardOpened ? 330 : 0 }]}>
+    <View style={styles.container}>
       <IconButton icon={PaperClip} />
       <View style={styles.verticalSeparator} />
       <TextInput
-        onFocus={onFocus}
-        onBlur={onBlur}
         style={styles.textInput}
         placeholderTextColor={colors.darkBlueGray}
         placeholder={'Type something...'}

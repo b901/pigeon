@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Platform, View, useWindowDimensions } from 'react-native';
+import React from 'react';
+import { StyleSheet, Platform, View, KeyboardAvoidingView } from 'react-native';
+import useKeyboardVerticalOffset from '~hooks/useKeyboardVerticalOffset';
 import LinearGradient from 'react-native-linear-gradient';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
@@ -152,88 +153,55 @@ const DATA = [
 ];
 
 const ChatView = () => {
-  const messageListRef = useRef(null);
-  const dimensions = useWindowDimensions();
-  const [keyboardOpened, setKeyboardOpened] = useState(false);
-  const [scrollOffset, setScrollOffset] = useState(0);
-
-  const handleInputPressed = (pressed: boolean) => {
-    setKeyboardOpened(pressed);
-  };
-
-  const onScroll = (event: any) => {
-    setScrollOffset(event.nativeEvent.contentOffset.y);
-  };
-
-  useEffect(() => {
-    if (keyboardOpened) {
-      messageListRef?.current?.scrollToOffset({
-        animated: false,
-        offset: scrollOffset + 330,
-      });
-    } else {
-      messageListRef?.current?.scrollToOffset({
-        animated: false,
-        offset: scrollOffset - 330,
-      });
-    }
-  }, [keyboardOpened]);
+  const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   return (
-    <View style={[styles.container]}>
-      <LinearGradient
-        pointerEvents={'none'}
-        colors={['rgba(255, 255, 255, 0)', colors.white]}
-        start={{ x: 0, y: 1 }}
-        end={{ x: 0, y: 0 }}
-        style={styles.gradientTop}
-      />
-      <View
-        style={{
-          flex: 1,
-        }}>
-        <MessagesList
-          messageListRef={messageListRef}
-          data={DATA}
-          keyboardOpened={keyboardOpened}
-          onScroll={onScroll}
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={keyboardVerticalOffset}>
+      <View style={[styles.container]}>
+        <LinearGradient
+          pointerEvents={'none'}
+          colors={['rgba(255, 255, 255, 0)', colors.white]}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 0, y: 0 }}
+          style={styles.gradientTop}
+        />
+        <View style={styles.container}>
+          <MessagesList data={DATA} />
+        </View>
+        <LinearGradient
+          pointerEvents={'none'}
+          colors={['rgba(255, 255, 255, 0)', colors.white]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={styles.gradientBottom}
         />
       </View>
-      <LinearGradient
-        pointerEvents={'none'}
-        colors={['rgba(255, 255, 255, 0)', colors.white]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={styles.gradientBottom}
-      />
-      <SendMessageFooter
-        keyboardOpened={keyboardOpened}
-        onFocus={() => handleInputPressed(true)}
-        onBlur={() => handleInputPressed(false)}
-      />
-    </View>
+      <SendMessageFooter />
+    </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     backgroundColor: colors.white,
-    justifyContent: 'space-between',
   },
   gradientBottom: {
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: Platform.OS === 'ios' ? 100 : 80,
-    height: '5%',
+    bottom: 0,
+    height: '7%',
   },
   gradientTop: {
     position: 'absolute',
     left: 0,
     right: 0,
     top: 0,
-    height: '5%',
+    height: '7%',
     zIndex: 1,
   },
 });

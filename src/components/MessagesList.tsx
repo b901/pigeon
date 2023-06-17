@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Platform, Pressable } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import MyBalloon from '~components/MyBalloon';
 import TheirBalloon from '~components/TheirBalloon';
@@ -21,17 +21,9 @@ interface IMessage {
 
 interface MessagesListProps {
   data: IMessage[];
-  keyboardOpened: boolean;
-  onScroll: (event: any) => void;
-  messageListRef: any;
 }
 
-const MessagesList: React.FC<MessagesListProps> = ({
-  data,
-  keyboardOpened,
-  onScroll,
-  messageListRef,
-}) => {
+const MessagesList: React.FC<MessagesListProps> = ({ data }) => {
   const renderBalloon = ({
     item,
     index,
@@ -61,12 +53,10 @@ const MessagesList: React.FC<MessagesListProps> = ({
 
   return (
     <FlashList
-      ref={messageListRef}
-      onScroll={onScroll}
-      disableAutoLayout={true}
       estimatedItemSize={100}
+      inverted
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles(keyboardOpened).contentContainer}
+      contentContainerStyle={styles.contentContainer}
       data={data}
       renderItem={renderBalloon}
       keyExtractor={(item, index) => index.toString()}
@@ -74,13 +64,11 @@ const MessagesList: React.FC<MessagesListProps> = ({
   );
 };
 
-const styles = (keyboardOpened: boolean) =>
-  StyleSheet.create({
-    contentContainer: {
-      paddingHorizontal: normalizeSize(30),
-      // paddingTop: keyboardOpened && normalizeSize(130),
-      // paddingBottom: keyboardOpened ? normalizeSize(460) : normalizeSize(430),
-    },
-  });
+const styles = StyleSheet.create({
+  contentContainer: {
+    paddingHorizontal: normalizeSize(30),
+    // flexGrow: 1,
+  },
+});
 
 export default MessagesList;
