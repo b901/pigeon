@@ -135,7 +135,7 @@ const DATA = [
     receiverDID: 'johnDID',
     firstName: 'Bogdan',
     lastName: 'Boksan',
-    message: 'Peraaaa Peraaaa?',
+    message: 'Peraaaa Peraaa?',
     messageTime: '12:02 PM',
     read: 0,
   },
