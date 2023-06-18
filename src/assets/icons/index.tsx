@@ -385,6 +385,26 @@ const PaperPlane = (props?: any) => {
   );
 };
 
+const MutedBell = (props?: any) => {
+  return (
+    <Svg
+      width={17}
+      height={17}
+      viewBox="0 0 17 17"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M9.68 14.636a1.364 1.364 0 01-2.36 0M4.586 4.586a3.996 3.996 0 00-.177 1.187c0 4.773-2.045 6.136-2.045 6.136h9.545M12.59 5.773a4.09 4.09 0 00-6.36-3.41M1 1l15 15"
+        stroke="#4E5C76"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -402,4 +422,5 @@ export {
   ChatPlus,
   PaperClip,
   PaperPlane,
+  MutedBell,
 };

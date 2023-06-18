@@ -53,7 +53,7 @@ const MessagesList: React.FC<MessagesListProps> = ({ data }) => {
 
   return (
     <FlashList
-      estimatedItemSize={100}
+      estimatedItemSize={241}
       inverted
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
@@ -67,7 +67,6 @@ const MessagesList: React.FC<MessagesListProps> = ({ data }) => {
 const styles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
-    // flexGrow: 1,
   },
 });
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, FlatList, StyleSheet, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ChatCard from '~components/ChatCard';
+import GroupChatCard from '~components/GroupChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 
@@ -21,7 +22,7 @@ const HomeView = () => {
         contentContainerStyle={styles.contentContainer}
         data={DATA}
         renderItem={({ item, index }) => (
-          <ChatCard isLast={index === DATA.length - 1} />
+          <GroupChatCard isLast={index === DATA.length - 1} />
         )}
         keyExtractor={item => item.toString()}
       />

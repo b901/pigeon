@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  TouchableOpacity,
-  StyleSheet,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
+import { Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
@@ -60,12 +55,12 @@ const Button: React.FC<ButtonProps> = ({
   }
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={disabled ? undefined : onPress}
       style={[buttonStyle, style]}
       disabled={disabled}>
       <CustomText {...customTextProps} />
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

@@ -168,7 +168,7 @@ const ChatView = () => {
           end={{ x: 0, y: 0 }}
           style={styles.gradientTop}
         />
-        <View style={styles.container}>
+        <View style={styles.messagesListContainer}>
           <MessagesList data={DATA} />
         </View>
         <LinearGradient
@@ -188,6 +188,9 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: colors.white,
+  },
+  messagesListContainer: {
+    flexGrow: 1,
   },
   gradientBottom: {
     position: 'absolute',

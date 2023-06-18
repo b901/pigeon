@@ -23,7 +23,6 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast }) => {
           <Image
             source={require('~assets/images/avatarPlaceholder.png')}
             style={styles.image}
-            resizeMode="cover"
           />
         </View>
         <View style={styles.textContainer}>
