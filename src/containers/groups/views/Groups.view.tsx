@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, FlatList, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import LinearGradient from 'react-native-linear-gradient';
-import ChatCard from '~components/ChatCard';
+import GroupChatCard from '~components/GroupChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 
-const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10];
+const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
 
 const GroupsView = () => {
   return (
@@ -17,11 +18,12 @@ const GroupsView = () => {
         end={{ x: 0, y: 0 }}
         style={styles.gradientTop}
       />
-      <FlatList
+      <FlashList
+        estimatedItemSize={388}
         contentContainerStyle={styles.contentContainer}
         data={DATA}
         renderItem={({ item, index }) => (
-          <ChatCard isLast={index === DATA.length - 1} />
+          <GroupChatCard isLast={index === DATA.length - 1} />
         )}
         keyExtractor={item => item.toString()}
       />

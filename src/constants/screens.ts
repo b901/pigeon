@@ -9,7 +9,7 @@ enum SCREENS {
   GROUPS = 'Groups',
   PROFILE = 'Profile',
   CHAT = 'Chat',
-  GROUP = 'Group',
+  GROUP_CHAT = 'Group Chat',
   TAB_NAVIGATOR = 'TAB_NAVIGATOR',
 }
 

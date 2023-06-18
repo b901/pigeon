@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, FlatList, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ChatCard from '~components/ChatCard';
 import GroupChatCard from '~components/GroupChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
+import { FlashList } from '@shopify/flash-list';
 
 const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
 
@@ -18,7 +19,8 @@ const HomeView = () => {
         end={{ x: 0, y: 0 }}
         style={styles.gradientTop}
       />
-      <FlatList
+      <FlashList
+        estimatedItemSize={388}
         contentContainerStyle={styles.contentContainer}
         data={DATA}
         renderItem={({ item, index }) => (

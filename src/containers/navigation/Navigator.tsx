@@ -13,6 +13,7 @@ import GroupsView from '~containers/groups/views/Groups.view';
 import ProfileView from '~containers/profile/views/Profile.view';
 import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import ChatView from '~containers/chat/views/Chat.view';
+import GroupChatView from '~containers/groupChat/views/GroupChat.view';
 import SCREENS from '~constants/screens';
 import { SetUpStackParamList } from '~types/navigation';
 import {

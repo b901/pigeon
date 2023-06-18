@@ -1,12 +1,12 @@
 import React from 'react';
-import { View, FlatList, StyleSheet, Platform } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { View, StyleSheet, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ChatCard from '~components/ChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
+import { FlashList } from '@shopify/flash-list';
 
-const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10];
+const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
 
 const ChatsView = () => {
   return (
