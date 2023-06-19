@@ -71,7 +71,7 @@ const Header: React.FC<HeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(70),
+    height: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
     paddingHorizontal: normalizeSize(30),
     backgroundColor: colors.white,
   },
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    top: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(70),
+    top: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
     height: normalizeSize(50),
     zIndex: 1,
   },
