@@ -1,7 +1,7 @@
-import { Platform } from 'react-native';
+import normalizeSize from '~utils/normalizeSize';
 
 const useKeyboardVerticalOffset = () => {
-  return Platform.OS === 'ios' ? 130 : 150;
+  return normalizeSize(150);
 };
 
 export default useKeyboardVerticalOffset;

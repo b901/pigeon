@@ -159,11 +159,7 @@ const ChatView = () => {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={keyboardVerticalOffset}>
-      <View style={[styles.container]}>
-        <View style={styles.messagesListContainer}>
-          <MessagesList data={DATA} />
-        </View>
-      </View>
+      <MessagesList data={DATA} />
       <SendMessageFooter />
     </KeyboardAvoidingView>
   );
@@ -173,9 +169,6 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: colors.white,
-  },
-  messagesListContainer: {
-    flexGrow: 1,
   },
 });
 
