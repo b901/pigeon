@@ -13,4 +13,6 @@ export const colors = {
   darkGray: '#8D8D8D',
   charcoalBlack: '#070707',
   black: '#000000',
+  green: '#67A536',
+  orange: '#E48F52',
 };

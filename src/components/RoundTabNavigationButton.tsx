@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     left: normalizeSize((Dimensions.get('window').width - 84) / 2),
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 1,
+    zIndex: 2,
   },
 });
 

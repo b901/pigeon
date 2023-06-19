@@ -24,7 +24,7 @@ export const GroupChatCard: React.FC<GroupChatCardProps> = ({
     <View style={styles.container}>
       <Pressable
         style={styles.pressableContainer}
-        onPress={() => navigation.navigate(SCREENS.CHAT)}>
+        onPress={() => navigation.navigate(SCREENS.GROUP_CHAT)}>
         <View style={styles.imageContainer}>
           <Image
             source={require('~assets/images/avatarPlaceholder.png')}

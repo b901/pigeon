@@ -1,113 +1,137 @@
+import React from 'react';
 import Header from '~components/Header';
-import { LogoWithText } from '~assets/icons';
+import { LogoWithText, Phone, ChevronLeft, Bell } from '~assets/icons';
+import IconButton from '~components/IconButton';
+import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
-import * as React from 'react';
 
-const WelcomeHeader = () => <Header Icon={LogoWithText()} />;
-const PinCodeHeader = () => (
-  <Header
-    Title={
-      <CustomText
-        text={'Please set up your log in pin code'}
-        variant={'h1'}
-        color={colors.black}
-        weight={'semiBold'}
-      />
-    }
+const PinCodeTitle = () => (
+  <CustomText
+    text={'Please set up your log in pin code'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'semiBold'}
+  />
+);
+const BiometricsTitle = () => (
+  <CustomText
+    text={'Enable biometric log in'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'semiBold'}
+  />
+);
+const AboutYouTitle = () => (
+  <CustomText
+    text={'Set up your account'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'semiBold'}
+  />
+);
+const TermsAndConditionsTitle = () => (
+  <CustomText
+    text={'Just one more thing.'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'semiBold'}
+  />
+);
+const HomeTitle = () => (
+  <CustomText
+    text={'Home'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+const ChatsTitle = () => (
+  <CustomText
+    text={'Chats'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+const GroupsTitle = () => (
+  <CustomText
+    text={'Groups'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+const ProfileTitle = () => (
+  <CustomText
+    text={'Profile'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+const ChatTitle = () => (
+  <CustomText
+    text={'Jacob Jones'}
+    variant={'h4'}
+    color={colors.black}
+    weight={'medium'}
+  />
+);
+const ChatSubtitle = () => (
+  <CustomText
+    text={'online'}
+    variant={'h6'}
+    color={colors.green}
+    weight={'regular'}
+  />
+);
+const GroupChatTitle = () => (
+  <CustomText
+    text={'Profile'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'regular'}
   />
 );
 
-const BiometricsHeader = () => (
-  <Header
-    Title={
-      <CustomText
-        text={'Enable biometric log in'}
-        variant={'h1'}
-        color={colors.black}
-        weight={'semiBold'}
-      />
-    }
-  />
+const BackButton = ({ onPress }: { onPress: () => void }) => (
+  <IconButton icon={ChevronLeft} onPress={onPress} />
+);
+const PhoneButton = () => <IconButton icon={Phone} />;
+const NotificationsButton = () => (
+  <RoundButton icon={Bell} backgroundColor={'transparent'} border dot />
 );
 
-const AboutYouHeader = () => (
-  <Header
-    Title={
-      <CustomText
-        text={'Set up your account'}
-        variant={'h1'}
-        color={colors.black}
-        weight={'semiBold'}
-      />
-    }
-  />
-);
-
+const WelcomeHeader = () => <Header icon={LogoWithText} />;
+const PinCodeHeader = () => <Header title={PinCodeTitle} />;
+const BiometricsHeader = () => <Header title={BiometricsTitle} />;
+const AboutYouHeader = () => <Header title={AboutYouTitle} />;
 const TermsAndConditionsHeader = () => (
-  <Header
-    Title={
-      <CustomText
-        text={'Just one more thing.'}
-        variant={'h1'}
-        color={colors.black}
-        weight={'semiBold'}
-      />
-    }
-  />
+  <Header title={TermsAndConditionsTitle} />
 );
-
 const HomeHeader = () => (
-  <Header
-    Title={
-      <CustomText
-        text={'Home'}
-        variant={'h1'}
-        color={colors.black}
-        weight={'regular'}
-      />
-    }
-  />
+  <Header title={HomeTitle} rightButton={NotificationsButton} />
 );
-
 const ChatsHeader = () => (
-  <Header
-    Title={
-      <CustomText
-        text={'Chats'}
-        variant={'h1'}
-        color={colors.black}
-        weight={'regular'}
-      />
-    }
-  />
+  <Header title={ChatsTitle} rightButton={NotificationsButton} />
 );
-
 const GroupsHeader = () => (
-  <Header
-    Title={
-      <CustomText
-        text={'Groups'}
-        variant={'h1'}
-        color={colors.black}
-        weight={'regular'}
-      />
-    }
-  />
+  <Header title={GroupsTitle} rightButton={NotificationsButton} />
 );
-
 const ProfileHeader = () => (
+  <Header title={ProfileTitle} rightButton={NotificationsButton} />
+);
+const ChatHeader = () => (
   <Header
-    Title={
-      <CustomText
-        text={'Profile'}
-        variant={'h1'}
-        color={colors.black}
-        weight={'regular'}
-      />
-    }
+    leftButton={BackButton}
+    rightButton={PhoneButton}
+    title={ChatTitle}
+    subtitle={ChatSubtitle}
+    avatar={require('~assets/images/avatarPlaceholder.png')}
   />
 );
+const GroupChatHeader = () => <Header title={GroupChatTitle} />;
 
 export {
   WelcomeHeader,
@@ -119,4 +143,6 @@ export {
   ChatsHeader,
   GroupsHeader,
   ProfileHeader,
+  ChatHeader,
+  GroupChatHeader,
 };

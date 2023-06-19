@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
+import { StatusBar } from 'react-native';
 import SplashScreen from 'react-native-splash-screen';
 import { RealmProvider } from './src/providers/RealmProvider';
 import Navigator from './src/containers/navigation/Navigator';
+import { colors } from './src/constants/colors';
 
 function App(): JSX.Element {
   useEffect(() => {
@@ -12,6 +14,7 @@ function App(): JSX.Element {
 
   return (
     <RealmProvider>
+      <StatusBar backgroundColor={colors.white} barStyle="dark-content" />
       <Navigator />
     </RealmProvider>
   );

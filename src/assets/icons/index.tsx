@@ -405,6 +405,83 @@ const MutedBell = (props?: any) => {
   );
 };
 
+const Bell = (props?: any) => {
+  return (
+    <Svg
+      width={21}
+      height={22}
+      viewBox="0 0 21 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M16.454 6.835a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9zM12.184 19.835a2 2 0 01-3.46 0"
+        stroke="#4E5C76"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ChevronLeft = (props?: any) => {
+  return (
+    <Svg
+      width={8}
+      height={14}
+      viewBox="0 0 8 14"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M7 13L1 7l6-6"
+        stroke="#283D59"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const Phone = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M19.888 14.92v3a2 2 0 01-2.18 2 19.791 19.791 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 011.998 0h3a2 2 0 012 1.72c.127.96.362 1.903.7 2.81a2 2 0 01-.45 2.11l-1.27 1.27a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.574 2.81.7a2 2 0 011.72 2.03z"
+        fill="#283D59"
+      />
+    </Svg>
+  );
+};
+
+const Lock = (props?: any) => {
+  return (
+    <Svg
+      width={10}
+      height={11}
+      viewBox="0 0 10 11"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M8.2 5.05H1.9a.9.9 0 00-.9.9V9.1a.9.9 0 00.9.9h6.3a.9.9 0 00.9-.9V5.95a.9.9 0 00-.9-.9zM2.8 5.05v-1.8a2.25 2.25 0 014.5 0v1.8"
+        stroke="#4E5C76"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -423,4 +500,8 @@ export {
   PaperClip,
   PaperPlane,
   MutedBell,
+  Bell,
+  ChevronLeft,
+  Phone,
+  Lock,
 };

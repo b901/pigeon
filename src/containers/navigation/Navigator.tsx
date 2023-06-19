@@ -26,6 +26,8 @@ import {
   ChatsHeader,
   GroupsHeader,
   ProfileHeader,
+  ChatHeader,
+  GroupChatHeader,
 } from './components/headers';
 
 const MainStack = createNativeStackNavigator<any>();
@@ -124,8 +126,14 @@ const MainStackNavigator = () => {
         name={SCREENS.CHAT}
         component={ChatView}
         options={{
-          header: HomeHeader,
-          // headerTransparent: true,
+          header: ChatHeader,
+        }}
+      />
+      <MainStack.Screen
+        name={SCREENS.GROUP_CHAT}
+        component={GroupChatView}
+        options={{
+          header: GroupChatHeader,
         }}
       />
       {/* Dodati ostale ekrane, ne stekove */}

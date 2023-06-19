@@ -1,30 +1,54 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
+import { colors } from '~constants/colors';
 
 interface RoundButtonProps {
   icon: React.FC;
   backgroundColor: string;
+  border?: boolean;
+  dot?: boolean;
 }
 
 const RoundButton: React.FC<RoundButtonProps> = ({
   icon: Icon,
   backgroundColor,
+  border,
+  dot,
 }) => {
   return (
-    <View style={styles(backgroundColor).container}>{Icon && <Icon />}</View>
+    <View style={styles(backgroundColor, border).container}>
+      {Icon && <Icon />}
+      {dot && <View style={styles().dot} />}
+    </View>
   );
 };
 
-const styles = (backgroundColor: string) =>
+const radius = normalizeSize(26);
+const dotRadius = normalizeSize(4);
+const angle = Math.PI / 4; // 45 degrees
+
+const styles = (backgroundColor?: string, border?: boolean) =>
   StyleSheet.create({
     container: {
-      width: normalizeSize(52),
-      height: normalizeSize(52),
-      borderRadius: normalizeSize(52 / 2),
+      width: radius * 2,
+      height: radius * 2,
+      borderRadius: radius,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor,
+      borderWidth: border ? 1 : 0,
+      borderColor: border ? colors.bluishWhiteDark : undefined,
+      overflow: 'visible',
+    },
+    dot: {
+      position: 'absolute',
+      width: dotRadius * 2,
+      height: dotRadius * 2,
+      borderRadius: dotRadius,
+      right: radius - radius * Math.cos(angle) - dotRadius,
+      top: radius - radius * Math.sin(angle) - dotRadius,
+      backgroundColor: colors.orange,
     },
   });
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
+import ChatHeaderComponent from '~components/ChatHeaderComponent';
 import MyBalloon from '~components/MyBalloon';
 import TheirBalloon from '~components/TheirBalloon';
 import normalizeSize from '~utils/normalizeSize';
@@ -53,6 +54,7 @@ const MessagesList: React.FC<MessagesListProps> = ({ data }) => {
 
   return (
     <FlashList
+      ListFooterComponent={ChatHeaderComponent}
       estimatedItemSize={241}
       inverted
       showsVerticalScrollIndicator={false}

@@ -13,12 +13,15 @@ type TextVariants = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'h7' | 'h8';
 
 type TextWeights = 'light' | 'regular' | 'medium' | 'semiBold';
 
+type TextAlign = 'auto' | 'left' | 'right' | 'center' | 'justify' | undefined;
+
 interface TextProps {
   variant: TextVariants;
   text: string;
   weight: TextWeights;
   color: string;
   numberOfLines?: number;
+  textAlign?: TextAlign;
 }
 
 const CustomText: React.FC<TextProps> = ({
@@ -27,6 +30,7 @@ const CustomText: React.FC<TextProps> = ({
   weight,
   color,
   numberOfLines,
+  textAlign,
 }) => {
   let [fontsLoaded] = useFonts({
     Inter_300Light,
@@ -46,7 +50,7 @@ const CustomText: React.FC<TextProps> = ({
     semiBold: 'Inter_600SemiBold',
   };
 
-  const style = styles(weights[weight], color)[variant];
+  const style = styles(weights[weight], color, textAlign)[variant];
   return (
     <Text style={style} numberOfLines={numberOfLines}>
       {text}
@@ -54,16 +58,20 @@ const CustomText: React.FC<TextProps> = ({
   );
 };
 
-const styles = (weight: string, color: string) =>
+const styles = (
+  weight: string,
+  color: string,
+  textAlign: TextAlign | undefined,
+) =>
   StyleSheet.create({
-    h1: { fontSize: fontSizes.h1, fontFamily: weight, color },
-    h2: { fontSize: fontSizes.h2, fontFamily: weight, color },
-    h3: { fontSize: fontSizes.h3, fontFamily: weight, color },
-    h4: { fontSize: fontSizes.h4, fontFamily: weight, color },
-    h5: { fontSize: fontSizes.h5, fontFamily: weight, color },
-    h6: { fontSize: fontSizes.h6, fontFamily: weight, color },
-    h7: { fontSize: fontSizes.h7, fontFamily: weight, color },
-    h8: { fontSize: fontSizes.h8, fontFamily: weight, color },
+    h1: { fontSize: fontSizes.h1, fontFamily: weight, color, textAlign },
+    h2: { fontSize: fontSizes.h2, fontFamily: weight, color, textAlign },
+    h3: { fontSize: fontSizes.h3, fontFamily: weight, color, textAlign },
+    h4: { fontSize: fontSizes.h4, fontFamily: weight, color, textAlign },
+    h5: { fontSize: fontSizes.h5, fontFamily: weight, color, textAlign },
+    h6: { fontSize: fontSizes.h6, fontFamily: weight, color, textAlign },
+    h7: { fontSize: fontSizes.h7, fontFamily: weight, color, textAlign },
+    h8: { fontSize: fontSizes.h8, fontFamily: weight, color, textAlign },
   });
 
 export default CustomText;

@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, Platform, View, KeyboardAvoidingView } from 'react-native';
 import useKeyboardVerticalOffset from '~hooks/useKeyboardVerticalOffset';
-import LinearGradient from 'react-native-linear-gradient';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
@@ -161,23 +160,9 @@ const ChatView = () => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={keyboardVerticalOffset}>
       <View style={[styles.container]}>
-        <LinearGradient
-          pointerEvents={'none'}
-          colors={['rgba(255, 255, 255, 0)', colors.white]}
-          start={{ x: 0, y: 1 }}
-          end={{ x: 0, y: 0 }}
-          style={styles.gradientTop}
-        />
         <View style={styles.messagesListContainer}>
           <MessagesList data={DATA} />
         </View>
-        <LinearGradient
-          pointerEvents={'none'}
-          colors={['rgba(255, 255, 255, 0)', colors.white]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={styles.gradientBottom}
-        />
       </View>
       <SendMessageFooter />
     </KeyboardAvoidingView>
@@ -191,21 +176,6 @@ const styles = StyleSheet.create({
   },
   messagesListContainer: {
     flexGrow: 1,
-  },
-  gradientBottom: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '7%',
-  },
-  gradientTop: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: '7%',
-    zIndex: 1,
   },
 });
 

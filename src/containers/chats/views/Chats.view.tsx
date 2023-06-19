@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import ChatCard from '~components/ChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -11,13 +10,6 @@ const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
 const ChatsView = () => {
   return (
     <View style={styles.container}>
-      <LinearGradient
-        pointerEvents={'none'}
-        colors={['rgba(255, 255, 255, 0)', colors.white]}
-        start={{ x: 0, y: 1 }}
-        end={{ x: 0, y: 0 }}
-        style={styles.gradientTop}
-      />
       <FlashList
         estimatedItemSize={388}
         contentContainerStyle={styles.contentContainer}
@@ -27,13 +19,6 @@ const ChatsView = () => {
         )}
         keyExtractor={item => item.toString()}
       />
-      <LinearGradient
-        pointerEvents={'none'}
-        colors={['rgba(255, 255, 255, 0)', colors.white]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={styles.gradientBottom}
-      />
     </View>
   );
 };
@@ -42,21 +27,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
-  },
-  gradientBottom: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '20%',
-  },
-  gradientTop: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: '7%',
-    zIndex: 1,
   },
   contentContainer: {
     paddingBottom:
