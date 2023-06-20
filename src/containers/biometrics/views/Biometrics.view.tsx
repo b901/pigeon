@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import { colors } from '~constants/colors';
@@ -13,17 +12,6 @@ const BiometricsView = () => {
 
   return (
     <View style={styles.contentContainer}>
-      <View style={styles.textContainer}>
-        <Spacer vertical distance={'h6'} />
-        <CustomText
-          text={
-            'Allow the app to use your devices biometrics to log you into the app.'
-          }
-          variant={'h6'}
-          weight={'light'}
-          color={colors.darkGray}
-        />
-      </View>
       <View style={styles.imageContainer}>
         <Image source={require('~assets/images/faceId.png')} />
       </View>

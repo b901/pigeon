@@ -164,15 +164,6 @@ const PinCodeSetUpView = () => {
   return (
     <View style={styles.container}>
       <View style={styles.pinContainer}>
-        <Spacer vertical distance={'h6'} />
-        <CustomText
-          text={
-            'This pin code will be used every time you want to log in into your Pigeon account.'
-          }
-          variant={'h6'}
-          weight={'light'}
-          color={colors.darkGray}
-        />
         <Spacer vertical distance={'h2'} />
         {renderCodeField()}
         <Spacer vertical distance={'h4'} />

@@ -144,7 +144,7 @@ const MainStackNavigator = () => {
 const Navigator = () => {
   return (
     <NavigationContainer>
-      <MainStackNavigator />
+      <SetUpStackNavigator />
     </NavigationContainer>
   );
 };

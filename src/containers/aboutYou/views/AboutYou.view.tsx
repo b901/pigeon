@@ -47,15 +47,6 @@ const AboutYouView = () => {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.contentContainer}>
-        <View style={styles.textContainer}>
-          <Spacer vertical distance={'h6'} />
-          <CustomText
-            text={'Enter your basic information, so others can recognize you.'}
-            variant={'h6'}
-            weight={'light'}
-            color={colors.darkGray}
-          />
-        </View>
         <Spacer distance={'h4'} vertical />
         <View style={styles.formContainer}>
           <Controller
@@ -140,9 +131,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: colors.white,
     paddingHorizontal: 30,
-  },
-  textContainer: {
-    width: '100%',
   },
   buttonContainer: {
     width: '100%',

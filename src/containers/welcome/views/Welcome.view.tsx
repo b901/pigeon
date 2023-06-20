@@ -16,14 +16,12 @@ const Welcome = () => {
       style={styles.container}
       source={require('~assets/images/welcomeImage.png')}>
       <View style={styles.textContainer}>
-        <Spacer vertical distance={'h4'} />
         <CustomText
           text={'Communicate better.\nWherever.'}
           variant={'h1'}
           weight={'semiBold'}
           color={colors.black}
         />
-        <Spacer vertical distance={'h6'} />
         <CustomText
           text={'Connect with your friends quickly and securely.'}
           variant={'h6'}

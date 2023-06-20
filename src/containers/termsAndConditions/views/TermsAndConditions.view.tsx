@@ -18,13 +18,6 @@ const TermsAndConditionsView = () => {
   return (
     <View style={styles.container}>
       <View style={styles.textContainer}>
-        <Spacer vertical distance={'h6'} />
-        <CustomText
-          text={'Before you continue, please read our Terms and Conditions.'}
-          variant={'h6'}
-          weight={'light'}
-          color={colors.darkGray}
-        />
         <Spacer distance={'h3'} vertical />
         <View style={styles.scrollViewContainer}>
           <ScrollView

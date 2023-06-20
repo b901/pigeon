@@ -20,6 +20,7 @@ interface HeaderProps {
   icon?: React.FC;
   avatar?: ImageSourcePropType;
   titleCenter?: boolean;
+  gradient?: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -30,6 +31,7 @@ const Header: React.FC<HeaderProps> = ({
   avatar,
   subtitle: Subtitle,
   titleCenter,
+  gradient,
 }) => {
   const navigation = useNavigation<any>();
 
@@ -47,7 +49,7 @@ const Header: React.FC<HeaderProps> = ({
                 source={require('~assets/images/avatarPlaceholder.png')}
               />
             )}
-            <Spacer distance={'h7'} />
+            {avatar && <Spacer distance={'h7'} />}
             <View>
               {!titleCenter && Title && <Title />}
               {!titleCenter && Subtitle && <Subtitle />}
@@ -58,13 +60,15 @@ const Header: React.FC<HeaderProps> = ({
         <View style={styles.right}>{RightButton && <RightButton />}</View>
       </View>
       {avatar && <View style={styles.bottomBorder} />}
-      <LinearGradient
-        pointerEvents={'none'}
-        colors={['rgba(255, 255, 255, 0)', colors.white]}
-        start={{ x: 0, y: 1 }}
-        end={{ x: 0, y: 0 }}
-        style={styles.gradient}
-      />
+      {gradient && (
+        <LinearGradient
+          pointerEvents={'none'}
+          colors={['rgba(255, 255, 255, 0)', colors.white]}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 0, y: 0 }}
+          style={styles.gradient}
+        />
+      )}
     </View>
   );
 };

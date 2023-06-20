@@ -8,18 +8,39 @@ import { colors } from '~constants/colors';
 
 const PinCodeTitle = () => (
   <CustomText
-    text={'Please set up your log in pin code'}
+    text={'Set up your pin code'}
     variant={'h1'}
     color={colors.black}
     weight={'semiBold'}
   />
 );
+const PinCodeSubtitle = () => (
+  <CustomText
+    text={
+      'This pin code will be used every time you want to log in into your Pigeon account.'
+    }
+    variant={'h6'}
+    weight={'light'}
+    color={colors.darkGray}
+  />
+);
+
 const BiometricsTitle = () => (
   <CustomText
     text={'Enable biometric log in'}
     variant={'h1'}
     color={colors.black}
     weight={'semiBold'}
+  />
+);
+const BiometricsSubtitle = () => (
+  <CustomText
+    text={
+      'Allow the app to use your devices biometrics to log you into the app.'
+    }
+    variant={'h6'}
+    weight={'light'}
+    color={colors.darkGray}
   />
 );
 const AboutYouTitle = () => (
@@ -30,12 +51,28 @@ const AboutYouTitle = () => (
     weight={'semiBold'}
   />
 );
+const AboutYouSubtitle = () => (
+  <CustomText
+    text={'Enter your basic information, so others can recognize you.'}
+    variant={'h6'}
+    weight={'light'}
+    color={colors.darkGray}
+  />
+);
 const TermsAndConditionsTitle = () => (
   <CustomText
     text={'Just one more thing.'}
     variant={'h1'}
     color={colors.black}
     weight={'semiBold'}
+  />
+);
+const TermsAndConditionsSubtitle = () => (
+  <CustomText
+    text={'Before you continue, please read our Terms and Conditions.'}
+    variant={'h6'}
+    weight={'light'}
+    color={colors.darkGray}
   />
 );
 const HomeTitle = () => (
@@ -104,11 +141,20 @@ const NotificationsButton = () => (
 );
 
 const WelcomeHeader = () => <Header icon={LogoWithText} />;
-const PinCodeHeader = () => <Header title={PinCodeTitle} />;
-const BiometricsHeader = () => <Header title={BiometricsTitle} />;
-const AboutYouHeader = () => <Header title={AboutYouTitle} />;
+const PinCodeHeader = () => (
+  <Header title={PinCodeTitle} subtitle={PinCodeSubtitle} />
+);
+const BiometricsHeader = () => (
+  <Header title={BiometricsTitle} subtitle={BiometricsSubtitle} />
+);
+const AboutYouHeader = () => (
+  <Header title={AboutYouTitle} subtitle={AboutYouSubtitle} />
+);
 const TermsAndConditionsHeader = () => (
-  <Header title={TermsAndConditionsTitle} />
+  <Header
+    title={TermsAndConditionsTitle}
+    subtitle={TermsAndConditionsSubtitle}
+  />
 );
 const HomeHeader = () => (
   <Header title={HomeTitle} rightButton={NotificationsButton} />
