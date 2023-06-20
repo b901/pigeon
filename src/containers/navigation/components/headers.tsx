@@ -157,13 +157,13 @@ const TermsAndConditionsHeader = () => (
   />
 );
 const HomeHeader = () => (
-  <Header title={HomeTitle} rightButton={NotificationsButton} />
+  <Header title={HomeTitle} rightButton={NotificationsButton} gradient />
 );
 const ChatsHeader = () => (
-  <Header title={ChatsTitle} rightButton={NotificationsButton} />
+  <Header title={ChatsTitle} rightButton={NotificationsButton} gradient />
 );
 const GroupsHeader = () => (
-  <Header title={GroupsTitle} rightButton={NotificationsButton} />
+  <Header title={GroupsTitle} rightButton={NotificationsButton} gradient />
 );
 const ProfileHeader = () => (
   <Header title={ProfileTitle} rightButton={NotificationsButton} />
@@ -175,9 +175,10 @@ const ChatHeader = () => (
     title={ChatTitle}
     subtitle={ChatSubtitle}
     avatar={require('~assets/images/avatarPlaceholder.png')}
+    gradient
   />
 );
-const GroupChatHeader = () => <Header title={GroupChatTitle} />;
+const GroupChatHeader = () => <Header title={GroupChatTitle} gradient />;
 
 export {
   WelcomeHeader,
