@@ -5,6 +5,8 @@ require_relative '../node_modules/@react-native-community/cli-platform-ios/nativ
 platform :ios, '13.0'
 prepare_react_native_project!
 
+permissions_path = '../node_modules/react-native-permissions/ios'
+
 target 'pigeon' do
   use_expo_modules!
   post_integrate do |installer|
@@ -15,6 +17,8 @@ target 'pigeon' do
     end
   end
   config = use_native_modules!
+
+  pod 'Permission-Camera', :path => "#{permissions_path}/Camera"
 
   if ENV['NO_FLIPPER'] == "0"
     # Flipper enabled, static libraries enabled.

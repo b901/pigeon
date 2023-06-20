@@ -14,6 +14,8 @@ import ProfileView from '~containers/profile/views/Profile.view';
 import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import ChatView from '~containers/chat/views/Chat.view';
 import GroupChatView from '~containers/groupChat/views/GroupChat.view';
+import ScanQRCodeView from '~containers/qrCode/views/ScanQRCode.view';
+import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import SCREENS from '~constants/screens';
 import { SetUpStackParamList } from '~types/navigation';
 import {
@@ -33,7 +35,22 @@ import {
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
 const LogInStack = createNativeStackNavigator<any>();
+const QRCodeStack = createNativeStackNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
+
+const QRCodeStackNavigator = () => {
+  return (
+    <QRCodeStack.Navigator>
+      <QRCodeStack.Screen
+        name={SCREENS.QR_CODE_STACK_NAVIGATOR}
+        component={ScanQRCodeView}
+        options={{
+          header: ProfileHeader,
+        }}
+      />
+    </QRCodeStack.Navigator>
+  );
+};
 
 const SetUpStackNavigator = () => {
   return (
@@ -144,7 +161,7 @@ const MainStackNavigator = () => {
 const Navigator = () => {
   return (
     <NavigationContainer>
-      <MainStackNavigator />
+      <QRCodeStackNavigator />
     </NavigationContainer>
   );
 };
