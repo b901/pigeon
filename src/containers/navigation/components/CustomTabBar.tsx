@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   TouchableWithoutFeedback,
   View,
   Platform,
   StyleSheet,
+  BackHandler,
 } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import useGoBackHandler from '~hooks/useGoBackHandler';
 import Spacer from '~components/Spacer';
 import CustomText from '~components/CustomText';
 import RoundTabNavigationButton from '~components/RoundTabNavigationButton';
@@ -16,6 +18,7 @@ import {
   ChatBlurred,
   ChatFocused,
   ChatPlus,
+  WhiteClose,
   GroupsBlurred,
   GroupsFocused,
   HomeBlurred,
@@ -66,10 +69,38 @@ const CustomTabBar = ({
   descriptors,
   navigation,
 }: BottomTabBarProps) => {
+  const [onScanQRCodeScreen, setOnScanQRCodeScreen] = useState(false);
+  const [lastTabRouteName, setLastTabRouteName] = useState('');
+
+  const handleBackButton = () => {
+    if (onScanQRCodeScreen) {
+      navigation.navigate(lastTabRouteName);
+      return true;
+    }
+    return false; // this allows the default back button behavior in other cases
+  };
+
+  useGoBackHandler(handleBackButton, []);
+
+  useEffect(() => {
+    setOnScanQRCodeScreen(state.routes[state.index]?.name === undefined);
+    if (state.routes[state.index]?.name !== undefined) {
+      setLastTabRouteName(state.routes[state.index]?.name);
+    }
+  }, [state.routes, state.index]);
+
+  const handlePress = () => {
+    if (onScanQRCodeScreen) {
+      navigation.navigate(lastTabRouteName);
+      setOnScanQRCodeScreen(false);
+    } else {
+      navigation.navigate(SCREENS.QR_CODE_STACK_NAVIGATOR);
+    }
+  };
+
   return (
     <View style={styles().container}>
       {state.routes.map((route, index) => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { options } = descriptors[route.key];
         const isFocused = state.index === index;
 
@@ -108,7 +139,10 @@ const CustomTabBar = ({
           </TouchableWithoutFeedback>
         );
       })}
-      <RoundTabNavigationButton icon={ChatPlus} />
+      <RoundTabNavigationButton
+        icon={onScanQRCodeScreen ? WhiteClose : ChatPlus}
+        onPress={handlePress}
+      />
       <LinearGradient
         pointerEvents={'none'}
         colors={['rgba(255, 255, 255, 0)', colors.white]}

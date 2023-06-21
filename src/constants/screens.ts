@@ -12,6 +12,7 @@ enum SCREENS {
   GROUP_CHAT = 'Group Chat',
   TAB_NAVIGATOR = 'TAB_NAVIGATOR',
   QR_CODE_STACK_NAVIGATOR = 'QR_CODE_STACK_NAVIGATOR',
+  SCAN_QR_CODE = 'Scan QR Code',
 }
 
 export default SCREENS;

@@ -345,6 +345,26 @@ const ChatPlus = (props?: any) => {
   );
 };
 
+const WhiteClose = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M1.5 1.5l17 17M1.5 18.5l17-17"
+        stroke="#FFF5F5"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 const PaperClip = (props?: any) => {
   return (
     <Svg
@@ -497,6 +517,7 @@ export {
   ProfileBlurred,
   ProfileFocused,
   ChatPlus,
+  WhiteClose,
   PaperClip,
   PaperPlane,
   MutedBell,

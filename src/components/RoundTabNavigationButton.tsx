@@ -5,10 +5,12 @@ import normalizeSize from '~utils/normalizeSize';
 
 interface RoundButtonProps {
   icon: React.FC;
+  onPress: () => void;
 }
 
 export const RoundTabNavigationButton: React.FC<RoundButtonProps> = ({
   icon: Icon,
+  onPress,
 }) => {
   const [isPressed, setIsPressed] = useState(false);
 
@@ -22,9 +24,7 @@ export const RoundTabNavigationButton: React.FC<RoundButtonProps> = ({
 
   return (
     <Pressable
-      onPress={() => {
-        // Handle button press
-      }}
+      onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       style={({ pressed }) => [

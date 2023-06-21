@@ -22,6 +22,7 @@ interface TextProps {
   color: string;
   numberOfLines?: number;
   textAlign?: TextAlign;
+  underline?: boolean;
 }
 
 const CustomText: React.FC<TextProps> = ({
@@ -31,6 +32,7 @@ const CustomText: React.FC<TextProps> = ({
   color,
   numberOfLines,
   textAlign,
+  underline,
 }) => {
   let [fontsLoaded] = useFonts({
     Inter_300Light,
@@ -50,7 +52,7 @@ const CustomText: React.FC<TextProps> = ({
     semiBold: 'Inter_600SemiBold',
   };
 
-  const style = styles(weights[weight], color, textAlign)[variant];
+  const style = styles(weights[weight], color, textAlign, underline)[variant];
   return (
     <Text style={style} numberOfLines={numberOfLines}>
       {text}
@@ -62,16 +64,65 @@ const styles = (
   weight: string,
   color: string,
   textAlign: TextAlign | undefined,
+  underline: boolean | undefined,
 ) =>
   StyleSheet.create({
-    h1: { fontSize: fontSizes.h1, fontFamily: weight, color, textAlign },
-    h2: { fontSize: fontSizes.h2, fontFamily: weight, color, textAlign },
-    h3: { fontSize: fontSizes.h3, fontFamily: weight, color, textAlign },
-    h4: { fontSize: fontSizes.h4, fontFamily: weight, color, textAlign },
-    h5: { fontSize: fontSizes.h5, fontFamily: weight, color, textAlign },
-    h6: { fontSize: fontSizes.h6, fontFamily: weight, color, textAlign },
-    h7: { fontSize: fontSizes.h7, fontFamily: weight, color, textAlign },
-    h8: { fontSize: fontSizes.h8, fontFamily: weight, color, textAlign },
+    h1: {
+      fontSize: fontSizes.h1,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    h2: {
+      fontSize: fontSizes.h2,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    h3: {
+      fontSize: fontSizes.h3,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    h4: {
+      fontSize: fontSizes.h4,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    h5: {
+      fontSize: fontSizes.h5,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    h6: {
+      fontSize: fontSizes.h6,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    h7: {
+      fontSize: fontSizes.h7,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    h8: {
+      fontSize: fontSizes.h8,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
   });
 
 export default CustomText;

@@ -30,6 +30,7 @@ import {
   ProfileHeader,
   ChatHeader,
   GroupChatHeader,
+  ScanQRCodeHeader,
 } from './components/headers';
 
 const MainStack = createNativeStackNavigator<any>();
@@ -42,10 +43,10 @@ const QRCodeStackNavigator = () => {
   return (
     <QRCodeStack.Navigator>
       <QRCodeStack.Screen
-        name={SCREENS.QR_CODE_STACK_NAVIGATOR}
+        name={SCREENS.SCAN_QR_CODE}
         component={ScanQRCodeView}
         options={{
-          header: ProfileHeader,
+          header: ScanQRCodeHeader,
         }}
       />
     </QRCodeStack.Navigator>
@@ -96,7 +97,18 @@ const SetUpStackNavigator = () => {
 
 const TabNavigator = () => {
   return (
-    <Tab.Navigator tabBar={props => <CustomTabBar {...props} />}>
+    <Tab.Navigator
+      tabBar={props => (
+        <CustomTabBar
+          {...props}
+          state={{
+            ...props.state,
+            routes: props.state.routes.filter(
+              r => r.name !== SCREENS.QR_CODE_STACK_NAVIGATOR,
+            ),
+          }}
+        />
+      )}>
       <Tab.Screen
         name={SCREENS.HOME}
         component={HomeView}
@@ -123,6 +135,13 @@ const TabNavigator = () => {
         component={ProfileView}
         options={{
           header: ProfileHeader,
+        }}
+      />
+      <Tab.Screen
+        name={SCREENS.QR_CODE_STACK_NAVIGATOR}
+        component={QRCodeStackNavigator}
+        options={{
+          headerShown: false,
         }}
       />
     </Tab.Navigator>
@@ -161,7 +180,7 @@ const MainStackNavigator = () => {
 const Navigator = () => {
   return (
     <NavigationContainer>
-      <QRCodeStackNavigator />
+      <MainStackNavigator />
     </NavigationContainer>
   );
 };

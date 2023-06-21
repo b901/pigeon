@@ -179,6 +179,7 @@ const ChatHeader = () => (
   />
 );
 const GroupChatHeader = () => <Header title={GroupChatTitle} gradient />;
+const ScanQRCodeHeader = () => <Header />;
 
 export {
   WelcomeHeader,
@@ -192,4 +193,5 @@ export {
   ProfileHeader,
   ChatHeader,
   GroupChatHeader,
+  ScanQRCodeHeader,
 };

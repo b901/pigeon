@@ -1,80 +1,99 @@
 import React from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Vibration,
+  ImageBackground,
+  Pressable,
+} from 'react-native';
 import QRCodeScanner from 'react-native-qrcode-scanner';
+import CustomText from '~components/CustomText';
+import { colors } from '~constants/colors';
+import normalizeSize from '~utils/normalizeSize';
+import Spacer from '~components/Spacer';
 
 const GenerateQRCodeView = () => {
-  const handleScan = data => {
-    console.log(data);
+  const handleScan = (data: any) => {
+    if (data) {
+      Vibration.vibrate(500);
+      console.log(data);
+    }
   };
 
   return (
     <View style={styles.container}>
+      <CustomText
+        variant={'h2'}
+        text={'Scan QR code to connect'}
+        weight={'medium'}
+        color={colors.black}
+        textAlign={'center'}
+      />
+      <Spacer distance={'h7'} vertical />
+      <View style={styles.infoDetailsContainer}>
+        <CustomText
+          variant={'h5'}
+          text={
+            'Place the QR code inside the area and scanning will start automatically'
+          }
+          weight={'regular'}
+          color={colors.darkGray}
+          textAlign={'center'}
+        />
+      </View>
       <QRCodeScanner
         onRead={handleScan}
         cameraProps={{ ratio: '1:1' }}
-        cameraStyle={{
-          width: 300,
-          height: 300,
-          alignSelf: 'center',
-        }}
+        cameraStyle={styles.camera}
         showMarker={true}
-        // markerStyle={{ borderColor: '#FFF', borderRadius: 0 }}
-        // customMarker={
-        //   <View style={styles.rectangleContainer}>
-        //     <View style={styles.topOverlay} />
-        //     <View style={{ flexDirection: 'row' }}>
-        //       <View style={styles.leftAndRightOverlay} />
-        //       <View style={styles.rectangle} />
-        //       <View style={styles.leftAndRightOverlay} />
-        //     </View>
-        //     <View style={styles.bottomOverlay} />
-        //   </View>
-        // }
+        customMarker={
+          <ImageBackground
+            style={styles.rectangleContainer}
+            source={require('~assets/images/cameraFrame.png')}
+          />
+        }
       />
+      <View style={styles.infoDetailsContainer}>
+        <CustomText
+          variant={'h4'}
+          text={'Let people connect to you?'}
+          weight={'regular'}
+          color={colors.darkGray}
+          textAlign={'center'}
+        />
+        <Pressable>
+          <CustomText
+            variant={'h4'}
+            text={'Generate your QR code here.'}
+            weight={'medium'}
+            color={colors.charcoalBlack}
+            textAlign={'center'}
+            underline
+          />
+        </Pressable>
+      </View>
+      <Spacer distance={'h1'} vertical />
     </View>
   );
 };
 
-const overlayColor = 'rgba(0,0,0,0.5)'; // this gives us a black color with a 50% transparency
-
-const rectDimensions = 300; // this is equivalent to 255 from a 393 device width
-const rectBorderWidth = 10; // this is equivalent to 2 from a 393 device width
-const rectBorderColor = 'red';
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    flexDirection: 'column',
+    backgroundColor: colors.white,
+    alignItems: 'center',
+  },
+  camera: {
+    width: normalizeSize(250),
+    height: normalizeSize(250),
+    alignSelf: 'center',
   },
   rectangleContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'transparent',
+    width: normalizeSize(300),
+    height: normalizeSize(300),
   },
-  rectangle: {
-    height: rectDimensions,
-    width: rectDimensions,
-    borderWidth: rectBorderWidth,
-    borderColor: rectBorderColor,
-    backgroundColor: 'transparent',
-  },
-  topOverlay: {
-    flex: 1,
-    height: '20%',
-    width: '100%',
-    backgroundColor: overlayColor,
-  },
-  bottomOverlay: {
-    flex: 1,
-    height: '20%',
-    width: '100%',
-    backgroundColor: overlayColor,
-  },
-  leftAndRightOverlay: {
-    height: rectDimensions,
-    width: '20%',
-    backgroundColor: overlayColor,
+  infoDetailsContainer: {
+    maxWidth: normalizeSize(275),
   },
 });
 
