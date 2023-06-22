@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
-  TouchableWithoutFeedback,
-  View,
   Platform,
   StyleSheet,
-  BackHandler,
+  TouchableWithoutFeedback,
+  View,
 } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import useGoBackHandler from '~hooks/useGoBackHandler';
@@ -18,15 +17,19 @@ import {
   ChatBlurred,
   ChatFocused,
   ChatPlus,
-  WhiteClose,
   GroupsBlurred,
   GroupsFocused,
   HomeBlurred,
   HomeFocused,
   ProfileBlurred,
   ProfileFocused,
+  WhiteClose,
 } from '~assets/icons';
 import LinearGradient from 'react-native-linear-gradient';
+
+interface ICustomTabBarProps extends BottomTabBarProps {
+  lastTabRouteName: string;
+}
 
 const tabBarOptions = ({ route }: { route: { name: string } }) => {
   const isHome = route.name === SCREENS.HOME;
@@ -64,13 +67,13 @@ const tabBarOptions = ({ route }: { route: { name: string } }) => {
   };
 };
 
-const CustomTabBar = ({
+const CustomTabBar: React.FC<ICustomTabBarProps> = ({
   state,
   descriptors,
   navigation,
-}: BottomTabBarProps) => {
+  lastTabRouteName,
+}: ICustomTabBarProps) => {
   const [onScanQRCodeScreen, setOnScanQRCodeScreen] = useState(false);
-  const [lastTabRouteName, setLastTabRouteName] = useState('');
 
   const handleBackButton = () => {
     if (onScanQRCodeScreen) {
@@ -84,9 +87,6 @@ const CustomTabBar = ({
 
   useEffect(() => {
     setOnScanQRCodeScreen(state.routes[state.index]?.name === undefined);
-    if (state.routes[state.index]?.name !== undefined) {
-      setLastTabRouteName(state.routes[state.index]?.name);
-    }
   }, [state.routes, state.index]);
 
   const handlePress = () => {

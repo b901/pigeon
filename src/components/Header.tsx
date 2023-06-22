@@ -21,6 +21,7 @@ interface HeaderProps {
   avatar?: ImageSourcePropType;
   titleCenter?: boolean;
   gradient?: boolean;
+  lastTabRouteName?: string;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -32,15 +33,22 @@ const Header: React.FC<HeaderProps> = ({
   subtitle: Subtitle,
   titleCenter,
   gradient,
+  lastTabRouteName,
 }) => {
   const navigation = useNavigation<any>();
+
+  const handleRightButtonPress = () => {
+    if (lastTabRouteName) {
+      navigation.navigate(lastTabRouteName);
+    }
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
         <View style={styles.left}>
           {Icon && <Icon />}
-          {LeftButton && <LeftButton onPress={() => navigation.goBack()} />}
+          {LeftButton && <LeftButton onPress={navigation.goBack} />}
           {LeftButton && <Spacer distance={'h5'} />}
           <View style={styles.titleAndAvatarContainer}>
             {avatar && (
@@ -57,7 +65,9 @@ const Header: React.FC<HeaderProps> = ({
           </View>
         </View>
         {titleCenter && Title && <Title />}
-        <View style={styles.right}>{RightButton && <RightButton />}</View>
+        <View style={styles.right}>
+          {RightButton && <RightButton onPress={handleRightButtonPress} />}
+        </View>
       </View>
       {avatar && <View style={styles.bottomBorder} />}
       {gradient && (

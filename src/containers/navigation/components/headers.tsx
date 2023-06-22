@@ -196,8 +196,16 @@ const ChatHeader = () => (
 );
 const GroupChatHeader = () => <Header title={GroupChatTitle} gradient />;
 const ScanQRCodeHeader = () => <Header />;
-const GenerateQRCodeHeader = () => (
-  <Header leftButton={RoundBackButton} rightButton={RoundCloseButton} />
+const GenerateQRCodeHeader = ({
+  lastTabRouteName,
+}: {
+  lastTabRouteName: string;
+}) => (
+  <Header
+    leftButton={RoundBackButton}
+    rightButton={RoundCloseButton}
+    lastTabRouteName={lastTabRouteName}
+  />
 );
 
 export {
