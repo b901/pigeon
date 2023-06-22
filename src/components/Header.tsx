@@ -13,7 +13,7 @@ import Spacer from '~components/Spacer';
 import LinearGradient from 'react-native-linear-gradient';
 
 interface HeaderProps {
-  rightButton?: React.FC;
+  rightButton?: React.FC<any>;
   leftButton?: React.FC<any>;
   title?: React.FC;
   subtitle?: React.FC;

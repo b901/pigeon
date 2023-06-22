@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 
@@ -8,6 +8,7 @@ interface RoundButtonProps {
   backgroundColor: string;
   border?: boolean;
   dot?: boolean;
+  onPress?: () => void;
 }
 
 const RoundButton: React.FC<RoundButtonProps> = ({
@@ -15,12 +16,15 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   backgroundColor,
   border,
   dot,
+  onPress,
 }) => {
   return (
-    <View style={styles(backgroundColor, border).container}>
-      {Icon && <Icon />}
-      {dot && <View style={styles().dot} />}
-    </View>
+    <Pressable onPress={onPress}>
+      <View style={styles(backgroundColor, border).container}>
+        {Icon && <Icon />}
+        {dot && <View style={styles().dot} />}
+      </View>
+    </Pressable>
   );
 };
 

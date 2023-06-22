@@ -502,6 +502,26 @@ const Lock = (props?: any) => {
   );
 };
 
+const Close = (props?: any) => {
+  return (
+    <Svg
+      width={13}
+      height={12}
+      viewBox="0 0 13 12"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M1.95 1.05l9.9 9.9M1.95 10.95l9.9-9.9"
+        stroke="#283D59"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -525,4 +545,5 @@ export {
   ChevronLeft,
   Phone,
   Lock,
+  Close,
 };

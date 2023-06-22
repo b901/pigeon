@@ -1,6 +1,6 @@
 import React from 'react';
 import Header from '~components/Header';
-import { LogoWithText, Phone, ChevronLeft, Bell } from '~assets/icons';
+import { LogoWithText, Phone, ChevronLeft, Bell, Close } from '~assets/icons';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
@@ -139,6 +139,22 @@ const PhoneButton = () => <IconButton icon={Phone} />;
 const NotificationsButton = () => (
   <RoundButton icon={Bell} backgroundColor={'transparent'} border dot />
 );
+const RoundCloseButton = ({ onPress }: { onPress: () => void }) => (
+  <RoundButton
+    icon={Close}
+    onPress={onPress}
+    backgroundColor={'transparent'}
+    border
+  />
+);
+const RoundBackButton = ({ onPress }: { onPress: () => void }) => (
+  <RoundButton
+    icon={ChevronLeft}
+    onPress={onPress}
+    backgroundColor={'transparent'}
+    border
+  />
+);
 
 const WelcomeHeader = () => <Header icon={LogoWithText} />;
 const PinCodeHeader = () => (
@@ -180,6 +196,9 @@ const ChatHeader = () => (
 );
 const GroupChatHeader = () => <Header title={GroupChatTitle} gradient />;
 const ScanQRCodeHeader = () => <Header />;
+const GenerateQRCodeHeader = () => (
+  <Header leftButton={RoundBackButton} rightButton={RoundCloseButton} />
+);
 
 export {
   WelcomeHeader,
@@ -194,4 +213,5 @@ export {
   ChatHeader,
   GroupChatHeader,
   ScanQRCodeHeader,
+  GenerateQRCodeHeader,
 };

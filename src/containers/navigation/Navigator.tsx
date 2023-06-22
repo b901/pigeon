@@ -31,6 +31,7 @@ import {
   ChatHeader,
   GroupChatHeader,
   ScanQRCodeHeader,
+  GenerateQRCodeHeader,
 } from './components/headers';
 
 const MainStack = createNativeStackNavigator<any>();
@@ -47,6 +48,13 @@ const QRCodeStackNavigator = () => {
         component={ScanQRCodeView}
         options={{
           header: ScanQRCodeHeader,
+        }}
+      />
+      <QRCodeStack.Screen
+        name={SCREENS.GENERATE_QR_CODE}
+        component={GenerateQRCodeView}
+        options={{
+          header: GenerateQRCodeHeader,
         }}
       />
     </QRCodeStack.Navigator>

@@ -6,13 +6,17 @@ import {
   ImageBackground,
   Pressable,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import QRCodeScanner from 'react-native-qrcode-scanner';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
+import SCREENS from '~constants/screens';
 
 const GenerateQRCodeView = () => {
+  const navigation = useNavigation<any>();
+
   const handleScan = (data: any) => {
     if (data) {
       Vibration.vibrate(500);
@@ -61,7 +65,8 @@ const GenerateQRCodeView = () => {
           color={colors.darkGray}
           textAlign={'center'}
         />
-        <Pressable>
+        <Pressable
+          onPress={() => navigation.navigate(SCREENS.GENERATE_QR_CODE)}>
           <CustomText
             variant={'h4'}
             text={'Generate your QR code here.'}
