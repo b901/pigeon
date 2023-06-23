@@ -7,13 +7,16 @@ enum SCREENS {
   HOME = 'Home',
   CHATS = 'Chats',
   GROUPS = 'Groups',
-  PROFILE = 'Profile',
+  PROFILE = 'Profile View',
   CHAT = 'Chat',
   GROUP_CHAT = 'Group Chat',
   TAB_NAVIGATOR = 'TAB_NAVIGATOR',
   QR_CODE_STACK_NAVIGATOR = 'QR_CODE_STACK_NAVIGATOR',
+  PROFILE_STACK_NAVIGATOR = 'Profile',
   SCAN_QR_CODE = 'Scan QR Code',
   GENERATE_QR_CODE = 'Generate QR Code',
+  BACKUPS = 'Backups',
+  CREATE_BACKUP = 'Create Backup',
 }
 
 export default SCREENS;

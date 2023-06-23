@@ -6,6 +6,7 @@ export const distances = {
   h3: normalizeSize(40),
   h4: normalizeSize(30),
   h5: normalizeSize(20),
+  'h5.5': normalizeSize(15),
   h6: normalizeSize(10),
   h7: normalizeSize(5),
 };

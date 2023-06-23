@@ -107,6 +107,22 @@ const ProfileTitle = () => (
     weight={'regular'}
   />
 );
+const BackupsTitle = () => (
+  <CustomText
+    text={'Backups'}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+const CreateBackupTitle = () => (
+  <CustomText
+    text={'Create a backup'}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
 const ChatTitle = () => (
   <CustomText
     text={'Jacob Jones'}
@@ -181,8 +197,12 @@ const ChatsHeader = () => (
 const GroupsHeader = () => (
   <Header title={GroupsTitle} rightButton={NotificationsButton} gradient />
 );
-const ProfileHeader = () => (
-  <Header title={ProfileTitle} rightButton={NotificationsButton} />
+const ProfileHeader = () => <Header rightButton={NotificationsButton} />;
+const BackupsHeader = () => (
+  <Header title={ProfileTitle} leftButton={BackButton} />
+);
+const CreateBackupHeader = () => (
+  <Header title={ProfileTitle} leftButton={BackButton} />
 );
 const ChatHeader = () => (
   <Header
@@ -222,4 +242,6 @@ export {
   GroupChatHeader,
   ScanQRCodeHeader,
   GenerateQRCodeHeader,
+  BackupsTitle,
+  CreateBackupTitle,
 };

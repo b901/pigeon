@@ -542,6 +542,63 @@ const BlueWarning = (props?: any) => {
   );
 };
 
+const Cloud = (props?: any) => {
+  return (
+    <Svg
+      width={25}
+      height={18}
+      viewBox="0 0 25 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M18.006 7h-1.26a8 8 0 10-7.74 10h9a5 5 0 000-10z"
+        stroke="#4E5C76"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const QRCode = (props?: any) => {
+  return (
+    <Svg
+      width={19}
+      height={19}
+      viewBox="0 0 19 19"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M1.9 2.85a.95.95 0 01.95-.95h1.9a.95.95 0 000-1.9h-1.9A2.85 2.85 0 000 2.85v1.9a.95.95 0 101.9 0v-1.9zM17.1 16.15a.95.95 0 01-.95.95h-1.9a.95.95 0 000 1.9h1.9A2.85 2.85 0 0019 16.15v-1.9a.95.95 0 10-1.9 0v1.9zM1.9 16.15c0 .525.425.95.95.95h1.9a.95.95 0 110 1.9h-1.9A2.85 2.85 0 010 16.15v-1.9a.95.95 0 111.9 0v1.9zM16.15 1.9a.95.95 0 01.95.95v1.9a.95.95 0 001.9 0v-1.9A2.85 2.85 0 0016.15 0h-1.9a.95.95 0 000 1.9h1.9zM3.8 7.6c0 .525.425.95.95.95H7.6a.95.95 0 00.95-.95V4.75a.95.95 0 00-.95-.95H4.75a.95.95 0 00-.95.95V7.6zM3.8 14.25c0 .525.425.95.95.95H7.6a.95.95 0 00.95-.95V11.4a.95.95 0 00-.95-.95H4.75a.95.95 0 00-.95.95v2.85zM10.45 7.6c0 .525.425.95.95.95h2.85a.95.95 0 00.95-.95V4.75a.95.95 0 00-.95-.95H11.4a.95.95 0 00-.95.95V7.6zM10.45 14.25c0 .525.425.95.95.95h2.85a.95.95 0 00.95-.95V11.4a.95.95 0 00-.95-.95H11.4a.95.95 0 00-.95.95v2.85z"
+        fill="#4E5C76"
+      />
+    </Svg>
+  );
+};
+
+const LogOut = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M7 19H3a2 2 0 01-2-2V3a2 2 0 012-2h4M14 15l5-5-5-5M19 10H7"
+        stroke="#4E5C76"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -567,4 +624,7 @@ export {
   Lock,
   Close,
   BlueWarning,
+  Cloud,
+  QRCode,
+  LogOut,
 };

@@ -33,14 +33,16 @@ import {
   ScanQRCodeHeader,
   GenerateQRCodeHeader,
 } from './components/headers';
+import BackupsView from '~containers/profile/views/Backups.view';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
 const LogInStack = createNativeStackNavigator<any>();
 const QRCodeStack = createNativeStackNavigator<any>();
+const ProfileStack = createNativeStackNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
 
-export const QRCodeStackNavigator = ({
+const QRCodeStackNavigator = ({
   lastTabRouteName,
 }: {
   lastTabRouteName: string;
@@ -66,6 +68,27 @@ export const QRCodeStackNavigator = ({
         }}
       />
     </QRCodeStack.Navigator>
+  );
+};
+
+const ProfileStackNavigator = () => {
+  return (
+    <ProfileStack.Navigator>
+      <ProfileStack.Screen
+        name={SCREENS.PROFILE}
+        component={ProfileView}
+        options={{
+          header: ProfileHeader,
+        }}
+      />
+      <ProfileStack.Screen
+        name={SCREENS.BACKUPS}
+        component={BackupsView}
+        options={{
+          header: ProfileHeader,
+        }}
+      />
+    </ProfileStack.Navigator>
   );
 };
 
@@ -175,10 +198,10 @@ const TabNavigator = () => {
         })}
       />
       <Tab.Screen
-        name={SCREENS.PROFILE}
-        component={ProfileView}
+        name={SCREENS.PROFILE_STACK_NAVIGATOR}
+        component={ProfileStackNavigator}
         options={{
-          header: ProfileHeader,
+          headerShown: false,
         }}
         listeners={({ route }) => ({
           state: () => {

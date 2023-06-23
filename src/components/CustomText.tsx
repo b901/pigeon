@@ -9,7 +9,16 @@ import {
 } from '@expo-google-fonts/inter';
 import { fontSizes } from '~constants/fonts';
 
-type TextVariants = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'h7' | 'h8';
+type TextVariants =
+  | 'h1'
+  | 'h2'
+  | 'h2.5'
+  | 'h3'
+  | 'h4'
+  | 'h5'
+  | 'h6'
+  | 'h7'
+  | 'h8';
 
 type TextWeights = 'light' | 'regular' | 'medium' | 'semiBold';
 
@@ -76,6 +85,13 @@ const styles = (
     },
     h2: {
       fontSize: fontSizes.h2,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    'h2.5': {
+      fontSize: fontSizes['h2.5'],
       fontFamily: weight,
       color,
       textAlign,
