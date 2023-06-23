@@ -1,4 +1,9 @@
-import React, { Dispatch, ReactElement, SetStateAction } from 'react';
+import React, {
+  ChangeEvent,
+  Dispatch,
+  ReactElement,
+  SetStateAction,
+} from 'react';
 import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import DropDownPicker, { ItemType } from 'react-native-dropdown-picker';
 import { useFonts, Inter_400Regular } from '@expo-google-fonts/inter';
@@ -13,7 +18,7 @@ interface CustomDropdownPickerProps {
   value: string;
   items: ItemType<string>[];
   setOpen: Dispatch<SetStateAction<boolean>>;
-  setValue: Dispatch<SetStateAction<boolean>>;
+  setValue: Dispatch<SetStateAction<any>>;
   ArrowDownIconComponent: (props: {
     style: StyleProp<ViewStyle>;
   }) => ReactElement<any, any>;

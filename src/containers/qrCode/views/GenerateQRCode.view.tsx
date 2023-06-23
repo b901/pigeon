@@ -1,14 +1,69 @@
 import React from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
+import CustomText from '~components/CustomText';
+import { BlueWarning } from '~assets/icons';
+import { colors } from '~constants/colors';
+import normalizeSize from '~utils/normalizeSize';
+import Spacer from '~components/Spacer';
 
 const GenerateQRCodeView = () => {
   return (
-    <View>
-      <Text>OK. Got it!</Text>
+    <View style={styles.container}>
+      <Spacer distance={'h5'} vertical />
+      <View style={styles.topText}>
+        <CustomText
+          variant={'h2'}
+          text={'Share this code with person you are trying to connect'}
+          weight={'medium'}
+          color={colors.black}
+          textAlign={'center'}
+        />
+      </View>
+      <Spacer distance={'h2'} vertical />
+      <View style={styles.qrCodeContainer}>
+        <QRCode size={250} value="http://awesome.link.qr" />
+      </View>
+      <Spacer distance={'h3'} vertical />
+      <View style={styles.bottomText}>
+        <BlueWarning />
+        <Spacer distance={'h6'} vertical />
+        <CustomText
+          variant={'h5'}
+          text={
+            'This is a single use code for your use only. Get a new code each time you want to connect with people.'
+          }
+          weight={'regular'}
+          color={colors.darkGray}
+          textAlign={'center'}
+        />
+      </View>
+      <Spacer distance={'h1'} vertical />
     </View>
   );
 };
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+  },
+  qrCodeContainer: {
+    width: normalizeSize(300),
+    height: normalizeSize(300),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.bluishWhiteLight,
+    borderRadius: normalizeSize(10),
+  },
+  topText: {
+    maxWidth: normalizeSize(300),
+  },
+  bottomText: {
+    maxWidth: normalizeSize(300),
+    alignItems: 'center',
+  },
+});
 
 export default GenerateQRCodeView;

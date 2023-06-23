@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     height: normalizeSize(300),
   },
   infoDetailsContainer: {
-    maxWidth: normalizeSize(275),
+    maxWidth: normalizeSize(300),
   },
 });
 

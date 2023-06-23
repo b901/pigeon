@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ChangeEvent } from 'react';
 import { TextInput, StyleSheet } from 'react-native';
 import { useFonts, Inter_400Regular } from '@expo-google-fonts/inter';
 import normalizeSize from '~utils/normalizeSize';
@@ -8,7 +8,7 @@ import { fontSizes } from '~constants/fonts';
 interface CustomTextInputProps {
   placeholder: string;
   onBlur: () => void;
-  onChangeText: () => void;
+  onChangeText: (event: string | ChangeEvent<Element>) => void;
   value: string;
   maxLength?: number;
 }
