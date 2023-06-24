@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
@@ -14,6 +14,7 @@ import Button from '~components/Button';
 import normalizeSize from '~utils/normalizeSize';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
+import focusFieldBy from 'react-hook-form/dist/logic/focusFieldBy';
 
 const CELL_COUNT = 6;
 
@@ -24,7 +25,7 @@ const PinCodeSetUpView = () => {
   const [confirmationPin, setConfirmationPin] = useState('');
   const [notification, setNotification] = useState('');
 
-  // const refPin = useBlurOnFulfill({ value: pin, cellCount: CELL_COUNT });
+  const refPin = useRef(null);
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: pin,
     setValue: setPin,
@@ -68,6 +69,8 @@ const PinCodeSetUpView = () => {
     setSavedPin('');
     setConfirmationPin('');
     setNotification('');
+    // @ts-ignore
+    refPin?.current?.focus();
   };
 
   const renderCodeField = () => {
@@ -104,6 +107,8 @@ const PinCodeSetUpView = () => {
     return (
       <CodeField
         {...props}
+        ref={refPin}
+        autoFocus={true}
         caretHidden={true}
         value={pin}
         onChangeText={setPin}
@@ -178,7 +183,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
-    paddingHorizontal: 30,
+    paddingHorizontal: normalizeSize(30),
     justifyContent: 'space-between',
   },
   pinContainer: {
@@ -193,7 +198,7 @@ const styles = StyleSheet.create({
     height: normalizeSize(58),
     borderRadius: normalizeSize(10),
     borderWidth: 1,
-    fontSize: 24,
+    fontSize: normalizeSize(24),
     borderColor: colors.bluishWhiteDark,
     backgroundColor: colors.bluishWhiteLight,
     textAlign: 'center',
@@ -211,7 +216,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   text: {
-    fontSize: 24,
+    fontSize: normalizeSize(24),
   },
 });
 

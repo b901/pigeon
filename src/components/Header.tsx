@@ -7,10 +7,11 @@ import {
   ImageSourcePropType,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import normalizeSize from '~utils/normalizeSize';
-import { colors } from '~constants/colors';
-import Spacer from '~components/Spacer';
 import LinearGradient from 'react-native-linear-gradient';
+import Spacer from '~components/Spacer';
+import { headerHeight } from '~constants/sizes';
+import { colors } from '~constants/colors';
+import normalizeSize from '~utils/normalizeSize';
 
 interface HeaderProps {
   rightButton?: React.FC<any>;
@@ -22,6 +23,7 @@ interface HeaderProps {
   titleCenter?: boolean;
   gradient?: boolean;
   lastTabRouteName?: string;
+  rightButtonPress?: () => void;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -34,11 +36,12 @@ const Header: React.FC<HeaderProps> = ({
   titleCenter,
   gradient,
   lastTabRouteName,
+  rightButtonPress,
 }) => {
   const navigation = useNavigation<any>();
 
   const handleRightButtonPress = () => {
-    if (lastTabRouteName) {
+    if (lastTabRouteName && !rightButtonPress) {
       navigation.navigate(lastTabRouteName);
     }
   };
@@ -58,15 +61,17 @@ const Header: React.FC<HeaderProps> = ({
               />
             )}
             {avatar && <Spacer distance={'h7'} />}
-            <View>
+            <View style={[Subtitle && styles.titleAndSubtitleContainer]}>
               {!titleCenter && Title && <Title />}
               {!titleCenter && Subtitle && <Subtitle />}
             </View>
           </View>
         </View>
-        {titleCenter && Title && <Title />}
+        {titleCenter && <View style={styles.center}>{Title && <Title />}</View>}
         <View style={styles.right}>
-          {RightButton && <RightButton onPress={handleRightButtonPress} />}
+          {RightButton && (
+            <RightButton onPress={rightButtonPress || handleRightButtonPress} />
+          )}
         </View>
       </View>
       {avatar && <View style={styles.bottomBorder} />}
@@ -85,7 +90,7 @@ const Header: React.FC<HeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
+    height: headerHeight,
     paddingHorizontal: normalizeSize(30),
     backgroundColor: colors.white,
   },
@@ -106,9 +111,17 @@ const styles = StyleSheet.create({
     height: normalizeSize(45),
     justifyContent: 'center',
   },
+  center: {
+    width: '100%',
+    alignItems: 'center',
+    paddingRight: normalizeSize(30 + 20),
+  },
   titleAndAvatarContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  titleAndSubtitleContainer: {
+    paddingTop: normalizeSize(30),
   },
   avatar: { width: normalizeSize(45), height: normalizeSize(45) },
   bottomBorder: {
@@ -124,6 +137,9 @@ const styles = StyleSheet.create({
     top: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
     height: normalizeSize(50),
     zIndex: 1,
+  },
+  rightCenter: {
+    width: normalizeSize(30),
   },
 });
 

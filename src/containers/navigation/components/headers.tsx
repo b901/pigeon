@@ -5,6 +5,8 @@ import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
+import { useNavigation } from '@react-navigation/native';
+import SCREENS from '~constants/screens';
 
 const PinCodeTitle = () => (
   <CustomText
@@ -83,6 +85,14 @@ const HomeTitle = () => (
     weight={'regular'}
   />
 );
+const NotificationsTitle = () => (
+  <CustomText
+    text={'Notifications'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
 const ChatsTitle = () => (
   <CustomText
     text={'Chats'}
@@ -94,14 +104,6 @@ const ChatsTitle = () => (
 const GroupsTitle = () => (
   <CustomText
     text={'Groups'}
-    variant={'h1'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
-const ProfileTitle = () => (
-  <CustomText
-    text={'Profile'}
     variant={'h1'}
     color={colors.black}
     weight={'regular'}
@@ -152,8 +154,14 @@ const BackButton = ({ onPress }: { onPress: () => void }) => (
   <IconButton icon={ChevronLeft} onPress={onPress} />
 );
 const PhoneButton = () => <IconButton icon={Phone} />;
-const NotificationsButton = () => (
-  <RoundButton icon={Bell} backgroundColor={'transparent'} border dot />
+const NotificationsButton = ({ onPress }: { onPress: () => void }) => (
+  <RoundButton
+    icon={Bell}
+    onPress={onPress}
+    backgroundColor={'transparent'}
+    border
+    dot
+  />
 );
 const RoundCloseButton = ({ onPress }: { onPress: () => void }) => (
   <RoundButton
@@ -188,22 +196,65 @@ const TermsAndConditionsHeader = () => (
     subtitle={TermsAndConditionsSubtitle}
   />
 );
-const HomeHeader = () => (
-  <Header title={HomeTitle} rightButton={NotificationsButton} gradient />
-);
-const ChatsHeader = () => (
-  <Header title={ChatsTitle} rightButton={NotificationsButton} gradient />
-);
-const GroupsHeader = () => (
-  <Header title={GroupsTitle} rightButton={NotificationsButton} gradient />
-);
-const ProfileHeader = () => <Header rightButton={NotificationsButton} />;
+const HomeHeader = () => {
+  const navigation = useNavigation<any>();
+  return (
+    <Header
+      title={HomeTitle}
+      rightButton={NotificationsButton}
+      rightButtonPress={() => navigation.navigate(SCREENS.NOTIFICATIONS)}
+      gradient
+    />
+  );
+};
+const ChatsHeader = () => {
+  const navigation = useNavigation<any>();
+  return (
+    <Header
+      title={ChatsTitle}
+      rightButton={NotificationsButton}
+      rightButtonPress={() => navigation.navigate(SCREENS.NOTIFICATIONS)}
+      gradient
+    />
+  );
+};
+const GroupsHeader = () => {
+  const navigation = useNavigation<any>();
+  return (
+    <Header
+      title={GroupsTitle}
+      rightButton={NotificationsButton}
+      rightButtonPress={() => navigation.navigate(SCREENS.NOTIFICATIONS)}
+      gradient
+    />
+  );
+};
+const ProfileHeader = () => {
+  const navigation = useNavigation<any>();
+  return (
+    <Header
+      rightButton={NotificationsButton}
+      rightButtonPress={() => navigation.navigate(SCREENS.NOTIFICATIONS)}
+    />
+  );
+};
 const BackupsHeader = () => (
-  <Header title={ProfileTitle} leftButton={BackButton} />
+  <Header title={BackupsTitle} leftButton={BackButton} titleCenter />
 );
 const CreateBackupHeader = () => (
-  <Header title={ProfileTitle} leftButton={BackButton} />
+  <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
 );
+const NotificationsHeader = () => {
+  const navigation = useNavigation<any>();
+
+  return (
+    <Header
+      title={NotificationsTitle}
+      rightButton={RoundCloseButton}
+      rightButtonPress={() => navigation.goBack()}
+    />
+  );
+};
 const ChatHeader = () => (
   <Header
     leftButton={BackButton}
@@ -242,6 +293,7 @@ export {
   GroupChatHeader,
   ScanQRCodeHeader,
   GenerateQRCodeHeader,
-  BackupsTitle,
-  CreateBackupTitle,
+  BackupsHeader,
+  CreateBackupHeader,
+  NotificationsHeader,
 };

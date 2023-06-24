@@ -16,6 +16,7 @@ import ChatView from '~containers/chat/views/Chat.view';
 import GroupChatView from '~containers/groupChat/views/GroupChat.view';
 import ScanQRCodeView from '~containers/qrCode/views/ScanQRCode.view';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
+import NotificationsView from '~containers/notifications/views/Notifications.view';
 import SCREENS from '~constants/screens';
 import { SetUpStackParamList } from '~types/navigation';
 import {
@@ -32,8 +33,13 @@ import {
   GroupChatHeader,
   ScanQRCodeHeader,
   GenerateQRCodeHeader,
+  BackupsHeader,
+  CreateBackupHeader,
+  NotificationsHeader,
 } from './components/headers';
 import BackupsView from '~containers/profile/views/Backups.view';
+import CreateBackupView from '~containers/profile/views/CreateBackup.view';
+import { Set } from 'realm';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -85,7 +91,14 @@ const ProfileStackNavigator = () => {
         name={SCREENS.BACKUPS}
         component={BackupsView}
         options={{
-          header: ProfileHeader,
+          header: BackupsHeader,
+        }}
+      />
+      <ProfileStack.Screen
+        name={SCREENS.CREATE_BACKUP}
+        component={CreateBackupView}
+        options={{
+          header: CreateBackupHeader,
         }}
       />
     </ProfileStack.Navigator>
@@ -252,7 +265,13 @@ const MainStackNavigator = () => {
           header: GroupChatHeader,
         }}
       />
-      {/* Dodati ostale ekrane, ne stekove */}
+      <MainStack.Screen
+        name={SCREENS.NOTIFICATIONS}
+        component={NotificationsView}
+        options={{
+          header: NotificationsHeader,
+        }}
+      />
     </MainStack.Navigator>
   );
 };
@@ -260,7 +279,7 @@ const MainStackNavigator = () => {
 const Navigator = () => {
   return (
     <NavigationContainer>
-      <MainStackNavigator />
+      <SetUpStackNavigator />
     </NavigationContainer>
   );
 };

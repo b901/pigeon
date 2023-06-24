@@ -17,6 +17,7 @@ enum SCREENS {
   GENERATE_QR_CODE = 'Generate QR Code',
   BACKUPS = 'Backups',
   CREATE_BACKUP = 'Create Backup',
+  NOTIFICATIONS = 'Notifications',
 }
 
 export default SCREENS;

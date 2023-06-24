@@ -10,6 +10,7 @@ interface ButtonProps {
   style?: StyleProp<ViewStyle>;
   primary?: boolean;
   secondary?: boolean;
+  ternary?: boolean;
   disabled?: boolean;
 }
 
@@ -19,6 +20,7 @@ const Button: React.FC<ButtonProps> = ({
   style,
   primary,
   secondary,
+  ternary,
   disabled,
 }) => {
   let buttonStyle: StyleProp<ViewStyle> = styles.button;
@@ -41,6 +43,16 @@ const Button: React.FC<ButtonProps> = ({
       text: label,
       weight: 'medium',
       color: colors.primaryBlue,
+    };
+  }
+
+  if (ternary) {
+    buttonStyle = [buttonStyle, styles.ternary];
+    customTextProps = {
+      variant: 'h3',
+      text: label,
+      weight: 'medium',
+      color: colors.white,
     };
   }
 
@@ -86,6 +98,10 @@ const styles = StyleSheet.create({
   secondary: {
     backgroundColor: colors.secondaryBlue,
     shadowColor: colors.secondaryBlue,
+  },
+  ternary: {
+    backgroundColor: colors.midnightBlue,
+    shadowColor: colors.midnightBlue,
   },
   disabled: {
     backgroundColor: colors.lightGray,

@@ -24,9 +24,9 @@ const LIST_ITEMS = [
     text: 'Backups',
   },
   {
-    itemName: 'qrCode',
+    itemName: 'deleteAccount',
     icon: QRCode,
-    text: 'Generate QR Code',
+    text: 'Delete account',
   },
   {
     itemName: 'logout',
@@ -44,8 +44,8 @@ const ProfileView = () => {
 
     if (item.itemName === 'backups') {
       onPress = () => navigation.navigate(SCREENS.BACKUPS);
-    } else if (item.itemName === 'qrCode') {
-      onPress = () => navigation.navigate(SCREENS.GENERATE_QR_CODE);
+    } else if (item.itemName === 'deleteAccount') {
+      onPress = () => {}; // TODO: Implementiraj ovo kasnije
     } else if (item.itemName === 'logout') {
       onPress = () => {}; // TODO: Implementiraj ovo kasnije
     }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
+import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
 import ChatCard from '~components/ChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -11,13 +12,14 @@ const ChatsView = () => {
   return (
     <View style={styles.container}>
       <FlashList
+        ListEmptyComponent={ChatListEmptyComponent}
         estimatedItemSize={388}
         contentContainerStyle={styles.contentContainer}
-        data={DATA}
+        data={[]}
         renderItem={({ item, index }) => (
-          <ChatCard isLast={index === DATA.length - 1} />
+          <ChatCard key={index} isLast={index === DATA.length - 1} />
         )}
-        keyExtractor={item => item.toString()}
+        keyExtractor={(item, index) => index.toString()}
       />
     </View>
   );

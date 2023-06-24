@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Platform, View, KeyboardAvoidingView } from 'react-native';
+import { StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
 import useKeyboardVerticalOffset from '~hooks/useKeyboardVerticalOffset';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
