@@ -1,26 +1,29 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import normalizeSize from '~utils/normalizeSize';
+import Spacer from '~components/Spacer';
 
 interface NotificationFieldProps {
-  Text?: React.JSX.Element;
-  Icon?: React.JSX.Element;
+  text?: React.FC;
+  icon?: React.FC;
 }
 
 const NotificationField: React.FC<NotificationFieldProps> = ({
-  Text,
-  Icon,
+  text: Text,
+  icon: Icon,
 }) => {
   return (
     <View style={styles.container}>
-      {Icon}
-      {Text}
+      {Icon && <Icon />}
+      {Icon && <Spacer distance={'h5.5'} vertical />}
+      {Text && <Text />}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
+    maxWidth: normalizeSize(300),
     alignItems: 'center',
     justifyContent: 'center',
   },

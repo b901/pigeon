@@ -9,14 +9,34 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
+import { RedWarning } from '~assets/icons';
 import NotificationField from '~components/NotificationField';
 import Button from '~components/Button';
 import normalizeSize from '~utils/normalizeSize';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
-import focusFieldBy from 'react-hook-form/dist/logic/focusFieldBy';
 
 const CELL_COUNT = 6;
+
+const WarningText = ({ notification }: { notification: string }) => (
+  <CustomText
+    color={colors.red}
+    variant={'h6'}
+    weight={'medium'}
+    text={notification}
+    textAlign={'center'}
+  />
+);
+
+const InfoText = ({ notification }: { notification: string }) => (
+  <CustomText
+    color={colors.darkGray}
+    variant={'h6'}
+    weight={'medium'}
+    text={notification}
+    textAlign={'center'}
+  />
+);
 
 const PinCodeSetUpView = () => {
   const navigation = useNavigation<SetUpStackNavigationProp>();
@@ -135,19 +155,23 @@ const PinCodeSetUpView = () => {
   };
 
   const renderNotificationField = () => {
-    if (notification) {
+    if (
+      notification &&
+      confirmationPin.length === CELL_COUNT &&
+      pin !== confirmationPin
+    ) {
       return (
         <NotificationField
-          Text={
-            <CustomText
-              color={colors.darkGray}
-              variant={'h6'}
-              weight={'medium'}
-              text={notification}
-            />
-          }
+          icon={RedWarning}
+          text={() => WarningText({ notification })}
         />
       );
+    } else if (
+      notification &&
+      confirmationPin.length === CELL_COUNT &&
+      pin === confirmationPin
+    ) {
+      return <NotificationField text={() => InfoText({ notification })} />;
     }
   };
 

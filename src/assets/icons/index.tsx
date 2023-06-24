@@ -542,6 +542,26 @@ const BlueWarning = (props?: any) => {
   );
 };
 
+const RedWarning = (props?: any) => {
+  return (
+    <Svg
+      width={22}
+      height={22}
+      viewBox="0 0 22 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M6.86 1h8.28L21 6.86v8.28L15.14 21H6.86L1 15.14V6.86L6.86 1zM11 7v4M11 15h.01"
+        stroke="#E22B1F"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 const Cloud = (props?: any) => {
   return (
     <Svg
@@ -627,4 +647,5 @@ export {
   Cloud,
   QRCode,
   LogOut,
+  RedWarning,
 };
