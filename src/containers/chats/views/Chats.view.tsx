@@ -14,6 +14,7 @@ const ChatsView = () => {
       <FlashList
         ListEmptyComponent={ChatListEmptyComponent}
         estimatedItemSize={388}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
         data={[]}
         renderItem={({ item, index }) => (

@@ -42,7 +42,7 @@ const styles = (height: number) => {
   return StyleSheet.create({
     container: {
       width: '100%',
-      height: normalizeSize(height - footerHeight - headerHeight),
+      height: normalizeSize(height - footerHeight - headerHeight - 100),
       backgroundColor: colors.white,
       alignItems: 'center',
       justifyContent: 'center',

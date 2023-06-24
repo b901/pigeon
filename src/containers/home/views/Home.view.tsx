@@ -14,6 +14,7 @@ const HomeView = () => {
       <FlashList
         estimatedItemSize={388}
         contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
         data={DATA}
         renderItem={({ item, index }) => (
           <GroupChatCard isLast={index === DATA.length - 1} />
