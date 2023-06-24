@@ -25,7 +25,6 @@ const styles = StyleSheet.create({
   container: {
     maxWidth: normalizeSize(300),
     alignItems: 'center',
-    justifyContent: 'center',
   },
 });
 

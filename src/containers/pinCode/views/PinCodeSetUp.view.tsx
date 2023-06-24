@@ -196,7 +196,9 @@ const PinCodeSetUpView = () => {
         <Spacer vertical distance={'h2'} />
         {renderCodeField()}
         <Spacer vertical distance={'h4'} />
-        {renderNotificationField()}
+        <View style={styles.notificationContainer}>
+          {renderNotificationField()}
+        </View>
       </View>
       {renderButton()}
     </View>
@@ -209,7 +211,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     paddingHorizontal: normalizeSize(30),
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
+  notificationContainer: { width: '100%', alignItems: 'center' },
   pinContainer: {
     width: '100%',
   },

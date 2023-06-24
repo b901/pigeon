@@ -147,24 +147,25 @@ const SetUpStackNavigator = () => {
   );
 };
 
+const TabBar = (props: any, lastTabRouteName: any) => (
+  <CustomTabBar
+    {...props}
+    lastTabRouteName={lastTabRouteName}
+    state={{
+      ...props.state,
+      routes: props.state.routes.filter(
+        (r: any) => r.name !== SCREENS.QR_CODE_STACK_NAVIGATOR,
+      ),
+    }}
+  />
+);
+
 const TabNavigator = () => {
   // TODO: Move this to a hook that is part of the TabNavigationHistoryProvider
   const [lastTabRouteName, setLastTabRouteName] = useState('');
 
   return (
-    <Tab.Navigator
-      tabBar={props => (
-        <CustomTabBar
-          {...props}
-          lastTabRouteName={lastTabRouteName}
-          state={{
-            ...props.state,
-            routes: props.state.routes.filter(
-              r => r.name !== SCREENS.QR_CODE_STACK_NAVIGATOR,
-            ),
-          }}
-        />
-      )}>
+    <Tab.Navigator tabBar={props => TabBar(props, lastTabRouteName)}>
       <Tab.Screen
         name={SCREENS.HOME}
         component={HomeView}
@@ -279,7 +280,7 @@ const MainStackNavigator = () => {
 const Navigator = () => {
   return (
     <NavigationContainer>
-      <SetUpStackNavigator />
+      <MainStackNavigator />
     </NavigationContainer>
   );
 };
