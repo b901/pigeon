@@ -37,6 +37,7 @@
     "react-native-flipper": "0.189.0",
     "react-native-keychain": "^8.1.1",
     "react-native-linear-gradient": "^2.6.2",
+    "react-native-navigation-bar-color": "^2.0.2",
     "react-native-permissions": "^3.8.0",
     "react-native-qrcode-scanner": "^1.5.5",
     "react-native-qrcode-svg": "^6.2.0",

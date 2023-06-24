@@ -5,10 +5,13 @@ import ChatCard from '~components/ChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { FlashList } from '@shopify/flash-list';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
 
 const ChatsView = () => {
+  useChangeAndroidNavBarColor();
+
   return (
     <View style={styles.container}>
       <FlashList

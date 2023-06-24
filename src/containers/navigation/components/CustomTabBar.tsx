@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import useGoBackHandler from '~hooks/useGoBackHandler';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import Spacer from '~components/Spacer';
 import CustomText from '~components/CustomText';
 import RoundTabNavigationButton from '~components/RoundTabNavigationButton';

@@ -9,6 +9,7 @@ import { Cloud, QRCode, LogOut } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import SCREENS from '~constants/screens';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 interface IListItem {
   itemName: string;
@@ -37,6 +38,7 @@ const LIST_ITEMS = [
 ];
 
 const ProfileView = () => {
+  useChangeAndroidNavBarColor();
   const navigation = useNavigation<any>();
 
   const renderItem = ({ item, index }: { item: IListItem; index: number }) => {
