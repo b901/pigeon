@@ -17,6 +17,7 @@ import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import normalizeSize from '~utils/normalizeSize';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const PICKER_ITEMS = [
   { label: 'Male', value: 'male' },

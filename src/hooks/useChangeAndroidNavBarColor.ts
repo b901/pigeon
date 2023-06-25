@@ -1,27 +1,37 @@
-import { useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import changeNavigationBarColor from 'react-native-navigation-bar-color';
+import { useRoute, useFocusEffect } from '@react-navigation/native';
+import * as NavigationBar from 'expo-navigation-bar';
 import { colors } from '~constants/colors';
+import SCREENS from '~constants/screens';
 
-const useChangeAndroidNavBarColor = (color: string = colors.darkestBlue) => {
-  const changeColor = async (newColor: any) => {
-    try {
-      await changeNavigationBarColor(newColor);
-    } catch (e) {
-      console.log(e);
+const darkNavBarScreens = [
+  SCREENS.HOME,
+  SCREENS.CHATS,
+  SCREENS.GROUPS,
+  SCREENS.PROFILE,
+  SCREENS.CHAT,
+  SCREENS.GROUP_CHAT,
+  SCREENS.BACKUPS,
+  SCREENS.CREATE_BACKUP,
+];
+
+const changeColor = async (newColor: string) => {
+  try {
+    await NavigationBar.setBackgroundColorAsync(newColor);
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+const useChangeAndroidNavBarColor = () => {
+  const route = useRoute();
+
+  useFocusEffect(() => {
+    if (darkNavBarScreens.includes(route.name as SCREENS)) {
+      changeColor(colors.darkestBlue);
+    } else {
+      changeColor(colors.white);
     }
-  };
-
-  useFocusEffect(
-    useCallback(() => {
-      changeColor(color);
-
-      // Return the cleanup function
-      return () => {
-        changeColor(colors.white); // replace 'defaultColor' with the color you want
-      };
-    }, [color]),
-  );
+  });
 };
 
 export default useChangeAndroidNavBarColor;

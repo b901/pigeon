@@ -4,7 +4,7 @@ import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const NotificationsView = () => {
-  useChangeAndroidNavBarColor(colors.white);
+  useChangeAndroidNavBarColor();
 
   return (
     <View style={styles.container}>

@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import ChatCard from '~components/ChatCard';
 import GroupChatCard from '~components/GroupChatCard';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import { FlashList } from '@shopify/flash-list';
-import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
 

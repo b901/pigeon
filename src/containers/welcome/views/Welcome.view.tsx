@@ -7,8 +7,10 @@ import Button from '~components/Button';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const Welcome = () => {
+  useChangeAndroidNavBarColor();
   const navigation = useNavigation<SetUpStackNavigationProp>();
 
   return (

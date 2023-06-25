@@ -6,9 +6,10 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
-import SCREENS from '~constants/screens';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const CreateBackupView = () => {
+  useChangeAndroidNavBarColor();
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>

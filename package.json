@@ -25,6 +25,7 @@
     "crypto-js": "^4.1.1",
     "expo": "^48.0.0",
     "expo-local-authentication": "~13.3.0",
+    "expo-navigation-bar": "^2.1.1",
     "multihashes": "^4.0.3",
     "react": "18.2.0",
     "react-hook-form": "^7.44.3",

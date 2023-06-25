@@ -8,6 +8,7 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 interface IItem {
   text: string;
@@ -26,6 +27,7 @@ const LIST_ITEMS = [
 ];
 
 const BackupsView = () => {
+  useChangeAndroidNavBarColor();
   const navigation = useNavigation<any>();
 
   const renderItem = ({ item, index }: { item: IItem; index: number }) => {

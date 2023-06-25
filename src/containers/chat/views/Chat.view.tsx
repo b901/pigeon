@@ -4,6 +4,7 @@ import useKeyboardVerticalOffset from '~hooks/useKeyboardVerticalOffset';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const DATA = [
   {
@@ -152,6 +153,7 @@ const DATA = [
 ];
 
 const ChatView = () => {
+  useChangeAndroidNavBarColor();
   const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   return (
