@@ -42,7 +42,7 @@ const Header: React.FC<HeaderProps> = ({
   const [lastTabRouteName] = useTabNavigationHistory();
 
   const handleRightButtonPress = () => {
-    if (lastTabRouteName) {
+    if (lastTabRouteName && !screenToNavigate) {
       navigation.navigate(lastTabRouteName);
     } else if (screenToNavigate && screenToNavigate !== 'back') {
       navigation.navigate(screenToNavigate);
