@@ -5,7 +5,6 @@ import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
-import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens';
 
 const PinCodeTitle = () => (
@@ -197,44 +196,40 @@ const TermsAndConditionsHeader = () => (
   />
 );
 const HomeHeader = () => {
-  const navigation = useNavigation<any>();
   return (
     <Header
       title={HomeTitle}
       rightButton={NotificationsButton}
-      rightButtonPress={() => navigation.navigate(SCREENS.NOTIFICATIONS)}
+      screenToNavigate={SCREENS.NOTIFICATIONS}
       gradient
     />
   );
 };
 const ChatsHeader = () => {
-  const navigation = useNavigation<any>();
   return (
     <Header
       title={ChatsTitle}
       rightButton={NotificationsButton}
-      rightButtonPress={() => navigation.navigate(SCREENS.NOTIFICATIONS)}
+      screenToNavigate={SCREENS.NOTIFICATIONS}
       gradient
     />
   );
 };
 const GroupsHeader = () => {
-  const navigation = useNavigation<any>();
   return (
     <Header
       title={GroupsTitle}
       rightButton={NotificationsButton}
-      rightButtonPress={() => navigation.navigate(SCREENS.NOTIFICATIONS)}
+      screenToNavigate={SCREENS.NOTIFICATIONS}
       gradient
     />
   );
 };
 const ProfileHeader = () => {
-  const navigation = useNavigation<any>();
   return (
     <Header
       rightButton={NotificationsButton}
-      rightButtonPress={() => navigation.navigate(SCREENS.NOTIFICATIONS)}
+      screenToNavigate={SCREENS.NOTIFICATIONS}
     />
   );
 };
@@ -245,13 +240,11 @@ const CreateBackupHeader = () => (
   <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
 );
 const NotificationsHeader = () => {
-  const navigation = useNavigation<any>();
-
   return (
     <Header
       title={NotificationsTitle}
       rightButton={RoundCloseButton}
-      rightButtonPress={() => navigation.goBack()}
+      screenToNavigate={'back'}
     />
   );
 };
@@ -267,16 +260,8 @@ const ChatHeader = () => (
 );
 const GroupChatHeader = () => <Header title={GroupChatTitle} gradient />;
 const ScanQRCodeHeader = () => <Header />;
-const GenerateQRCodeHeader = ({
-  lastTabRouteName,
-}: {
-  lastTabRouteName: string;
-}) => (
-  <Header
-    leftButton={RoundBackButton}
-    rightButton={RoundCloseButton}
-    lastTabRouteName={lastTabRouteName}
-  />
+const GenerateQRCodeHeader = () => (
+  <Header leftButton={RoundBackButton} rightButton={RoundCloseButton} />
 );
 
 export {

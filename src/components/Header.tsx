@@ -12,6 +12,7 @@ import Spacer from '~components/Spacer';
 import { headerHeight } from '~constants/sizes';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
+import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider';
 
 interface HeaderProps {
   rightButton?: React.FC<any>;
@@ -23,7 +24,7 @@ interface HeaderProps {
   titleCenter?: boolean;
   gradient?: boolean;
   lastTabRouteName?: string;
-  rightButtonPress?: () => void;
+  screenToNavigate?: string;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -35,14 +36,18 @@ const Header: React.FC<HeaderProps> = ({
   subtitle: Subtitle,
   titleCenter,
   gradient,
-  lastTabRouteName,
-  rightButtonPress,
+  screenToNavigate,
 }) => {
   const navigation = useNavigation<any>();
+  const [lastTabRouteName] = useTabNavigationHistory();
 
   const handleRightButtonPress = () => {
-    if (lastTabRouteName && !rightButtonPress) {
+    if (lastTabRouteName) {
       navigation.navigate(lastTabRouteName);
+    } else if (screenToNavigate && screenToNavigate !== 'back') {
+      navigation.navigate(screenToNavigate);
+    } else if (screenToNavigate === 'back') {
+      navigation.goBack();
     }
   };
 
@@ -69,9 +74,7 @@ const Header: React.FC<HeaderProps> = ({
         </View>
         {titleCenter && <View style={styles.center}>{Title && <Title />}</View>}
         <View style={styles.right}>
-          {RightButton && (
-            <RightButton onPress={rightButtonPress || handleRightButtonPress} />
-          )}
+          {RightButton && <RightButton onPress={handleRightButtonPress} />}
         </View>
       </View>
       {avatar && <View style={styles.bottomBorder} />}

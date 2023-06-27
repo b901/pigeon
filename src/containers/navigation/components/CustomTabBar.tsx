@@ -7,7 +7,6 @@ import {
 } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import useGoBackHandler from '~hooks/useGoBackHandler';
-import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import Spacer from '~components/Spacer';
 import CustomText from '~components/CustomText';
 import RoundTabNavigationButton from '~components/RoundTabNavigationButton';
@@ -27,6 +26,7 @@ import {
   WhiteClose,
 } from '~assets/icons';
 import LinearGradient from 'react-native-linear-gradient';
+import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider';
 
 interface ICustomTabBarProps extends BottomTabBarProps {
   lastTabRouteName: string;
@@ -72,9 +72,10 @@ const CustomTabBar: React.FC<ICustomTabBarProps> = ({
   state,
   descriptors,
   navigation,
-  lastTabRouteName,
-}: ICustomTabBarProps) => {
+}: // lastTabRouteName,
+ICustomTabBarProps) => {
   const [onScanQRCodeScreen, setOnScanQRCodeScreen] = useState(false);
+  const [lastTabRouteName] = useTabNavigationHistory();
 
   const handleBackButton = () => {
     if (onScanQRCodeScreen) {
@@ -87,7 +88,9 @@ const CustomTabBar: React.FC<ICustomTabBarProps> = ({
   useGoBackHandler(handleBackButton, []);
 
   useEffect(() => {
-    setOnScanQRCodeScreen(state.routes[state.index]?.name === undefined);
+    setOnScanQRCodeScreen(
+      state.routes[state.index]?.name === SCREENS.QR_CODE_STACK_NAVIGATOR,
+    );
   }, [state.routes, state.index]);
 
   const handlePress = () => {
@@ -120,9 +123,19 @@ const CustomTabBar: React.FC<ICustomTabBarProps> = ({
         const isChats = route.name === SCREENS.CHATS;
         const isGroups = route.name === SCREENS.GROUPS;
 
+        if (route.name === SCREENS.QR_CODE_STACK_NAVIGATOR) {
+          return (
+            <RoundTabNavigationButton
+              key={route.name}
+              icon={onScanQRCodeScreen ? WhiteClose : ChatPlus}
+              onPress={handlePress}
+            />
+          );
+        }
+
         return (
           <TouchableWithoutFeedback
-            key={index}
+            key={route.name}
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
             onPress={onPress}>
@@ -140,10 +153,6 @@ const CustomTabBar: React.FC<ICustomTabBarProps> = ({
           </TouchableWithoutFeedback>
         );
       })}
-      <RoundTabNavigationButton
-        icon={onScanQRCodeScreen ? WhiteClose : ChatPlus}
-        onPress={handlePress}
-      />
       <LinearGradient
         pointerEvents={'none'}
         colors={['rgba(255, 255, 255, 0)', colors.white]}

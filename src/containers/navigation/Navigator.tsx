@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import TabNavigatorHistoryProvider, {
+  useTabNavigationHistory,
+} from '~providers/TabNavigatorHistoryProvider';
 import Welcome from '~containers/welcome/views/Welcome.view';
 import PinCodeSetUpView from '~containers/pinCode/views/PinCodeSetUp.view';
 import BiometricsView from '~containers/biometrics/views/Biometrics.view';
@@ -47,13 +50,7 @@ const QRCodeStack = createNativeStackNavigator<any>();
 const ProfileStack = createNativeStackNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
 
-const QRCodeStackNavigator = ({
-  lastTabRouteName,
-}: {
-  lastTabRouteName: string;
-}) => {
-  // TODO: Instead of passing this prop, we should use custom hook from the TabNavigationHistoryProvider
-
+const QRCodeStackNavigator = () => {
   return (
     <QRCodeStack.Navigator>
       <QRCodeStack.Screen
@@ -67,9 +64,7 @@ const QRCodeStackNavigator = ({
         name={SCREENS.GENERATE_QR_CODE}
         component={GenerateQRCodeView}
         options={{
-          header: () => (
-            <GenerateQRCodeHeader lastTabRouteName={lastTabRouteName} />
-          ),
+          header: GenerateQRCodeHeader,
         }}
       />
     </QRCodeStack.Navigator>
@@ -146,96 +141,62 @@ const SetUpStackNavigator = () => {
   );
 };
 
-const TabBar = (props: any, lastTabRouteName: any) => (
-  <CustomTabBar
-    {...props}
-    lastTabRouteName={lastTabRouteName}
-    state={{
-      ...props.state,
-      routes: props.state.routes.filter(
-        (r: any) => r.name !== SCREENS.QR_CODE_STACK_NAVIGATOR,
-      ),
-    }}
-  />
+const QRCodeStackNavigatorComponent = (props: any) => (
+  <QRCodeStackNavigator {...props} />
 );
 
+const useTabStateChangeListener = () => {
+  const [lastTabRouteName, setLastTabRouteName] = useTabNavigationHistory();
+
+  const onTabStateChange = useCallback(
+    (outerState: any) => {
+      const innerState = outerState?.data?.state;
+      const routeName =
+        innerState.routes[innerState.index]?.name || SCREENS.HOME;
+      setLastTabRouteName(routeName);
+    },
+    [setLastTabRouteName],
+  );
+
+  return {
+    lastTabRouteName,
+    onTabStateChange,
+  };
+};
+
 const TabNavigator = () => {
-  // TODO: Move this to a hook that is part of the TabNavigationHistoryProvider
-  const [lastTabRouteName, setLastTabRouteName] = useState('');
+  const { onTabStateChange } = useTabStateChangeListener();
 
   return (
-    <Tab.Navigator tabBar={props => TabBar(props, lastTabRouteName)}>
+    <Tab.Navigator tabBar={(props: any) => <CustomTabBar {...props} />}>
       <Tab.Screen
         name={SCREENS.HOME}
         component={HomeView}
-        options={{
-          header: HomeHeader,
-        }}
-        listeners={({ route }) => ({
-          state: () => {
-            const routeName = route?.name || SCREENS.HOME;
-            if (lastTabRouteName !== routeName) {
-              setLastTabRouteName(routeName);
-            }
-          },
-        })}
+        options={{ header: HomeHeader }}
+        listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
         name={SCREENS.CHATS}
         component={ChatsView}
-        options={{
-          header: ChatsHeader,
-        }}
-        listeners={({ route }) => ({
-          state: () => {
-            const routeName = route?.name || SCREENS.HOME;
-            if (lastTabRouteName !== routeName) {
-              setLastTabRouteName(routeName);
-            }
-          },
-        })}
+        options={{ header: ChatsHeader }}
+        listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
         name={SCREENS.GROUPS}
         component={GroupsView}
-        options={{
-          header: GroupsHeader,
-        }}
-        listeners={({ route }) => ({
-          state: () => {
-            const routeName = route?.name || SCREENS.HOME;
-            if (lastTabRouteName !== routeName) {
-              setLastTabRouteName(routeName);
-            }
-          },
-        })}
+        options={{ header: GroupsHeader }}
+        listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
         name={SCREENS.PROFILE_STACK_NAVIGATOR}
         component={ProfileStackNavigator}
-        options={{
-          headerShown: false,
-        }}
-        listeners={({ route }) => ({
-          state: () => {
-            const routeName = route?.name || SCREENS.HOME;
-            if (lastTabRouteName !== routeName) {
-              setLastTabRouteName(routeName);
-            }
-          },
-        })}
+        options={{ headerShown: false }}
+        listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
         name={SCREENS.QR_CODE_STACK_NAVIGATOR}
-        children={(props: any) => (
-          <QRCodeStackNavigator
-            {...props}
-            lastTabRouteName={lastTabRouteName}
-          />
-        )}
-        options={{
-          headerShown: false,
-        }}
+        component={QRCodeStackNavigatorComponent}
+        options={{ headerShown: false }}
       />
     </Tab.Navigator>
   );
@@ -279,7 +240,9 @@ const MainStackNavigator = () => {
 const Navigator = () => {
   return (
     <NavigationContainer>
-      <MainStackNavigator />
+      <TabNavigatorHistoryProvider>
+        <MainStackNavigator />
+      </TabNavigatorHistoryProvider>
     </NavigationContainer>
   );
 };
