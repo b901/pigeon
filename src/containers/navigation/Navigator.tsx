@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -39,9 +39,11 @@ import {
   BackupsHeader,
   CreateBackupHeader,
   NotificationsHeader,
+  LogInHeader,
 } from './components/headers';
 import BackupsView from '~containers/profile/views/Backups.view';
 import CreateBackupView from '~containers/profile/views/CreateBackup.view';
+import LogInView from '~containers/auth/logIn/views/LogIn.view';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -49,6 +51,20 @@ const LogInStack = createNativeStackNavigator<any>();
 const QRCodeStack = createNativeStackNavigator<any>();
 const ProfileStack = createNativeStackNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
+
+const LogInStackNavigator = () => {
+  return (
+    <LogInStack.Navigator>
+      <LogInStack.Screen
+        name={SCREENS.LOG_IN}
+        component={LogInView}
+        options={{
+          header: LogInHeader,
+        }}
+      />
+    </LogInStack.Navigator>
+  );
+};
 
 const QRCodeStackNavigator = () => {
   return (
@@ -241,7 +257,7 @@ const Navigator = () => {
   return (
     <NavigationContainer>
       <TabNavigatorHistoryProvider>
-        <MainStackNavigator />
+        <LogInStackNavigator />
       </TabNavigatorHistoryProvider>
     </NavigationContainer>
   );

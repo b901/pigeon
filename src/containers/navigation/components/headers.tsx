@@ -233,6 +233,9 @@ const ProfileHeader = () => {
     />
   );
 };
+const LogInHeader = () => {
+  return <Header />;
+};
 const BackupsHeader = () => (
   <Header title={BackupsTitle} leftButton={BackButton} titleCenter />
 );
@@ -281,4 +284,5 @@ export {
   BackupsHeader,
   CreateBackupHeader,
   NotificationsHeader,
+  LogInHeader,
 };

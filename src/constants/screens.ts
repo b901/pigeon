@@ -18,6 +18,7 @@ enum SCREENS {
   BACKUPS = 'Backups',
   CREATE_BACKUP = 'Create Backup',
   NOTIFICATIONS = 'Notifications',
+  LOG_IN = 'Log In',
 }
 
 export default SCREENS;
