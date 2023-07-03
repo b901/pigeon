@@ -1,10 +1,13 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import TabNavigatorHistoryProvider, {
-  useTabNavigationHistory,
-} from '~providers/TabNavigatorHistoryProvider';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import TabNavigatorHistoryProvider from '~providers/TabNavigatorHistoryProvider';
+import AnimationParamsHomeProvider from '~providers/AnimationParamsHomeProvider';
+import AnimationParamsChatsProvider from '~providers/AnimationParamsChatsProvider';
+import AnimationParamsGroupsProvider from '~providers/AnimationParamsGroupsProvider';
+import useTabStateChangeListener from '~hooks/useTabStateChangeListener';
 import Welcome from '~containers/welcome/views/Welcome.view';
 import PinCodeSetUpView from '~containers/pinCode/views/PinCodeSetUp.view';
 import BiometricsView from '~containers/biometrics/views/Biometrics.view';
@@ -15,13 +18,16 @@ import ChatsView from '~containers/chats/views/Chats.view';
 import GroupsView from '~containers/groups/views/Groups.view';
 import ProfileView from '~containers/profile/views/Profile.view';
 import CustomTabBar from '~containers/navigation/components/CustomTabBar';
+import CustomTopTabBar from '~containers/navigation/components/CustomTopTabBar';
 import ChatView from '~containers/chat/views/Chat.view';
 import GroupChatView from '~containers/groupChat/views/GroupChat.view';
 import ScanQRCodeView from '~containers/qrCode/views/ScanQRCode.view';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import NotificationsView from '~containers/notifications/views/Notifications.view';
 import SCREENS from '~constants/screens';
-import { SetUpStackParamList } from '~types/navigation';
+import BackupsView from '~containers/profile/views/Backups.view';
+import CreateBackupView from '~containers/profile/views/CreateBackup.view';
+import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import {
   WelcomeHeader,
   PinCodeHeader,
@@ -40,17 +46,36 @@ import {
   CreateBackupHeader,
   NotificationsHeader,
   LogInHeader,
+  NewChatHeader,
 } from './components/headers';
-import BackupsView from '~containers/profile/views/Backups.view';
-import CreateBackupView from '~containers/profile/views/CreateBackup.view';
-import LogInView from '~containers/auth/logIn/views/LogIn.view';
+import { SetUpStackParamList } from '~types/navigation';
+import ContactsView from '~containers/qrCode/views/Contacts.view';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
 const LogInStack = createNativeStackNavigator<any>();
 const QRCodeStack = createNativeStackNavigator<any>();
 const ProfileStack = createNativeStackNavigator<any>();
+const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
+
+const ContanctsTopTabNavigator = () => {
+  return (
+    <ContactsTopTab.Navigator tabBar={props => <CustomTopTabBar {...props} />}>
+      <ContactsTopTab.Screen name={SCREENS.CONTACTS} component={ContactsView} />
+      <ContactsTopTab.Screen
+        name={SCREENS.GENERATE_QR_CODE}
+        component={GenerateQRCodeView}
+        options={{ title: 'Generate code' }}
+      />
+      <ContactsTopTab.Screen
+        name={SCREENS.SCAN_QR_CODE}
+        component={ScanQRCodeView}
+        options={{ title: 'Scan code' }}
+      />
+    </ContactsTopTab.Navigator>
+  );
+};
 
 const LogInStackNavigator = () => {
   return (
@@ -161,25 +186,6 @@ const QRCodeStackNavigatorComponent = (props: any) => (
   <QRCodeStackNavigator {...props} />
 );
 
-const useTabStateChangeListener = () => {
-  const [lastTabRouteName, setLastTabRouteName] = useTabNavigationHistory();
-
-  const onTabStateChange = useCallback(
-    (outerState: any) => {
-      const innerState = outerState?.data?.state;
-      const routeName =
-        innerState.routes[innerState.index]?.name || SCREENS.HOME;
-      setLastTabRouteName(routeName);
-    },
-    [setLastTabRouteName],
-  );
-
-  return {
-    lastTabRouteName,
-    onTabStateChange,
-  };
-};
-
 const TabNavigator = () => {
   const { onTabStateChange } = useTabStateChangeListener();
 
@@ -188,19 +194,19 @@ const TabNavigator = () => {
       <Tab.Screen
         name={SCREENS.HOME}
         component={HomeView}
-        options={{ header: HomeHeader }}
+        // options={{ header: HomeHeader }}
         listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
         name={SCREENS.CHATS}
         component={ChatsView}
-        options={{ header: ChatsHeader }}
+        // options={{ header: ChatsHeader }}
         listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
         name={SCREENS.GROUPS}
         component={GroupsView}
-        options={{ header: GroupsHeader }}
+        // options={{ header: GroupsHeader }}
         listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
@@ -210,9 +216,9 @@ const TabNavigator = () => {
         listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
-        name={SCREENS.QR_CODE_STACK_NAVIGATOR}
-        component={QRCodeStackNavigatorComponent}
-        options={{ headerShown: false }}
+        name={SCREENS.CONTACTS_TAB_NAVIGATOR}
+        component={ContanctsTopTabNavigator}
+        options={{ header: NewChatHeader }}
       />
     </Tab.Navigator>
   );
@@ -257,7 +263,13 @@ const Navigator = () => {
   return (
     <NavigationContainer>
       <TabNavigatorHistoryProvider>
-        <LogInStackNavigator />
+        <AnimationParamsHomeProvider>
+          <AnimationParamsChatsProvider>
+            <AnimationParamsGroupsProvider>
+              <SetUpStackNavigator />
+            </AnimationParamsGroupsProvider>
+          </AnimationParamsChatsProvider>
+        </AnimationParamsHomeProvider>
       </TabNavigatorHistoryProvider>
     </NavigationContainer>
   );

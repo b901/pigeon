@@ -2,12 +2,15 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
+import Spacer from '~components/Spacer';
 import { BlueWarning } from '~assets/icons';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import Spacer from '~components/Spacer';
 
 const GenerateQRCodeView = () => {
+  useChangeAndroidNavBarColor();
+
   return (
     <View style={styles.container}>
       <Spacer distance={'h5'} vertical />

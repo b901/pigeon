@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
 import { colors } from '~constants/colors';
@@ -44,6 +51,8 @@ const PinCodeSetUpView = () => {
   const [savedPin, setSavedPin] = useState('');
   const [confirmationPin, setConfirmationPin] = useState('');
   const [notification, setNotification] = useState('');
+  const offsetX = useSharedValue(0);
+  const isInvalid = useSharedValue(false);
 
   const refPin = useRef(null);
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -61,6 +70,25 @@ const PinCodeSetUpView = () => {
       setValue: setConfirmationPin,
     });
 
+  const shakeAnimationStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateX: offsetX.value }],
+    };
+  });
+
+  const startShake = () => {
+    isInvalid.value = true;
+    offsetX.value = withRepeat(
+      withSequence(
+        withTiming(-10, { duration: 50 }),
+        withTiming(10, { duration: 50 }),
+        withTiming(-10, { duration: 50 }),
+        withTiming(0, { duration: 50 }),
+      ),
+      1,
+    );
+  };
+
   useEffect(() => {
     if (pin.length === CELL_COUNT) {
       setSavedPin(pin);
@@ -74,11 +102,13 @@ const PinCodeSetUpView = () => {
     if (confirmationPin.length === CELL_COUNT) {
       if (confirmationPin === savedPin) {
         setNotification('Pin code confirmed.');
+        isInvalid.value = false;
       } else {
         setNotification('Pin code does not match.');
+        startShake();
         setTimeout(() => {
           restart();
-        }, 1500);
+        }, 500);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -91,6 +121,17 @@ const PinCodeSetUpView = () => {
     setNotification('');
     // @ts-ignore
     refPin?.current?.focus();
+    isInvalid.value = false;
+  };
+
+  const renderSymbol = (symbol: string) => {
+    if (isInvalid.value) {
+      return '';
+    } else if (symbol) {
+      return '●';
+    } else {
+      return '';
+    }
   };
 
   const renderCodeField = () => {
@@ -106,19 +147,24 @@ const PinCodeSetUpView = () => {
           keyboardType="number-pad"
           textContentType="oneTimeCode"
           renderCell={({ index, symbol, isFocused }) => (
-            <View
+            <Animated.View
               key={index}
-              style={[styles.cell, isFocused && styles.focusCell]}
+              style={[
+                styles.cell,
+                shakeAnimationStyle,
+                isFocused && styles.focusCell,
+                isInvalid.value && styles.invalidCell,
+              ]}
               onLayout={getCellOnLayoutHandlerConfirmationPin(index)}>
               <View style={styles.textContainer}>
                 <CustomText
-                  text={symbol ? '●' : ''}
+                  text={renderSymbol(symbol)}
                   variant={'h6'}
                   weight={'regular'}
                   color={colors.primaryBlue}
                 />
               </View>
-            </View>
+            </Animated.View>
           )}
         />
       );
@@ -237,6 +283,10 @@ const styles = StyleSheet.create({
   focusCell: {
     borderColor: colors.bluishWhiteLight,
     backgroundColor: colors.bluishWhiteDark,
+  },
+  invalidCell: {
+    borderColor: colors.red,
+    backgroundColor: colors.pink,
   },
   textContainer: {
     flex: 1,

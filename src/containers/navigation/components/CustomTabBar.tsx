@@ -72,8 +72,7 @@ const CustomTabBar: React.FC<ICustomTabBarProps> = ({
   state,
   descriptors,
   navigation,
-}: // lastTabRouteName,
-ICustomTabBarProps) => {
+}: ICustomTabBarProps) => {
   const [onScanQRCodeScreen, setOnScanQRCodeScreen] = useState(false);
   const [lastTabRouteName] = useTabNavigationHistory();
 
@@ -89,7 +88,7 @@ ICustomTabBarProps) => {
 
   useEffect(() => {
     setOnScanQRCodeScreen(
-      state.routes[state.index]?.name === SCREENS.QR_CODE_STACK_NAVIGATOR,
+      state.routes[state.index]?.name === SCREENS.CONTACTS_TAB_NAVIGATOR,
     );
   }, [state.routes, state.index]);
 
@@ -98,7 +97,7 @@ ICustomTabBarProps) => {
       navigation.navigate(lastTabRouteName);
       setOnScanQRCodeScreen(false);
     } else {
-      navigation.navigate(SCREENS.QR_CODE_STACK_NAVIGATOR);
+      navigation.navigate(SCREENS.CONTACTS_TAB_NAVIGATOR);
     }
   };
 
@@ -123,7 +122,7 @@ ICustomTabBarProps) => {
         const isChats = route.name === SCREENS.CHATS;
         const isGroups = route.name === SCREENS.GROUPS;
 
-        if (route.name === SCREENS.QR_CODE_STACK_NAVIGATOR) {
+        if (route.name === SCREENS.CONTACTS_TAB_NAVIGATOR) {
           return (
             <RoundTabNavigationButton
               key={route.name}

@@ -7,6 +7,7 @@ import {
   ImageSourcePropType,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Animated from 'react-native-reanimated';
 import LinearGradient from 'react-native-linear-gradient';
 import Spacer from '~components/Spacer';
 import { headerHeight } from '~constants/sizes';
@@ -25,6 +26,9 @@ interface HeaderProps {
   gradient?: boolean;
   lastTabRouteName?: string;
   screenToNavigate?: string;
+  hasSearch?: boolean;
+  animatedHeaderStyles?: any;
+  searchBar?: any;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -37,9 +41,20 @@ const Header: React.FC<HeaderProps> = ({
   titleCenter,
   gradient,
   screenToNavigate,
+  animatedHeaderStyles,
+  searchBar: SearchBar,
 }) => {
   const navigation = useNavigation<any>();
   const [lastTabRouteName] = useTabNavigationHistory();
+  // const { isScrolledUp } = useAnimationParams();
+  //
+  // const animatedHeaderStyles = useAnimatedStyle(() => {
+  //   return {
+  //     height: withTiming(
+  //       isScrolledUp ? headerHeight : headerHeight + inputFieldHeight,
+  //     ),
+  //   };
+  // });
 
   const handleRightButtonPress = () => {
     if (lastTabRouteName && !screenToNavigate) {
@@ -52,7 +67,16 @@ const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <Animated.View
+      style={[
+        styles.container,
+        animatedHeaderStyles || undefined,
+        !titleCenter &&
+          Title &&
+          Subtitle &&
+          !avatar &&
+          styles.titleWithSubtitle,
+      ]}>
       <View style={styles.innerContainer}>
         <View style={styles.left}>
           {Icon && <Icon />}
@@ -66,7 +90,8 @@ const Header: React.FC<HeaderProps> = ({
               />
             )}
             {avatar && <Spacer distance={'h7'} />}
-            <View style={[Subtitle && styles.titleAndSubtitleContainer]}>
+            <View>
+              {/*{!avatar && Subtitle && <Spacer distance={'h4'} vertical />}*/}
               {!titleCenter && Title && <Title />}
               {!titleCenter && Subtitle && <Subtitle />}
             </View>
@@ -77,17 +102,18 @@ const Header: React.FC<HeaderProps> = ({
           {RightButton && <RightButton onPress={handleRightButtonPress} />}
         </View>
       </View>
+      {SearchBar && <SearchBar />}
       {avatar && <View style={styles.bottomBorder} />}
-      {gradient && (
-        <LinearGradient
-          pointerEvents={'none'}
-          colors={['rgba(255, 255, 255, 0)', colors.white]}
-          start={{ x: 0, y: 1 }}
-          end={{ x: 0, y: 0 }}
-          style={styles.gradient}
-        />
-      )}
-    </View>
+      {/*{gradient && (*/}
+      {/*  <LinearGradient*/}
+      {/*    pointerEvents={'none'}*/}
+      {/*    colors={['rgba(255, 255, 255, 0)', colors.white]}*/}
+      {/*    start={{ x: 0, y: 1 }}*/}
+      {/*    end={{ x: 0, y: 0 }}*/}
+      {/*    style={styles.gradient}*/}
+      {/*  />*/}
+      {/*)}*/}
+    </Animated.View>
   );
 };
 
@@ -123,9 +149,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  titleAndSubtitleContainer: {
-    paddingTop: normalizeSize(30),
-  },
   avatar: { width: normalizeSize(45), height: normalizeSize(45) },
   bottomBorder: {
     height: 1,
@@ -143,6 +166,9 @@ const styles = StyleSheet.create({
   },
   rightCenter: {
     width: normalizeSize(30),
+  },
+  titleWithSubtitle: {
+    height: headerHeight + normalizeSize(30),
   },
 });
 

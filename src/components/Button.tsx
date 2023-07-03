@@ -1,17 +1,24 @@
 import React from 'react';
-import { Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  StyleProp,
+  ViewStyle,
+  ActivityIndicator,
+} from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 
 interface ButtonProps {
-  label: string;
+  label: string | React.ReactNode;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   primary?: boolean;
   secondary?: boolean;
   ternary?: boolean;
   disabled?: boolean;
+  loading?: boolean;
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -22,6 +29,7 @@ const Button: React.FC<ButtonProps> = ({
   secondary,
   ternary,
   disabled,
+  loading,
 }) => {
   let buttonStyle: StyleProp<ViewStyle> = styles.button;
   let customTextProps: any = null;
@@ -30,7 +38,11 @@ const Button: React.FC<ButtonProps> = ({
     buttonStyle = [buttonStyle, styles.primary];
     customTextProps = {
       variant: 'h3',
-      text: label,
+      text: loading ? (
+        <ActivityIndicator size={'small'} color={colors.white} />
+      ) : (
+        label
+      ),
       weight: 'medium',
       color: colors.white,
     };
@@ -40,7 +52,11 @@ const Button: React.FC<ButtonProps> = ({
     buttonStyle = [buttonStyle, styles.secondary];
     customTextProps = {
       variant: 'h3',
-      text: label,
+      text: loading ? (
+        <ActivityIndicator size={'small'} color={colors.white} />
+      ) : (
+        label
+      ),
       weight: 'medium',
       color: colors.primaryBlue,
     };
@@ -50,7 +66,11 @@ const Button: React.FC<ButtonProps> = ({
     buttonStyle = [buttonStyle, styles.ternary];
     customTextProps = {
       variant: 'h3',
-      text: label,
+      text: loading ? (
+        <ActivityIndicator size={'small'} color={colors.white} />
+      ) : (
+        label
+      ),
       weight: 'medium',
       color: colors.white,
     };
@@ -70,7 +90,7 @@ const Button: React.FC<ButtonProps> = ({
     <Pressable
       onPress={disabled ? undefined : onPress}
       style={[buttonStyle, style]}
-      disabled={disabled}>
+      disabled={disabled || loading}>
       <CustomText {...customTextProps} />
     </Pressable>
   );

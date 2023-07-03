@@ -16,6 +16,7 @@ type TextVariants =
   | 'h3'
   | 'h4'
   | 'h5'
+  | 'h5.5'
   | 'h6'
   | 'h7'
   | 'h8';
@@ -32,6 +33,7 @@ interface TextProps {
   numberOfLines?: number;
   textAlign?: TextAlign;
   underline?: boolean;
+  icon?: React.ReactNode;
 }
 
 const CustomText: React.FC<TextProps> = ({
@@ -42,6 +44,7 @@ const CustomText: React.FC<TextProps> = ({
   numberOfLines,
   textAlign,
   underline,
+  icon: Icon,
 }) => {
   let [fontsLoaded] = useFonts({
     Inter_300Light,
@@ -64,6 +67,7 @@ const CustomText: React.FC<TextProps> = ({
   const style = styles(weights[weight], color, textAlign, underline)[variant];
   return (
     <Text style={style} numberOfLines={numberOfLines}>
+      {Icon}
       {text}
     </Text>
   );
@@ -113,6 +117,13 @@ const styles = (
     },
     h5: {
       fontSize: fontSizes.h5,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    'h5.5': {
+      fontSize: fontSizes['h5.5'],
       fontFamily: weight,
       color,
       textAlign,

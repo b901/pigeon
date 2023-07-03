@@ -1,24 +1,30 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, Image } from 'react-native';
-import CustomText from '~components/CustomText';
-import IconButton from '~components/IconButton';
-import { LargeBlueCheckmark, RoundFingerprint } from '~assets/icons';
-import { colors } from '~constants/colors';
-import normalizeSize from '~utils/normalizeSize';
-import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import InteractionHelperButton from '~components/InteractionHelperButton';
-import Spacer from '~components/Spacer';
 import {
   CodeField,
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
+import WarningModal from '~components/WarningModal';
+import CustomText from '~components/CustomText';
+import InteractionHelperButton from '~components/InteractionHelperButton';
+import Spacer from '~components/Spacer';
+import IconButton from '~components/IconButton';
+import {
+  LargeBlueCheckmark,
+  RoundFingerprint,
+  RedWarning,
+} from '~assets/icons';
+import { colors } from '~constants/colors';
+import normalizeSize from '~utils/normalizeSize';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const CELL_COUNT = 6;
 
 const LogInView = () => {
   useChangeAndroidNavBarColor();
   const [switchToPin, setSwitchToPin] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
   const [pin, setPin] = useState('');
   const refPin = useBlurOnFulfill({
     value: pin,
@@ -31,6 +37,14 @@ const LogInView = () => {
 
   const handleSwitchToPin = () => {
     setSwitchToPin(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalVisible(false);
+  };
+
+  const handleOpenModal = () => {
+    setModalVisible(true);
   };
 
   const renderFingerprintUI = () => {
@@ -106,10 +120,18 @@ const LogInView = () => {
             )}
           />
         </View>
-        {/*<Spacer distance={'h1'} vertical />*/}
         <View style={styles.blueCheckmarkPinContainer}>
           <LargeBlueCheckmark />
         </View>
+        <WarningModal
+          icon={RedWarning}
+          modalVisible={modalVisible}
+          buttonText={'I understand'}
+          text={
+            "You've entered incorrect passcode 3 times in a very short time, your profile is locked. Try again in 15 minutes. \n\n Any further incorrect passcode entry will lock your account for a longer period of time."
+          }
+          closeModal={handleCloseModal}
+        />
       </>
     );
   };
@@ -126,7 +148,7 @@ const LogInView = () => {
         color={colors.black}
         weight={'semiBold'}
       />
-      {true ? renderPinUI() : renderFingerprintUI()}
+      {switchToPin ? renderPinUI() : renderFingerprintUI()}
     </View>
   );
 };

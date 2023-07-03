@@ -100,6 +100,14 @@ const ChatsTitle = () => (
     weight={'regular'}
   />
 );
+const NewChatTitle = () => (
+  <CustomText
+    text={'New Chat'}
+    variant={'h1'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
 const GroupsTitle = () => (
   <CustomText
     text={'Groups'}
@@ -195,23 +203,48 @@ const TermsAndConditionsHeader = () => (
     subtitle={TermsAndConditionsSubtitle}
   />
 );
-const HomeHeader = () => {
+const HomeHeader = ({
+  searchBar,
+  animatedHeaderStyles,
+}: {
+  searchBar: any;
+  animatedHeaderStyles: any;
+}) => {
   return (
     <Header
       title={HomeTitle}
       rightButton={NotificationsButton}
       screenToNavigate={SCREENS.NOTIFICATIONS}
       gradient
+      animatedHeaderStyles={animatedHeaderStyles}
+      searchBar={searchBar}
     />
   );
 };
-const ChatsHeader = () => {
+const ChatsHeader = ({
+  searchBar,
+  animatedHeaderStyles,
+}: {
+  searchBar: any;
+  animatedHeaderStyles: any;
+}) => {
   return (
     <Header
       title={ChatsTitle}
       rightButton={NotificationsButton}
       screenToNavigate={SCREENS.NOTIFICATIONS}
       gradient
+      animatedHeaderStyles={animatedHeaderStyles}
+      searchBar={searchBar}
+    />
+  );
+};
+const NewChatHeader = () => {
+  return (
+    <Header
+      title={NewChatTitle}
+      rightButton={NotificationsButton}
+      screenToNavigate={SCREENS.NOTIFICATIONS}
     />
   );
 };
@@ -285,4 +318,5 @@ export {
   CreateBackupHeader,
   NotificationsHeader,
   LogInHeader,
+  NewChatHeader,
 };

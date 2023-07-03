@@ -1,4 +1,4 @@
-import { useRoute, useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 import * as NavigationBar from 'expo-navigation-bar';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
@@ -12,6 +12,9 @@ const darkNavBarScreens = [
   SCREENS.GROUP_CHAT,
   SCREENS.BACKUPS,
   SCREENS.CREATE_BACKUP,
+  SCREENS.CONTACTS,
+  SCREENS.SCAN_QR_CODE,
+  SCREENS.GENERATE_QR_CODE,
 ];
 
 const changeColor = async (newColor: string) => {

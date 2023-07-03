@@ -31,7 +31,6 @@ const ChatHeaderComponent = () => {
       </View>
       <Spacer distance={'h6'} vertical />
       <View style={styles.infoContainer}>
-        <Lock style={styles.icon} />
         <CustomText
           variant={'h7'}
           text={
@@ -40,6 +39,7 @@ const ChatHeaderComponent = () => {
           weight={'medium'}
           color={colors.shadowBlue}
           textAlign={'center'}
+          icon={<Lock />}
         />
       </View>
       <Spacer distance={'h4'} vertical />
@@ -76,7 +76,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bluishWhiteLight,
     justifyContent: 'center',
   },
-  icon: { marginTop: 3 },
 });
 
 export default ChatHeaderComponent;

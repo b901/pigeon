@@ -13,12 +13,14 @@ enum SCREENS {
   TAB_NAVIGATOR = 'TAB_NAVIGATOR',
   QR_CODE_STACK_NAVIGATOR = 'QR_CODE_STACK_NAVIGATOR',
   PROFILE_STACK_NAVIGATOR = 'Profile',
+  CONTACTS_TAB_NAVIGATOR = 'CONTACTS_TAB_NAVIGATOR',
   SCAN_QR_CODE = 'Scan QR Code',
   GENERATE_QR_CODE = 'Generate QR Code',
   BACKUPS = 'Backups',
   CREATE_BACKUP = 'Create Backup',
   NOTIFICATIONS = 'Notifications',
   LOG_IN = 'Log In',
+  CONTACTS = 'Contacts',
 }
 
 export default SCREENS;

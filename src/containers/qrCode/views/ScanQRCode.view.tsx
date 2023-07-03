@@ -13,8 +13,10 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const GenerateQRCodeView = () => {
+  useChangeAndroidNavBarColor();
   const navigation = useNavigation<any>();
 
   const handleScan = (data: any) => {
