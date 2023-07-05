@@ -7,27 +7,29 @@ import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import { useBiometricsAuth } from '~hooks/useBiometricsAuth';
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
-import { BIOMETRICS_ENABLED } from '~constants/keys';
 
-const BiometricsView = () => {
-  const navigation = useNavigation<SetUpStackNavigationProp>();
+const BiometricsView: React.FC<any> = ({ route }) => {
+  const { pin } = route.params;
+  const [isBioEnabled, setIsBioEnabled] = useState<any>(false);
+  const navigation = useNavigation<any>();
   const [loading, setLoading] = useState(false);
-  const { authenticate } = useBiometricsAuth();
-  const { setData } = useAsyncStorage();
+  const { showAuthenticationDialog } = useBiometricsAuth();
 
   const handleBiometricsDialog = async () => {
     setLoading(true);
-    const result = await authenticate();
+    const biometricsEnabled = await showAuthenticationDialog();
+    setIsBioEnabled(biometricsEnabled);
     setLoading(false);
-    if (result) {
-      navigation.navigate(SCREENS.ABOUT_YOU);
+    if (biometricsEnabled) {
+      navigation.navigate(SCREENS.ABOUT_YOU, { pin, biometricsEnabled });
     }
   };
 
   const handleMaybeLater = async () => {
-    await setData(BIOMETRICS_ENABLED, false);
-    navigation.navigate(SCREENS.ABOUT_YOU);
+    navigation.navigate(SCREENS.ABOUT_YOU, {
+      pin,
+      biometricsEnabled: isBioEnabled,
+    });
   };
 
   return (

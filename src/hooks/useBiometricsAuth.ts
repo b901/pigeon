@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react';
 import { LocalAuthenticationResult } from 'expo-local-authentication';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
-import { BIOMETRICS_ENABLED } from '~constants/keys';
 
 export const useBiometricsAuth = () => {
-  const { setData } = useAsyncStorage();
   const [hasHardware, setHasHardware] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
 
@@ -33,9 +30,6 @@ export const useBiometricsAuth = () => {
     let result: LocalAuthenticationResult | null;
     try {
       result = await LocalAuthentication.authenticateAsync();
-      if (result.success) {
-        await setData(BIOMETRICS_ENABLED, result.success);
-      }
       return result.success;
     } catch (error) {
       console.log(error);
@@ -50,6 +44,6 @@ export const useBiometricsAuth = () => {
   return {
     hasHardware,
     isEnrolled,
-    authenticate: showAuthenticationDialog,
+    showAuthenticationDialog,
   };
 };

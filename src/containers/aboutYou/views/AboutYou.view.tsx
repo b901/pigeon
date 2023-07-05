@@ -7,7 +7,6 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
-import CustomText from '~components/CustomText';
 import CustomTextInput from '~components/CustomTextInput';
 import CustomDropdownPicker from '~components/CustomDropdownPicker';
 import Spacer from '~components/Spacer';
@@ -17,7 +16,6 @@ import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import normalizeSize from '~utils/normalizeSize';
-import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const PICKER_ITEMS = [
   { label: 'Male', value: 'male' },
@@ -28,9 +26,10 @@ const PICKER_ITEMS = [
 const DropdownArrowDown = () => <ArrowDown />;
 const DropdownArrowUp = () => <ArrowDown />;
 
-const AboutYouView = () => {
+const AboutYouView = ({ route }: { route: any }) => {
+  const { pin, biometricsEnabled } = route.params;
   const [enableNextButton, setEnableNextButton] = useState(false);
-  const navigation = useNavigation<SetUpStackNavigationProp>();
+  const navigation = useNavigation<any>();
   const [open, setOpen] = useState(false);
 
   const {
@@ -44,6 +43,16 @@ const AboutYouView = () => {
       gender: '',
     },
   });
+
+  const handleNext = (data: any) => {
+    navigation.navigate(SCREENS.TERMS_AND_CONDITIONS, {
+      pin,
+      biometricsEnabled,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      gender: data.gender(),
+    });
+  };
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -87,33 +96,40 @@ const AboutYouView = () => {
           <Spacer distance={'h5'} vertical />
           <Controller
             control={control}
-            render={({ field: { onChange, value } }) => (
-              <CustomDropdownPicker
-                placeholder={'Gender'}
-                closeAfterSelecting
-                open={open}
-                value={value}
-                items={PICKER_ITEMS}
-                setOpen={setOpen}
-                setValue={onChange}
-                ArrowDownIconComponent={DropdownArrowDown}
-                ArrowUpIconComponent={DropdownArrowUp}
-              />
-            )}
+            render={({ field: { onChange, value } }) => {
+              return (
+                <CustomDropdownPicker
+                  placeholder={'Gender'}
+                  closeAfterSelecting
+                  open={open}
+                  value={value}
+                  items={PICKER_ITEMS}
+                  setOpen={setOpen}
+                  setValue={onChange}
+                  ArrowDownIconComponent={DropdownArrowDown}
+                  ArrowUpIconComponent={DropdownArrowUp}
+                />
+              );
+            }}
             name="gender"
           />
         </View>
         <View style={styles.buttonContainer}>
           <Button
             label={'Next'}
-            onPress={() => {}}
+            onPress={handleSubmit(handleNext)}
             primary
             disabled={!enableNextButton}
           />
           <Spacer distance={'h5'} vertical />
           <Button
             label={'Maybe later'}
-            onPress={() => navigation.navigate(SCREENS.TERMS_AND_CONDITIONS)}
+            onPress={() =>
+              navigation.navigate(SCREENS.TERMS_AND_CONDITIONS, {
+                pin,
+                biometricsEnabled,
+              })
+            }
             secondary
           />
           <Spacer distance={'h2'} vertical />

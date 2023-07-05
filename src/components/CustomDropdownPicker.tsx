@@ -48,7 +48,8 @@ const CustomDropdownPicker: React.FC<CustomDropdownPickerProps> = ({
 
   return (
     <DropDownPicker
-      style={styles.dropdownPicker}
+      dropDownContainerStyle={styles.dropDownContainer}
+      style={styles.container}
       placeholder={placeholder}
       closeAfterSelecting={closeAfterSelecting}
       open={open}
@@ -65,12 +66,17 @@ const CustomDropdownPicker: React.FC<CustomDropdownPickerProps> = ({
 };
 
 const styles = StyleSheet.create({
-  dropdownPicker: {
+  container: {
     backgroundColor: colors.bluishWhiteLight,
     borderWidth: 1,
     borderRadius: normalizeSize(10),
     borderColor: colors.bluishWhiteDark,
     paddingHorizontal: normalizeSize(15),
+  },
+  dropDownContainer: {
+    borderWidth: 1,
+    borderColor: colors.bluishWhiteDark,
+    backgroundColor: colors.bluishWhiteLight,
   },
   text: {
     fontFamily: 'Inter_400Regular',

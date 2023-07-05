@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import useAuth from '~hooks/useAuth';
+import { useAuth } from '~providers/AuthProvider';
 
 interface SessionData {
   expiresAt: number;

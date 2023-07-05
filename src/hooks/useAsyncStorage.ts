@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Keychain from 'react-native-keychain';
 
 export const useAsyncStorage = () => {
   const getData = async (key: string) => {
@@ -29,9 +30,31 @@ export const useAsyncStorage = () => {
     }
   };
 
+  const secureSetData = async (key: string, value: any, options?: any) => {
+    try {
+      await Keychain.setGenericPassword(key, JSON.stringify(value), options);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const secureGetData = async (key: string) => {
+    try {
+      const credentials = await Keychain.getGenericPassword();
+      if (credentials && credentials.username === key) {
+        return JSON.parse(credentials.password);
+      }
+      return null;
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return {
     getData,
     setData,
     removeData,
+    secureSetData,
+    secureGetData,
   };
 };

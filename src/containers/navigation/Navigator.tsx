@@ -50,6 +50,7 @@ import {
 } from './components/headers';
 import { SetUpStackParamList } from '~types/navigation';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
+import { useSession } from '~providers/SessionProvider';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -260,6 +261,8 @@ const MainStackNavigator = () => {
 };
 
 const Navigator = () => {
+  const { isValidSession } = useSession();
+
   return (
     <NavigationContainer>
       <TabNavigatorHistoryProvider>

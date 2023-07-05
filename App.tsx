@@ -4,6 +4,7 @@ import CustomSafeAreaView from './src/components/CustomSafeAreaView';
 import SplashScreen from 'react-native-splash-screen';
 import { RealmProvider } from './src/providers/RealmProvider';
 import SessionProvider from './src/providers/SessionProvider';
+import AuthProvider from './src/providers/AuthProvider';
 import Navigator from './src/containers/navigation/Navigator';
 import { colors } from './src/constants/colors';
 
@@ -16,12 +17,14 @@ function App(): JSX.Element {
 
   return (
     <RealmProvider>
-      <SessionProvider>
-        <StatusBar backgroundColor={colors.white} barStyle="dark-content" />
-        <CustomSafeAreaView>
-          <Navigator />
-        </CustomSafeAreaView>
-      </SessionProvider>
+      <AuthProvider>
+        <SessionProvider>
+          <StatusBar backgroundColor={colors.white} barStyle="dark-content" />
+          <CustomSafeAreaView>
+            <Navigator />
+          </CustomSafeAreaView>
+        </SessionProvider>
+      </AuthProvider>
     </RealmProvider>
   );
 }

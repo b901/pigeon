@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Spacer from '~components/Spacer';
@@ -12,8 +12,17 @@ const TERMS_AND_CONDITIONS =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
   'Aenean placerat a orci pharetra placerat. Integer fermentum tincidunt elit, sed tristique sem fermentum vel. Aenean vestibulum mattis rutrum. Nulla aliquam scelerisque nunc quis facilisis. Nulla convallis vestibulum tortor. Vestibulum blandit nec turpis ut congue. Donec sit amet volutpat dui. Nam nec dui justo. Etiam quis cursus lacus, a placerat nibh. Duis volutpat sollicitudin metus eget consectetur. Nunc eget tempor arcu. Morbi ligula augue, vestibulum sed turpis ut, hendrerit viverra massa. In congue, ligula vel tincidunt tempor, nulla lacus consequat tellus, in cursus diam mi a nulla. Mauris faucibus at mi id vulputate. Vivamus venenatis nisl et metus convallis maximus. Integer commodo placerat tincidunt. Mauris nisi magna, blandit sed ligula vel, sodales vestibulum mi. Donec sagittis cursus nisi, id porttitor mi ultrices ac. Nulla quis orci nisl. Donec sollicitudin eros mauris, at pellentesque lectus sollicitudin ac. Proin';
 
-const TermsAndConditionsView = () => {
+const TermsAndConditionsView = ({ route }: { route: any }) => {
+  const { pin, biometricsEnabled, firstName, lastName, gender } = route.params;
   const [isAgreedToTC, setIsAgreedToTC] = useState(false);
+
+  useEffect(() => {
+    console.log('pin', pin);
+    console.log('biometricsEnabled', biometricsEnabled);
+    console.log('firstName', firstName);
+    console.log('lastName', lastName);
+    console.log('gender', gender);
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -34,7 +43,7 @@ const TermsAndConditionsView = () => {
             pointerEvents={'none'}
             colors={['rgba(255, 255, 255, 0)', colors.bluishWhiteLight]}
             start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 0.7698 }}
+            end={{ x: 0, y: 0.75 }}
             style={styles.gradient}
           />
         </View>

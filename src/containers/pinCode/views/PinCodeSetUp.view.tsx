@@ -16,7 +16,6 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
-import useGenerateMasterKey from '~hooks/useGenerateMasterKey';
 import { RedWarning } from '~assets/icons';
 import NotificationField from '~components/NotificationField';
 import Button from '~components/Button';
@@ -47,7 +46,6 @@ const InfoText = ({ notification }: { notification: string }) => (
 );
 
 const PinCodeSetUpView = () => {
-  const { writeMasterKey } = useGenerateMasterKey();
   const [loading, setLoading] = useState(false);
   const navigation = useNavigation<SetUpStackNavigationProp>();
   const [pin, setPin] = useState('');
@@ -140,10 +138,10 @@ const PinCodeSetUpView = () => {
 
   const handleComplete = async () => {
     setLoading(true);
-    await writeMasterKey(confirmationPin);
     setTimeout(() => {
       setLoading(false);
-      navigation.navigate(SCREENS.BIOMETRICS);
+      // @ts-ignore
+      navigation.navigate(SCREENS.BIOMETRICS, { pin: confirmationPin });
     }, 500);
   };
 
