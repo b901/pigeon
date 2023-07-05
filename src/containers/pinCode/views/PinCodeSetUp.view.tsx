@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Vibration } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -16,6 +16,7 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
+import useGenerateMasterKey from '~hooks/useGenerateMasterKey';
 import { RedWarning } from '~assets/icons';
 import NotificationField from '~components/NotificationField';
 import Button from '~components/Button';
@@ -46,6 +47,8 @@ const InfoText = ({ notification }: { notification: string }) => (
 );
 
 const PinCodeSetUpView = () => {
+  const { writeMasterKey } = useGenerateMasterKey();
+  const [loading, setLoading] = useState(false);
   const navigation = useNavigation<SetUpStackNavigationProp>();
   const [pin, setPin] = useState('');
   const [savedPin, setSavedPin] = useState('');
@@ -77,6 +80,7 @@ const PinCodeSetUpView = () => {
   });
 
   const startShake = () => {
+    Vibration.vibrate([500]); // TODO: check why this doesn't work
     isInvalid.value = true;
     offsetX.value = withRepeat(
       withSequence(
@@ -132,6 +136,15 @@ const PinCodeSetUpView = () => {
     } else {
       return '';
     }
+  };
+
+  const handleComplete = async () => {
+    setLoading(true);
+    await writeMasterKey(confirmationPin);
+    setTimeout(() => {
+      setLoading(false);
+      navigation.navigate(SCREENS.BIOMETRICS);
+    }, 500);
   };
 
   const renderCodeField = () => {
@@ -227,8 +240,9 @@ const PinCodeSetUpView = () => {
         <View style={styles.buttonContainer}>
           <Button
             label={'Continue'}
-            onPress={() => navigation.navigate(SCREENS.BIOMETRICS)}
+            onPress={handleComplete}
             primary
+            loading={loading}
           />
           <Spacer distance={'h2'} vertical />
         </View>

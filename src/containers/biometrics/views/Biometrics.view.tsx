@@ -14,16 +14,20 @@ const BiometricsView = () => {
   const navigation = useNavigation<SetUpStackNavigationProp>();
   const [loading, setLoading] = useState(false);
   const { authenticate } = useBiometricsAuth();
-  const [setData] = useAsyncStorage();
+  const { setData } = useAsyncStorage();
 
   const handleBiometricsDialog = async () => {
     setLoading(true);
     const result = await authenticate();
+    setLoading(false);
     if (result) {
-      await setData(BIOMETRICS_ENABLED, true);
       navigation.navigate(SCREENS.ABOUT_YOU);
     }
-    setLoading(false);
+  };
+
+  const handleMaybeLater = async () => {
+    await setData(BIOMETRICS_ENABLED, false);
+    navigation.navigate(SCREENS.ABOUT_YOU);
   };
 
   return (
@@ -39,11 +43,7 @@ const BiometricsView = () => {
           primary
         />
         <Spacer distance={'h5'} vertical />
-        <Button
-          label={'Maybe later'}
-          onPress={() => navigation.navigate(SCREENS.ABOUT_YOU)}
-          secondary
-        />
+        <Button label={'Maybe later'} onPress={handleMaybeLater} secondary />
         <Spacer distance={'h2'} vertical />
       </View>
     </View>

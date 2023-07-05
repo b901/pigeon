@@ -1,0 +1,61 @@
+import React, { useEffect, useState } from 'react';
+import useAuth from '~hooks/useAuth';
+
+interface SessionData {
+  expiresAt: number;
+  isValidSession: boolean;
+}
+
+const initialSessionData: SessionData = {
+  expiresAt: 0,
+  isValidSession: false,
+};
+
+const SessionContext = React.createContext(initialSessionData);
+
+const ONE_HOUR = 60 * 60 * 1000;
+
+const SessionProvider: React.FC<any> = ({ children }) => {
+  const [session, setSession] = useState<SessionData>(initialSessionData);
+  const { authenticated } = useAuth();
+
+  const createSession = () => {
+    const expiresAt = new Date().getTime() + ONE_HOUR;
+    const newSession = { expiresAt, isValidSession: true };
+    setSession(newSession);
+  };
+
+  const destroySession = () => {
+    setSession(initialSessionData);
+  };
+
+  useEffect(() => {
+    if (session.isValidSession) {
+      const timeRemaining = session.expiresAt - new Date().getTime();
+
+      const sessionTimer = setTimeout(() => {
+        if (timeRemaining <= 0) {
+          destroySession();
+        }
+      }, timeRemaining);
+
+      return () => clearTimeout(sessionTimer);
+    }
+  }, [session]);
+
+  useEffect(() => {
+    if (authenticated && !session.isValidSession) {
+      createSession();
+    }
+  }, [authenticated, session.isValidSession]);
+
+  return (
+    <SessionContext.Provider value={session}>
+      {children}
+    </SessionContext.Provider>
+  );
+};
+
+export const useSession = () => React.useContext(SessionContext);
+
+export default SessionProvider;

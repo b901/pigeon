@@ -21,5 +21,17 @@ export const useAsyncStorage = () => {
     }
   };
 
-  return [getData, setData];
+  const removeData = async (key: string) => {
+    try {
+      await AsyncStorage.removeItem(key);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  return {
+    getData,
+    setData,
+    removeData,
+  };
 };
