@@ -1,5 +1,4 @@
 import React, { createContext, useState, useContext } from 'react';
-import CryptoJS from 'crypto-js';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import {
   PIN,
@@ -7,6 +6,7 @@ import {
   TOTAL_FAILED_LOGIN_ATTEMPTS,
 } from '~constants/keys';
 import Keychain from 'react-native-keychain';
+import { hashValue } from '~utils/cryptographyHelpers';
 
 interface AuthContextData {
   authenticated: boolean;
@@ -42,7 +42,7 @@ const AuthProvider: React.FC<any> = ({ children }) => {
 
   const logInAuth = async (enteredPin: string) => {
     const pin = await getData(PIN);
-    const hashedPin = CryptoJS.SHA256(enteredPin).toString(CryptoJS.enc.Hex);
+    const hashedPin = hashValue(enteredPin);
 
     if (pin === hashedPin) {
       setAuthenticated(true);
@@ -59,7 +59,7 @@ const AuthProvider: React.FC<any> = ({ children }) => {
       accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
       securityLevel: Keychain.SECURITY_LEVEL.SECURE_HARDWARE,
     };
-    const hashedPin = CryptoJS.SHA256(enteredPin).toString(CryptoJS.enc.Hex);
+    const hashedPin = hashValue(enteredPin);
     await secureSetData(PIN, hashedPin, options);
     setAuthenticated(true);
   };

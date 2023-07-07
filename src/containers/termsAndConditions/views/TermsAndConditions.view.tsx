@@ -7,6 +7,10 @@ import Button from '~components/Button';
 import CustomCheckBox from '~components/CustomCheckBox';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
+import { useAsyncStorage } from '~hooks/useAsyncStorage';
+import { useAuth } from '~providers/AuthProvider';
+import { useCustomRealm } from '~providers/RealmProvider';
+import { BIOMETRICS_ENABLED } from '~constants/keys';
 
 const TERMS_AND_CONDITIONS =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
@@ -14,15 +18,25 @@ const TERMS_AND_CONDITIONS =
 
 const TermsAndConditionsView = ({ route }: { route: any }) => {
   const { pin, biometricsEnabled, firstName, lastName, gender } = route.params;
+  const { useQuery, useObject, isRealmReady } = useCustomRealm();
+  const { setData } = useAsyncStorage();
+  const { setUpAuth, authenticated } = useAuth();
   const [isAgreedToTC, setIsAgreedToTC] = useState(false);
 
+  const handleFinish = async () => {
+    await setData(BIOMETRICS_ENABLED, biometricsEnabled);
+    await setUpAuth(pin);
+  };
+
   useEffect(() => {
-    console.log('pin', pin);
-    console.log('biometricsEnabled', biometricsEnabled);
-    console.log('firstName', firstName);
-    console.log('lastName', lastName);
-    console.log('gender', gender);
-  }, []);
+    if (isRealmReady) {
+      // upisivanje u bazu
+      console.log('isRealmReady', isRealmReady);
+      console.log('useQuery', useQuery);
+      console.log('useObject', useObject);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRealmReady]);
 
   return (
     <View style={styles.container}>
@@ -62,7 +76,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
       <View style={styles.buttonContainer}>
         <Button
           label={'Finish'}
-          onPress={() => {}}
+          onPress={handleFinish}
           primary
           disabled={!isAgreedToTC}
         />

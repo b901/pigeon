@@ -16,16 +16,16 @@ function App(): JSX.Element {
   }, []);
 
   return (
-    <RealmProvider>
-      <AuthProvider>
-        <SessionProvider>
+    <AuthProvider>
+      <SessionProvider>
+        <RealmProvider>
           <StatusBar backgroundColor={colors.white} barStyle="dark-content" />
           <CustomSafeAreaView>
             <Navigator />
           </CustomSafeAreaView>
-        </SessionProvider>
-      </AuthProvider>
-    </RealmProvider>
+        </RealmProvider>
+      </SessionProvider>
+    </AuthProvider>
   );
 }
 

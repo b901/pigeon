@@ -36,6 +36,9 @@ module.exports = {
           /**
            * Regular expression is used to match all files inside `./src` directory and map each `.src/folder/[..]` to `~folder/[..]` path
            */
+          crypto: 'react-native-quick-crypto',
+          stream: 'stream-browserify',
+          buffer: '@craftzdog/react-native-buffer',
           '^~(.+)': './src/\\1',
         },
       },
