@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react';
+import React, { useLayoutEffect, useEffect } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import Animated, {
@@ -18,6 +18,13 @@ import { useAnimationHomeParams } from '~providers/AnimationParamsHomeProvider';
 import { HomeHeader } from '~containers/navigation/components/headers';
 import { useNavigation } from '@react-navigation/native';
 import { headerHeight, inputFieldHeight } from '~constants/sizes';
+import { useAsyncStorage } from '~hooks/useAsyncStorage';
+import {
+  KEYSTORE_SERVICE_NAMES,
+  MASTER_KEY,
+  REALM_SCHEMA_NAMES,
+} from '~constants/keys';
+import { useAuth } from '~providers/AuthProvider';
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
 
@@ -26,15 +33,22 @@ const DATA = [1, 2, 3];
 const SCROLL_THRESHOLD = 50;
 
 const SearchInput = () => (
-  <SearchInputHome placeholder={'Search something...'} />
+  <SearchInputHome
+    placeholder={'Search something...'}
+    onBlur={() => {}}
+    onChangeText={() => {}}
+    value={''}
+  />
 );
 
 const HomeView = () => {
   useChangeAndroidNavBarColor();
+  const { realm } = useAuth();
   const navigation = useNavigation<any>();
   const { isScrolledUp, setScrolledUp } = useAnimationHomeParams();
   const scrollY = useSharedValue(0);
   const lastScrollY = useSharedValue(0);
+  const { secureGetData } = useAsyncStorage();
 
   const animatedHeaderStyles = useAnimatedStyle(() => {
     return {
@@ -43,6 +57,21 @@ const HomeView = () => {
       ),
     };
   });
+
+  useEffect(() => {
+    const asyncGetData = async () => {
+      const mKey = await secureGetData(
+        MASTER_KEY,
+        KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
+      );
+      const keyPair = realm?.objects(REALM_SCHEMA_NAMES.KEY_PAIR);
+      console.log('mKey', mKey);
+      console.log('keyPair', keyPair);
+    };
+
+    asyncGetData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useLayoutEffect(() => {
     const Header = () => (
@@ -81,10 +110,10 @@ const HomeView = () => {
         showsVerticalScrollIndicator={false}
         data={DATA}
         onScroll={scrollHandler}
-        renderItem={({ item, index }) => (
+        renderItem={({ index }) => (
           <GroupChatCard isLast={index === DATA.length - 1} />
         )}
-        keyExtractor={item => item.toString()}
+        keyExtractor={(item, index) => index.toString()}
       />
     </View>
   );

@@ -4,3 +4,18 @@ export const MASTER_KEY = 'MASTER_KEY';
 export const FAILED_PIN_ATTEMPTS = 'FAILED_PIN_ATTEMPTS';
 export const TOTAL_FAILED_LOGIN_ATTEMPTS = 'TOTAL_FAILED_LOGIN_ATTEMPTS';
 export const SESSION = 'SESSION';
+export const SET_UP_COMPLETED = 'SET_UP_COMPLETED';
+
+export enum REALM_SCHEMA_NAMES {
+  CHAT = 'Chat',
+  GROUP = 'Group',
+  KEY_PAIR = 'KeyPair',
+  MESSAGE = 'Message',
+  USER = 'User',
+  CONTACT = 'Contact',
+}
+
+export enum KEYSTORE_SERVICE_NAMES {
+  PIN_SERVICE = 'PIN_SERVICE',
+  MASTER_KEY_SERVICE = 'MASTER_KEY_SERVICE',
+}

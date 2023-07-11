@@ -5,5 +5,6 @@ export const hashValue = (value: string) => {
 };
 
 export const generateRandomBytes = (length: number) => {
-  return Crypto.randomBytes(length);
+  const randomBytes = Crypto.randomBytes(length);
+  return new Uint8Array(randomBytes);
 };

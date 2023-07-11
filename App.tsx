@@ -1,14 +1,13 @@
 import React, { useEffect } from 'react';
 import { StatusBar } from 'react-native';
-import CustomSafeAreaView from './src/components/CustomSafeAreaView';
+import CustomSafeAreaView from '~components/CustomSafeAreaView';
 import SplashScreen from 'react-native-splash-screen';
-import { RealmProvider } from './src/providers/RealmProvider';
-import SessionProvider from './src/providers/SessionProvider';
+import SessionProvider from '~providers/SessionProvider';
+import Navigator from '~containers/navigation/Navigator';
 import AuthProvider from './src/providers/AuthProvider';
-import Navigator from './src/containers/navigation/Navigator';
-import { colors } from './src/constants/colors';
+import { colors } from '~constants/colors';
 
-function App(): JSX.Element {
+const App = (): JSX.Element => {
   useEffect(() => {
     setTimeout(() => {
       SplashScreen.hide();
@@ -18,15 +17,13 @@ function App(): JSX.Element {
   return (
     <AuthProvider>
       <SessionProvider>
-        <RealmProvider>
-          <StatusBar backgroundColor={colors.white} barStyle="dark-content" />
-          <CustomSafeAreaView>
-            <Navigator />
-          </CustomSafeAreaView>
-        </RealmProvider>
+        <StatusBar backgroundColor={colors.white} barStyle="dark-content" />
+        <CustomSafeAreaView>
+          <Navigator />
+        </CustomSafeAreaView>
       </SessionProvider>
     </AuthProvider>
   );
-}
+};
 
 export default App;

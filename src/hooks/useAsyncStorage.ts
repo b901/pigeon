@@ -38,9 +38,9 @@ export const useAsyncStorage = () => {
     }
   };
 
-  const secureGetData = async (key: string) => {
+  const secureGetData = async (key: string, service: string) => {
     try {
-      const credentials = await Keychain.getGenericPassword();
+      const credentials = await Keychain.getGenericPassword({ service });
       if (credentials && credentials.username === key) {
         return JSON.parse(credentials.password);
       }

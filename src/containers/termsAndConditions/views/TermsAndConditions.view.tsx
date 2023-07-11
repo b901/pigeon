@@ -9,34 +9,45 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { useAuth } from '~providers/AuthProvider';
-import { useCustomRealm } from '~providers/RealmProvider';
-import { BIOMETRICS_ENABLED } from '~constants/keys';
+import useGeneratePeerDID from '~hooks/useGeneratePeerDID';
+import { BIOMETRICS_ENABLED, REALM_SCHEMA_NAMES } from '~constants/keys';
 
 const TERMS_AND_CONDITIONS =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
   'Aenean placerat a orci pharetra placerat. Integer fermentum tincidunt elit, sed tristique sem fermentum vel. Aenean vestibulum mattis rutrum. Nulla aliquam scelerisque nunc quis facilisis. Nulla convallis vestibulum tortor. Vestibulum blandit nec turpis ut congue. Donec sit amet volutpat dui. Nam nec dui justo. Etiam quis cursus lacus, a placerat nibh. Duis volutpat sollicitudin metus eget consectetur. Nunc eget tempor arcu. Morbi ligula augue, vestibulum sed turpis ut, hendrerit viverra massa. In congue, ligula vel tincidunt tempor, nulla lacus consequat tellus, in cursus diam mi a nulla. Mauris faucibus at mi id vulputate. Vivamus venenatis nisl et metus convallis maximus. Integer commodo placerat tincidunt. Mauris nisi magna, blandit sed ligula vel, sodales vestibulum mi. Donec sagittis cursus nisi, id porttitor mi ultrices ac. Nulla quis orci nisl. Donec sollicitudin eros mauris, at pellentesque lectus sollicitudin ac. Proin';
 
 const TermsAndConditionsView = ({ route }: { route: any }) => {
-  const { pin, biometricsEnabled, firstName, lastName, gender } = route.params;
-  const { useQuery, useObject, isRealmReady } = useCustomRealm();
+  const [loading, setLoading] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const { pin, biometricsEnabled, firstName, lastName } = route.params;
   const { setData } = useAsyncStorage();
-  const { setUpAuth, authenticated } = useAuth();
+  const { realm, setUpAuth } = useAuth();
   const [isAgreedToTC, setIsAgreedToTC] = useState(false);
 
+  useGeneratePeerDID();
+
   const handleFinish = async () => {
+    setLoading(true);
     await setData(BIOMETRICS_ENABLED, biometricsEnabled);
     await setUpAuth(pin);
+    setTimeout(async () => {
+      setFinished(true);
+    }, 500);
   };
 
   useEffect(() => {
-    if (isRealmReady) {
-      // upisivanje u bazu
-      console.log('isRealmReady', isRealmReady);
-      console.log('useQuery', useQuery);
-      console.log('useObject', useObject);
+    if (finished) {
+      realm?.write(() => {
+        realm.create(REALM_SCHEMA_NAMES.USER, {
+          _id: new Realm.BSON.ObjectId(),
+          firstName,
+          lastName,
+        });
+      });
+      setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRealmReady]);
+  }, [finished]);
 
   return (
     <View style={styles.container}>
@@ -75,6 +86,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
       </View>
       <View style={styles.buttonContainer}>
         <Button
+          loading={loading}
           label={'Finish'}
           onPress={handleFinish}
           primary

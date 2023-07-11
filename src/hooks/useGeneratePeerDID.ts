@@ -1,28 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import * as nacl from 'tweetnacl';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
+import { useAuth } from '~providers/AuthProvider';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 const useGeneratePeerDID = () => {
-  const [peerDID, setPeerDID] = useState('');
+  const { authenticated, realm } = useAuth();
 
   useEffect(() => {
-    // Generate a new key pair.
-    const keyPair = nacl.sign.keyPair();
+    if (realm && authenticated) {
+      const existingKeyPair = realm.objects(REALM_SCHEMA_NAMES.KEY_PAIR);
 
-    // Calculate the multihash of the public key.
-    const publicKeyMultihash = encodeMultihash(keyPair.publicKey, 'sha2-256');
+      if (existingKeyPair.length > 0) {
+        return;
+      } else {
+        const keyPair = nacl.sign.keyPair();
+        const publicKeyMultihash = encodeMultihash(
+          keyPair.publicKey,
+          'sha2-256',
+        );
+        const base58PublicKeyMultihash = bs58.encode(publicKeyMultihash);
+        const peerDID = 'did:peer:0z' + base58PublicKeyMultihash;
 
-    // Encode the multihash in base58.
-    const base58PublicKeyMultihash = bs58.encode(publicKeyMultihash);
-
-    // Construct the Peer DID.
-    const generatedPeerDID = 'did:peer:0z' + base58PublicKeyMultihash;
-
-    setPeerDID(generatedPeerDID);
-  }, []);
-
-  return peerDID;
+        realm?.write(() => {
+          realm.create(REALM_SCHEMA_NAMES.KEY_PAIR, {
+            _id: new Realm.BSON.ObjectId(),
+            did: peerDID,
+            publicKey: JSON.stringify(keyPair.publicKey),
+            privateKey: JSON.stringify(keyPair.secretKey),
+          });
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authenticated]);
 };
 
 export default useGeneratePeerDID;

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -51,6 +51,11 @@ import {
 import { SetUpStackParamList } from '~types/navigation';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
+import { useAsyncStorage } from '~hooks/useAsyncStorage';
+import { SET_UP_COMPLETED } from '~constants/keys';
+import { useAuth } from '~providers/AuthProvider';
+import { ActivityIndicator, View } from 'react-native';
+import { colors } from '~constants/colors';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -260,8 +265,43 @@ const MainStackNavigator = () => {
   );
 };
 
+const LoadingScreen = () => {
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.white,
+      }}>
+      <ActivityIndicator size="large" color={colors.primaryBlue} />
+    </View>
+  );
+};
+
 const Navigator = () => {
   const { isValidSession } = useSession();
+  const { realm, setUpDone } = useAuth();
+
+  console.log(setUpDone);
+
+  const renderCorrectNavigator = () => {
+    if (!setUpDone && !isValidSession) {
+      if (realm) {
+        return <SetUpStackNavigator />;
+      } else {
+        return <LoadingScreen />;
+      }
+    } else if (setUpDone && !isValidSession) {
+      return <LogInStackNavigator />;
+    } else if (setUpDone && isValidSession) {
+      if (realm) {
+        return <MainStackNavigator />;
+      } else {
+        return <LoadingScreen />;
+      }
+    }
+  };
 
   return (
     <NavigationContainer>
@@ -269,7 +309,7 @@ const Navigator = () => {
         <AnimationParamsHomeProvider>
           <AnimationParamsChatsProvider>
             <AnimationParamsGroupsProvider>
-              <SetUpStackNavigator />
+              {renderCorrectNavigator()}
             </AnimationParamsGroupsProvider>
           </AnimationParamsChatsProvider>
         </AnimationParamsHomeProvider>
