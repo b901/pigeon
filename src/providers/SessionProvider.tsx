@@ -16,9 +16,8 @@ const SessionContext = React.createContext(initialSessionData);
 const ONE_HOUR = 60 * 60 * 1000;
 
 const SessionProvider: React.FC<any> = ({ children }) => {
-  const { realm } = useAuth();
   const [session, setSession] = useState<SessionData>(initialSessionData);
-  const { authenticated, deauthenticate } = useAuth();
+  const { authenticated, logOut } = useAuth();
 
   const createSession = () => {
     const expiresAt = new Date().getTime() + ONE_HOUR;
@@ -28,8 +27,7 @@ const SessionProvider: React.FC<any> = ({ children }) => {
 
   const destroySession = () => {
     setSession(initialSessionData);
-    deauthenticate();
-    realm?.close();
+    logOut();
   };
 
   useEffect(() => {
@@ -44,7 +42,6 @@ const SessionProvider: React.FC<any> = ({ children }) => {
 
       return () => {
         clearTimeout(sessionTimer);
-        realm?.close();
       };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

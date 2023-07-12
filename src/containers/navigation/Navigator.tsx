@@ -281,25 +281,15 @@ const LoadingScreen = () => {
 
 const Navigator = () => {
   const { isValidSession } = useSession();
-  const { realm, setUpDone } = useAuth();
-
-  console.log(setUpDone);
+  const { setUpCompleted } = useAuth();
 
   const renderCorrectNavigator = () => {
-    if (!setUpDone && !isValidSession) {
-      if (realm) {
-        return <SetUpStackNavigator />;
-      } else {
-        return <LoadingScreen />;
-      }
-    } else if (setUpDone && !isValidSession) {
+    if (!setUpCompleted && !isValidSession) {
+      return <SetUpStackNavigator />;
+    } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
-    } else if (setUpDone && isValidSession) {
-      if (realm) {
-        return <MainStackNavigator />;
-      } else {
-        return <LoadingScreen />;
-      }
+    } else if (setUpCompleted && isValidSession) {
+      return <MainStackNavigator />;
     }
   };
 

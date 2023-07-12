@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Spacer from '~components/Spacer';
@@ -9,8 +9,7 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { useAuth } from '~providers/AuthProvider';
-import useGeneratePeerDID from '~hooks/useGeneratePeerDID';
-import { BIOMETRICS_ENABLED, REALM_SCHEMA_NAMES } from '~constants/keys';
+import { BIOMETRICS_ENABLED } from '~constants/keys';
 
 const TERMS_AND_CONDITIONS =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
@@ -18,36 +17,16 @@ const TERMS_AND_CONDITIONS =
 
 const TermsAndConditionsView = ({ route }: { route: any }) => {
   const [loading, setLoading] = useState(false);
-  const [finished, setFinished] = useState(false);
   const { pin, biometricsEnabled, firstName, lastName } = route.params;
   const { setData } = useAsyncStorage();
-  const { realm, setUpAuth } = useAuth();
+  const { setUp } = useAuth();
   const [isAgreedToTC, setIsAgreedToTC] = useState(false);
-
-  useGeneratePeerDID();
 
   const handleFinish = async () => {
     setLoading(true);
     await setData(BIOMETRICS_ENABLED, biometricsEnabled);
-    await setUpAuth(pin);
-    setTimeout(async () => {
-      setFinished(true);
-    }, 500);
+    await setUp(pin);
   };
-
-  useEffect(() => {
-    if (finished) {
-      realm?.write(() => {
-        realm.create(REALM_SCHEMA_NAMES.USER, {
-          _id: new Realm.BSON.ObjectId(),
-          firstName,
-          lastName,
-        });
-      });
-      setLoading(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finished]);
 
   return (
     <View style={styles.container}>

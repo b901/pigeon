@@ -19,12 +19,9 @@ import { HomeHeader } from '~containers/navigation/components/headers';
 import { useNavigation } from '@react-navigation/native';
 import { headerHeight, inputFieldHeight } from '~constants/sizes';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
-import {
-  KEYSTORE_SERVICE_NAMES,
-  MASTER_KEY,
-  REALM_SCHEMA_NAMES,
-} from '~constants/keys';
-import { useAuth } from '~providers/AuthProvider';
+import { KEYSTORE_SERVICE_NAMES, MASTER_KEY, PIN } from '~constants/keys';
+import { generatePeerDID } from '~utils/cryptographyHelpers';
+import { useWallet } from '~providers/WalletProvider';
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
 
@@ -43,8 +40,8 @@ const SearchInput = () => (
 
 const HomeView = () => {
   useChangeAndroidNavBarColor();
-  const { realm } = useAuth();
   const navigation = useNavigation<any>();
+  const { walletRead, walletWrite } = useWallet();
   const { isScrolledUp, setScrolledUp } = useAnimationHomeParams();
   const scrollY = useSharedValue(0);
   const lastScrollY = useSharedValue(0);
@@ -64,11 +61,13 @@ const HomeView = () => {
         MASTER_KEY,
         KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
       );
-      const keyPair = realm?.objects(REALM_SCHEMA_NAMES.KEY_PAIR);
+      const pin = await secureGetData(PIN, KEYSTORE_SERVICE_NAMES.PIN_SERVICE);
+
+      console.log('pin', pin);
       console.log('mKey', mKey);
-      console.log('keyPair', keyPair);
     };
 
+    generatePeerDID({ walletRead, walletWrite });
     asyncGetData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

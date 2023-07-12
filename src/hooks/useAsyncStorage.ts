@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Keychain from 'react-native-keychain';
+import { atob, btoa } from 'react-native-quick-base64';
 
 export const useAsyncStorage = () => {
   const getData = async (key: string) => {
@@ -32,7 +33,17 @@ export const useAsyncStorage = () => {
 
   const secureSetData = async (key: string, value: any, options?: any) => {
     try {
-      await Keychain.setGenericPassword(key, JSON.stringify(value), options);
+      let storedValue;
+
+      if (value instanceof Uint8Array) {
+        // Convert the Uint8Array to a base64 string
+        storedValue = btoa(String.fromCharCode(...value));
+      } else {
+        // Assume the value is a string and store it directly
+        storedValue = value;
+      }
+
+      await Keychain.setGenericPassword(key, storedValue, options);
     } catch (error) {
       console.error(error);
     }
@@ -41,9 +52,25 @@ export const useAsyncStorage = () => {
   const secureGetData = async (key: string, service: string) => {
     try {
       const credentials = await Keychain.getGenericPassword({ service });
+
       if (credentials && credentials.username === key) {
-        return JSON.parse(credentials.password);
+        let retrievedValue;
+
+        try {
+          // Try to parse the value as a base64-encoded Uint8Array
+          retrievedValue = new Uint8Array(
+            atob(credentials.password)
+              .split('')
+              .map(ch => ch.charCodeAt(0)),
+          );
+        } catch (e) {
+          // If parsing fails, assume the value is a string
+          retrievedValue = credentials.password;
+        }
+
+        return retrievedValue;
       }
+
       return null;
     } catch (error) {
       console.error(error);
