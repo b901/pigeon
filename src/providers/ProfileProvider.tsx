@@ -26,13 +26,13 @@ const ProfileProvider = ({ children }: any) => {
   const { getData, setData } = useAsyncStorage();
   const [profile, setProfile] = React.useState<IProfile>(initialProfile);
 
-  const handleUpdateProfile = async (newProfile: IProfile) => {
+  const updateProfile = async (newProfile: IProfile) => {
     await setData(ASYNC_STORAGE_KEYS.PROFILE, newProfile);
     await walletWrite(REALM_SCHEMA_NAMES.USER, newProfile);
     setProfile(newProfile);
   };
 
-  const handleCreateProfile = async (newProfile: IProfile) => {
+  const createProfile = async (newProfile: IProfile) => {
     await setData(ASYNC_STORAGE_KEYS.PROFILE, newProfile);
     setProfile(newProfile);
   };
@@ -61,8 +61,7 @@ const ProfileProvider = ({ children }: any) => {
   }, []);
 
   return (
-    <ProfileContext.Provider
-      value={{ profile, handleCreateProfile, handleUpdateProfile }}>
+    <ProfileContext.Provider value={{ profile, createProfile, updateProfile }}>
       {children}
     </ProfileContext.Provider>
   );
