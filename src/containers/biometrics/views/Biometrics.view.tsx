@@ -7,12 +7,13 @@ import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import { useBiometricsAuth } from '~hooks/useBiometricsAuth';
+import { useLoading } from '~providers/LoadingProvider';
 
 const BiometricsView: React.FC<any> = ({ route }) => {
   const { pin } = route.params;
-  const [isBioEnabled, setIsBioEnabled] = useState<any>(false);
   const navigation = useNavigation<any>();
-  const [loading, setLoading] = useState(false);
+  const { loading, setLoading } = useLoading();
+  const [isBioEnabled, setIsBioEnabled] = useState<any>(false);
   const { showAuthenticationDialog } = useBiometricsAuth();
 
   const handleBiometricsDialog = async () => {

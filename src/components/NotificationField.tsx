@@ -4,7 +4,7 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 
 interface NotificationFieldProps {
-  text?: React.FC;
+  text?: any;
   icon?: React.FC;
 }
 
@@ -16,7 +16,7 @@ const NotificationField: React.FC<NotificationFieldProps> = ({
     <View style={styles.container}>
       {Icon && <Icon />}
       {Icon && <Spacer distance={'h5.5'} vertical />}
-      {Text && <Text />}
+      {Text}
     </View>
   );
 };

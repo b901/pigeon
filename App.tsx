@@ -8,6 +8,7 @@ import AuthProvider from '~providers/AuthProvider';
 import WalletProvider from '~providers/WalletProvider';
 import LoadingProvider from '~providers/LoadingProvider';
 import ErrorProvider from '~providers/ErrorProvider';
+import ProfileProvider from './src/providers/ProfileProvider';
 import { colors } from '~constants/colors';
 
 const App = (): JSX.Element => {
@@ -23,13 +24,15 @@ const App = (): JSX.Element => {
         <AuthProvider>
           <SessionProvider>
             <WalletProvider>
-              <StatusBar
-                backgroundColor={colors.white}
-                barStyle="dark-content"
-              />
-              <CustomSafeAreaView>
-                <Navigator />
-              </CustomSafeAreaView>
+              <ProfileProvider>
+                <StatusBar
+                  backgroundColor={colors.white}
+                  barStyle="dark-content"
+                />
+                <CustomSafeAreaView>
+                  <Navigator />
+                </CustomSafeAreaView>
+              </ProfileProvider>
             </WalletProvider>
           </SessionProvider>
         </AuthProvider>

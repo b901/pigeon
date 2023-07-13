@@ -8,29 +8,17 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import CustomTextInput from '~components/CustomTextInput';
-import CustomDropdownPicker from '~components/CustomDropdownPicker';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
-import { ArrowDown } from '~assets/icons';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import normalizeSize from '~utils/normalizeSize';
 
-const PICKER_ITEMS = [
-  { label: 'Male', value: 'male' },
-  { label: 'Female', value: 'female' },
-  { label: 'Other', value: 'other' },
-];
-
-const DropdownArrowDown = () => <ArrowDown />;
-const DropdownArrowUp = () => <ArrowDown />;
-
 const AboutYouView = ({ route }: { route: any }) => {
   const { pin, biometricsEnabled } = route.params;
   const [enableNextButton, setEnableNextButton] = useState(false);
   const navigation = useNavigation<any>();
-  const [open, setOpen] = useState(false);
 
   const {
     control,
@@ -92,26 +80,6 @@ const AboutYouView = ({ route }: { route: any }) => {
               );
             }}
             name="lastName"
-          />
-          <Spacer distance={'h5'} vertical />
-          <Controller
-            control={control}
-            render={({ field: { onChange, value } }) => {
-              return (
-                <CustomDropdownPicker
-                  placeholder={'Gender'}
-                  closeAfterSelecting
-                  open={open}
-                  value={value}
-                  items={PICKER_ITEMS}
-                  setOpen={setOpen}
-                  setValue={onChange}
-                  ArrowDownIconComponent={DropdownArrowDown}
-                  ArrowUpIconComponent={DropdownArrowUp}
-                />
-              );
-            }}
-            name="gender"
           />
         </View>
         <View style={styles.buttonContainer}>

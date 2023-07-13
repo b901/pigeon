@@ -19,7 +19,7 @@ import { HomeHeader } from '~containers/navigation/components/headers';
 import { useNavigation } from '@react-navigation/native';
 import { headerHeight, inputFieldHeight } from '~constants/sizes';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
-import { KEYSTORE_SERVICE_NAMES, MASTER_KEY, PIN } from '~constants/keys';
+import { KEYSTORE_SERVICE_NAMES, ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { generatePeerDID } from '~utils/cryptographyHelpers';
 import { useWallet } from '~providers/WalletProvider';
 
@@ -58,10 +58,13 @@ const HomeView = () => {
   useEffect(() => {
     const asyncGetData = async () => {
       const mKey = await secureGetData(
-        MASTER_KEY,
+        ASYNC_STORAGE_KEYS.MASTER_KEY,
         KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
       );
-      const pin = await secureGetData(PIN, KEYSTORE_SERVICE_NAMES.PIN_SERVICE);
+      const pin = await secureGetData(
+        ASYNC_STORAGE_KEYS.PIN,
+        KEYSTORE_SERVICE_NAMES.PIN_SERVICE,
+      );
 
       console.log('pin', pin);
       console.log('mKey', mKey);

@@ -9,7 +9,7 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { useAuth } from '~providers/AuthProvider';
-import { BIOMETRICS_ENABLED } from '~constants/keys';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 
 const TERMS_AND_CONDITIONS =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
@@ -24,7 +24,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
 
   const handleFinish = async () => {
     setLoading(true);
-    await setData(BIOMETRICS_ENABLED, biometricsEnabled);
+    await setData(ASYNC_STORAGE_KEYS.BIOMETRICS_ENABLED, biometricsEnabled);
     await setUp(pin);
   };
 

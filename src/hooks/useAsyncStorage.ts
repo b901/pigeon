@@ -39,8 +39,7 @@ export const useAsyncStorage = () => {
         // Convert the Uint8Array to a base64 string
         storedValue = btoa(String.fromCharCode(...value));
       } else {
-        // Assume the value is a string and store it directly
-        storedValue = value;
+        storedValue = typeof value === 'string' ? value : JSON.stringify(value);
       }
 
       await Keychain.setGenericPassword(key, storedValue, options);

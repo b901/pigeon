@@ -6,7 +6,7 @@ import { useLoading } from '~providers/LoadingProvider';
 import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
-import { KEYSTORE_SERVICE_NAMES, MASTER_KEY } from '~constants/keys';
+import { KEYSTORE_SERVICE_NAMES, ASYNC_STORAGE_KEYS } from '~constants/keys';
 import {
   Chat,
   Contact,
@@ -39,9 +39,8 @@ const WalletProvider: React.FC<any> = ({ children }) => {
         service: KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
       };
 
-      await secureSetData(MASTER_KEY, mKey, options);
+      await secureSetData(ASYNC_STORAGE_KEYS.MASTER_KEY, mKey, options);
 
-      console.log('master key written', mKey);
       return mKey;
     } catch (e) {
       setError(e);
@@ -52,7 +51,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
   const getMasterKey = async () => {
     try {
       const masterKeyFromStorage = await secureGetData(
-        MASTER_KEY,
+        ASYNC_STORAGE_KEYS.MASTER_KEY,
         KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
       );
       console.log('master key retreived', masterKeyFromStorage);
@@ -67,7 +66,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     setLoading(true);
     try {
       wallet?.write(() => {
-        wallet.create(schema, data);
+        wallet.create(schema, data, 'modified');
       });
     } catch (e) {
       setError(e);

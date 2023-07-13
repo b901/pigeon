@@ -1,13 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import Keychain from 'react-native-keychain';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
-import {
-  PIN,
-  FAILED_PIN_ATTEMPTS,
-  TOTAL_FAILED_LOGIN_ATTEMPTS,
-  SET_UP_COMPLETED,
-  KEYSTORE_SERVICE_NAMES,
-} from '~constants/keys';
+import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
 import { hashValue } from '~utils/cryptographyHelpers';
 
 interface AuthContextData {
@@ -40,17 +34,25 @@ const AuthProvider: React.FC<any> = ({ children }) => {
   const { getData, setData, secureSetData } = useAsyncStorage();
 
   const checkTotalFailedLoginAttempts = async () => {
-    let totalLoginAttempts = await getData(TOTAL_FAILED_LOGIN_ATTEMPTS);
+    let totalLoginAttempts = await getData(
+      ASYNC_STORAGE_KEYS.TOTAL_FAILED_LOGIN_ATTEMPTS,
+    );
     totalLoginAttempts = totalLoginAttempts
       ? parseInt(totalLoginAttempts, 10) + 1
       : 1;
-    await setData(TOTAL_FAILED_LOGIN_ATTEMPTS, totalLoginAttempts.toString());
+    await setData(
+      ASYNC_STORAGE_KEYS.TOTAL_FAILED_LOGIN_ATTEMPTS,
+      totalLoginAttempts.toString(),
+    );
   };
 
   const checkCurrentFailedPinAttempts = async () => {
-    let failedAttempts = await getData(FAILED_PIN_ATTEMPTS);
+    let failedAttempts = await getData(ASYNC_STORAGE_KEYS.FAILED_PIN_ATTEMPTS);
     failedAttempts = failedAttempts ? parseInt(failedAttempts, 10) + 1 : 1;
-    await setData(FAILED_PIN_ATTEMPTS, failedAttempts.toString());
+    await setData(
+      ASYNC_STORAGE_KEYS.FAILED_PIN_ATTEMPTS,
+      failedAttempts.toString(),
+    );
   };
 
   const logOut = () => {
@@ -58,12 +60,12 @@ const AuthProvider: React.FC<any> = ({ children }) => {
   };
 
   const logIn = async (enteredPin: string) => {
-    const pin = await getData(PIN);
+    const pin = await getData(ASYNC_STORAGE_KEYS.PIN);
     const hashedPin = hashValue(enteredPin);
 
     if (pin === hashedPin) {
       setAuthenticated(true);
-      await setData(FAILED_PIN_ATTEMPTS, '0');
+      await setData(ASYNC_STORAGE_KEYS.FAILED_PIN_ATTEMPTS, '0');
     } else {
       await checkCurrentFailedPinAttempts();
       await checkTotalFailedLoginAttempts();
@@ -76,15 +78,15 @@ const AuthProvider: React.FC<any> = ({ children }) => {
       service: KEYSTORE_SERVICE_NAMES.PIN_SERVICE,
     };
     const hashedPin = hashValue(enteredPin);
-    await secureSetData(PIN, hashedPin, options);
-    await setData(SET_UP_COMPLETED, true);
+    await secureSetData(ASYNC_STORAGE_KEYS.PIN, hashedPin, options);
+    await setData(ASYNC_STORAGE_KEYS.SET_UP_COMPLETED, true);
     setSetUpCompleted(true);
     setAuthenticated(true);
   };
 
   useEffect(() => {
     const checkSetUpCompleted = async () => {
-      const setUpDone = await getData(SET_UP_COMPLETED);
+      const setUpDone = await getData(ASYNC_STORAGE_KEYS.SET_UP_COMPLETED);
       if (setUpDone) {
         setSetUpCompleted(true);
       }

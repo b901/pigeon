@@ -4,6 +4,7 @@ import { REALM_SCHEMA_NAMES } from '~constants/keys';
 export class KeyPair extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.KEY_PAIR,
+    primaryKey: '_id',
     properties: {
       _id: 'objectId',
       did: 'string',
@@ -21,6 +22,7 @@ export class KeyPair extends Realm.Object {
 export class Message extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.MESSAGE,
+    primaryKey: '_id',
     properties: {
       _id: 'objectId',
       sender: 'User',
@@ -40,6 +42,7 @@ export class Message extends Realm.Object {
 export class Chat extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.CHAT,
+    primaryKey: '_id',
     properties: {
       _id: 'objectId',
       members: 'User[]',
@@ -55,6 +58,7 @@ export class Chat extends Realm.Object {
 export class Group extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.GROUP,
+    primaryKey: '_id',
     properties: {
       _id: 'objectId',
       name: 'string',
@@ -72,6 +76,7 @@ export class Group extends Realm.Object {
 export class Contact extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.CONTACT,
+    primaryKey: '_id',
     properties: {
       _id: 'objectId',
       user: 'User',
@@ -85,6 +90,7 @@ export class Contact extends Realm.Object {
 export class User extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.USER,
+    primaryKey: '_id',
     properties: {
       _id: 'objectId',
       did: 'string',

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -51,8 +51,6 @@ import {
 import { SetUpStackParamList } from '~types/navigation';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
-import { SET_UP_COMPLETED } from '~constants/keys';
 import { useAuth } from '~providers/AuthProvider';
 import { ActivityIndicator, View } from 'react-native';
 import { colors } from '~constants/colors';

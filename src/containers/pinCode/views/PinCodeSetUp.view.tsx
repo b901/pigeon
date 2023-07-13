@@ -25,25 +25,11 @@ import { SetUpStackNavigationProp } from '~types/navigation';
 
 const CELL_COUNT = 6;
 
-const WarningText = ({ notification }: { notification: string }) => (
-  <CustomText
-    color={colors.red}
-    variant={'h6'}
-    weight={'medium'}
-    text={notification}
-    textAlign={'center'}
-  />
-);
-
-const InfoText = ({ notification }: { notification: string }) => (
-  <CustomText
-    color={colors.darkGray}
-    variant={'h6'}
-    weight={'medium'}
-    text={notification}
-    textAlign={'center'}
-  />
-);
+enum NOTIFICATION_STRINGS {
+  CONFIRM_PIN = 'Please confirm your pin.',
+  PIN_NOT_MATCH = 'Pin does not match.',
+  PIN_CONFIRMED = 'Pin confirmed.',
+}
 
 const PinCodeSetUpView = () => {
   const [loading, setLoading] = useState(false);
@@ -94,7 +80,7 @@ const PinCodeSetUpView = () => {
   useEffect(() => {
     if (pin.length === CELL_COUNT) {
       setSavedPin(pin);
-      setNotification('Please confirm your pin.');
+      setNotification(NOTIFICATION_STRINGS.CONFIRM_PIN);
     } else {
       setNotification('');
     }
@@ -103,15 +89,19 @@ const PinCodeSetUpView = () => {
   useEffect(() => {
     if (confirmationPin.length === CELL_COUNT) {
       if (confirmationPin === savedPin) {
-        setNotification('Pin code confirmed.');
+        setNotification(NOTIFICATION_STRINGS.PIN_CONFIRMED);
         isInvalid.value = false;
       } else {
-        setNotification('Pin code does not match.');
+        setNotification(NOTIFICATION_STRINGS.PIN_NOT_MATCH);
         startShake();
         setTimeout(() => {
           restart();
         }, 500);
       }
+    }
+
+    if (notification === NOTIFICATION_STRINGS.PIN_CONFIRMED) {
+      setNotification('');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [confirmationPin]);
@@ -144,6 +134,26 @@ const PinCodeSetUpView = () => {
       navigation.navigate(SCREENS.BIOMETRICS, { pin: confirmationPin });
     }, 500);
   };
+
+  const renderInfoText = () => (
+    <CustomText
+      color={colors.darkGray}
+      variant={'h6'}
+      weight={'medium'}
+      text={notification}
+      textAlign={'center'}
+    />
+  );
+
+  const renderWarningText = () => (
+    <CustomText
+      color={colors.red}
+      variant={'h6'}
+      weight={'medium'}
+      text={notification}
+      textAlign={'center'}
+    />
+  );
 
   const renderCodeField = () => {
     if (savedPin) {
@@ -212,23 +222,13 @@ const PinCodeSetUpView = () => {
   };
 
   const renderNotificationField = () => {
-    if (
-      notification &&
-      confirmationPin.length === CELL_COUNT &&
-      pin !== confirmationPin
-    ) {
-      return (
-        <NotificationField
-          icon={RedWarning}
-          text={() => WarningText({ notification })}
-        />
-      );
+    if (notification === NOTIFICATION_STRINGS.PIN_NOT_MATCH) {
+      return <NotificationField icon={RedWarning} text={renderWarningText()} />;
     } else if (
-      notification &&
-      confirmationPin.length === CELL_COUNT &&
-      pin === confirmationPin
+      notification === NOTIFICATION_STRINGS.PIN_CONFIRMED ||
+      notification === NOTIFICATION_STRINGS.CONFIRM_PIN
     ) {
-      return <NotificationField text={() => InfoText({ notification })} />;
+      return <NotificationField text={renderInfoText()} />;
     }
   };
 
