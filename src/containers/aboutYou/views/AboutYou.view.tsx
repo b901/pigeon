@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Keyboard,
   StyleSheet,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import {
+  launchCamera,
+  launchImageLibrary,
+  MediaType,
+} from 'react-native-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import CustomTextInput from '~components/CustomTextInput';
+import ProfileImageSetter from '~components/ProfileImageSetter';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import { colors } from '~constants/colors';
@@ -15,8 +21,14 @@ import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import normalizeSize from '~utils/normalizeSize';
 
+const imageOptions = {
+  mediaType: 'photo' as MediaType,
+  includeBase64: true,
+};
+
 const AboutYouView = ({ route }: { route: any }) => {
   const { pin, biometricsEnabled } = route.params;
+  const [avatar, setAvatar] = useState<any>('');
   const [enableNextButton, setEnableNextButton] = useState(false);
   const navigation = useNavigation<any>();
 
@@ -24,6 +36,7 @@ const AboutYouView = ({ route }: { route: any }) => {
     control,
     handleSubmit,
     formState: { errors },
+    watch,
   } = useForm({
     defaultValues: {
       firstName: '',
@@ -32,13 +45,32 @@ const AboutYouView = ({ route }: { route: any }) => {
     },
   });
 
+  const watchedFirstName = watch('firstName');
+
+  useEffect(() => {
+    if (watchedFirstName) {
+      setEnableNextButton(true);
+    } else {
+      setEnableNextButton(false);
+    }
+  }, [watchedFirstName]);
+
+  const handleSetAvatarImage = async () => {
+    const result = await launchImageLibrary(imageOptions);
+    if (result.assets) {
+      setAvatar(
+        `data:${result.assets[0].type};base64,${result.assets[0].base64}`,
+      );
+    }
+  };
+
   const handleNext = (data: any) => {
     navigation.navigate(SCREENS.TERMS_AND_CONDITIONS, {
       pin,
       biometricsEnabled,
       firstName: data.firstName,
       lastName: data.lastName,
-      gender: data.gender(),
+      avatar,
     });
   };
 
@@ -46,15 +78,17 @@ const AboutYouView = ({ route }: { route: any }) => {
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.contentContainer}>
         <Spacer distance={'h4'} vertical />
+        <View style={styles.avatarContainer}>
+          <ProfileImageSetter
+            handleSetAvatarImage={handleSetAvatarImage}
+            avatar={avatar}
+          />
+        </View>
+        <Spacer distance={'h4'} vertical />
         <View style={styles.formContainer}>
           <Controller
             control={control}
             render={({ field: { onChange, onBlur, value } }) => {
-              if (value) {
-                setEnableNextButton(true);
-              } else {
-                setEnableNextButton(false);
-              }
               return (
                 <CustomTextInput
                   placeholder="First name"
@@ -118,6 +152,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
   },
   buttonContainer: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  avatarContainer: {
     width: '100%',
     alignItems: 'center',
   },

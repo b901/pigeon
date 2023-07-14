@@ -687,6 +687,26 @@ const LargeBlueCheckmark = (props?: any) => {
   );
 };
 
+const PenWriting = (props?: any) => {
+  return (
+    <Svg
+      width={18}
+      height={17}
+      viewBox="0 0 18 17"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M9 16.219h8M13 1.552a1.886 1.886 0 112.667 2.667L4.556 15.33 1 16.22l.889-3.556L13 1.553z"
+        stroke="#fff"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -718,4 +738,5 @@ export {
   RedWarning,
   RoundFingerprint,
   LargeBlueCheckmark,
+  PenWriting,
 };

@@ -7,11 +7,13 @@ export const useBiometricsAuth = () => {
   const [isEnrolled, setIsEnrolled] = useState(false);
 
   const checkDeviceForHardware = async () => {
+    // Check if the device has compatible biometrics hardware (handle this in error modal UI)
     let compatible = await LocalAuthentication.hasHardwareAsync();
     setHasHardware(compatible);
   };
 
   const checkForBiometrics = async () => {
+    // Check if biometrics on the actual device are set up. ie. fingerprints / faceID (handle this in error modal UI)
     let biometricRecords = false;
     try {
       biometricRecords = await LocalAuthentication.isEnrolledAsync();

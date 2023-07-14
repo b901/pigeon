@@ -26,10 +26,10 @@ const ProfileProvider = ({ children }: any) => {
   const { getData, setData } = useAsyncStorage();
   const [profile, setProfile] = React.useState<IProfile>(initialProfile);
 
-  const updateProfile = async (newProfile: IProfile) => {
-    await setData(ASYNC_STORAGE_KEYS.PROFILE, newProfile);
-    await walletWrite(REALM_SCHEMA_NAMES.USER, newProfile);
-    setProfile(newProfile);
+  const updateProfile = async (updatedProfile: IProfile) => {
+    await setData(ASYNC_STORAGE_KEYS.PROFILE, updatedProfile);
+    await walletWrite(REALM_SCHEMA_NAMES.USER, updatedProfile);
+    setProfile(updatedProfile);
   };
 
   const createProfile = async (newProfile: IProfile) => {
@@ -39,14 +39,24 @@ const ProfileProvider = ({ children }: any) => {
 
   useEffect(() => {
     const saveProfileToWallet = async () => {
-      if (setUpCompleted && walletWrite) {
+      const profileCreatedAfterSetup = await getData(
+        ASYNC_STORAGE_KEYS.PROFILE_CREATED_AFTER_SETUP,
+      );
+
+      if (
+        setUpCompleted &&
+        walletWrite &&
+        profile &&
+        !profileCreatedAfterSetup
+      ) {
         await walletWrite(REALM_SCHEMA_NAMES.USER, profile);
+        await setData(ASYNC_STORAGE_KEYS.PROFILE_CREATED_AFTER_SETUP, true);
       }
     };
 
     saveProfileToWallet();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setUpCompleted, walletWrite]);
+  }, [setUpCompleted, walletWrite, profile]);
 
   useEffect(() => {
     const initializeProfile = async () => {

@@ -5,7 +5,12 @@ interface LoadingContextData {
   setLoading: (loading: boolean) => void;
 }
 
-const LoadingContext = createContext<any>(null);
+const initialLoadingData: LoadingContextData = {
+  loading: false,
+  setLoading: () => {},
+};
+
+const LoadingContext = createContext<LoadingContextData>(initialLoadingData);
 
 const LoadingProvider: React.FC<any> = ({ children }) => {
   const [loading, setLoading] = React.useState(false);

@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Image } from 'react-native';
 import {
   CodeField,
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
+import { useBiometricsAuth } from '~hooks/useBiometricsAuth';
 import WarningModal from '~components/WarningModal';
 import CustomText from '~components/CustomText';
 import InteractionHelperButton from '~components/InteractionHelperButton';
@@ -18,12 +19,19 @@ import {
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
+import { useAsyncStorage } from '~hooks/useAsyncStorage';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
+import { useAuth } from '~providers/AuthProvider';
 
 const CELL_COUNT = 6;
 
 const LogInView = () => {
   useChangeAndroidNavBarColor();
+  const { showAuthenticationDialog } = useBiometricsAuth();
+  const { getData } = useAsyncStorage();
+  const { logIn } = useAuth();
   const [switchToPin, setSwitchToPin] = useState(false);
+  const [biometricsEnabled, setBiometricsEnabled] = useState<any>(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [pin, setPin] = useState('');
   const refPin = useBlurOnFulfill({
@@ -34,6 +42,33 @@ const LogInView = () => {
     value: pin,
     setValue: setPin,
   });
+
+  useEffect(() => {
+    const checkIfBiometricsEnabled = async () => {
+      const biometricsEnabledDuringSetUp = await getData(
+        ASYNC_STORAGE_KEYS.BIOMETRICS_ENABLED,
+      );
+
+      if (biometricsEnabledDuringSetUp) {
+        setBiometricsEnabled(true);
+      }
+    };
+
+    checkIfBiometricsEnabled();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (pin.length === CELL_COUNT) {
+      logIn({ enteredPin: pin });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pin]);
+
+  const handleBiometricsDialogue = async () => {
+    const biometricsAuthenticated = await showAuthenticationDialog();
+    await logIn({ authByBiometrics: biometricsAuthenticated });
+  };
 
   const handleSwitchToPin = () => {
     setSwitchToPin(true);
@@ -51,7 +86,7 @@ const LogInView = () => {
     return (
       <>
         <View style={styles.checkmarkContainer}>
-          <LargeBlueCheckmark />
+          {/*<LargeBlueCheckmark />*/}
         </View>
         <View style={styles.infoTextContainer}>
           <CustomText
@@ -69,9 +104,14 @@ const LogInView = () => {
           onPress={handleSwitchToPin}
           label={'Use PIN instead'}
         />
-        <View style={styles.fingerprintButtonContainer}>
-          <IconButton icon={RoundFingerprint} onPress={() => {}} />
-        </View>
+        {biometricsEnabled && (
+          <View style={styles.fingerprintButtonContainer}>
+            <IconButton
+              icon={RoundFingerprint}
+              onPress={handleBiometricsDialogue}
+            />
+          </View>
+        )}
       </>
     );
   };
@@ -121,7 +161,7 @@ const LogInView = () => {
           />
         </View>
         <View style={styles.blueCheckmarkPinContainer}>
-          <LargeBlueCheckmark />
+          {/*<LargeBlueCheckmark />*/}
         </View>
         <WarningModal
           icon={RedWarning}

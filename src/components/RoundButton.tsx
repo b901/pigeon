@@ -9,6 +9,7 @@ interface RoundButtonProps {
   border?: boolean;
   dot?: boolean;
   onPress?: () => void;
+  borderColor?: string;
 }
 
 const RoundButton: React.FC<RoundButtonProps> = ({
@@ -17,10 +18,11 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   border,
   dot,
   onPress,
+  borderColor,
 }) => {
   return (
     <Pressable onPress={onPress}>
-      <View style={styles(backgroundColor, border).container}>
+      <View style={styles(backgroundColor, border, borderColor).container}>
         {Icon && <Icon />}
         {dot && <View style={styles().dot} />}
       </View>
@@ -32,7 +34,11 @@ const radius = normalizeSize(26);
 const dotRadius = normalizeSize(4);
 const angle = Math.PI / 4; // 45 degrees
 
-const styles = (backgroundColor?: string, border?: boolean) =>
+const styles = (
+  backgroundColor?: string,
+  border?: boolean,
+  borderColor?: string,
+) =>
   StyleSheet.create({
     container: {
       width: radius * 2,
@@ -42,7 +48,7 @@ const styles = (backgroundColor?: string, border?: boolean) =>
       justifyContent: 'center',
       backgroundColor,
       borderWidth: border ? 1 : 0,
-      borderColor: border ? colors.bluishWhiteDark : undefined,
+      borderColor: borderColor ? borderColor : colors.bluishWhiteDark,
       overflow: 'visible',
     },
     dot: {

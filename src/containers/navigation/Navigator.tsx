@@ -52,6 +52,7 @@ import { SetUpStackParamList } from '~types/navigation';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
+import { useProfile } from '~providers/ProfileProvider';
 import { ActivityIndicator, View } from 'react-native';
 import { colors } from '~constants/colors';
 
@@ -280,13 +281,14 @@ const LoadingScreen = () => {
 const Navigator = () => {
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
+  const { profile } = useProfile();
 
   const renderCorrectNavigator = () => {
     if (!setUpCompleted && !isValidSession) {
       return <SetUpStackNavigator />;
-    } else if (setUpCompleted && !isValidSession) {
+    } else if (setUpCompleted && profile && !isValidSession) {
       return <LogInStackNavigator />;
-    } else if (setUpCompleted && isValidSession) {
+    } else if (setUpCompleted && isValidSession && profile) {
       return <MainStackNavigator />;
     }
   };

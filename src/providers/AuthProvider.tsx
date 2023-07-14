@@ -7,7 +7,13 @@ import { hashValue } from '~utils/cryptographyHelpers';
 interface AuthContextData {
   authenticated: boolean;
   setUpCompleted: boolean;
-  logIn: (enteredPin: string) => Promise<void>;
+  logIn: ({
+    enteredPin,
+    authByBiometrics,
+  }: {
+    enteredPin?: string;
+    authByBiometrics?: boolean;
+  }) => Promise<void>;
   setUp: (enteredPin: string) => Promise<void>;
   logOut: () => void;
 }
@@ -59,16 +65,26 @@ const AuthProvider: React.FC<any> = ({ children }) => {
     setAuthenticated(false);
   };
 
-  const logIn = async (enteredPin: string) => {
-    const pin = await getData(ASYNC_STORAGE_KEYS.PIN);
-    const hashedPin = hashValue(enteredPin);
+  const logIn = async ({
+    enteredPin,
+    authByBiometrics,
+  }: {
+    enteredPin?: string;
+    authByBiometrics?: boolean;
+  }) => {
+    if (enteredPin) {
+      const pin = await getData(ASYNC_STORAGE_KEYS.PIN);
+      const hashedPin = hashValue(enteredPin);
 
-    if (pin === hashedPin) {
+      if (pin === hashedPin) {
+        setAuthenticated(true);
+        await setData(ASYNC_STORAGE_KEYS.FAILED_PIN_ATTEMPTS, '0');
+      } else {
+        await checkCurrentFailedPinAttempts();
+        await checkTotalFailedLoginAttempts();
+      }
+    } else if (authByBiometrics) {
       setAuthenticated(true);
-      await setData(ASYNC_STORAGE_KEYS.FAILED_PIN_ATTEMPTS, '0');
-    } else {
-      await checkCurrentFailedPinAttempts();
-      await checkTotalFailedLoginAttempts();
     }
   };
 
