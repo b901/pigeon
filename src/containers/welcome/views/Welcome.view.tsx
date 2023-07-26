@@ -37,7 +37,7 @@ const Welcome = () => {
           onPress={() => navigation.navigate(SCREENS.PIN_CODE_SET_UP)}
           primary
         />
-        <Spacer distance={'h2'} vertical />
+        <Spacer distance={'h5'} vertical />
       </View>
     </ImageBackground>
   );

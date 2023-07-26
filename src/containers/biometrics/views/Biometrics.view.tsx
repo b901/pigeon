@@ -8,6 +8,7 @@ import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import { useBiometricsAuth } from '~hooks/useBiometricsAuth';
 import { useLoading } from '~providers/LoadingProvider';
+import { distances } from '~constants/distances';
 
 const BiometricsView: React.FC<any> = ({ route }) => {
   const { pin } = route.params;
@@ -47,7 +48,7 @@ const BiometricsView: React.FC<any> = ({ route }) => {
         />
         <Spacer distance={'h5'} vertical />
         <Button label={'Maybe later'} onPress={handleMaybeLater} secondary />
-        <Spacer distance={'h2'} vertical />
+        <Spacer distance={'h5'} vertical />
       </View>
     </View>
   );
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   textContainer: {
-    paddingHorizontal: 30,
+    paddingHorizontal: distances.h4,
   },
   buttonContainer: {
     width: '100%',

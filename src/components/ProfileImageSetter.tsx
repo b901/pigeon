@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, Image } from 'react-native';
 import RoundButton from '~components/RoundButton';
 import normalizeSize from '~utils/normalizeSize';
-import { PenWriting } from '~assets/icons';
+import { PenWriting, AvatarPlaceholder } from '~assets/icons';
 import { colors } from '~constants/colors';
 
 interface ProfileImageSetterProps {
@@ -15,8 +15,14 @@ const ProfileImageSetter: React.FC<ProfileImageSetterProps> = ({
   avatar,
 }) => {
   return (
-    <View style={styles.container}>
-      <Image style={styles.avatar} source={{ uri: avatar }} />
+    <View style={[styles.container, avatar ? styles.shadow : undefined]}>
+      {avatar ? (
+        <Image style={styles.avatar} source={{ uri: avatar }} />
+      ) : (
+        <View style={styles.avatarPlaceholderContainer}>
+          <AvatarPlaceholder />
+        </View>
+      )}
       <View style={styles.buttonContainer}>
         <RoundButton
           onPress={handleSetAvatarImage}
@@ -31,14 +37,27 @@ const ProfileImageSetter: React.FC<ProfileImageSetterProps> = ({
 };
 
 const avatarWidth = normalizeSize(150);
-const avatarRadius = normalizeSize(avatarWidth / 2);
+const avatarRadius = avatarWidth / 2;
 const buttonRadius = normalizeSize(26);
 const angle = Math.PI / 4; // 45 degrees
 
 const styles = StyleSheet.create({
+  shadow: {
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.34,
+    shadowRadius: 6.27,
+
+    elevation: 10,
+  },
   container: {
-    width: normalizeSize(avatarWidth),
-    height: normalizeSize(avatarWidth),
+    width: avatarWidth,
+    height: avatarWidth,
+    backgroundColor: colors.white,
+    borderRadius: avatarRadius,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -61,6 +80,15 @@ const styles = StyleSheet.create({
       buttonRadius -
       (avatarRadius - buttonRadius / 2) * Math.sin(angle),
     zIndex: 1,
+  },
+  avatarPlaceholderContainer: {
+    width: avatarWidth,
+    height: avatarWidth,
+    borderRadius: avatarRadius,
+    borderWidth: 2,
+    borderColor: colors.lightBlueGray,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

@@ -1,15 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Keyboard,
-  StyleSheet,
-  TouchableWithoutFeedback,
-  View,
-} from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   launchCamera,
   launchImageLibrary,
   MediaType,
 } from 'react-native-image-picker';
+import { KeyboardAvoidingScrollView } from 'react-native-keyboard-avoiding-scroll-view';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import CustomTextInput from '~components/CustomTextInput';
@@ -19,7 +15,7 @@ import Button from '~components/Button';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
-import normalizeSize from '~utils/normalizeSize';
+import { distances } from '~constants/distances';
 
 const imageOptions = {
   mediaType: 'photo' as MediaType,
@@ -74,10 +70,41 @@ const AboutYouView = ({ route }: { route: any }) => {
     });
   };
 
+  const handleMaybeLater = () => {
+    navigation.navigate(SCREENS.TERMS_AND_CONDITIONS, {
+      pin,
+      biometricsEnabled,
+    });
+  };
+
+  const renderCorrectButton = () => {
+    if (enableNextButton) {
+      return (
+        <Button label={'Next'} onPress={handleSubmit(handleNext)} primary />
+      );
+    }
+
+    return (
+      <Button label={'Maybe later'} onPress={handleMaybeLater} secondary />
+    );
+  };
+
+  const renderButton = () => {
+    return (
+      <View style={styles.buttonContainer}>
+        {renderCorrectButton()}
+        <Spacer distance={'h5'} vertical />
+      </View>
+    );
+  };
+
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <View style={styles.contentContainer}>
-        <Spacer distance={'h4'} vertical />
+    <KeyboardAvoidingScrollView
+      style={styles.container}
+      keyboardDismissMode={'none'}
+      stickyFooter={renderButton()}>
+      <View>
+        <Spacer distance={'h5'} vertical />
         <View style={styles.avatarContainer}>
           <ProfileImageSetter
             handleSetAvatarImage={handleSetAvatarImage}
@@ -85,75 +112,51 @@ const AboutYouView = ({ route }: { route: any }) => {
           />
         </View>
         <Spacer distance={'h4'} vertical />
-        <View style={styles.formContainer}>
-          <Controller
-            control={control}
-            render={({ field: { onChange, onBlur, value } }) => {
-              return (
-                <CustomTextInput
-                  placeholder="First name"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              );
-            }}
-            name="firstName"
-          />
-          <Spacer distance={'h5'} vertical />
-          <Controller
-            control={control}
-            render={({ field: { onChange, onBlur, value } }) => {
-              return (
-                <CustomTextInput
-                  placeholder="Last name"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              );
-            }}
-            name="lastName"
-          />
-        </View>
-        <View style={styles.buttonContainer}>
-          <Button
-            label={'Next'}
-            onPress={handleSubmit(handleNext)}
-            primary
-            disabled={!enableNextButton}
-          />
-          <Spacer distance={'h5'} vertical />
-          <Button
-            label={'Maybe later'}
-            onPress={() =>
-              navigation.navigate(SCREENS.TERMS_AND_CONDITIONS, {
-                pin,
-                biometricsEnabled,
-              })
-            }
-            secondary
-          />
-          <Spacer distance={'h2'} vertical />
-        </View>
+        <Controller
+          control={control}
+          render={({ field: { onChange, onBlur, value } }) => {
+            return (
+              <CustomTextInput
+                placeholder="First name"
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+              />
+            );
+          }}
+          name="firstName"
+        />
+        <Spacer distance={'h5'} vertical />
+        <Controller
+          control={control}
+          render={({ field: { onChange, onBlur, value } }) => {
+            return (
+              <CustomTextInput
+                placeholder="Last name"
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+              />
+            );
+          }}
+          name="lastName"
+        />
       </View>
-    </TouchableWithoutFeedback>
+    </KeyboardAvoidingScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  formContainer: {
+  container: {
     flex: 1,
-  },
-  contentContainer: {
-    flex: 1,
-    justifyContent: 'space-between',
     backgroundColor: colors.white,
-    paddingHorizontal: 30,
+    paddingHorizontal: distances.h4,
   },
   buttonContainer: {
     width: '100%',
+    paddingTop: distances.h5,
     alignItems: 'center',
+    backgroundColor: colors.white,
   },
   avatarContainer: {
     width: '100%',
@@ -162,9 +165,9 @@ const styles = StyleSheet.create({
   dropdownPickerContainer: {
     backgroundColor: colors.bluishWhiteLight,
     borderWidth: 1,
-    borderRadius: normalizeSize(10),
+    borderRadius: distances.h6,
     borderColor: colors.bluishWhiteDark,
-    paddingHorizontal: normalizeSize(15),
+    paddingHorizontal: distances['h5.5'],
   },
 });
 

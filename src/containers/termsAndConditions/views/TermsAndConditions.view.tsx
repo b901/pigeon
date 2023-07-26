@@ -12,6 +12,7 @@ import { useAuth } from '~providers/AuthProvider';
 import { useProfile } from '~providers/ProfileProvider';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { useLoading } from '~providers/LoadingProvider';
+import { distances } from '~constants/distances';
 
 const TERMS_AND_CONDITIONS =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
@@ -80,7 +81,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
           primary
           disabled={!isAgreedToTC}
         />
-        <Spacer distance={'h2'} vertical />
+        <Spacer distance={'h5'} vertical />
       </View>
     </View>
   );
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-between',
     backgroundColor: colors.white,
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: distances.h4,
   },
   textContainer: {
     width: '100%',
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
     height: normalizeSize(400),
     position: 'relative',
     overflow: 'hidden',
-    borderRadius: normalizeSize(10),
+    borderRadius: distances.h6,
     backgroundColor: colors.bluishWhiteLight,
   },
   scrollView: {

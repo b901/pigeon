@@ -13,7 +13,7 @@ interface AuthContextData {
   }: {
     enteredPin?: string;
     authByBiometrics?: boolean;
-  }) => Promise<void>;
+  }) => Promise<void | boolean>;
   setUp: (enteredPin: string) => Promise<void>;
   logOut: () => void;
 }
@@ -21,7 +21,7 @@ interface AuthContextData {
 const initialAuthData: AuthContextData = {
   authenticated: false,
   setUpCompleted: false,
-  logIn: async () => {},
+  logIn: async () => false,
   setUp: async () => {},
   logOut: () => {},
 };
@@ -37,7 +37,7 @@ const AuthContext = createContext<AuthContextData>(initialAuthData);
 const AuthProvider: React.FC<any> = ({ children }) => {
   const [authenticated, setAuthenticated] = useState(false);
   const [setUpCompleted, setSetUpCompleted] = useState(false);
-  const { getData, setData, secureSetData } = useAsyncStorage();
+  const { getData, setData, secureSetData, secureGetData } = useAsyncStorage();
 
   const checkTotalFailedLoginAttempts = async () => {
     let totalLoginAttempts = await getData(
@@ -73,15 +73,19 @@ const AuthProvider: React.FC<any> = ({ children }) => {
     authByBiometrics?: boolean;
   }) => {
     if (enteredPin) {
-      const pin = await getData(ASYNC_STORAGE_KEYS.PIN);
+      const pin = await secureGetData(
+        ASYNC_STORAGE_KEYS.PIN,
+        KEYSTORE_SERVICE_NAMES.PIN_SERVICE,
+      );
       const hashedPin = hashValue(enteredPin);
 
       if (pin === hashedPin) {
-        setAuthenticated(true);
         await setData(ASYNC_STORAGE_KEYS.FAILED_PIN_ATTEMPTS, '0');
+        setAuthenticated(true);
       } else {
         await checkCurrentFailedPinAttempts();
         await checkTotalFailedLoginAttempts();
+        return false;
       }
     } else if (authByBiometrics) {
       setAuthenticated(true);

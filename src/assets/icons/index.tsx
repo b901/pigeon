@@ -707,6 +707,49 @@ const PenWriting = (props?: any) => {
   );
 };
 
+const AvatarPlaceholder = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(150)}
+      height={normalizeSize(150)}
+      viewBox="0 0 166 166"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        clipRule="evenodd"
+        d="M112.93 108.099c-10.186 11.071-23.823 18.661-30.542 18.661-5.955 0-16.347-5.067-25.399-12.871-5.533-4.771-9.7-10.323-12.439-16.525-5.026-1.671-9.277-7.603-10.29-15.123-1.049-7.787 1.702-14.85 6.4-17.603v-3.653c0-23.324 19.024-42.348 42.349-42.348h0c23.325 0 42.348 19.024 42.348 42.349v3.662c4.687 2.761 7.431 9.816 6.383 17.593-1.088 8.078-5.912 14.323-11.421 15.423-1.914 3.685-4.376 7.161-7.389 10.435z"
+        stroke="#ABB8C9"
+        strokeWidth={2}
+        strokeMiterlimit={22.9256}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M95.1 20.413c-5.053 24.21-28.233 39.422-51.84 35.65-.436-.069-1.808-.278-2.263-.377"
+        stroke="#ABB8C9"
+        strokeWidth={2}
+        strokeMiterlimit={22.9256}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M40.324 147.363c10.552 0 19.158-8.606 19.158-19.158v-12.261M125.694 147.363c-10.552 0-19.158-8.606-19.158-19.158v-13.953"
+        stroke="#ABB8C9"
+        strokeWidth={2}
+        strokeMiterlimit={22.9256}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M84.91 40.956c9.666 9.272 26.818 11.546 39.12 9.58"
+        stroke="#ABB8C9"
+        strokeWidth={2}
+        strokeMiterlimit={22.9256}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -739,4 +782,5 @@ export {
   RoundFingerprint,
   LargeBlueCheckmark,
   PenWriting,
+  AvatarPlaceholder,
 };

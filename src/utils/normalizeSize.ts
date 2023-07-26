@@ -1,19 +1,15 @@
 import { Dimensions } from 'react-native';
 
-// Retrieve initial screen's width
-let screenWidth = Dimensions.get('window').width;
-
-// Retrieve initial screen's height
-let screenHeight = Dimensions.get('window').height;
-
 const normalizeSize = (size: number): number => {
-  if (screenWidth < 350) {
+  const screenWidth = Dimensions.get('window').width;
+
+  if (screenWidth < 320) {
     // small devices
     return size * 0.8;
-  } else if (screenWidth >= 350 && screenWidth < 600) {
+  } else if (screenWidth >= 320 && screenWidth < 480) {
     // medium devices
     return size;
-  } else if (screenWidth >= 600 && screenWidth < 1200) {
+  } else if (screenWidth >= 480 && screenWidth < 720) {
     // large devices (tablets, large phones)
     return size * 1.25;
   } else {

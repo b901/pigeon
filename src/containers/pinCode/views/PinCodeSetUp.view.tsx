@@ -22,6 +22,7 @@ import Button from '~components/Button';
 import normalizeSize from '~utils/normalizeSize';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
+import { distances } from '~constants/distances';
 
 const CELL_COUNT = 6;
 
@@ -38,8 +39,8 @@ const PinCodeSetUpView = () => {
   const [savedPin, setSavedPin] = useState('');
   const [confirmationPin, setConfirmationPin] = useState('');
   const [notification, setNotification] = useState('');
+  const [isInvalid, setIsInvalid] = useState(false);
   const offsetX = useSharedValue(0);
-  const isInvalid = useSharedValue(false);
 
   const refPin = useRef(null);
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -65,7 +66,7 @@ const PinCodeSetUpView = () => {
 
   const startShake = () => {
     Vibration.vibrate([500]); // TODO: check why this doesn't work
-    isInvalid.value = true;
+    setIsInvalid(true);
     offsetX.value = withRepeat(
       withSequence(
         withTiming(-10, { duration: 50 }),
@@ -90,7 +91,7 @@ const PinCodeSetUpView = () => {
     if (confirmationPin.length === CELL_COUNT) {
       if (confirmationPin === savedPin) {
         setNotification(NOTIFICATION_STRINGS.PIN_CONFIRMED);
-        isInvalid.value = false;
+        setIsInvalid(false);
       } else {
         setNotification(NOTIFICATION_STRINGS.PIN_NOT_MATCH);
         startShake();
@@ -113,11 +114,11 @@ const PinCodeSetUpView = () => {
     setNotification('');
     // @ts-ignore
     refPin?.current?.focus();
-    isInvalid.value = false;
+    setIsInvalid(false);
   };
 
   const renderSymbol = (symbol: string) => {
-    if (isInvalid.value) {
+    if (isInvalid) {
       return '';
     } else if (symbol) {
       return '●';
@@ -174,7 +175,7 @@ const PinCodeSetUpView = () => {
                 styles.cell,
                 shakeAnimationStyle,
                 isFocused && styles.focusCell,
-                isInvalid.value && styles.invalidCell,
+                isInvalid && styles.invalidCell,
               ]}
               onLayout={getCellOnLayoutHandlerConfirmationPin(index)}>
               <View style={styles.textContainer}>
@@ -242,7 +243,7 @@ const PinCodeSetUpView = () => {
             primary
             loading={loading}
           />
-          <Spacer distance={'h2'} vertical />
+          <Spacer distance={'h5'} vertical />
         </View>
       );
     }
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: distances.h4,
     justifyContent: 'space-between',
     alignItems: 'center',
   },
@@ -282,7 +283,7 @@ const styles = StyleSheet.create({
   cell: {
     width: normalizeSize(42),
     height: normalizeSize(58),
-    borderRadius: normalizeSize(10),
+    borderRadius: distances.h6,
     borderWidth: 1,
     fontSize: normalizeSize(24),
     borderColor: colors.bluishWhiteDark,

@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet, Image, Vibration } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import {
   CodeField,
   useBlurOnFulfill,
@@ -25,6 +32,10 @@ import { useAuth } from '~providers/AuthProvider';
 
 const CELL_COUNT = 6;
 
+enum NOTIFICATION_STRINGS {
+  INVALID_PIN = 'The pin you entered is invalid. Please try again.',
+}
+
 const LogInView = () => {
   useChangeAndroidNavBarColor();
   const { showAuthenticationDialog } = useBiometricsAuth();
@@ -34,6 +45,8 @@ const LogInView = () => {
   const [biometricsEnabled, setBiometricsEnabled] = useState<any>(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [pin, setPin] = useState('');
+  const [notification, setNotification] = useState('');
+  const [isInvalid, setIsInvalid] = useState(false);
   const refPin = useBlurOnFulfill({
     value: pin,
     cellCount: CELL_COUNT,
@@ -42,6 +55,34 @@ const LogInView = () => {
     value: pin,
     setValue: setPin,
   });
+  const offsetX = useSharedValue(0);
+
+  const restart = () => {
+    setPin('');
+    refPin?.current?.focus();
+    setIsInvalid(false);
+    setNotification('');
+  };
+
+  const shakeAnimationStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateX: offsetX.value }],
+    };
+  });
+
+  const startShake = () => {
+    setIsInvalid(true);
+    Vibration.vibrate([500]);
+    offsetX.value = withRepeat(
+      withSequence(
+        withTiming(-10, { duration: 50 }),
+        withTiming(10, { duration: 50 }),
+        withTiming(-10, { duration: 50 }),
+        withTiming(0, { duration: 50 }),
+      ),
+      1,
+    );
+  };
 
   useEffect(() => {
     const checkIfBiometricsEnabled = async () => {
@@ -59,9 +100,21 @@ const LogInView = () => {
   }, []);
 
   useEffect(() => {
-    if (pin.length === CELL_COUNT) {
-      logIn({ enteredPin: pin });
-    }
+    const handleLogIn = async () => {
+      if (pin.length === CELL_COUNT) {
+        const pinSuccess = await logIn({ enteredPin: pin });
+
+        if (!pinSuccess) {
+          setNotification(NOTIFICATION_STRINGS.INVALID_PIN);
+          startShake();
+          setTimeout(() => {
+            restart();
+          }, 500);
+        }
+      }
+    };
+
+    handleLogIn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin]);
 
@@ -116,6 +169,16 @@ const LogInView = () => {
     );
   };
 
+  const renderSymbol = (symbol: string) => {
+    if (isInvalid) {
+      return '';
+    } else if (symbol) {
+      return '●';
+    } else {
+      return '';
+    }
+  };
+
   const renderPinUI = () => {
     return (
       <>
@@ -144,19 +207,24 @@ const LogInView = () => {
             keyboardType="number-pad"
             textContentType="oneTimeCode"
             renderCell={({ index, symbol, isFocused }) => (
-              <View
+              <Animated.View
                 key={index}
-                style={[styles.cell, isFocused && styles.focusCell]}
+                style={[
+                  styles.cell,
+                  shakeAnimationStyle,
+                  isFocused && styles.focusCell,
+                  isInvalid && styles.invalidCell,
+                ]}
                 onLayout={getCellOnLayoutHandler(index)}>
                 <View style={styles.textContainer}>
                   <CustomText
-                    text={symbol ? '●' : ''}
+                    text={renderSymbol(symbol)}
                     variant={'h6'}
                     weight={'regular'}
                     color={colors.primaryBlue}
                   />
                 </View>
-              </View>
+              </Animated.View>
             )}
           />
         </View>
@@ -176,6 +244,14 @@ const LogInView = () => {
     );
   };
 
+  const renderPinOrBiometricsUI = () => {
+    if (switchToPin || !biometricsEnabled) {
+      return renderPinUI();
+    } else {
+      return renderFingerprintUI();
+    }
+  };
+
   return (
     <View style={styles.container}>
       <Image
@@ -188,7 +264,7 @@ const LogInView = () => {
         color={colors.black}
         weight={'semiBold'}
       />
-      {switchToPin ? renderPinUI() : renderFingerprintUI()}
+      {renderPinOrBiometricsUI()}
     </View>
   );
 };
@@ -254,6 +330,10 @@ const styles = StyleSheet.create({
   },
   innerPinContainer: {
     width: '100%',
+  },
+  invalidCell: {
+    borderColor: colors.red,
+    backgroundColor: colors.pink,
   },
 });
 

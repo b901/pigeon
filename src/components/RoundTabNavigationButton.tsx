@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
       Platform.OS === 'ios'
         ? normalizeSize(100 - 84 / 2)
         : normalizeSize(80 - 84 / 2),
-    left: normalizeSize((Dimensions.get('window').width - 84) / 2),
+    left: (Dimensions.get('window').width - normalizeSize(84)) / 2,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
