@@ -78,12 +78,12 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     height: '100%',
-    width: normalizeSize(55),
+    width: normalizeSize(70),
     justifyContent: 'center',
   },
   image: {
-    width: normalizeSize(55),
-    height: normalizeSize(55),
+    width: normalizeSize(70),
+    height: normalizeSize(70),
   },
   textContainer: {
     paddingLeft: normalizeSize(10),

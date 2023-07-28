@@ -29,6 +29,8 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { useAuth } from '~providers/AuthProvider';
+import { useLoading } from '~providers/LoadingProvider';
+import NotificationField from '~components/NotificationField';
 
 const CELL_COUNT = 6;
 
@@ -38,9 +40,11 @@ enum NOTIFICATION_STRINGS {
 
 const LogInView = () => {
   useChangeAndroidNavBarColor();
+  const { loading } = useLoading();
   const { showAuthenticationDialog } = useBiometricsAuth();
   const { getData } = useAsyncStorage();
   const { logIn } = useAuth();
+  const [shouldShowBlueCheckmark, setShouldShowBlueCheckmark] = useState(false);
   const [switchToPin, setSwitchToPin] = useState(false);
   const [biometricsEnabled, setBiometricsEnabled] = useState<any>(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -104,6 +108,10 @@ const LogInView = () => {
       if (pin.length === CELL_COUNT) {
         const pinSuccess = await logIn({ enteredPin: pin });
 
+        if (!loading && pinSuccess) {
+          setShouldShowBlueCheckmark(true);
+        }
+
         if (!pinSuccess) {
           setNotification(NOTIFICATION_STRINGS.INVALID_PIN);
           startShake();
@@ -121,6 +129,9 @@ const LogInView = () => {
   const handleBiometricsDialogue = async () => {
     const biometricsAuthenticated = await showAuthenticationDialog();
     await logIn({ authByBiometrics: biometricsAuthenticated });
+    if (!loading) {
+      setShouldShowBlueCheckmark(true);
+    }
   };
 
   const handleSwitchToPin = () => {
@@ -135,12 +146,31 @@ const LogInView = () => {
     setModalVisible(true);
   };
 
+  const renderWarningText = () => (
+    <CustomText
+      color={colors.red}
+      variant={'h6'}
+      weight={'medium'}
+      text={notification}
+      textAlign={'center'}
+    />
+  );
+
+  const renderNotificationField = () => {
+    if (notification === NOTIFICATION_STRINGS.INVALID_PIN) {
+      return <NotificationField icon={RedWarning} text={renderWarningText()} />;
+    }
+  };
+
   const renderFingerprintUI = () => {
     return (
       <>
-        <View style={styles.checkmarkContainer}>
-          {/*<LargeBlueCheckmark />*/}
-        </View>
+        {shouldShowBlueCheckmark && (
+          <View style={styles.checkmarkContainer}>
+            <LargeBlueCheckmark />
+          </View>
+        )}
+        {!shouldShowBlueCheckmark && <Spacer distance={'h5'} vertical />}
         <View style={styles.infoTextContainer}>
           <CustomText
             text={
@@ -228,9 +258,15 @@ const LogInView = () => {
             )}
           />
         </View>
-        <View style={styles.blueCheckmarkPinContainer}>
-          {/*<LargeBlueCheckmark />*/}
+        <Spacer vertical distance={'h4'} />
+        <View style={styles.notificationContainer}>
+          {renderNotificationField()}
         </View>
+        {shouldShowBlueCheckmark && (
+          <View style={styles.blueCheckmarkPinContainer}>
+            <LargeBlueCheckmark />
+          </View>
+        )}
         <WarningModal
           icon={RedWarning}
           modalVisible={modalVisible}
@@ -281,7 +317,7 @@ const styles = StyleSheet.create({
     height: normalizeSize(150),
   },
   infoTextContainer: {
-    width: '100%',
+    maxWidth: normalizeSize(300),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -335,6 +371,7 @@ const styles = StyleSheet.create({
     borderColor: colors.red,
     backgroundColor: colors.pink,
   },
+  notificationContainer: { width: '100%', alignItems: 'center' },
 });
 
 export default LogInView;

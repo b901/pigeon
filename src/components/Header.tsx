@@ -29,6 +29,8 @@ interface HeaderProps {
   hasSearch?: boolean;
   animatedHeaderStyles?: any;
   searchBar?: any;
+  onRightButtonPress?: () => void;
+  shouldOpenSearch?: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -43,18 +45,11 @@ const Header: React.FC<HeaderProps> = ({
   screenToNavigate,
   animatedHeaderStyles,
   searchBar: SearchBar,
+  onRightButtonPress,
+  shouldOpenSearch,
 }) => {
   const navigation = useNavigation<any>();
   const [lastTabRouteName] = useTabNavigationHistory();
-  // const { isScrolledUp } = useAnimationParams();
-  //
-  // const animatedHeaderStyles = useAnimatedStyle(() => {
-  //   return {
-  //     height: withTiming(
-  //       isScrolledUp ? headerHeight : headerHeight + inputFieldHeight,
-  //     ),
-  //   };
-  // });
 
   const handleRightButtonPress = () => {
     if (lastTabRouteName && !screenToNavigate) {
@@ -82,27 +77,35 @@ const Header: React.FC<HeaderProps> = ({
           {Icon && <Icon />}
           {LeftButton && <LeftButton onPress={navigation.goBack} />}
           {LeftButton && <Spacer distance={'h5'} />}
-          <View style={styles.titleAndAvatarContainer}>
-            {avatar && (
-              <Image
-                style={styles.avatar}
-                source={require('~assets/images/avatarPlaceholder.png')}
-              />
-            )}
-            {avatar && <Spacer distance={'h7'} />}
-            <View>
-              {/*{!avatar && Subtitle && <Spacer distance={'h4'} vertical />}*/}
-              {!titleCenter && Title && <Title />}
-              {!titleCenter && Subtitle && <Subtitle />}
+          {!shouldOpenSearch && (
+            <View style={styles.titleAndAvatarContainer}>
+              {avatar && (
+                <Image
+                  style={styles.avatar}
+                  source={require('~assets/images/avatarPlaceholder.png')}
+                />
+              )}
+              {avatar && <Spacer distance={'h7'} />}
+              <View>
+                {/*{!avatar && Subtitle && <Spacer distance={'h4'} vertical />}*/}
+                {!titleCenter && Title && <Title />}
+                {!titleCenter && Subtitle && <Subtitle />}
+              </View>
             </View>
-          </View>
+          )}
         </View>
         {titleCenter && <View style={styles.center}>{Title && <Title />}</View>}
-        <View style={styles.right}>
-          {RightButton && <RightButton onPress={handleRightButtonPress} />}
-        </View>
+        {!shouldOpenSearch && (
+          <View style={styles.right}>
+            {RightButton && (
+              <RightButton
+                onPress={onRightButtonPress || handleRightButtonPress}
+              />
+            )}
+          </View>
+        )}
+        {shouldOpenSearch && SearchBar && <SearchBar />}
       </View>
-      {SearchBar && <SearchBar />}
       {avatar && <View style={styles.bottomBorder} />}
       {/*{gradient && (*/}
       {/*  <LinearGradient*/}

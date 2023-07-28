@@ -750,6 +750,46 @@ const AvatarPlaceholder = (props?: any) => {
   );
 };
 
+const Search = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(20)}
+      height={normalizeSize(20)}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M9 17A8 8 0 109 1a8 8 0 000 16zM19 19l-4.35-4.35"
+        stroke="#4E5C76"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const LeftArrow = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(8)}
+      height={normalizeSize(14)}
+      viewBox="0 0 8 14"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M7 13L1 7l6-6"
+        stroke="#283D59"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -783,4 +823,6 @@ export {
   LargeBlueCheckmark,
   PenWriting,
   AvatarPlaceholder,
+  Search,
+  LeftArrow,
 };

@@ -4,9 +4,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import TabNavigatorHistoryProvider from '~providers/TabNavigatorHistoryProvider';
-import AnimationParamsHomeProvider from '~providers/AnimationParamsHomeProvider';
-import AnimationParamsChatsProvider from '~providers/AnimationParamsChatsProvider';
-import AnimationParamsGroupsProvider from '~providers/AnimationParamsGroupsProvider';
 import useTabStateChangeListener from '~hooks/useTabStateChangeListener';
 import Welcome from '~containers/welcome/views/Welcome.view';
 import PinCodeSetUpView from '~containers/pinCode/views/PinCodeSetUp.view';
@@ -296,13 +293,7 @@ const Navigator = () => {
   return (
     <NavigationContainer>
       <TabNavigatorHistoryProvider>
-        <AnimationParamsHomeProvider>
-          <AnimationParamsChatsProvider>
-            <AnimationParamsGroupsProvider>
-              {renderCorrectNavigator()}
-            </AnimationParamsGroupsProvider>
-          </AnimationParamsChatsProvider>
-        </AnimationParamsHomeProvider>
+        {renderCorrectNavigator()}
       </TabNavigatorHistoryProvider>
     </NavigationContainer>
   );

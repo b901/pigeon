@@ -34,6 +34,7 @@ interface TextProps {
   textAlign?: TextAlign;
   underline?: boolean;
   icon?: React.ReactNode;
+  customStyle?: any;
 }
 
 const CustomText: React.FC<TextProps> = ({
@@ -45,6 +46,7 @@ const CustomText: React.FC<TextProps> = ({
   textAlign,
   underline,
   icon: Icon,
+  customStyle,
 }) => {
   let [fontsLoaded] = useFonts({
     Inter_300Light,
@@ -65,8 +67,9 @@ const CustomText: React.FC<TextProps> = ({
   };
 
   const style = styles(weights[weight], color, textAlign, underline)[variant];
+
   return (
-    <Text style={style} numberOfLines={numberOfLines}>
+    <Text style={[style, customStyle]} numberOfLines={numberOfLines}>
       {Icon}
       {text}
     </Text>

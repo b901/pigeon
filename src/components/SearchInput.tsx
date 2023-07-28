@@ -1,19 +1,15 @@
-import React, { ChangeEvent } from 'react';
-import { TextInput, StyleSheet } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
+import React, { ChangeEvent, useState } from 'react';
+import { View, TextInput, StyleSheet } from 'react-native';
 import { useFonts, Inter_400Regular } from '@expo-google-fonts/inter';
 import normalizeSize from '~utils/normalizeSize';
-import { inputFieldHeight } from '~constants/sizes';
 import { colors } from '~constants/colors';
 import { fontSizes } from '~constants/fonts';
-import { useAnimationHomeParams } from '~providers/AnimationParamsHomeProvider';
+import { LeftArrow } from '~assets/icons';
+import IconButton from '~components/IconButton';
 
 interface ISearchInputProps {
   placeholder: string;
-  onBlur: () => void;
+  onBackPress?: () => void;
   onChangeText: (event: string | ChangeEvent<Element>) => void;
   value: string;
   maxLength?: number;
@@ -21,53 +17,70 @@ interface ISearchInputProps {
 
 const SearchInput: React.FC<ISearchInputProps> = ({
   placeholder,
-  onBlur,
+  onBackPress,
   onChangeText,
   value,
   maxLength = 25,
 }) => {
-  const { isScrolledUp } = useAnimationHomeParams();
+  const [isFocused, setIsFocused] = useState(false);
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
   });
 
-  const animatedStyles = useAnimatedStyle(() => {
-    return {
-      height: withTiming(isScrolledUp ? 0 : inputFieldHeight),
-      opacity: withTiming(isScrolledUp ? 0 : 1),
-    };
-  });
+  const onFocus = () => {
+    setIsFocused(true);
+  };
+
+  const onBlur = () => {
+    setIsFocused(false);
+  };
 
   if (!fontsLoaded) {
     return null;
   }
 
   return (
-    <Animated.View style={[animatedStyles, { overflow: 'hidden' }]}>
+    <View style={styles.container}>
+      {isFocused && (
+        <IconButton
+          icon={LeftArrow}
+          onPress={onBackPress}
+          style={styles.leftArrow}
+        />
+      )}
       <TextInput
+        autoFocus
         maxLength={maxLength}
         placeholder={placeholder}
-        onBlur={onBlur}
         onChangeText={onChangeText}
         value={value}
         style={styles.textInput}
         placeholderTextColor={colors.darkGray}
+        onFocus={onFocus}
+        onBlur={onBlur}
       />
-    </Animated.View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  leftArrow: {
+    position: 'absolute',
+    zIndex: 1,
+    left: normalizeSize(26),
   },
   textInput: {
+    height: normalizeSize(52),
     width: '100%',
     borderWidth: 1,
-    borderRadius: normalizeSize(10),
+    borderRadius: normalizeSize(52 / 2),
     borderColor: colors.bluishWhiteDark,
-    backgroundColor: colors.bluishWhiteLight,
-    paddingHorizontal: normalizeSize(15),
+    backgroundColor: colors.white,
+    paddingHorizontal: normalizeSize(60),
     fontFamily: 'Inter_400Regular',
     fontSize: fontSizes.h6,
     color: colors.darkGray,

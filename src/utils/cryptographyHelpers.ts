@@ -20,21 +20,25 @@ export const generatePeerDID = async ({
   walletRead: any;
   walletWrite: any;
 }) => {
-  const existingKeyPair = await walletRead(REALM_SCHEMA_NAMES.KEY_PAIR);
+  try {
+    const existingKeyPair = await walletRead(REALM_SCHEMA_NAMES.KEY_PAIR);
 
-  if (existingKeyPair?.length > 0) {
-    return;
-  } else {
-    const keyPair = nacl.sign.keyPair();
-    const publicKeyMultihash = encodeMultihash(keyPair.publicKey, 'sha2-256');
-    const base58PublicKeyMultihash = bs58.encode(publicKeyMultihash);
-    const peerDID = 'did:peer:0z' + base58PublicKeyMultihash;
+    if (existingKeyPair?.length > 0) {
+      return;
+    } else {
+      const keyPair = nacl.sign.keyPair();
+      const publicKeyMultihash = encodeMultihash(keyPair.publicKey, 'sha2-256');
+      const base58PublicKeyMultihash = bs58.encode(publicKeyMultihash);
+      const peerDID = 'did:peer:0z' + base58PublicKeyMultihash;
 
-    await walletWrite(REALM_SCHEMA_NAMES.KEY_PAIR, {
-      _id: new Realm.BSON.ObjectId(),
-      did: peerDID,
-      publicKey: JSON.stringify(keyPair.publicKey),
-      privateKey: JSON.stringify(keyPair.secretKey),
-    });
+      await walletWrite(REALM_SCHEMA_NAMES.KEY_PAIR, {
+        _id: new Realm.BSON.ObjectId(),
+        did: peerDID,
+        publicKey: JSON.stringify(keyPair.publicKey),
+        privateKey: JSON.stringify(keyPair.secretKey),
+      });
+    }
+  } catch (error) {
+    console.log('generatePeerDID error', error);
   }
 };

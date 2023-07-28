@@ -1,92 +1,76 @@
-import React, { useLayoutEffect } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import GroupChatCard from '~components/GroupChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import SearchInputGroups from '~components/SearchInputGroups';
 import { useNavigation } from '@react-navigation/native';
-import { useAnimationGroupsParams } from '~providers/AnimationParamsGroupsProvider';
-import Animated, {
-  runOnJS,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { headerHeight, inputFieldHeight } from '~constants/sizes';
-import { ChatsHeader } from '~containers/navigation/components/headers';
-
-const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
+import { GroupsHeader } from '~containers/navigation/components/headers';
+import SearchInput from '~components/SearchInput';
+import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
 
 const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
 
-const SCROLL_THRESHOLD = 50;
-
-const SearchInput = () => (
-  <SearchInputGroups placeholder={'Search something...'} />
-);
-
 const GroupsView = () => {
   useChangeAndroidNavBarColor();
+  const [shouldOpenSearch, setShouldOpenSearch] = useState(false);
   const navigation = useNavigation<any>();
-  const { isScrolledUp, setScrolledUp } = useAnimationGroupsParams();
-  const scrollY = useSharedValue(0);
-  const lastScrollY = useSharedValue(0);
 
-  const animatedHeaderStyles = useAnimatedStyle(() => {
-    return {
-      height: withTiming(
-        isScrolledUp ? headerHeight : headerHeight + inputFieldHeight,
-      ),
-    };
-  });
+  const onButtonPress = () => {
+    setShouldOpenSearch(true);
+  };
+
+  const closeSearch = () => {
+    setShouldOpenSearch(false);
+  };
+
+  const SearchBar = () => (
+    <SearchInput
+      onBackPress={closeSearch}
+      onChangeText={() => {}}
+      placeholder={'Search...'}
+      value={''}
+    />
+  );
 
   useLayoutEffect(() => {
     const Header = () => (
-      <ChatsHeader
-        searchBar={SearchInput}
-        animatedHeaderStyles={animatedHeaderStyles}
+      <GroupsHeader
+        searchBar={SearchBar}
+        onRightButtonPress={onButtonPress}
+        shouldOpenSearch={shouldOpenSearch}
       />
     );
 
     navigation.setOptions({
       header: Header,
     });
-  }, [animatedHeaderStyles, navigation]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigation, shouldOpenSearch]);
 
-  const scrollHandler = useAnimatedScrollHandler({
-    onScroll: event => {
-      const currentOffset = event.contentOffset.y;
-      const diff = Math.abs(currentOffset - lastScrollY.value);
+  const renderListOrSearchView = () => {
+    if (shouldOpenSearch) {
+      return <View />;
+    }
 
-      if (diff > SCROLL_THRESHOLD) {
-        const isUp = currentOffset > lastScrollY.value;
-        lastScrollY.value = currentOffset;
-        runOnJS(setScrolledUp)(isUp);
-      }
-
-      scrollY.value = currentOffset;
-    },
-  });
-
-  return (
-    <View style={styles.container}>
-      <AnimatedFlashList
+    return (
+      <FlashList
+        ListEmptyComponent={ChatListEmptyComponent}
         estimatedItemSize={388}
         numColumns={1}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
         data={DATA}
-        onScroll={scrollHandler}
         renderItem={({ item, index }) => (
           <GroupChatCard isLast={index === DATA.length - 1} />
         )}
-        keyExtractor={item => item.toString()}
+        keyExtractor={(item, index) => index.toString()}
       />
-    </View>
-  );
+    );
+  };
+
+  return <View style={styles.container}>{renderListOrSearchView()}</View>;
 };
 
 const styles = StyleSheet.create({

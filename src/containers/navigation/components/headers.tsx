@@ -1,6 +1,13 @@
 import React from 'react';
 import Header from '~components/Header';
-import { LogoWithText, Phone, ChevronLeft, Bell, Close } from '~assets/icons';
+import {
+  LogoWithText,
+  Phone,
+  ChevronLeft,
+  Bell,
+  Close,
+  Search,
+} from '~assets/icons';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
@@ -15,6 +22,7 @@ const PinCodeTitle = () => (
     weight={'semiBold'}
   />
 );
+
 const PinCodeSubtitle = () => (
   <CustomText
     text={
@@ -34,6 +42,7 @@ const BiometricsTitle = () => (
     weight={'semiBold'}
   />
 );
+
 const BiometricsSubtitle = () => (
   <CustomText
     text={
@@ -44,6 +53,7 @@ const BiometricsSubtitle = () => (
     color={colors.darkGray}
   />
 );
+
 const AboutYouTitle = () => (
   <CustomText
     text={'Set up your account'}
@@ -52,6 +62,7 @@ const AboutYouTitle = () => (
     weight={'semiBold'}
   />
 );
+
 const AboutYouSubtitle = () => (
   <CustomText
     text={'Enter your basic information, so others can recognize you.'}
@@ -60,6 +71,7 @@ const AboutYouSubtitle = () => (
     color={colors.darkGray}
   />
 );
+
 const TermsAndConditionsTitle = () => (
   <CustomText
     text={'Just one more thing.'}
@@ -68,6 +80,7 @@ const TermsAndConditionsTitle = () => (
     weight={'semiBold'}
   />
 );
+
 const TermsAndConditionsSubtitle = () => (
   <CustomText
     text={'Before you continue, please read our Terms and Conditions.'}
@@ -76,6 +89,7 @@ const TermsAndConditionsSubtitle = () => (
     color={colors.darkGray}
   />
 );
+
 const HomeTitle = () => (
   <CustomText
     text={'Home'}
@@ -84,6 +98,7 @@ const HomeTitle = () => (
     weight={'regular'}
   />
 );
+
 const NotificationsTitle = () => (
   <CustomText
     text={'Notifications'}
@@ -92,6 +107,7 @@ const NotificationsTitle = () => (
     weight={'regular'}
   />
 );
+
 const ChatsTitle = () => (
   <CustomText
     text={'Chats'}
@@ -100,6 +116,7 @@ const ChatsTitle = () => (
     weight={'regular'}
   />
 );
+
 const NewChatTitle = () => (
   <CustomText
     text={'New Chat'}
@@ -108,6 +125,7 @@ const NewChatTitle = () => (
     weight={'regular'}
   />
 );
+
 const GroupsTitle = () => (
   <CustomText
     text={'Groups'}
@@ -116,6 +134,7 @@ const GroupsTitle = () => (
     weight={'regular'}
   />
 );
+
 const BackupsTitle = () => (
   <CustomText
     text={'Backups'}
@@ -124,6 +143,7 @@ const BackupsTitle = () => (
     weight={'regular'}
   />
 );
+
 const CreateBackupTitle = () => (
   <CustomText
     text={'Create a backup'}
@@ -132,6 +152,7 @@ const CreateBackupTitle = () => (
     weight={'regular'}
   />
 );
+
 const ChatTitle = () => (
   <CustomText
     text={'Jacob Jones'}
@@ -140,6 +161,7 @@ const ChatTitle = () => (
     weight={'medium'}
   />
 );
+
 const ChatSubtitle = () => (
   <CustomText
     text={'online'}
@@ -148,6 +170,7 @@ const ChatSubtitle = () => (
     weight={'regular'}
   />
 );
+
 const GroupChatTitle = () => (
   <CustomText
     text={'Profile'}
@@ -160,6 +183,7 @@ const GroupChatTitle = () => (
 const BackButton = ({ onPress }: { onPress: () => void }) => (
   <IconButton icon={ChevronLeft} onPress={onPress} />
 );
+
 const PhoneButton = () => <IconButton icon={Phone} />;
 const NotificationsButton = ({ onPress }: { onPress: () => void }) => (
   <RoundButton
@@ -170,6 +194,16 @@ const NotificationsButton = ({ onPress }: { onPress: () => void }) => (
     dot
   />
 );
+
+const SearchButton = ({ onPress }: { onPress: () => void }) => (
+  <RoundButton
+    icon={Search}
+    onPress={onPress}
+    backgroundColor={'transparent'}
+    border
+  />
+);
+
 const RoundCloseButton = ({ onPress }: { onPress: () => void }) => (
   <RoundButton
     icon={Close}
@@ -178,6 +212,7 @@ const RoundCloseButton = ({ onPress }: { onPress: () => void }) => (
     border
   />
 );
+
 const RoundBackButton = ({ onPress }: { onPress: () => void }) => (
   <RoundButton
     icon={ChevronLeft}
@@ -188,57 +223,74 @@ const RoundBackButton = ({ onPress }: { onPress: () => void }) => (
 );
 
 const WelcomeHeader = () => <Header icon={LogoWithText} />;
+
 const PinCodeHeader = () => (
   <Header title={PinCodeTitle} subtitle={PinCodeSubtitle} />
 );
+
 const BiometricsHeader = () => (
   <Header title={BiometricsTitle} subtitle={BiometricsSubtitle} />
 );
+
 const AboutYouHeader = () => (
   <Header title={AboutYouTitle} subtitle={AboutYouSubtitle} />
 );
+
 const TermsAndConditionsHeader = () => (
   <Header
     title={TermsAndConditionsTitle}
     subtitle={TermsAndConditionsSubtitle}
   />
 );
+
 const HomeHeader = ({
   searchBar,
   animatedHeaderStyles,
+  onRightButtonPress,
+  shouldOpenSearch,
 }: {
   searchBar: any;
-  animatedHeaderStyles: any;
+  animatedHeaderStyles?: any;
+  onRightButtonPress?: () => void;
+  shouldOpenSearch?: boolean;
 }) => {
   return (
     <Header
       title={HomeTitle}
-      rightButton={NotificationsButton}
-      screenToNavigate={SCREENS.NOTIFICATIONS}
+      rightButton={SearchButton}
       gradient
       animatedHeaderStyles={animatedHeaderStyles}
       searchBar={searchBar}
+      onRightButtonPress={onRightButtonPress}
+      shouldOpenSearch={shouldOpenSearch}
     />
   );
 };
+
 const ChatsHeader = ({
   searchBar,
   animatedHeaderStyles,
+  onRightButtonPress,
+  shouldOpenSearch,
 }: {
   searchBar: any;
-  animatedHeaderStyles: any;
+  animatedHeaderStyles?: any;
+  onRightButtonPress?: () => void;
+  shouldOpenSearch?: boolean;
 }) => {
   return (
     <Header
       title={ChatsTitle}
-      rightButton={NotificationsButton}
-      screenToNavigate={SCREENS.NOTIFICATIONS}
+      rightButton={SearchButton}
       gradient
       animatedHeaderStyles={animatedHeaderStyles}
       searchBar={searchBar}
+      onRightButtonPress={onRightButtonPress}
+      shouldOpenSearch={shouldOpenSearch}
     />
   );
 };
+
 const NewChatHeader = () => {
   return (
     <Header
@@ -248,16 +300,31 @@ const NewChatHeader = () => {
     />
   );
 };
-const GroupsHeader = () => {
+
+const GroupsHeader = ({
+  searchBar,
+  animatedHeaderStyles,
+  onRightButtonPress,
+  shouldOpenSearch,
+}: {
+  searchBar: any;
+  animatedHeaderStyles?: any;
+  onRightButtonPress?: () => void;
+  shouldOpenSearch?: boolean;
+}) => {
   return (
     <Header
       title={GroupsTitle}
-      rightButton={NotificationsButton}
-      screenToNavigate={SCREENS.NOTIFICATIONS}
+      rightButton={SearchButton}
       gradient
+      animatedHeaderStyles={animatedHeaderStyles}
+      searchBar={searchBar}
+      onRightButtonPress={onRightButtonPress}
+      shouldOpenSearch={shouldOpenSearch}
     />
   );
 };
+
 const ProfileHeader = () => {
   return (
     <Header
@@ -266,15 +333,19 @@ const ProfileHeader = () => {
     />
   );
 };
+
 const LogInHeader = () => {
   return <Header />;
 };
+
 const BackupsHeader = () => (
   <Header title={BackupsTitle} leftButton={BackButton} titleCenter />
 );
+
 const CreateBackupHeader = () => (
   <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
 );
+
 const NotificationsHeader = () => {
   return (
     <Header
@@ -284,6 +355,7 @@ const NotificationsHeader = () => {
     />
   );
 };
+
 const ChatHeader = () => (
   <Header
     leftButton={BackButton}
@@ -294,8 +366,11 @@ const ChatHeader = () => (
     gradient
   />
 );
+
 const GroupChatHeader = () => <Header title={GroupChatTitle} gradient />;
+
 const ScanQRCodeHeader = () => <Header />;
+
 const GenerateQRCodeHeader = () => (
   <Header leftButton={RoundBackButton} rightButton={RoundCloseButton} />
 );
