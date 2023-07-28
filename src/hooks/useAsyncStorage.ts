@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Keychain from 'react-native-keychain';
 import { atob, btoa } from 'react-native-quick-base64';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 
 export const useAsyncStorage = () => {
   const getData = async (key: string) => {
@@ -53,21 +54,15 @@ export const useAsyncStorage = () => {
       const credentials = await Keychain.getGenericPassword({ service });
 
       if (credentials && credentials.username === key) {
-        let retrievedValue;
-
-        try {
-          // Try to parse the value as a base64-encoded Uint8Array
-          retrievedValue = new Uint8Array(
+        if (key === ASYNC_STORAGE_KEYS.MASTER_KEY) {
+          return new Uint8Array(
             atob(credentials.password)
               .split('')
               .map(ch => ch.charCodeAt(0)),
           );
-        } catch (e) {
-          // If parsing fails, assume the value is a string
-          retrievedValue = credentials.password;
+        } else if (key === ASYNC_STORAGE_KEYS.PIN) {
+          return credentials.password;
         }
-
-        return retrievedValue;
       }
 
       return null;

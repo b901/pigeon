@@ -1,8 +1,8 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import Keychain from 'react-native-keychain';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
-import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
 import { hashValue } from '~utils/cryptographyHelpers';
+import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
 
 interface AuthContextData {
   authenticated: boolean;
@@ -77,6 +77,7 @@ const AuthProvider: React.FC<any> = ({ children }) => {
         ASYNC_STORAGE_KEYS.PIN,
         KEYSTORE_SERVICE_NAMES.PIN_SERVICE,
       );
+
       const hashedPin = hashValue(enteredPin);
 
       if (pin === hashedPin) {
