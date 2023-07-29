@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { FlashList } from '@shopify/flash-list';
 import ListItem from '~components/ListItem';
 import Button from '~components/Button';
 import { colors } from '~constants/colors';
@@ -9,6 +8,7 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
+import { FlashList } from '@shopify/flash-list';
 
 interface IItem {
   text: string;
@@ -44,7 +44,7 @@ const BackupsView = () => {
     <View style={styles.container}>
       <View style={styles.listStyle}>
         <FlashList
-          estimatedItemSize={70}
+          estimatedItemSize={normalizeSize(70)}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.contentContainer}
           data={LIST_ITEMS}

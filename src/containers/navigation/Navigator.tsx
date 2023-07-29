@@ -25,6 +25,8 @@ import SCREENS from '~constants/screens';
 import BackupsView from '~containers/profile/views/Backups.view';
 import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
+import SearchView from '~containers/search/views/Search.view';
+import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
 import {
   WelcomeHeader,
   PinCodeHeader,
@@ -44,6 +46,7 @@ import {
   NotificationsHeader,
   LogInHeader,
   NewChatHeader,
+  SearchHeader,
 } from './components/headers';
 import { SetUpStackParamList } from '~types/navigation';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
@@ -61,14 +64,14 @@ const ProfileStack = createNativeStackNavigator<any>();
 const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
 
-const ContanctsTopTabNavigator = () => {
+const ContactsTopTabNavigator = () => {
   return (
     <ContactsTopTab.Navigator tabBar={props => <CustomTopTabBar {...props} />}>
       <ContactsTopTab.Screen name={SCREENS.CONTACTS} component={ContactsView} />
       <ContactsTopTab.Screen
         name={SCREENS.GENERATE_QR_CODE}
         component={GenerateQRCodeView}
-        options={{ title: 'Generate code' }}
+        options={{ title: 'Share code' }}
       />
       <ContactsTopTab.Screen
         name={SCREENS.SCAN_QR_CODE}
@@ -196,19 +199,19 @@ const TabNavigator = () => {
       <Tab.Screen
         name={SCREENS.HOME}
         component={HomeView}
-        // options={{ header: HomeHeader }}
+        options={{ header: HomeHeader }}
         listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
         name={SCREENS.CHATS}
         component={ChatsView}
-        // options={{ header: ChatsHeader }}
+        options={{ header: ChatsHeader }}
         listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
         name={SCREENS.GROUPS}
         component={GroupsView}
-        // options={{ header: GroupsHeader }}
+        options={{ header: GroupsHeader }}
         listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
@@ -219,7 +222,7 @@ const TabNavigator = () => {
       />
       <Tab.Screen
         name={SCREENS.CONTACTS_TAB_NAVIGATOR}
-        component={ContanctsTopTabNavigator}
+        component={ContactsTopTabNavigator}
         options={{ header: NewChatHeader }}
       />
     </Tab.Navigator>
@@ -255,6 +258,20 @@ const MainStackNavigator = () => {
         component={NotificationsView}
         options={{
           header: NotificationsHeader,
+        }}
+      />
+      <MainStack.Screen
+        name={SCREENS.SEARCH}
+        component={SearchView}
+        options={{
+          header: SearchHeader,
+        }}
+      />
+      <MainStack.Screen
+        name={SCREENS.CONTACTS_SEARCH}
+        component={ContactsSearchView}
+        options={{
+          header: SearchHeader,
         }}
       />
     </MainStack.Navigator>

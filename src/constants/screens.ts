@@ -21,6 +21,8 @@ enum SCREENS {
   NOTIFICATIONS = 'Notifications',
   LOG_IN = 'Log In',
   CONTACTS = 'Contacts',
+  SEARCH = 'Search',
+  CONTACTS_SEARCH = 'Contacts Search',
 }
 
 export default SCREENS;

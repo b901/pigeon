@@ -243,50 +243,28 @@ const TermsAndConditionsHeader = () => (
   />
 );
 
-const HomeHeader = ({
-  searchBar,
-  animatedHeaderStyles,
-  onRightButtonPress,
-  shouldOpenSearch,
-}: {
-  searchBar: any;
-  animatedHeaderStyles?: any;
-  onRightButtonPress?: () => void;
-  shouldOpenSearch?: boolean;
-}) => {
+const HomeHeader = () => {
   return (
     <Header
       title={HomeTitle}
       rightButton={SearchButton}
       gradient
-      animatedHeaderStyles={animatedHeaderStyles}
-      searchBar={searchBar}
-      onRightButtonPress={onRightButtonPress}
-      shouldOpenSearch={shouldOpenSearch}
+      screenToNavigate={SCREENS.SEARCH}
     />
   );
 };
 
-const ChatsHeader = ({
-  searchBar,
-  animatedHeaderStyles,
-  onRightButtonPress,
-  shouldOpenSearch,
-}: {
-  searchBar: any;
-  animatedHeaderStyles?: any;
-  onRightButtonPress?: () => void;
-  shouldOpenSearch?: boolean;
-}) => {
+const SearchHeader = () => {
+  return <Header rightButton={SearchButton} hasSearch />;
+};
+
+const ChatsHeader = () => {
   return (
     <Header
       title={ChatsTitle}
       rightButton={SearchButton}
       gradient
-      animatedHeaderStyles={animatedHeaderStyles}
-      searchBar={searchBar}
-      onRightButtonPress={onRightButtonPress}
-      shouldOpenSearch={shouldOpenSearch}
+      screenToNavigate={SCREENS.SEARCH}
     />
   );
 };
@@ -295,43 +273,25 @@ const NewChatHeader = () => {
   return (
     <Header
       title={NewChatTitle}
-      rightButton={NotificationsButton}
-      screenToNavigate={SCREENS.NOTIFICATIONS}
+      rightButton={SearchButton}
+      screenToNavigate={SCREENS.SEARCH}
     />
   );
 };
 
-const GroupsHeader = ({
-  searchBar,
-  animatedHeaderStyles,
-  onRightButtonPress,
-  shouldOpenSearch,
-}: {
-  searchBar: any;
-  animatedHeaderStyles?: any;
-  onRightButtonPress?: () => void;
-  shouldOpenSearch?: boolean;
-}) => {
+const GroupsHeader = () => {
   return (
     <Header
       title={GroupsTitle}
       rightButton={SearchButton}
       gradient
-      animatedHeaderStyles={animatedHeaderStyles}
-      searchBar={searchBar}
-      onRightButtonPress={onRightButtonPress}
-      shouldOpenSearch={shouldOpenSearch}
+      screenToNavigate={SCREENS.SEARCH}
     />
   );
 };
 
 const ProfileHeader = () => {
-  return (
-    <Header
-      rightButton={NotificationsButton}
-      screenToNavigate={SCREENS.NOTIFICATIONS}
-    />
-  );
+  return <Header />;
 };
 
 const LogInHeader = () => {
@@ -394,4 +354,5 @@ export {
   NotificationsHeader,
   LogInHeader,
   NewChatHeader,
+  SearchHeader,
 };

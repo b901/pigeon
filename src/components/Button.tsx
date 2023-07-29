@@ -17,6 +17,7 @@ interface ButtonProps {
   primary?: boolean;
   secondary?: boolean;
   ternary?: boolean;
+  overlay?: boolean;
   disabled?: boolean;
   loading?: boolean;
 }
@@ -28,6 +29,7 @@ const Button: React.FC<ButtonProps> = ({
   primary,
   secondary,
   ternary,
+  overlay,
   disabled,
   loading,
 }) => {
@@ -66,6 +68,20 @@ const Button: React.FC<ButtonProps> = ({
     buttonStyle = [buttonStyle, styles.ternary];
     customTextProps = {
       variant: 'h3',
+      text: loading ? (
+        <ActivityIndicator size={'small'} color={colors.white} />
+      ) : (
+        label
+      ),
+      weight: 'medium',
+      color: colors.white,
+    };
+  }
+
+  if (overlay) {
+    buttonStyle = styles.overlay;
+    customTextProps = {
+      variant: 'h5.5',
       text: loading ? (
         <ActivityIndicator size={'small'} color={colors.white} />
       ) : (
@@ -122,6 +138,22 @@ const styles = StyleSheet.create({
   ternary: {
     backgroundColor: colors.midnightBlue,
     shadowColor: colors.midnightBlue,
+  },
+  overlay: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.green,
+    paddingVertical: normalizeSize(15),
+    paddingHorizontal: normalizeSize(20),
+    borderRadius: 100,
+    shadowColor: colors.green,
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.5,
+    shadowRadius: 5,
+    elevation: 10,
   },
   disabled: {
     backgroundColor: colors.lightGray,

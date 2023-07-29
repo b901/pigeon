@@ -8,24 +8,62 @@ import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
+const RANDOM_WORDS = [
+  'tree',
+  'plane',
+  'able',
+  'ninja',
+  'above',
+  'space',
+  'car',
+  'monuntain',
+  'image',
+  'abuse',
+  'signal',
+  'tower',
+];
+
 const CreateBackupView = () => {
   useChangeAndroidNavBarColor();
+
+  const renderRandomWords = () => {
+    return RANDOM_WORDS.map(word => (
+      <CustomText
+        key={word}
+        variant={'h4'}
+        text={word}
+        weight={'semiBold'}
+        color={colors.primaryBlue}
+        textAlign={'center'}
+        customStyle={{ marginRight: normalizeSize(4) }}
+      />
+    ));
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
         <Spacer distance={'h5'} vertical />
         <View style={styles.topText}>
           <CustomText
-            variant={'h2'}
+            variant={'h4'}
             text={'Create a backup to access all your data'}
             weight={'medium'}
             color={colors.black}
             textAlign={'center'}
           />
+          <Spacer distance={'h5'} vertical />
+          <CustomText
+            variant={'h4'}
+            text={'Backup a restore key'}
+            weight={'regular'}
+            color={colors.black}
+            textAlign={'center'}
+          />
         </View>
-        <Spacer distance={'h2'} vertical />
-        <View style={styles.qrCodeContainer} />
-        <Spacer distance={'h3'} vertical />
+        <Spacer distance={'h5'} vertical />
+        <View style={styles.randomWordsContainer}>{renderRandomWords()}</View>
+        <Spacer distance={'h5'} vertical />
         <Pressable>
           <View style={styles.statusContainer}>
             <CustomText
@@ -66,16 +104,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   innerContainer: { flex: 1, alignItems: 'center' },
-  qrCodeContainer: {
-    width: normalizeSize(300),
-    height: normalizeSize(100),
+  randomWordsContainer: {
+    maxWidth: normalizeSize(300),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.bluishWhiteLight,
     borderRadius: normalizeSize(10),
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: normalizeSize(30),
+    paddingVertical: normalizeSize(30),
   },
   topText: {
-    maxWidth: normalizeSize(300),
+    maxWidth: normalizeSize(250),
   },
   bottomText: {
     maxWidth: normalizeSize(300),

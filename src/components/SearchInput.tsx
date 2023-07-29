@@ -1,5 +1,6 @@
-import React, { ChangeEvent, useState } from 'react';
+import React, { ChangeEvent } from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { useFonts, Inter_400Regular } from '@expo-google-fonts/inter';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
@@ -9,7 +10,6 @@ import IconButton from '~components/IconButton';
 
 interface ISearchInputProps {
   placeholder: string;
-  onBackPress?: () => void;
   onChangeText: (event: string | ChangeEvent<Element>) => void;
   value: string;
   maxLength?: number;
@@ -17,22 +17,17 @@ interface ISearchInputProps {
 
 const SearchInput: React.FC<ISearchInputProps> = ({
   placeholder,
-  onBackPress,
   onChangeText,
   value,
   maxLength = 25,
 }) => {
-  const [isFocused, setIsFocused] = useState(false);
+  const navigation = useNavigation<any>();
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
   });
 
-  const onFocus = () => {
-    setIsFocused(true);
-  };
-
-  const onBlur = () => {
-    setIsFocused(false);
+  const handleBackPress = () => {
+    navigation.goBack();
   };
 
   if (!fontsLoaded) {
@@ -41,13 +36,11 @@ const SearchInput: React.FC<ISearchInputProps> = ({
 
   return (
     <View style={styles.container}>
-      {isFocused && (
-        <IconButton
-          icon={LeftArrow}
-          onPress={onBackPress}
-          style={styles.leftArrow}
-        />
-      )}
+      <IconButton
+        icon={LeftArrow}
+        onPress={handleBackPress}
+        style={styles.leftArrow}
+      />
       <TextInput
         autoFocus
         maxLength={maxLength}
@@ -56,8 +49,6 @@ const SearchInput: React.FC<ISearchInputProps> = ({
         value={value}
         style={styles.textInput}
         placeholderTextColor={colors.darkGray}
-        onFocus={onFocus}
-        onBlur={onBlur}
       />
     </View>
   );

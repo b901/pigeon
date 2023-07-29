@@ -4,6 +4,7 @@ import RoundButton from '~components/RoundButton';
 import normalizeSize from '~utils/normalizeSize';
 import { PenWriting, AvatarPlaceholder } from '~assets/icons';
 import { colors } from '~constants/colors';
+import CustomText from '~components/CustomText';
 
 interface ProfileImageSetterProps {
   handleSetAvatarImage: () => void;
@@ -20,7 +21,12 @@ const ProfileImageSetter: React.FC<ProfileImageSetterProps> = ({
         <Image style={styles.avatar} source={{ uri: avatar }} />
       ) : (
         <View style={styles.avatarPlaceholderContainer}>
-          <AvatarPlaceholder />
+          <CustomText
+            variant={'h1'}
+            text={'BB'}
+            weight={'regular'}
+            color={colors.white}
+          />
         </View>
       )}
       <View style={styles.buttonContainer}>
@@ -36,21 +42,20 @@ const ProfileImageSetter: React.FC<ProfileImageSetterProps> = ({
   );
 };
 
-const avatarWidth = normalizeSize(150);
+const avatarWidth = normalizeSize(120);
 const avatarRadius = avatarWidth / 2;
 const buttonRadius = normalizeSize(26);
 const angle = Math.PI / 4; // 45 degrees
 
 const styles = StyleSheet.create({
   shadow: {
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: {
       width: 0,
       height: 5,
     },
     shadowOpacity: 0.34,
     shadowRadius: 6.27,
-
     elevation: 10,
   },
   container: {
@@ -85,10 +90,9 @@ const styles = StyleSheet.create({
     width: avatarWidth,
     height: avatarWidth,
     borderRadius: avatarRadius,
-    borderWidth: 2,
-    borderColor: colors.lightBlueGray,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.pigeonBlue,
   },
 });
 

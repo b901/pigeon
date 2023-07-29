@@ -13,21 +13,21 @@ const GenerateQRCodeView = () => {
 
   return (
     <View style={styles.container}>
-      <Spacer distance={'h5'} vertical />
+      <Spacer distance={'h6'} vertical />
       <View style={styles.topText}>
         <CustomText
-          variant={'h2'}
+          variant={'h4'}
           text={'Share this code with person you are trying to connect'}
           weight={'medium'}
           color={colors.black}
           textAlign={'center'}
         />
       </View>
-      <Spacer distance={'h2'} vertical />
-      <View style={styles.qrCodeContainer}>
-        <QRCode size={250} value="http://awesome.link.qr" />
-      </View>
       <Spacer distance={'h3'} vertical />
+      <View style={styles.qrCodeContainer}>
+        <QRCode size={normalizeSize(180)} value="http://awesome.link.qr" />
+      </View>
+      <Spacer distance={'h4'} vertical />
       <View style={styles.bottomText}>
         <BlueWarning />
         <Spacer distance={'h6'} vertical />
@@ -53,15 +53,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   qrCodeContainer: {
-    width: normalizeSize(300),
-    height: normalizeSize(300),
+    width: normalizeSize(250),
+    height: normalizeSize(250),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.bluishWhiteLight,
     borderRadius: normalizeSize(10),
   },
   topText: {
-    maxWidth: normalizeSize(300),
+    maxWidth: normalizeSize(250),
   },
   bottomText: {
     maxWidth: normalizeSize(300),

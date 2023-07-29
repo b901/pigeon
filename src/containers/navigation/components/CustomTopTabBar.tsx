@@ -35,15 +35,22 @@ const CustomTopTabBar: React.FC<MaterialTopTabBarProps> = ({
           }
         };
 
+        const isLast = index === state.routes.length - 1;
+
         return (
           <TouchableWithoutFeedback
+            key={route.name}
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
             onPress={onPress}>
-            <View style={isFocused ? styles.tabFocused : styles.tab}>
+            <View
+              style={[
+                isFocused ? styles.tabFocused : styles.tab,
+                isLast && styles.tabLast,
+              ]}>
               <CustomText
                 text={label}
-                color={isFocused ? colors.white : colors.black}
+                color={isFocused ? colors.white : colors.shadowBlue}
                 weight={'medium'}
                 variant={'h6'}
               />
@@ -61,22 +68,38 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     justifyContent: 'space-evenly',
     paddingHorizontal: normalizeSize(30),
+    paddingBottom: normalizeSize(30),
   },
   tab: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 30,
+    borderRadius: 50,
     paddingVertical: normalizeSize(5),
-    backgroundColor: colors.white,
+    backgroundColor: colors.bluishWhiteLight,
+    borderWidth: 1,
+    borderColor: colors.bluishWhiteDark,
+    marginRight: normalizeSize(10),
   },
   tabFocused: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 30,
-    paddingVertical: normalizeSize(5),
+    borderRadius: 50,
+    paddingVertical: normalizeSize(15),
     backgroundColor: colors.primaryBlue,
+    shadowColor: colors.primaryBlue,
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.5,
+    shadowRadius: 5,
+    elevation: 10,
+    marginRight: normalizeSize(10),
+  },
+  tabLast: {
+    marginRight: 0,
   },
 });
 

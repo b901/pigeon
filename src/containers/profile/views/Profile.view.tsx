@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { FlashList } from '@shopify/flash-list';
 import CustomText from '~components/CustomText';
 import ProfileListItem from '~components/ProfileListItem';
 import Spacer from '~components/Spacer';
@@ -10,6 +9,8 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
+import { FlashList } from '@shopify/flash-list';
+import ProfileImageSetter from '~components/ProfileImageSetter';
 
 interface IListItem {
   itemName: string;
@@ -65,12 +66,10 @@ const ProfileView = () => {
 
   return (
     <View style={styles.container}>
-      <Image
-        source={require('~assets/images/profileAvatarPlaceholder.png')}
-        style={styles.avatar}
-      />
+      <ProfileImageSetter handleSetAvatarImage={() => {}} avatar={''} />
+      <Spacer distance={'h5'} vertical />
       <CustomText
-        text={'John Doe'}
+        text={'Bogdan Boksan'}
         variant={'h2'}
         color={colors.black}
         weight={'medium'}
@@ -84,7 +83,7 @@ const ProfileView = () => {
       <Spacer distance={'h2'} vertical />
       <View style={styles.listStyle}>
         <FlashList
-          estimatedItemSize={52}
+          estimatedItemSize={normalizeSize(60)}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.contentContainer}
           data={LIST_ITEMS}

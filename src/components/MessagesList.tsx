@@ -55,7 +55,7 @@ const MessagesList: React.FC<MessagesListProps> = ({ data }) => {
   return (
     <FlashList
       ListFooterComponent={ChatHeaderComponent}
-      estimatedItemSize={241}
+      estimatedItemSize={normalizeSize(86)}
       inverted
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}

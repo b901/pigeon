@@ -1,46 +1,44 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, Image } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
+import SearchChatsCard from '~components/SearchChatCard';
+import RecentItem from '~components/RecentSearchItem';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
+import { FlashList } from '@shopify/flash-list';
 
 const DATA = [
   {
     id: 1,
-    name: 'Bogdan Boksan',
+    firstName: 'Sara',
+    lastName: 'Koprivica',
   },
   {
     id: 2,
-    name: 'Sara Koprivica',
+    firstName: 'Sava',
+    lastName: 'Boksan',
   },
   {
     id: 3,
-    name: 'Sava Boksan',
+    firstName: 'Danica',
+    lastName: 'Boksan',
   },
   {
     id: 4,
-    name: 'Danica Boksan',
+    firstName: 'Elena',
+    lastName: 'Koprivica',
   },
   {
     id: 5,
-    name: 'Elena Koprivica',
+    firstName: 'Mama',
+    lastName: '',
   },
 ];
 
-const RecentItem = ({ item, onPress }) => {
-  return (
-    <Pressable onPress={onPress}>
-      <Image
-        source={require('~assets/images/avatarPlaceholder.png')}
-        style={styles.avatar}
-      />
-    </Pressable>
-  );
-};
-
 const SearchView = () => {
+  useChangeAndroidNavBarColor();
   const [buttonSelected, setButtonSelected] = useState(0);
 
   const renderSelectionButtons = () => {
@@ -78,20 +76,20 @@ const SearchView = () => {
 
   const renderRecentSearches = () => {
     return (
-      <View>
+      <View style={styles.container}>
         <CustomText
           variant={'h5.5'}
           text={'Recent'}
           weight={'regular'}
           color={colors.darkGray}
-          customStyle={{ paddingHorizontal: normalizeSize(20) }}
+          customStyle={styles.recentText}
         />
         <Spacer distance={'h6'} vertical />
         <FlashList
+          estimatedItemSize={normalizeSize(70)}
           horizontal
-          estimatedItemSize={70}
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: normalizeSize(20) }}
+          contentContainerStyle={styles.contentContainer}
           data={DATA}
           renderItem={({ item, index }) => (
             <RecentItem item={item} onPress={() => {}} />
@@ -100,6 +98,22 @@ const SearchView = () => {
         />
         <Spacer distance={'h5'} vertical />
         {renderSelectionButtons()}
+        <Spacer distance={'h5'} vertical />
+        <FlashList
+          numColumns={1}
+          estimatedItemSize={normalizeSize(69)}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.contentContainer}
+          data={[...DATA, ...DATA]}
+          renderItem={({ item, index }) => (
+            <SearchChatsCard
+              item={item}
+              onPress={() => {}}
+              searchedSubstring={'Sar'}
+            />
+          )}
+          keyExtractor={(item, index) => index.toString()}
+        />
       </View>
     );
   };
@@ -113,10 +127,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
-  },
-  avatar: {
-    width: normalizeSize(70),
-    height: normalizeSize(70),
   },
   selectionButtonsContainer: {
     flexDirection: 'row',
@@ -135,6 +145,12 @@ const styles = StyleSheet.create({
   },
   buttonSelected: {
     borderColor: colors.primaryBlue,
+  },
+  recentText: {
+    paddingHorizontal: normalizeSize(30),
+  },
+  contentContainer: {
+    paddingHorizontal: normalizeSize(30),
   },
 });
 

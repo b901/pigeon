@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -6,7 +6,7 @@ import {
   Image,
   ImageSourcePropType,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 import LinearGradient from 'react-native-linear-gradient';
 import Spacer from '~components/Spacer';
@@ -14,6 +14,8 @@ import { headerHeight } from '~constants/sizes';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider';
+import SearchInput from '~components/SearchInput';
+import SCREENS from '~constants/screens';
 
 interface HeaderProps {
   rightButton?: React.FC<any>;
@@ -28,9 +30,7 @@ interface HeaderProps {
   screenToNavigate?: string;
   hasSearch?: boolean;
   animatedHeaderStyles?: any;
-  searchBar?: any;
   onRightButtonPress?: () => void;
-  shouldOpenSearch?: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -44,20 +44,29 @@ const Header: React.FC<HeaderProps> = ({
   gradient,
   screenToNavigate,
   animatedHeaderStyles,
-  searchBar: SearchBar,
   onRightButtonPress,
-  shouldOpenSearch,
+  hasSearch,
 }) => {
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const [lastTabRouteName] = useTabNavigationHistory();
 
+  const isOnNewChatScreen = route.name === SCREENS.CONTACTS_TAB_NAVIGATOR;
+
   const handleRightButtonPress = () => {
-    if (lastTabRouteName && !screenToNavigate) {
-      navigation.navigate(lastTabRouteName);
-    } else if (screenToNavigate && screenToNavigate !== 'back') {
-      navigation.navigate(screenToNavigate);
-    } else if (screenToNavigate === 'back') {
-      navigation.goBack();
+    if (isOnNewChatScreen) {
+      navigation.jumpTo(SCREENS.CONTACTS_TAB_NAVIGATOR, {
+        screen: SCREENS.CONTACTS,
+      });
+      navigation.navigate(SCREENS.CONTACTS_SEARCH);
+    } else {
+      if (lastTabRouteName && !screenToNavigate) {
+        navigation.navigate(lastTabRouteName);
+      } else if (screenToNavigate && screenToNavigate !== 'back') {
+        navigation.navigate(screenToNavigate);
+      } else if (screenToNavigate === 'back') {
+        navigation.goBack();
+      }
     }
   };
 
@@ -77,7 +86,7 @@ const Header: React.FC<HeaderProps> = ({
           {Icon && <Icon />}
           {LeftButton && <LeftButton onPress={navigation.goBack} />}
           {LeftButton && <Spacer distance={'h5'} />}
-          {!shouldOpenSearch && (
+          {!hasSearch && (
             <View style={styles.titleAndAvatarContainer}>
               {avatar && (
                 <Image
@@ -95,7 +104,7 @@ const Header: React.FC<HeaderProps> = ({
           )}
         </View>
         {titleCenter && <View style={styles.center}>{Title && <Title />}</View>}
-        {!shouldOpenSearch && (
+        {!hasSearch && (
           <View style={styles.right}>
             {RightButton && (
               <RightButton
@@ -104,18 +113,24 @@ const Header: React.FC<HeaderProps> = ({
             )}
           </View>
         )}
-        {shouldOpenSearch && SearchBar && <SearchBar />}
+        {hasSearch && (
+          <SearchInput
+            onChangeText={() => {}}
+            placeholder={'Search...'}
+            value={''}
+          />
+        )}
       </View>
       {avatar && <View style={styles.bottomBorder} />}
-      {/*{gradient && (*/}
-      {/*  <LinearGradient*/}
-      {/*    pointerEvents={'none'}*/}
-      {/*    colors={['rgba(255, 255, 255, 0)', colors.white]}*/}
-      {/*    start={{ x: 0, y: 1 }}*/}
-      {/*    end={{ x: 0, y: 0 }}*/}
-      {/*    style={styles.gradient}*/}
-      {/*  />*/}
-      {/*)}*/}
+      {gradient && (
+        <LinearGradient
+          pointerEvents={'none'}
+          colors={['rgba(255, 255, 255, 0)', colors.white]}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 0, y: 0 }}
+          style={styles.gradient}
+        />
+      )}
     </Animated.View>
   );
 };

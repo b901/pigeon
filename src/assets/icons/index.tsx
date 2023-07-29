@@ -790,6 +790,23 @@ const LeftArrow = (props?: any) => {
   );
 };
 
+const WhiteCheckmark = (props?: any) => {
+  return (
+    <Svg
+      width={24}
+      height={18}
+      viewBox="0 0 24 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M23.576.356a1.21 1.21 0 00-1.712-.002L7.341 14.838l-5.24-5.69a1.211 1.211 0 00-1.781 1.64l6.093 6.617c.224.242.536.383.865.39h.026c.32 0 .628-.127.855-.353L23.574 2.068a1.21 1.21 0 00.002-1.712z"
+        fill="#fff"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -825,4 +842,5 @@ export {
   AvatarPlaceholder,
   Search,
   LeftArrow,
+  WhiteCheckmark,
 };

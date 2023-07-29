@@ -3,6 +3,7 @@ export const colors = {
   midnightBlue: '#283D59',
   shadowBlue: '#4E5C76',
   darkBlueGray: '#546B82',
+  pigeonBlue: '#6F8097',
   lightBlueGray: '#ABB8C9',
   primaryBlueDark: '#204CAA',
   primaryBlue: '#2E63C8',

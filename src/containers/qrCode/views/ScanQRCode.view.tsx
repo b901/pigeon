@@ -67,8 +67,7 @@ const GenerateQRCodeView = () => {
           color={colors.darkGray}
           textAlign={'center'}
         />
-        <Pressable
-          onPress={() => navigation.navigate(SCREENS.GENERATE_QR_CODE)}>
+        <Pressable onPress={() => navigation.jumpTo(SCREENS.GENERATE_QR_CODE)}>
           <CustomText
             variant={'h4'}
             text={'Generate your QR code here.'}
@@ -80,6 +79,7 @@ const GenerateQRCodeView = () => {
         </Pressable>
       </View>
       <Spacer distance={'h1'} vertical />
+      <Spacer distance={'h3'} vertical />
     </View>
   );
 };
@@ -91,13 +91,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   camera: {
-    width: normalizeSize(250),
-    height: normalizeSize(250),
+    width: normalizeSize(195),
+    height: normalizeSize(195),
     alignSelf: 'center',
   },
   rectangleContainer: {
-    width: normalizeSize(300),
-    height: normalizeSize(300),
+    width: normalizeSize(250),
+    height: normalizeSize(250),
   },
   infoDetailsContainer: {
     maxWidth: normalizeSize(300),
