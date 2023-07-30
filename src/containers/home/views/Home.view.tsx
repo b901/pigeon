@@ -1,14 +1,14 @@
 import React, { useEffect } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import GroupChatCard from '~components/GroupChatCard';
+import ChatCard from '~components/ChatCard';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { generatePeerDID } from '~utils/cryptographyHelpers';
 import { useWallet } from '~providers/WalletProvider';
 import { FlashList } from '@shopify/flash-list';
-
-const DATA = [1, 2, 3];
+import PROFILE from '~mocks';
 
 const HomeView = () => {
   useChangeAndroidNavBarColor();
@@ -20,16 +20,34 @@ const HomeView = () => {
   }, []);
 
   const renderListOrSearchView = () => {
+    const groupedChatsAndGroups = [...PROFILE.chats, ...PROFILE.groups];
+
     return (
       <FlashList
         numColumns={1}
         estimatedItemSize={normalizeSize(108)}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
-        data={DATA}
-        renderItem={({ index }) => (
-          <GroupChatCard isLast={index === DATA.length - 1} />
-        )}
+        data={[...groupedChatsAndGroups]}
+        renderItem={({ item, index }) => {
+          const isGroupChat = item.members.length > 1;
+
+          if (isGroupChat) {
+            return (
+              <GroupChatCard
+                data={item}
+                isLast={index === groupedChatsAndGroups.length - 1}
+              />
+            );
+          }
+
+          return (
+            <ChatCard
+              data={item}
+              isLast={index === groupedChatsAndGroups.length - 1}
+            />
+          );
+        }}
         keyExtractor={(item, index) => index.toString()}
       />
     );

@@ -7,14 +7,16 @@ import normalizeSize from '~utils/normalizeSize';
 interface IInteractionHelperButton {
   onPress: () => void;
   label: string;
+  disabled?: boolean;
 }
 
 const InteractionHelperButton: React.FC<IInteractionHelperButton> = ({
   onPress,
   label,
+  disabled,
 }) => {
   return (
-    <Pressable onPress={onPress}>
+    <Pressable onPress={onPress} disabled={disabled}>
       <View style={styles.container}>
         <CustomText
           variant={'h7'}

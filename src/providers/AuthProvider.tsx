@@ -85,23 +85,19 @@ const AuthProvider: React.FC<any> = ({ children }) => {
       const enteredHashedPin = hashValue(enteredPin);
 
       if (savedHashedPin === enteredHashedPin) {
-        setLoading(false);
         await setData(ASYNC_STORAGE_KEYS.FAILED_PIN_ATTEMPTS, '0');
-        setTimeout(() => {
-          setAuthenticated(true);
-        }, 1000);
-        return true;
+        setLoading(false);
+        setAuthenticated(true);
       } else {
         await checkCurrentFailedPinAttempts();
         await checkTotalFailedLoginAttempts();
+        setLoading(false);
+
         return false;
       }
     } else if (authByBiometrics) {
       setLoading(false);
-      setTimeout(() => {
-        setAuthenticated(true);
-      }, 1000);
-      return true;
+      setAuthenticated(true);
     }
   };
 

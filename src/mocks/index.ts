@@ -90,7 +90,7 @@ const MESSAGES = [
       id: 2,
       sender: 'me',
       recipient: CONTACTS[3],
-      timestamp: '11:018 AM',
+      timestamp: '11:18 AM',
       text: 'Evo na poslu',
     },
   ],

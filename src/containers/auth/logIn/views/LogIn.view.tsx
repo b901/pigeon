@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Image, Vibration } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Image,
+  Vibration,
+  ActivityIndicator,
+} from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -18,11 +24,7 @@ import CustomText from '~components/CustomText';
 import InteractionHelperButton from '~components/InteractionHelperButton';
 import Spacer from '~components/Spacer';
 import IconButton from '~components/IconButton';
-import {
-  LargeBlueCheckmark,
-  RoundFingerprint,
-  RedWarning,
-} from '~assets/icons';
+import { RoundFingerprint, RedWarning } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
@@ -44,7 +46,6 @@ const LogInView = () => {
   const { showAuthenticationDialog } = useBiometricsAuth();
   const { getData } = useAsyncStorage();
   const { logIn } = useAuth();
-  const [shouldShowBlueCheckmark, setShouldShowBlueCheckmark] = useState(false);
   const [switchToPin, setSwitchToPin] = useState(false);
   const [biometricsEnabled, setBiometricsEnabled] = useState<any>(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -108,10 +109,6 @@ const LogInView = () => {
       if (pin.length === CELL_COUNT) {
         const pinSuccess = await logIn({ enteredPin: pin });
 
-        if (!loading && pinSuccess) {
-          setShouldShowBlueCheckmark(true);
-        }
-
         if (!pinSuccess) {
           setNotification(NOTIFICATION_STRINGS.INVALID_PIN);
           startShake();
@@ -129,9 +126,6 @@ const LogInView = () => {
   const handleBiometricsDialogue = async () => {
     const biometricsAuthenticated = await showAuthenticationDialog();
     await logIn({ authByBiometrics: biometricsAuthenticated });
-    if (!loading) {
-      setShouldShowBlueCheckmark(true);
-    }
   };
 
   const handleSwitchToPin = () => {
@@ -165,12 +159,6 @@ const LogInView = () => {
   const renderFingerprintUI = () => {
     return (
       <>
-        {shouldShowBlueCheckmark && (
-          <View style={styles.checkmarkContainer}>
-            <LargeBlueCheckmark />
-          </View>
-        )}
-        {!shouldShowBlueCheckmark && <Spacer distance={'h5'} vertical />}
         <View style={styles.infoTextContainer}>
           <CustomText
             text={
@@ -184,15 +172,21 @@ const LogInView = () => {
         </View>
         <Spacer distance={'h5'} vertical />
         <InteractionHelperButton
+          disabled={loading}
           onPress={handleSwitchToPin}
           label={'Use PIN instead'}
         />
         {biometricsEnabled && (
           <View style={styles.fingerprintButtonContainer}>
-            <IconButton
-              icon={RoundFingerprint}
-              onPress={handleBiometricsDialogue}
-            />
+            {loading ? (
+              <ActivityIndicator size={'large'} color={colors.primaryBlue} />
+            ) : (
+              <IconButton
+                disabled={loading}
+                icon={RoundFingerprint}
+                onPress={handleBiometricsDialogue}
+              />
+            )}
           </View>
         )}
       </>
@@ -259,14 +253,16 @@ const LogInView = () => {
           />
         </View>
         <Spacer vertical distance={'h4'} />
-        <View style={styles.notificationContainer}>
+        <View
+          style={[
+            styles.notificationContainer,
+            loading && styles.pinCheckLoading,
+          ]}>
           {renderNotificationField()}
+          {loading && (
+            <ActivityIndicator size={'large'} color={colors.primaryBlue} />
+          )}
         </View>
-        {shouldShowBlueCheckmark && (
-          <View style={styles.blueCheckmarkPinContainer}>
-            <LargeBlueCheckmark />
-          </View>
-        )}
         <WarningModal
           icon={RedWarning}
           modalVisible={modalVisible}
@@ -300,6 +296,7 @@ const LogInView = () => {
         color={colors.black}
         weight={'semiBold'}
       />
+      <Spacer distance={'h7'} vertical />
       {renderPinOrBiometricsUI()}
     </View>
   );
@@ -325,12 +322,6 @@ const styles = StyleSheet.create({
     maxWidth: normalizeSize(300),
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  checkmarkContainer: {
-    width: '100%',
-    height: normalizeSize(200),
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   fingerprintButtonContainer: {
     flex: 1,
@@ -359,11 +350,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  blueCheckmarkPinContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   innerPinContainer: {
     width: '100%',
   },
@@ -371,7 +357,10 @@ const styles = StyleSheet.create({
     borderColor: colors.red,
     backgroundColor: colors.pink,
   },
-  notificationContainer: { width: '100%', alignItems: 'center' },
+  notificationContainer: { flex: 1, alignItems: 'center' },
+  pinCheckLoading: {
+    justifyContent: 'center',
+  },
 });
 
 export default LogInView;
