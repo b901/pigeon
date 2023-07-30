@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Pressable,
-  Image,
-  StyleSheet,
-  ImageBackground,
-} from 'react-native';
+import { View, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import normalizeSize from '~utils/normalizeSize';
@@ -13,6 +7,7 @@ import { colors } from '~constants/colors';
 import LinearGradient from 'react-native-linear-gradient';
 import SCREENS from '~constants/screens';
 import Spacer from '~components/Spacer';
+import Avatar from '~components/Avatar';
 
 interface ChatCardProps {
   isLast?: boolean;
@@ -30,34 +25,20 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   const firstName = data?.members[0].firstName;
   const lastName = data?.members[0].lastName;
 
-  const renderAvatarOrPlaceholder = () => {
-    if (avatar) {
-      return (
-        <View style={styles.imageWrapper}>
-          <Image source={avatar} style={styles.image} />
-        </View>
-      );
-    }
-
-    return (
-      <View style={styles.avatarPlaceholder}>
-        <CustomText
-          variant={'h4'}
-          color={colors.white}
-          text={`${firstName[0]}${lastName && lastName[0]}`}
-          weight={'regular'}
-        />
-      </View>
-    );
-  };
-
   return (
     <View style={styles.container}>
       <Pressable
         style={styles.pressableContainer}
         onPress={() => navigation.navigate(SCREENS.CHAT)}>
-        <View style={styles.imageContainer}>{renderAvatarOrPlaceholder()}</View>
-        <Spacer distance={'h6'} />
+        <View style={styles.imageContainer}>
+          <Avatar
+            avatar={avatar}
+            firstName={firstName}
+            lastName={lastName}
+            variant={'h4'}
+          />
+        </View>
+        <Spacer distance={'h5'} />
         <View style={styles.textContainer}>
           <CustomText
             variant={'h4'}
@@ -82,7 +63,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
         </View>
         <View style={styles.dateContainer}>
           <CustomText
-            text={'09:22 AM'}
+            text={lastMessage.timestamp}
             color={colors.shadowBlue}
             variant={'h7'}
             weight={'medium'}
@@ -117,43 +98,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: normalizeSize(55),
   },
-  image: {
-    width: normalizeSize(55),
-    height: normalizeSize(55),
-    borderRadius: normalizeSize(55 / 2),
-  },
-  imageWrapper: {
-    width: normalizeSize(55),
-    height: normalizeSize(55),
-    borderRadius: normalizeSize(55 / 2),
-    shadowColor: colors.black,
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.5,
-    shadowRadius: 5,
-    elevation: 10,
-    backgroundColor: colors.white,
-  },
-  avatarPlaceholder: {
-    backgroundColor: colors.pigeonBlue,
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: normalizeSize(55),
-    height: normalizeSize(55),
-    borderRadius: normalizeSize(55 / 2),
-    shadowColor: colors.black,
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.5,
-    shadowRadius: 5,
-    elevation: 10,
-  },
   textContainer: {
-    paddingLeft: normalizeSize(10),
     justifyContent: 'center',
     flex: 1,
   },

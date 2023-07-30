@@ -33,6 +33,7 @@ import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { useAuth } from '~providers/AuthProvider';
 import { useLoading } from '~providers/LoadingProvider';
 import NotificationField from '~components/NotificationField';
+import Avatar from '~components/Avatar';
 
 const CELL_COUNT = 6;
 
@@ -286,17 +287,15 @@ const LogInView = () => {
 
   return (
     <View style={styles.container}>
-      <Image
-        source={require('~assets/images/profileAvatarPlaceholder.png')}
-        style={styles.avatar}
-      />
+      <Avatar avatar={require('~assets/images/bogdan.jpg')} variant={'h2'} />
+      <Spacer distance={'h6'} vertical />
       <CustomText
-        text={'Good evening, John'}
+        text={'Hello, Bogdan'}
         variant={'h2'}
         color={colors.black}
         weight={'semiBold'}
       />
-      <Spacer distance={'h7'} vertical />
+      <Spacer distance={'h6'} vertical />
       {renderPinOrBiometricsUI()}
     </View>
   );
@@ -308,10 +307,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: 'center',
     paddingHorizontal: normalizeSize(30),
-  },
-  avatar: {
-    width: normalizeSize(150),
-    height: normalizeSize(150),
   },
   infoTextContainer: {
     maxWidth: normalizeSize(300),
@@ -357,7 +352,10 @@ const styles = StyleSheet.create({
     borderColor: colors.red,
     backgroundColor: colors.pink,
   },
-  notificationContainer: { flex: 1, alignItems: 'center' },
+  notificationContainer: {
+    flex: 1,
+    alignItems: 'center',
+  },
   pinCheckLoading: {
     justifyContent: 'center',
   },

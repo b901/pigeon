@@ -98,6 +98,8 @@ const AuthProvider: React.FC<any> = ({ children }) => {
     } else if (authByBiometrics) {
       setLoading(false);
       setAuthenticated(true);
+    } else {
+      setLoading(false);
     }
   };
 

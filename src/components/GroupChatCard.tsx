@@ -8,6 +8,7 @@ import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import Spacer from '~components/Spacer';
+import Avatar from '~components/Avatar';
 
 interface GroupChatCardProps {
   isLast?: boolean;
@@ -28,35 +29,26 @@ export const GroupChatCard: React.FC<GroupChatCardProps> = ({
   const firstName = data?.members[0].firstName;
   const lastName = data?.members[0].lastName;
 
-  const renderAvatarOrPlaceholder = (avatar, customStyle) => {
-    if (avatar) {
-      return (
-        <View style={customStyle}>
-          <Image source={avatar} style={styles.image} />
-        </View>
-      );
-    }
-
-    return (
-      <View style={styles.avatarPlaceholder}>
-        <CustomText
-          variant={'h4'}
-          color={colors.white}
-          text={`${firstName[0]}${lastName && lastName[0]}`}
-          weight={'regular'}
-        />
-      </View>
-    );
-  };
-
   return (
     <View style={styles.container}>
       <Pressable
         style={styles.pressableContainer}
         onPress={() => navigation.navigate(SCREENS.GROUP_CHAT)}>
         <View style={styles.imageContainer}>
-          {renderAvatarOrPlaceholder(avatarTop, styles.topImageWrapper)}
-          {renderAvatarOrPlaceholder(avatarBottom, styles.bottomImageWrapper)}
+          <Avatar
+            avatar={avatarTop}
+            firstName={firstName}
+            lastName={lastName}
+            variant={'h6'}
+            customStyle={styles.topImageWrapper}
+          />
+          <Avatar
+            avatar={avatarBottom}
+            firstName={firstName}
+            lastName={lastName}
+            variant={'h6'}
+            customStyle={styles.bottomImageWrapper}
+          />
         </View>
         <Spacer distance={'h6'} />
         <View style={styles.textContainer}>
@@ -177,35 +169,11 @@ const styles = StyleSheet.create({
     width: '50%',
   },
   topImageWrapper: {
-    width: normalizeSize(39),
-    height: normalizeSize(39),
-    borderRadius: normalizeSize(39 / 2),
-    shadowColor: colors.black,
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.5,
-    shadowRadius: 5,
-    elevation: 5,
-    backgroundColor: colors.white,
     position: 'absolute',
     zIndex: 1,
     top: normalizeSize(28),
   },
   bottomImageWrapper: {
-    width: normalizeSize(39),
-    height: normalizeSize(39),
-    borderRadius: normalizeSize(39 / 2),
-    shadowColor: colors.black,
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.5,
-    shadowRadius: 5,
-    elevation: 5,
-    backgroundColor: colors.white,
     position: 'absolute',
     top: normalizeSize(50),
     left: normalizeSize(16),
