@@ -7,7 +7,7 @@ import CustomText from '~components/CustomText';
 interface TheirBalloonProps {
   message: string;
   messageTime: string;
-  read: number;
+  read?: number;
 }
 
 const TheirBalloon: React.FC<TheirBalloonProps> = ({

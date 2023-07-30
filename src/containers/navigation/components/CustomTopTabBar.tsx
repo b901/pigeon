@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     justifyContent: 'space-evenly',
     paddingHorizontal: normalizeSize(30),
-    paddingBottom: normalizeSize(30),
+    paddingBottom: normalizeSize(15),
   },
   tab: {
     flex: 1,

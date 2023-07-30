@@ -1,50 +1,54 @@
-import { Image, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import Spacer from '~components/Spacer';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import React from 'react';
 import normalizeSize from '~utils/normalizeSize';
+import Avatar from '~components/Avatar';
 
 interface ISearchChatsCardProps {
-  item: {
+  data: {
     id: number;
     firstName: string;
     lastName: string;
+    avatar: any;
   };
   onPress: () => void;
   searchedSubstring: string;
 }
 
 const SearchChatsCard: React.FC<ISearchChatsCardProps> = ({
-  item,
+  data,
   onPress,
   searchedSubstring,
 }) => {
-  let itemName = item.firstName;
+  let itemName = data.firstName;
   if (searchedSubstring) {
     itemName = itemName.replace(searchedSubstring, '');
   }
 
   return (
     <Pressable onPress={onPress} style={styles.container}>
-      <Image
-        source={require('~assets/images/avatarPlaceholder.png')}
-        style={styles.avatar}
+      <Avatar
+        avatar={data.avatar}
+        firstName={data.firstName}
+        lastName={data.lastName}
+        variant={'h4'}
       />
-      <Spacer distance={'h6'} />
-      {searchedSubstring && (
-        <CustomText
-          variant={'h4'}
-          color={colors.primaryBlue}
-          weight={'medium'}
-          text={searchedSubstring}
-        />
-      )}
+      <Spacer distance={'h5'} />
+      {/*{searchedSubstring && (*/}
+      {/*  <CustomText*/}
+      {/*    variant={'h4'}*/}
+      {/*    color={colors.primaryBlue}*/}
+      {/*    weight={'medium'}*/}
+      {/*    text={searchedSubstring}*/}
+      {/*  />*/}
+      {/*)}*/}
       <CustomText
         variant={'h4'}
         color={colors.black}
         weight={'medium'}
-        text={itemName}
+        text={data.firstName}
       />
     </Pressable>
   );
@@ -53,13 +57,9 @@ const SearchChatsCard: React.FC<ISearchChatsCardProps> = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    height: normalizeSize(70),
     width: '100%',
     alignItems: 'center',
-  },
-  avatar: {
-    width: normalizeSize(70),
-    height: normalizeSize(70),
+    marginBottom: normalizeSize(15),
   },
 });
 

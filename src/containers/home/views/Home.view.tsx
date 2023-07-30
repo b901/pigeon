@@ -19,41 +19,41 @@ const HomeView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const renderListOrSearchView = () => {
-    const groupedChatsAndGroups = [...PROFILE.chats, ...PROFILE.groups];
+  const groupedChatsAndGroups = [...PROFILE.chats, ...PROFILE.groups];
+
+  const renderItem = ({ item, index }: { item: any; index: number }) => {
+    const isGroupChat = item.members.length > 1;
+
+    if (isGroupChat) {
+      return (
+        <GroupChatCard
+          data={item}
+          isLast={index === groupedChatsAndGroups.length - 1}
+        />
+      );
+    }
 
     return (
+      <ChatCard
+        data={item}
+        isLast={index === groupedChatsAndGroups.length - 1}
+      />
+    );
+  };
+
+  return (
+    <View style={styles.container}>
       <FlashList
         numColumns={1}
         estimatedItemSize={normalizeSize(108)}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
         data={[...groupedChatsAndGroups]}
-        renderItem={({ item, index }) => {
-          const isGroupChat = item.members.length > 1;
-
-          if (isGroupChat) {
-            return (
-              <GroupChatCard
-                data={item}
-                isLast={index === groupedChatsAndGroups.length - 1}
-              />
-            );
-          }
-
-          return (
-            <ChatCard
-              data={item}
-              isLast={index === groupedChatsAndGroups.length - 1}
-            />
-          );
-        }}
+        renderItem={renderItem}
         keyExtractor={(item, index) => index.toString()}
       />
-    );
-  };
-
-  return <View style={styles.container}>{renderListOrSearchView()}</View>;
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

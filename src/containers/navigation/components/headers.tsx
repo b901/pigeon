@@ -155,7 +155,7 @@ const CreateBackupTitle = () => (
 
 const ChatTitle = () => (
   <CustomText
-    text={'Jacob Jones'}
+    text={'John Doe'}
     variant={'h4'}
     color={colors.black}
     weight={'medium'}
@@ -316,16 +316,31 @@ const NotificationsHeader = () => {
   );
 };
 
-const ChatHeader = () => (
-  <Header
-    leftButton={BackButton}
-    rightButton={PhoneButton}
-    title={ChatTitle}
-    subtitle={ChatSubtitle}
-    avatar={require('~assets/images/avatarPlaceholder.png')}
-    gradient
-  />
-);
+const ChatHeader = ({ avatar, title }: any) => {
+  const CustomChatTitle = () => {
+    return (
+      <CustomText
+        text={title}
+        variant={'h4'}
+        color={colors.black}
+        weight={'medium'}
+      />
+    );
+  };
+
+  return (
+    <Header
+      leftButton={BackButton}
+      rightButton={PhoneButton}
+      title={CustomChatTitle}
+      subtitle={ChatSubtitle}
+      avatar={avatar}
+      firstName={title.split(' ')[0]}
+      lastName={title.split(' ')[1]}
+      gradient
+    />
+  );
+};
 
 const GroupChatHeader = () => <Header title={GroupChatTitle} gradient />;
 

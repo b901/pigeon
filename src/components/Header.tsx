@@ -1,11 +1,5 @@
-import React, { useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  Platform,
-  Image,
-  ImageSourcePropType,
-} from 'react-native';
+import React from 'react';
+import { View, StyleSheet, Platform, ImageSourcePropType } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 import LinearGradient from 'react-native-linear-gradient';
@@ -16,6 +10,7 @@ import normalizeSize from '~utils/normalizeSize';
 import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider';
 import SearchInput from '~components/SearchInput';
 import SCREENS from '~constants/screens';
+import Avatar from '~components/Avatar';
 
 interface HeaderProps {
   rightButton?: React.FC<any>;
@@ -31,6 +26,8 @@ interface HeaderProps {
   hasSearch?: boolean;
   animatedHeaderStyles?: any;
   onRightButtonPress?: () => void;
+  firstName?: string;
+  lastName?: string;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -46,6 +43,8 @@ const Header: React.FC<HeaderProps> = ({
   animatedHeaderStyles,
   onRightButtonPress,
   hasSearch,
+  firstName,
+  lastName,
 }) => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -79,6 +78,8 @@ const Header: React.FC<HeaderProps> = ({
           Title &&
           Subtitle &&
           !avatar &&
+          !firstName &&
+          !lastName &&
           styles.titleWithSubtitle,
       ]}>
       <View style={styles.innerContainer}>
@@ -88,13 +89,17 @@ const Header: React.FC<HeaderProps> = ({
           {LeftButton && <Spacer distance={'h5'} />}
           {!hasSearch && (
             <View style={styles.titleAndAvatarContainer}>
-              {avatar && (
-                <Image
-                  style={styles.avatar}
-                  source={require('~assets/images/avatarPlaceholder.png')}
+              {(avatar || firstName || lastName) && (
+                <Avatar
+                  avatar={avatar}
+                  firstName={firstName}
+                  lastName={lastName}
+                  variant={'h5'}
                 />
               )}
-              {avatar && <Spacer distance={'h7'} />}
+              {(avatar || firstName || lastName) && (
+                <Spacer distance={'h5.5'} />
+              )}
               <View>
                 {/*{!avatar && Subtitle && <Spacer distance={'h4'} vertical />}*/}
                 {!titleCenter && Title && <Title />}
@@ -121,7 +126,9 @@ const Header: React.FC<HeaderProps> = ({
           />
         )}
       </View>
-      {avatar && <View style={styles.bottomBorder} />}
+      {(avatar || firstName || lastName) && (
+        <View style={styles.bottomBorder} />
+      )}
       {gradient && (
         <LinearGradient
           pointerEvents={'none'}

@@ -34,11 +34,11 @@ const CONTACTS = [
 const MESSAGES = [
   [
     {
-      id: 1,
-      sender: 'me',
-      recipient: CONTACTS[0],
-      timestamp: '14:22 PM',
-      text: 'Cao :-*',
+      id: 3,
+      sender: CONTACTS[0],
+      recipient: 'me',
+      timestamp: '14:23 PM',
+      text: 'Evo odmaramo 🥰',
     },
     {
       id: 2,
@@ -48,20 +48,20 @@ const MESSAGES = [
       text: 'Sta radimo?',
     },
     {
-      id: 3,
-      sender: CONTACTS[0],
-      recipient: 'me',
-      timestamp: '14:23 PM',
-      text: 'Evo odmaramo :-*',
+      id: 1,
+      sender: 'me',
+      recipient: CONTACTS[0],
+      timestamp: '14:22 PM',
+      text: 'Cao 😘',
     },
   ],
   [
     {
-      id: 1,
-      sender: 'me',
-      recipient: CONTACTS[1],
-      timestamp: '11:22 PM',
-      text: 'Gde je onaj link sto si mi poslao?',
+      id: 3,
+      sender: CONTACTS[1],
+      recipient: 'me',
+      timestamp: '11:23 PM',
+      text: 'Saljem ti na fb ponovo',
     },
     {
       id: 2,
@@ -71,27 +71,27 @@ const MESSAGES = [
       text: 'Ne vidim ga?',
     },
     {
-      id: 3,
-      sender: CONTACTS[1],
-      recipient: 'me',
-      timestamp: '11:23 PM',
-      text: 'Saljem ti na fb ponovo',
+      id: 1,
+      sender: 'me',
+      recipient: CONTACTS[1],
+      timestamp: '11:22 PM',
+      text: 'Gde je onaj link sto si mi poslao?',
     },
   ],
   [
-    {
-      id: 1,
-      sender: CONTACTS[3],
-      recipient: 'me',
-      timestamp: '10:01 AM',
-      text: 'Sta radis sine?',
-    },
     {
       id: 2,
       sender: 'me',
       recipient: CONTACTS[3],
       timestamp: '11:18 AM',
       text: 'Evo na poslu',
+    },
+    {
+      id: 1,
+      sender: CONTACTS[3],
+      recipient: 'me',
+      timestamp: '10:01 AM',
+      text: 'Sta radis sine?',
     },
   ],
 ];

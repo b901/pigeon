@@ -1,22 +1,25 @@
 import React from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import CustomText from '~components/CustomText';
 import { Lock } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
+import Avatar from '~components/Avatar';
 
-const ChatHeaderComponent = () => {
+const ChatHeaderComponent = ({ avatar, firstName, lastName }: any) => {
   return (
     <View style={styles.container}>
-      <Image
-        source={require('~assets/images/avatarPlaceholder.png')}
-        style={styles.avatar}
+      <Avatar
+        avatar={avatar}
+        firstName={firstName}
+        lastName={lastName}
+        variant={'h1'}
       />
       <Spacer distance={'h6'} vertical />
       <CustomText
         variant={'h2'}
-        text={'Jacob Jones'}
+        text={`${firstName} ${lastName}`}
         weight={'medium'}
         color={colors.black}
       />

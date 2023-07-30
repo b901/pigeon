@@ -5,43 +5,16 @@ import normalizeSize from '~utils/normalizeSize';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import SearchContactsItem from '~components/SearchContactsItem';
 import { distances } from '~constants/distances';
-import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import { FlashList } from '@shopify/flash-list';
+import PROFILE from '~mocks';
 
 interface IItem {
   id: number;
   firstName: string;
   lastName: string;
+  avatar: any;
 }
-
-const DATA = [
-  {
-    id: 1,
-    firstName: 'Sara',
-    lastName: 'Koprivica',
-  },
-  {
-    id: 2,
-    firstName: 'Sava',
-    lastName: 'Boksan',
-  },
-  {
-    id: 3,
-    firstName: 'Danica',
-    lastName: 'Boksan',
-  },
-  {
-    id: 4,
-    firstName: 'Elena',
-    lastName: 'Koprivica',
-  },
-  {
-    id: 5,
-    firstName: 'Mama',
-    lastName: '',
-  },
-];
 
 const ContactsView = () => {
   useChangeAndroidNavBarColor();
@@ -70,15 +43,15 @@ const ContactsView = () => {
         estimatedItemSize={normalizeSize(139)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
-        data={[...DATA]}
-        renderItem={({ item, index }) => {
+        data={[...PROFILE.contacts]}
+        renderItem={({ item }) => {
           const isSelectedItem = selectedItems.find(
             (selectedItem: IItem) => selectedItem.id === item.id,
           );
 
           return (
             <SearchContactsItem
-              item={item}
+              data={item}
               onPress={() => handleSelectItem(item)}
               searchedSubstring={'Sar'}
               isSelected={!!isSelectedItem}
@@ -106,6 +79,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
+    paddingTop: normalizeSize(15),
   },
   columnWrapper: {
     flex: 1,

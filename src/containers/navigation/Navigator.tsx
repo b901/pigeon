@@ -242,9 +242,9 @@ const MainStackNavigator = () => {
       <MainStack.Screen
         name={SCREENS.CHAT}
         component={ChatView}
-        options={{
-          header: ChatHeader,
-        }}
+        // options={{
+        //   header: ChatHeader,
+        // }}
       />
       <MainStack.Screen
         name={SCREENS.GROUP_CHAT}

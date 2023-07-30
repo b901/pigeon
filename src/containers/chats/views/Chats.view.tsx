@@ -1,35 +1,36 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
 import ChatCard from '~components/ChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { FlashList } from '@shopify/flash-list';
-
-const DATA = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
+import PROFILE from '~mocks';
 
 const ChatsView = () => {
   useChangeAndroidNavBarColor();
 
-  const renderListOrSearchView = () => {
-    return (
+  const chats = PROFILE.chats;
+
+  const renderItem = ({ item, index }: { item: any; index: number }) => (
+    <ChatCard data={item} isLast={index === chats.length - 1} />
+  );
+
+  return (
+    <View style={styles.container}>
       <FlashList
         ListEmptyComponent={ChatListEmptyComponent}
         numColumns={1}
         estimatedItemSize={normalizeSize(110)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
-        data={DATA}
-        renderItem={({ item, index }) => (
-          <ChatCard key={index} isLast={index === DATA.length - 1} />
-        )}
+        data={[...chats]}
+        renderItem={renderItem}
         keyExtractor={(item, index) => index.toString()}
       />
-    );
-  };
-
-  return <View style={styles.container}>{renderListOrSearchView()}</View>;
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

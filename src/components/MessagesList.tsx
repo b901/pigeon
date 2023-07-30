@@ -1,65 +1,66 @@
-import React from 'react';
+import React, { useEffect, useState, useLayoutEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
 import MyBalloon from '~components/MyBalloon';
 import TheirBalloon from '~components/TheirBalloon';
 import normalizeSize from '~utils/normalizeSize';
+import { useRoute, useNavigation } from '@react-navigation/native';
+import { ChatHeader } from '~containers/navigation/components/headers';
 
-const myDID = 'bogdanDID';
+const MessagesList: React.FC<any> = ({ data }) => {
+  const [messages, setMessages] = useState<any>([]);
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const chatId = route.params?.chatId;
 
-interface IMessage {
-  messageId: string;
-  messageType: string;
-  senderDID: string;
-  receiverDID: string;
-  firstName: string;
-  lastName: string;
-  message: string;
-  messageTime: string;
-  read: number;
-}
+  useLayoutEffect(() => {
+    const personData =
+      messages?.[0]?.recipient === 'me'
+        ? messages?.[0]?.sender
+        : messages?.[0]?.recipient;
 
-interface MessagesListProps {
-  data: IMessage[];
-}
-
-const MessagesList: React.FC<MessagesListProps> = ({ data }) => {
-  const renderBalloon = ({
-    item,
-    index,
-  }: {
-    item: IMessage;
-    index: number;
-  }) => {
-    if (item.senderDID === myDID) {
-      return (
-        <MyBalloon
-          key={index}
-          message={item.message}
-          messageTime={item.messageTime}
-          read={item.read}
+    navigation.setOptions({
+      header: () => (
+        <ChatHeader
+          avatar={personData?.avatar}
+          title={`${personData?.firstName} ${personData?.lastName}`}
         />
-      );
+      ),
+    });
+  }, [messages, navigation]);
+
+  useEffect(() => {
+    const chat = data.find((c: any) => c.id === chatId);
+    if (chat && chat.messages) {
+      setMessages(chat.messages);
     }
-    return (
-      <TheirBalloon
-        key={index}
-        message={item.message}
-        messageTime={item.messageTime}
-        read={item.read}
-      />
-    );
+  }, [data, chatId]);
+
+  const renderBalloon = ({ item }: any) => {
+    if (item.sender === 'me') {
+      return <MyBalloon message={item.text} messageTime={item.timestamp} />;
+    }
+    return <TheirBalloon message={item.text} messageTime={item.timestamp} />;
+  };
+
+  const HeaderComponent = () => {
+    const personData =
+      messages?.[0]?.recipient === 'me'
+        ? messages?.[0]?.sender
+        : messages?.[0]?.recipient;
+
+    return <ChatHeaderComponent {...personData} />;
   };
 
   return (
     <FlashList
-      ListFooterComponent={ChatHeaderComponent}
-      estimatedItemSize={normalizeSize(86)}
+      ListFooterComponent={HeaderComponent}
       inverted
+      estimatedItemSize={normalizeSize(86)}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
-      data={data}
+      data={messages}
       renderItem={renderBalloon}
       keyExtractor={(item, index) => index.toString()}
     />
@@ -69,6 +70,7 @@ const MessagesList: React.FC<MessagesListProps> = ({ data }) => {
 const styles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
+    paddingTop: normalizeSize(30),
   },
 });
 

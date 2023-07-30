@@ -1,15 +1,18 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import CustomText from '~components/CustomText';
 import { WhiteCheckmark } from '~assets/icons';
+import Avatar from '~components/Avatar';
+import Spacer from '~components/Spacer';
 
 interface ISearchContactsItemProps {
-  item: {
+  data: {
     id: number;
     firstName: string;
     lastName: string;
+    avatar: any;
   };
   onPress: (item: any) => void;
   searchedSubstring?: string;
@@ -17,7 +20,7 @@ interface ISearchContactsItemProps {
 }
 
 const SearchContactsItem: React.FC<ISearchContactsItemProps> = ({
-  item,
+  data,
   onPress,
   searchedSubstring,
   isSelected,
@@ -25,9 +28,11 @@ const SearchContactsItem: React.FC<ISearchContactsItemProps> = ({
   return (
     <Pressable onPress={onPress} style={styles.container}>
       <View style={styles.avatarContainer}>
-        <Image
-          source={require('~assets/images/avatarPlaceholder.png')}
-          style={styles.avatar}
+        <Avatar
+          avatar={data.avatar}
+          firstName={data.firstName}
+          lastName={data.lastName}
+          variant={'h2'}
         />
         {isSelected && (
           <View style={styles.overlay}>
@@ -35,11 +40,12 @@ const SearchContactsItem: React.FC<ISearchContactsItemProps> = ({
           </View>
         )}
       </View>
+      <Spacer distance={'h6'} vertical />
       <CustomText
         variant={'h4'}
         color={colors.black}
         weight={'medium'}
-        text={item?.firstName}
+        text={data.firstName}
       />
     </Pressable>
   );
@@ -54,15 +60,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatar: {
-    width: normalizeSize(100),
-    height: normalizeSize(100),
-  },
   overlay: {
     position: 'absolute',
     width: normalizeSize(80),
     height: normalizeSize(80),
-    backgroundColor: 'rgba(46, 99 ,200 ,0.7)',
+    backgroundColor: 'rgba(46,99,200,0.7)',
     borderRadius: normalizeSize(80 / 2),
     alignItems: 'center',
     justifyContent: 'center',

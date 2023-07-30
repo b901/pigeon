@@ -19,8 +19,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
 
   const avatar = data?.members[0].avatar;
 
-  const lastMessage =
-    data?.messages[data?.messages.length - 1] || 'No messages yet.';
+  const lastMessage = data?.messages[0] || 'No messages yet.';
 
   const firstName = data?.members[0].firstName;
   const lastName = data?.members[0].lastName;
@@ -29,7 +28,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
     <View style={styles.container}>
       <Pressable
         style={styles.pressableContainer}
-        onPress={() => navigation.navigate(SCREENS.CHAT)}>
+        onPress={() => navigation.navigate(SCREENS.CHAT, { chatId: data.id })}>
         <View style={styles.imageContainer}>
           <Avatar
             avatar={avatar}

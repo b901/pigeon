@@ -8,34 +8,7 @@ import SearchChatsCard from '~components/SearchChatCard';
 import RecentItem from '~components/RecentSearchItem';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { FlashList } from '@shopify/flash-list';
-
-const DATA = [
-  {
-    id: 1,
-    firstName: 'Sara',
-    lastName: 'Koprivica',
-  },
-  {
-    id: 2,
-    firstName: 'Sava',
-    lastName: 'Boksan',
-  },
-  {
-    id: 3,
-    firstName: 'Danica',
-    lastName: 'Boksan',
-  },
-  {
-    id: 4,
-    firstName: 'Elena',
-    lastName: 'Koprivica',
-  },
-  {
-    id: 5,
-    firstName: 'Mama',
-    lastName: '',
-  },
-];
+import PROFILE from '~mocks';
 
 const SearchView = () => {
   useChangeAndroidNavBarColor();
@@ -86,28 +59,27 @@ const SearchView = () => {
         />
         <Spacer distance={'h6'} vertical />
         <FlashList
-          estimatedItemSize={normalizeSize(70)}
+          estimatedItemSize={normalizeSize(55)}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.contentContainer}
-          data={DATA}
-          renderItem={({ item, index }) => (
-            <RecentItem item={item} onPress={() => {}} />
+          data={[...PROFILE.contacts]}
+          renderItem={({ item }) => (
+            <RecentItem data={item} onPress={() => {}} />
           )}
           keyExtractor={(item, index) => index.toString()}
         />
-        <Spacer distance={'h5'} vertical />
         {renderSelectionButtons()}
         <Spacer distance={'h5'} vertical />
         <FlashList
           numColumns={1}
-          estimatedItemSize={normalizeSize(69)}
+          estimatedItemSize={normalizeSize(55)}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.contentContainer}
-          data={[...DATA, ...DATA]}
-          renderItem={({ item, index }) => (
+          data={[...PROFILE.contacts]}
+          renderItem={({ item }) => (
             <SearchChatsCard
-              item={item}
+              data={item}
               onPress={() => {}}
               searchedSubstring={'Sar'}
             />
@@ -127,6 +99,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
+  },
+  recentListContainer: {
+    paddingBottom: normalizeSize(10),
   },
   selectionButtonsContainer: {
     flexDirection: 'row',
@@ -151,6 +126,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
+    paddingBottom: normalizeSize(20),
   },
 });
 
