@@ -59,7 +59,6 @@ const ContactsSearchView = () => {
               />
             );
           }}
-          keyExtractor={(item, index) => index.toString()}
         />
         {selectedItems.length > 0 && (
           <Button

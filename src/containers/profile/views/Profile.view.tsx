@@ -88,7 +88,6 @@ const ProfileView = () => {
           contentContainerStyle={styles.contentContainer}
           data={LIST_ITEMS}
           renderItem={renderItem}
-          keyExtractor={(item, index) => index.toString()}
         />
       </View>
     </View>

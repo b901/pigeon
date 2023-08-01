@@ -62,7 +62,6 @@ const MessagesList: React.FC<any> = ({ data }) => {
       contentContainerStyle={styles.contentContainer}
       data={messages}
       renderItem={renderBalloon}
-      keyExtractor={(item, index) => index.toString()}
     />
   );
 };

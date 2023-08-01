@@ -67,7 +67,6 @@ const SearchView = () => {
           renderItem={({ item }) => (
             <RecentItem data={item} onPress={() => {}} />
           )}
-          keyExtractor={(item, index) => index.toString()}
         />
         {renderSelectionButtons()}
         <Spacer distance={'h5'} vertical />
@@ -84,7 +83,6 @@ const SearchView = () => {
               searchedSubstring={'Sar'}
             />
           )}
-          keyExtractor={(item, index) => index.toString()}
         />
       </View>
     );

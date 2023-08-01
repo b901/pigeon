@@ -49,7 +49,6 @@ const BackupsView = () => {
           contentContainerStyle={styles.contentContainer}
           data={LIST_ITEMS}
           renderItem={renderItem}
-          keyExtractor={(item, index) => index.toString()}
         />
       </View>
       <View style={styles.buttonContainer}>

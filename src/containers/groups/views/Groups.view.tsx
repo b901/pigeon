@@ -25,7 +25,6 @@ const GroupsView = () => {
         renderItem={({ item, index }) => (
           <GroupChatCard data={item} isLast={index === groups.length - 1} />
         )}
-        keyExtractor={(item, index) => index.toString()}
       />
     </View>
   );

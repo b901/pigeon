@@ -27,7 +27,6 @@ const ChatsView = () => {
         contentContainerStyle={styles.contentContainer}
         data={[...chats]}
         renderItem={renderItem}
-        keyExtractor={(item, index) => index.toString()}
       />
     </View>
   );

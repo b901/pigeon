@@ -50,7 +50,6 @@ const HomeView = () => {
         showsVerticalScrollIndicator={false}
         data={[...groupedChatsAndGroups]}
         renderItem={renderItem}
-        keyExtractor={(item, index) => index.toString()}
       />
     </View>
   );
