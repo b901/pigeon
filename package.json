@@ -26,13 +26,13 @@
     "add": "^2.0.6",
     "bs58": "^5.0.0",
     "crypto-js": "^4.1.1",
-    "expo": "^48.0.0",
-    "expo-local-authentication": "~13.3.0",
-    "expo-navigation-bar": "^2.1.1",
+    "expo": "^49.0.7",
+    "expo-local-authentication": "~13.4.1",
+    "expo-navigation-bar": "^2.3.0",
     "multihashes": "^4.0.3",
     "react": "18.2.0",
     "react-hook-form": "^7.44.3",
-    "react-native": "0.71.8",
+    "react-native": "0.72.4",
     "react-native-bouncy-checkbox": "^3.0.7",
     "react-native-camera": "^4.2.1",
     "react-native-confirmation-code-field": "^7.3.1",
@@ -40,6 +40,7 @@
     "react-native-dropdown-picker": "^5.4.6",
     "react-native-flipper": "0.182.0",
     "react-native-get-random-values": "^1.9.0",
+    "react-native-gradle-plugin": "^0.71.19",
     "react-native-image-picker": "^5.6.0",
     "react-native-keyboard-avoiding-scroll-view": "^1.0.1",
     "react-native-keychain": "^8.1.1",
@@ -69,10 +70,10 @@
     "@babel/preset-env": "^7.20.0",
     "@babel/preset-react": "^7.22.3",
     "@babel/runtime": "^7.20.0",
-    "@react-native-community/eslint-config": "^3.2.0",
-    "@tsconfig/react-native": "^2.0.2",
+    "@react-native/eslint-config": "^0.72.2",
+    "@react-native/metro-config": "^0.72.11",
+    "@tsconfig/react-native": "^3.0.0",
     "@types/crypto-js": "^4.1.1",
-    "@types/jest": "^29.2.1",
     "@types/react": "^18.0.24",
     "@types/react-test-renderer": "^18.0.0",
     "babel-jest": "^29.2.1",
@@ -85,8 +86,8 @@
     "react-test-renderer": "18.2.0",
     "typescript": "4.8.4"
   },
-  "jest": {
-    "preset": "react-native"
+  "engines": {
+    "node": ">=16"
   },
   "resolutions": {
     "react-native-permissions": "^3.8.0"
