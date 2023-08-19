@@ -19,7 +19,7 @@ const TERMS_AND_CONDITIONS =
   'Aenean placerat a orci pharetra placerat. Integer fermentum tincidunt elit, sed tristique sem fermentum vel. Aenean vestibulum mattis rutrum. Nulla aliquam scelerisque nunc quis facilisis. Nulla convallis vestibulum tortor. Vestibulum blandit nec turpis ut congue. Donec sit amet volutpat dui. Nam nec dui justo. Etiam quis cursus lacus, a placerat nibh. Duis volutpat sollicitudin metus eget consectetur. Nunc eget tempor arcu. Morbi ligula augue, vestibulum sed turpis ut, hendrerit viverra massa. In congue, ligula vel tincidunt tempor, nulla lacus consequat tellus, in cursus diam mi a nulla. Mauris faucibus at mi id vulputate. Vivamus venenatis nisl et metus convallis maximus. Integer commodo placerat tincidunt. Mauris nisi magna, blandit sed ligula vel, sodales vestibulum mi. Donec sagittis cursus nisi, id porttitor mi ultrices ac. Nulla quis orci nisl. Donec sollicitudin eros mauris, at pellentesque lectus sollicitudin ac. Proin';
 
 const TermsAndConditionsView = ({ route }: { route: any }) => {
-  const { pin, biometricsEnabled, firstName, lastName, avatar } = route?.params;
+  const { pin, biometricsEnabled, displayName, avatar } = route?.params;
   const { loading, setLoading } = useLoading();
   const { createProfile } = useProfile();
   const { setData } = useAsyncStorage();
@@ -30,8 +30,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
     setLoading(true);
     await setData(ASYNC_STORAGE_KEYS.BIOMETRICS_ENABLED, biometricsEnabled);
     await createProfile({
-      firstName,
-      lastName,
+      displayName,
       avatar,
     });
     await setUp(pin);

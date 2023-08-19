@@ -56,7 +56,7 @@ const BiometricsSubtitle = () => (
 
 const AboutYouTitle = () => (
   <CustomText
-    text={'Set up your account'}
+    text={'Pick your display name'}
     variant={'h1'}
     color={colors.black}
     weight={'semiBold'}
@@ -65,7 +65,7 @@ const AboutYouTitle = () => (
 
 const AboutYouSubtitle = () => (
   <CustomText
-    text={'Enter your basic information, so others can recognize you.'}
+    text={'This can be your real name, a nickname or anything else you like.'}
     variant={'h6'}
     weight={'light'}
     color={colors.darkGray}

@@ -234,19 +234,20 @@ const PinCodeSetUpView = () => {
   };
 
   const renderButton = () => {
-    if (confirmationPin && savedPin && confirmationPin === savedPin) {
-      return (
-        <View style={styles.buttonContainer}>
-          <Button
-            label={'Continue'}
-            onPress={handleComplete}
-            primary
-            loading={loading}
-          />
-          <Spacer distance={'h5'} vertical />
-        </View>
-      );
-    }
+    const buttonDisabled =
+      confirmationPin && savedPin && confirmationPin === savedPin;
+    return (
+      <View style={styles.buttonContainer}>
+        <Button
+          label={'Continue'}
+          onPress={handleComplete}
+          primary
+          loading={loading}
+          disabled={!buttonDisabled}
+        />
+        <Spacer distance={'h5'} vertical />
+      </View>
+    );
   };
 
   return (

@@ -8,15 +8,13 @@ const ProfileContext = createContext<any>(null);
 
 interface IProfile {
   _id: string;
-  firstName: string;
-  lastName: string;
+  displayName: string;
   avatar: string;
 }
 
 const initialProfile = {
   _id: '',
-  firstName: '',
-  lastName: '',
+  displayName: '',
   avatar: '',
 };
 

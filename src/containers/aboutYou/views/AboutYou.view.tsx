@@ -25,7 +25,7 @@ const imageOptions = {
 const AboutYouView = ({ route }: { route: any }) => {
   const { pin, biometricsEnabled } = route.params;
   const [avatar, setAvatar] = useState<any>('');
-  const [enableNextButton, setEnableNextButton] = useState(false);
+  const [enableContinueButton, setEnableContinueButton] = useState(false);
   const navigation = useNavigation<any>();
 
   const {
@@ -35,21 +35,19 @@ const AboutYouView = ({ route }: { route: any }) => {
     watch,
   } = useForm({
     defaultValues: {
-      firstName: '',
-      lastName: '',
-      gender: '',
+      displayName: '',
     },
   });
 
-  const watchedFirstName = watch('firstName');
+  const watchedDisplayName = watch('displayName');
 
   useEffect(() => {
-    if (watchedFirstName) {
-      setEnableNextButton(true);
+    if (watchedDisplayName) {
+      setEnableContinueButton(true);
     } else {
-      setEnableNextButton(false);
+      setEnableContinueButton(false);
     }
-  }, [watchedFirstName]);
+  }, [watchedDisplayName]);
 
   const handleSetAvatarImage = async () => {
     const result = await launchImageLibrary(imageOptions);
@@ -64,28 +62,19 @@ const AboutYouView = ({ route }: { route: any }) => {
     navigation.navigate(SCREENS.TERMS_AND_CONDITIONS, {
       pin,
       biometricsEnabled,
-      firstName: data.firstName,
-      lastName: data.lastName,
+      displayName: data.displayName,
       avatar,
     });
   };
 
-  const handleMaybeLater = () => {
-    navigation.navigate(SCREENS.TERMS_AND_CONDITIONS, {
-      pin,
-      biometricsEnabled,
-    });
-  };
-
   const renderCorrectButton = () => {
-    if (enableNextButton) {
-      return (
-        <Button label={'Next'} onPress={handleSubmit(handleNext)} primary />
-      );
-    }
-
     return (
-      <Button label={'Maybe later'} onPress={handleMaybeLater} secondary />
+      <Button
+        label={'Continue'}
+        onPress={handleSubmit(handleNext)}
+        primary
+        disabled={!enableContinueButton}
+      />
     );
   };
 
@@ -117,29 +106,14 @@ const AboutYouView = ({ route }: { route: any }) => {
           render={({ field: { onChange, onBlur, value } }) => {
             return (
               <CustomTextInput
-                placeholder="First name"
+                placeholder="Display name"
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value}
               />
             );
           }}
-          name="firstName"
-        />
-        <Spacer distance={'h5'} vertical />
-        <Controller
-          control={control}
-          render={({ field: { onChange, onBlur, value } }) => {
-            return (
-              <CustomTextInput
-                placeholder="Last name"
-                onBlur={onBlur}
-                onChangeText={onChange}
-                value={value}
-              />
-            );
-          }}
-          name="lastName"
+          name="displayName"
         />
       </View>
     </KeyboardAvoidingScrollView>

@@ -97,8 +97,7 @@ export class User extends Realm.Object {
       chats: 'Chat[]',
       groups: 'Group[]',
       contacts: 'Contact[]',
-      firstName: 'string?',
-      lastName: 'string?',
+      displayName: 'displayName',
       avatar: 'string?',
     },
   };
@@ -108,7 +107,6 @@ export class User extends Realm.Object {
   chats?: Realm.List<Chat>;
   groups?: Realm.List<Group>;
   contacts?: Realm.List<Contact>;
-  firstName?: string;
-  lastName?: string;
+  displayName!: string;
   avatar?: string;
 }
