@@ -1,5 +1,6 @@
 import Crypto from 'react-native-quick-crypto';
 import * as nacl from 'tweetnacl';
+import Realm from 'realm';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
