@@ -5,6 +5,7 @@ export enum REALM_SCHEMA_NAMES {
   MESSAGE = 'Message',
   USER = 'User',
   CONTACT = 'Contact',
+  PROFILE = 'Profile',
 }
 
 export enum KEYSTORE_SERVICE_NAMES {

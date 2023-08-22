@@ -1,42 +1,26 @@
 import Realm from 'realm';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
-export class KeyPair extends Realm.Object {
-  static schema = {
-    name: REALM_SCHEMA_NAMES.KEY_PAIR,
-    primaryKey: '_id',
-    properties: {
-      _id: 'objectId',
-      did: 'string',
-      publicKey: 'string',
-      privateKey: 'string',
-    },
-  };
-
-  _id!: Realm.BSON.ObjectId;
-  did!: string;
-  publicKey!: string;
-  privateKey!: string;
-}
-
 export class Message extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.MESSAGE,
     primaryKey: '_id',
     properties: {
-      _id: 'objectId',
-      sender: 'User',
-      recipient: 'User',
-      timestamp: 'date',
-      text: 'string',
+      _id: '_id',
+      myDid: 'myDid',
+      theirDid: 'theirDid',
+      timestamp: 'timestamp',
+      text: 'text',
+      status: 'status', // sent, delivered, read
     },
   };
 
   _id!: Realm.BSON.ObjectId;
-  sender!: User;
-  recipient!: User;
+  myDid!: string;
+  theirDid!: string;
   timestamp!: Date;
   text!: string;
+  status!: string;
 }
 
 export class Chat extends Realm.Object {
@@ -44,15 +28,15 @@ export class Chat extends Realm.Object {
     name: REALM_SCHEMA_NAMES.CHAT,
     primaryKey: '_id',
     properties: {
-      _id: 'objectId',
-      members: 'User[]',
-      messages: 'Message[]',
+      _id: '_id',
+      members: 'members',
+      messages: 'messages',
     },
   };
 
   _id!: Realm.BSON.ObjectId;
+  members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
-  members!: Realm.List<User>;
 }
 
 export class Group extends Realm.Object {
@@ -60,16 +44,16 @@ export class Group extends Realm.Object {
     name: REALM_SCHEMA_NAMES.GROUP,
     primaryKey: '_id',
     properties: {
-      _id: 'objectId',
-      name: 'string',
-      members: 'User[]',
-      messages: 'Message[]',
+      _id: '_id',
+      name: 'name',
+      members: 'members',
+      messages: 'messages',
     },
   };
 
   _id!: Realm.BSON.ObjectId;
   name!: string;
-  members!: Realm.List<User>;
+  members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
 }
 
@@ -78,35 +62,39 @@ export class Contact extends Realm.Object {
     name: REALM_SCHEMA_NAMES.CONTACT,
     primaryKey: '_id',
     properties: {
-      _id: 'objectId',
-      user: 'User',
+      _id: '_id',
+      myDid: 'myDid',
+      theirDid: 'theirDid',
+      publicKey: 'publicKey',
+      privateKey: 'privateKey',
+      displayName: 'displayName',
+      isServer: 'isServer',
+      avatar: 'avatar',
     },
   };
 
   _id!: Realm.BSON.ObjectId;
-  user!: User;
+  myDid!: string;
+  theirDid!: string;
+  publicKey!: string;
+  privateKey!: string;
+  displayName!: string;
+  isServer!: boolean;
+  avatar?: string;
 }
 
-export class User extends Realm.Object {
+export class Profile extends Realm.Object {
   static schema = {
-    name: REALM_SCHEMA_NAMES.USER,
+    name: REALM_SCHEMA_NAMES.PROFILE,
     primaryKey: '_id',
     properties: {
-      _id: 'objectId',
-      did: 'string',
-      chats: 'Chat[]',
-      groups: 'Group[]',
-      contacts: 'Contact[]',
+      _id: '_id',
       displayName: 'displayName',
-      avatar: 'string?',
+      avatar: 'avatar',
     },
   };
 
   _id!: Realm.BSON.ObjectId;
-  did?: string;
-  chats?: Realm.List<Chat>;
-  groups?: Realm.List<Group>;
-  contacts?: Realm.List<Contact>;
   displayName!: string;
   avatar?: string;
 }
