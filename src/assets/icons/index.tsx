@@ -1,0 +1,846 @@
+import * as React from 'react';
+import Svg, {
+  G,
+  Path,
+  Defs,
+  LinearGradient,
+  Stop,
+  ClipPath,
+  Circle,
+} from 'react-native-svg';
+import normalizeSize from '~utils/normalizeSize';
+
+const LogoWithText = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(98)}
+      height={normalizeSize(38)}
+      viewBox="0 0 98 38"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <G clipPath="url(#clip0_45_948)">
+        <Path
+          d="M40.67 8.705s-6.111 1.985-5.454 12.235c.658 10.25-9.075 14.582-9.075 14.582l-4.646-9.782 2.853-13.572S30.498.26 40.67 8.705z"
+          fill="url(#paint0_linear_45_948)"
+        />
+        <Path
+          d="M2.155 0S7.602 5.085 18.93 8.38c11.327 3.295 20.623 14.827 12.345 23.424-8.279 8.598-19.68 7.45-26.796 1.432 0 0 15.031-5.229 5.447-10.1C.34 18.267-2.42 10.89 2.155 0z"
+          fill="url(#paint1_linear_45_948)"
+        />
+        <Path
+          d="M48.33 18.593c.49-.26 1.052-.389 1.684-.389.735 0 1.4.178 1.995.536.595.358 1.063.863 1.41 1.524.348.657.522 1.42.522 2.288 0 .87-.174 1.634-.521 2.301-.348.67-.816 1.184-1.411 1.551-.596.367-1.26.55-1.995.55-.63 0-1.188-.128-1.669-.381a3.558 3.558 0 01-1.172-.964v5.247h-2.171V18.339h2.171v1.224c.28-.389.664-.71 1.157-.97zm3.07 2.631a2.182 2.182 0 00-.837-.85 2.284 2.284 0 00-1.126-.29c-.403 0-.763.1-1.107.299a2.238 2.238 0 00-.837.863c-.211.376-.32.823-.32 1.33 0 .508.106.955.32 1.332.214.376.49.667.837.865.347.2.717.297 1.107.297.391 0 .779-.1 1.126-.306.348-.202.627-.495.838-.872.21-.376.32-.826.32-1.346 0-.52-.106-.951-.32-1.325v.003zM55.668 16.975a1.182 1.182 0 01-.378-.897c0-.358.127-.655.378-.896a1.34 1.34 0 01.956-.361c.384 0 .7.119.952.36.254.242.378.54.378.897 0 .358-.127.655-.378.897-.254.238-.57.357-.952.357s-.701-.119-.956-.357zm2.026 1.367v8.475h-2.171v-8.475h2.17zM64.89 18.58c.484.252.868.576 1.147.97v-1.208h2.187v8.536c0 .787-.161 1.487-.48 2.105a3.555 3.555 0 01-1.443 1.469c-.642.361-1.417.545-2.326.545-1.222 0-2.22-.282-3.003-.842-.781-.563-1.222-1.325-1.324-2.295h2.156c.114.39.36.695.735.925.375.229.834.342 1.374.342.63 0 1.141-.186 1.535-.557.394-.37.59-.936.59-1.692v-1.315c-.28.398-.664.728-1.157.994-.494.266-1.052.398-1.681.398a3.729 3.729 0 01-1.986-.55 3.874 3.874 0 01-1.42-1.552c-.347-.667-.518-1.435-.518-2.3 0-.867.174-1.62.518-2.28.347-.664.816-1.172 1.411-1.53a3.792 3.792 0 011.995-.535c.642 0 1.203.125 1.69.373zm.837 2.663a2.178 2.178 0 00-.837-.857 2.269 2.269 0 00-1.132-.3c-.403 0-.776.098-1.117.29a2.211 2.211 0 00-.831.851c-.214.374-.32.814-.32 1.325s.106.958.32 1.337c.214.38.49.676.837.878.348.205.717.306 1.108.306.39 0 .781-.1 1.132-.297.35-.198.63-.483.837-.856.208-.373.31-.817.31-1.337s-.102-.967-.31-1.337l.003-.003zM78.274 23.222h-6.281c.052.612.27 1.092.651 1.438.382.349.853.52 1.411.52.807 0 1.38-.342 1.722-1.025h2.341a3.859 3.859 0 01-1.426 2.014c-.704.526-1.567.789-2.59.789-.828 0-1.57-.18-2.227-.545a3.827 3.827 0 01-1.535-1.539c-.367-.66-.55-1.425-.55-2.294 0-.87.18-1.646.543-2.31a3.768 3.768 0 011.52-1.53c.651-.358 1.402-.535 2.249-.535.847 0 1.548.174 2.196.52a3.69 3.69 0 011.504 1.474c.357.64.534 1.371.534 2.197 0 .306-.022.581-.062.826zm-2.187-1.438c-.01-.55-.211-.991-.605-1.325-.394-.33-.875-.495-1.442-.495-.537 0-.99.159-1.359.48-.366.321-.592.768-.676 1.337h4.079l.003.003zM81.5 26.413a3.92 3.92 0 01-1.558-1.539c-.378-.66-.567-1.425-.567-2.294 0-.87.192-1.631.58-2.295a4.044 4.044 0 011.59-1.539c.674-.364 1.421-.541 2.25-.541.828 0 1.575.18 2.248.541a4.003 4.003 0 011.591 1.539c.388.664.583 1.429.583 2.295 0 .866-.198 1.634-.595 2.294a4.1 4.1 0 01-1.613 1.54c-.676.36-1.433.544-2.274.544-.84 0-1.572-.18-2.233-.545H81.5zm3.343-1.606c.347-.186.623-.471.828-.85.208-.377.31-.836.31-1.377 0-.805-.214-1.426-.645-1.86a2.12 2.12 0 00-1.573-.65 2.09 2.09 0 00-1.56.65c-.419.434-.63 1.052-.63 1.86 0 .807.205 1.426.615 1.86.41.434.92.649 1.541.649a2.31 2.31 0 001.11-.282h.004zM97.054 19.174c.63.637.946 1.527.946 2.668v4.972h-2.171v-4.681c0-.673-.17-1.19-.512-1.551-.341-.361-.806-.545-1.396-.545-.59 0-1.073.18-1.417.545-.348.36-.521.878-.521 1.551v4.681H89.81V18.34h2.172v1.056c.288-.367.66-.655 1.11-.863.45-.208.943-.315 1.483-.315 1.023 0 1.851.318 2.481.957h-.003z"
+          fill="#000"
+        />
+      </G>
+      <Defs>
+        <LinearGradient
+          id="paint0_linear_45_948"
+          x1={21.4977}
+          y1={20.6002}
+          x2={40.6691}
+          y2={20.6002}
+          gradientUnits="userSpaceOnUse">
+          <Stop stopColor="#003E94" />
+          <Stop offset={1} stopColor="#2D63CB" />
+        </LinearGradient>
+        <LinearGradient
+          id="paint1_linear_45_948"
+          x1={1.81408}
+          y1={30.6081}
+          x2={23.532}
+          y2={8.58837}
+          gradientUnits="userSpaceOnUse">
+          <Stop stopColor="#003E94" />
+          <Stop offset={1} stopColor="#2D63CB" />
+        </LinearGradient>
+        <ClipPath id="clip0_45_948">
+          <Path fill="#fff" d="M0 0H98V38H0z" />
+        </ClipPath>
+      </Defs>
+    </Svg>
+  );
+};
+
+const KeyboardDelete = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(24)}
+      height={normalizeSize(18)}
+      viewBox="0 0 24 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M21 1H8L1 9l7 8h13a2 2 0 002-2V3a2 2 0 00-2-2zM18 6l-6 6M12 6l6 6"
+        stroke="#B4B4B4"
+        strokeWidth={normalizeSize(2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const KeyboardClear = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(24)}
+      height={normalizeSize(20)}
+      viewBox="0 0 24 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M1 1.998v6h6M23 17.998v-6h-6"
+        stroke="#B4B4B4"
+        strokeWidth={normalizeSize(2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M20.49 6.998a9 9 0 00-14.85-3.36L1 7.998m22 4l-4.64 4.36a9 9 0 01-14.85-3.36"
+        stroke="#B4B4B4"
+        strokeWidth={normalizeSize(2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ArrowUp = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(10)}
+      height={normalizeSize(6)}
+      viewBox="0 0 10 6"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M9 1L5 5 1 1"
+        stroke="#B4B4B4"
+        strokeWidth={normalizeSize(2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ArrowDown = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(10)}
+      height={normalizeSize(6)}
+      viewBox="0 0 10 6"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M9 1L5 5 1 1"
+        stroke="#B4B4B4"
+        strokeWidth={normalizeSize(2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const HomeBlurred = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(20)}
+      height={normalizeSize(20)}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M8 1H1v7h7V1zM19 1h-7v7h7V1zM19 12h-7v7h7v-7zM8 12H1v7h7v-7z"
+        stroke="#546B82"
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const HomeFocused = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(18)}
+      height={normalizeSize(18)}
+      viewBox="0 0 18 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M7 0H0v7h7V0zM18 0h-7v7h7V0zM18 11h-7v7h7v-7zM7 11H0v7h7v-7z"
+        fill="#2E63C9"
+      />
+    </Svg>
+  );
+};
+
+const ChatBlurred = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(20)}
+      height={normalizeSize(20)}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M19 13a2 2 0 01-2 2H5l-4 4V3a2 2 0 012-2h14a2 2 0 012 2v10z"
+        stroke="#546B82"
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ChatFocused = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(18)}
+      height={normalizeSize(18)}
+      viewBox="0 0 18 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M18 12a2 2 0 01-2 2H4l-4 4V2a2 2 0 012-2h14a2 2 0 012 2v10z"
+        fill="#2E63C9"
+      />
+    </Svg>
+  );
+};
+
+const GroupsBlurred = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(24)}
+      height={normalizeSize(20)}
+      viewBox="0 0 24 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 9a4 4 0 100-8 4 4 0 000 8zM23 19v-2a4 4 0 00-3-3.87M16 1.13a4 4 0 010 7.75"
+        stroke="#546B82"
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const GroupsFocused = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(24)}
+      height={normalizeSize(20)}
+      viewBox="0 0 24 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" fill="#2F63C6" />
+      <Path
+        d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"
+        stroke="#3062C2"
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M9 9a4 4 0 100-8 4 4 0 000 8z"
+        fill="#2F63C6"
+        stroke="#3062C2"
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M23 18.5V17a4 4 0 00-3-3.87M16 1.13a4 4 0 010 7.75"
+        stroke="#2F63C6"
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ProfileBlurred = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(18)}
+      height={normalizeSize(20)}
+      viewBox="0 0 18 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 9a4 4 0 100-8 4 4 0 000 8z"
+        stroke="#546B82"
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ProfileFocused = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(18)}
+      height={normalizeSize(19)}
+      viewBox="0 0 18 19"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" fill="#2E63CA" />
+      <Path
+        d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"
+        stroke="#2F62C4"
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M9 9a4 4 0 100-8 4 4 0 000 8z"
+        fill="#2E63CA"
+        stroke="#2F62C4"
+        strokeWidth={normalizeSize(1.2)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ChatPlus = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(34)}
+      height={normalizeSize(34)}
+      viewBox="0 0 34 34"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M33 16.111a14.898 14.898 0 01-1.6 6.756 15.111 15.111 0 01-13.511 8.355 14.898 14.898 0 01-6.756-1.6L1 33l3.378-10.133a14.898 14.898 0 01-1.6-6.756A15.111 15.111 0 0111.133 2.6 14.898 14.898 0 0117.89 1h.889A15.075 15.075 0 0133 15.222v.89zM18 10v12M12 16h12"
+        stroke="#FFF5F5"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const WhiteClose = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M1.5 1.5l17 17M1.5 18.5l17-17"
+        stroke="#FFF5F5"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const PaperClip = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(22)}
+      height={normalizeSize(23)}
+      viewBox="0 0 22 23"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M20.438 10.662l-9.19 9.19a6.003 6.003 0 11-8.49-8.49l9.19-9.19a4.002 4.002 0 015.66 5.66l-9.2 9.19a2.001 2.001 0 11-2.83-2.83l8.49-8.48"
+        stroke="#546B82"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const PaperPlane = (props?: any) => {
+  return (
+    <Svg
+      width={22}
+      height={22}
+      viewBox="0 0 22 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M21 1L10 12M21 1l-7 20-4-9-9-4 20-7z"
+        stroke="#fff"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const MutedBell = (props?: any) => {
+  return (
+    <Svg
+      width={17}
+      height={17}
+      viewBox="0 0 17 17"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M9.68 14.636a1.364 1.364 0 01-2.36 0M4.586 4.586a3.996 3.996 0 00-.177 1.187c0 4.773-2.045 6.136-2.045 6.136h9.545M12.59 5.773a4.09 4.09 0 00-6.36-3.41M1 1l15 15"
+        stroke="#4E5C76"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const Bell = (props?: any) => {
+  return (
+    <Svg
+      width={21}
+      height={22}
+      viewBox="0 0 21 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M16.454 6.835a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9zM12.184 19.835a2 2 0 01-3.46 0"
+        stroke="#4E5C76"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const ChevronLeft = (props?: any) => {
+  return (
+    <Svg
+      width={8}
+      height={14}
+      viewBox="0 0 8 14"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M7 13L1 7l6-6"
+        stroke="#283D59"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const Phone = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M19.888 14.92v3a2 2 0 01-2.18 2 19.791 19.791 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 011.998 0h3a2 2 0 012 1.72c.127.96.362 1.903.7 2.81a2 2 0 01-.45 2.11l-1.27 1.27a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.574 2.81.7a2 2 0 011.72 2.03z"
+        fill="#283D59"
+      />
+    </Svg>
+  );
+};
+
+const Lock = (props?: any) => {
+  return (
+    <Svg
+      width={10}
+      height={11}
+      viewBox="0 0 10 11"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M8.2 5.05H1.9a.9.9 0 00-.9.9V9.1a.9.9 0 00.9.9h6.3a.9.9 0 00.9-.9V5.95a.9.9 0 00-.9-.9zM2.8 5.05v-1.8a2.25 2.25 0 014.5 0v1.8"
+        stroke="#4E5C76"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const Close = (props?: any) => {
+  return (
+    <Svg
+      width={13}
+      height={12}
+      viewBox="0 0 13 12"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M1.95 1.05l9.9 9.9M1.95 10.95l9.9-9.9"
+        stroke="#283D59"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const BlueWarning = (props?: any) => {
+  return (
+    <Svg
+      width={22}
+      height={22}
+      viewBox="0 0 22 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M6.86 1h8.28L21 6.86v8.28L15.14 21H6.86L1 15.14V6.86L6.86 1zM11 7v4M11 15h.01"
+        stroke="#2E63C8"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const RedWarning = (props?: any) => {
+  return (
+    <Svg
+      width={22}
+      height={22}
+      viewBox="0 0 22 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M6.86 1h8.28L21 6.86v8.28L15.14 21H6.86L1 15.14V6.86L6.86 1zM11 7v4M11 15h.01"
+        stroke="#E22B1F"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const Cloud = (props?: any) => {
+  return (
+    <Svg
+      width={25}
+      height={18}
+      viewBox="0 0 25 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M18.006 7h-1.26a8 8 0 10-7.74 10h9a5 5 0 000-10z"
+        stroke="#4E5C76"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const QRCode = (props?: any) => {
+  return (
+    <Svg
+      width={19}
+      height={19}
+      viewBox="0 0 19 19"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M1.9 2.85a.95.95 0 01.95-.95h1.9a.95.95 0 000-1.9h-1.9A2.85 2.85 0 000 2.85v1.9a.95.95 0 101.9 0v-1.9zM17.1 16.15a.95.95 0 01-.95.95h-1.9a.95.95 0 000 1.9h1.9A2.85 2.85 0 0019 16.15v-1.9a.95.95 0 10-1.9 0v1.9zM1.9 16.15c0 .525.425.95.95.95h1.9a.95.95 0 110 1.9h-1.9A2.85 2.85 0 010 16.15v-1.9a.95.95 0 111.9 0v1.9zM16.15 1.9a.95.95 0 01.95.95v1.9a.95.95 0 001.9 0v-1.9A2.85 2.85 0 0016.15 0h-1.9a.95.95 0 000 1.9h1.9zM3.8 7.6c0 .525.425.95.95.95H7.6a.95.95 0 00.95-.95V4.75a.95.95 0 00-.95-.95H4.75a.95.95 0 00-.95.95V7.6zM3.8 14.25c0 .525.425.95.95.95H7.6a.95.95 0 00.95-.95V11.4a.95.95 0 00-.95-.95H4.75a.95.95 0 00-.95.95v2.85zM10.45 7.6c0 .525.425.95.95.95h2.85a.95.95 0 00.95-.95V4.75a.95.95 0 00-.95-.95H11.4a.95.95 0 00-.95.95V7.6zM10.45 14.25c0 .525.425.95.95.95h2.85a.95.95 0 00.95-.95V11.4a.95.95 0 00-.95-.95H11.4a.95.95 0 00-.95.95v2.85z"
+        fill="#4E5C76"
+      />
+    </Svg>
+  );
+};
+
+const LogOut = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M7 19H3a2 2 0 01-2-2V3a2 2 0 012-2h4M14 15l5-5-5-5M19 10H7"
+        stroke="#4E5C76"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const RoundFingerprint = (props?: any) => {
+  return (
+    <Svg
+      width={80}
+      height={80}
+      viewBox="0 0 80 80"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M49.222 60.784a54.288 54.288 0 008.736-13.02.838.838 0 111.513.723 55.958 55.958 0 01-9.005 13.421 84.833 84.833 0 01-3.235 3.385.84.84 0 11-1.18-1.19 83.35 83.35 0 003.171-3.319zM56.637 56.634a.838.838 0 111.389.94 56.708 56.708 0 01-4.056 5.288.839.839 0 01-1.268-1.098 54.997 54.997 0 003.935-5.13zM48.861 16.51a21.032 21.032 0 00-8.578-1.833 20.8 20.8 0 00-12.425 4.119c-1.33.983-2.541 2.12-3.607 3.385a.837.837 0 01-1.39-.152.838.838 0 01.108-.928 22.818 22.818 0 013.893-3.654 22.525 22.525 0 0119.358-3.655c1.138.31 2.25.707 3.327 1.188a.838.838 0 01-.685 1.53zM58.003 22.928a.838.838 0 01-1.176-.149 20.861 20.861 0 00-5.255-4.805.839.839 0 01.905-1.413 22.538 22.538 0 015.675 5.19.838.838 0 01-.149 1.177z"
+        fill="#2E63C8"
+      />
+      <Path
+        d="M58.014 30.495a.838.838 0 01-1.065-.522A17.599 17.599 0 0040.283 18.03c-7.645 0-14.562 5.104-16.822 12.41a.677.677 0 01-.02.06 12.723 12.723 0 01-.795 1.615.838.838 0 11-1.454-.835c.256-.44.482-.896.677-1.366 2.485-7.986 10.053-13.561 18.414-13.561A19.276 19.276 0 0158.536 29.43a.838.838 0 01-.522 1.064zM46.734 58.535c7.588-8.396 10.113-16.7 10.542-18.28.641-2.342.786-4.793.426-7.194a.839.839 0 111.658-.248 19.11 19.11 0 01-.466 7.881c-.446 1.645-3.072 10.286-10.916 18.966-.396.438-.803.879-1.21 1.31a.839.839 0 01-1.22-1.153c.4-.421.798-.853 1.186-1.282zM39.97 65.192a84.009 84.009 0 003.137-2.897.838.838 0 111.169 1.202c-1.034 1.005-2.11 2-3.2 2.956a.837.837 0 01-1.347-.36.836.836 0 01.24-.9z"
+        fill="#2E63C8"
+      />
+      <Path
+        d="M21.228 36.725c.21-.225.42-.452.623-.677 2.146-2.374 3.059-4.686 3.19-5.035a15.746 15.746 0 012.178-4.47.84.84 0 111.373.962 14.07 14.07 0 00-1.97 4.064c-.174.477-1.168 2.993-3.527 5.604-.21.232-.427.468-.645.7a.839.839 0 01-1.222-1.148zM44.02 21.883a14.193 14.193 0 00-13.329 3.24.838.838 0 11-1.128-1.24 15.87 15.87 0 0114.897-3.618c8.478 2.303 13.5 11.073 11.198 19.55a33.245 33.245 0 01-1.551 4.3.839.839 0 01-1.54-.665 31.52 31.52 0 001.473-4.074c2.06-7.585-2.435-15.432-10.02-17.493zM35.413 64.657a79.356 79.356 0 008.833-8.37 47.947 47.947 0 006.992-10.04.841.841 0 011.133-.364.84.84 0 01.355 1.136A49.623 49.623 0 0145.49 57.41a81.018 81.018 0 01-9.02 8.548.839.839 0 11-1.057-1.302z"
+        fill="#2E63C8"
+      />
+      <Path
+        d="M29.817 32.596c-.123.355-1.285 3.563-4.233 6.826a54.14 54.14 0 01-2.964 3.026.839.839 0 01-1.152-1.218 52.653 52.653 0 002.872-2.933c2.683-2.968 3.747-5.835 3.886-6.232a12.646 12.646 0 0112.057-9.003.839.839 0 010 1.676 10.962 10.962 0 00-10.466 7.858zM46.521 50.772a.838.838 0 11-1.369-.968c3.983-5.627 5.406-10.406 5.651-11.307a10.915 10.915 0 00-7.226-13.249.839.839 0 01.505-1.599 12.592 12.592 0 018.34 15.287c-.363 1.333-1.859 6.126-5.901 11.836zM31.716 63.307a76.298 76.298 0 0010.042-9.27c.486-.537.965-1.094 1.425-1.653a.839.839 0 111.296 1.065 48.09 48.09 0 01-1.477 1.713 77.987 77.987 0 01-10.267 9.476.84.84 0 01-1.186-.147.839.839 0 01.167-1.184zM21.378 45.81a56.958 56.958 0 005.45-5.264 24.86 24.86 0 001.696-2.097.84.84 0 011.36.982 26.561 26.561 0 01-1.812 2.24 58.614 58.614 0 01-5.611 5.419.838.838 0 01-1.084-1.28z"
+        fill="#2E63C8"
+      />
+      <Path
+        d="M42.263 28.357a7.544 7.544 0 00-9.239 5.223c-.067.207-.443 1.32-1.298 2.913a.836.836 0 01-1.136.343.841.841 0 01-.342-1.136 17.44 17.44 0 001.176-2.623 9.223 9.223 0 0117.76 4.98c-.34 1.256-2.363 7.876-8.67 14.856a74.771 74.771 0 01-4.269 4.35.838.838 0 11-1.148-1.223 72.932 72.932 0 004.172-4.25c6.053-6.698 7.974-12.981 8.298-14.173a7.555 7.555 0 00-5.304-9.26zM28.66 61.411a66.87 66.87 0 003.93-3.123.838.838 0 011.09 1.275 68.75 68.75 0 01-4.03 3.2.838.838 0 01-.99-1.352z"
+        fill="#2E63C8"
+      />
+      <Path
+        d="M21.705 49.863a60.033 60.033 0 007.61-7.068c3.936-4.355 5.243-8.496 5.321-8.752a5.869 5.869 0 0111.312 3.135c-.03.11-.097.346-.208.687a.839.839 0 01-1.594-.521c.1-.306.158-.511.184-.606a4.192 4.192 0 00-8.082-2.233l-.004.016c-.058.19-1.458 4.722-5.684 9.398a61.737 61.737 0 01-7.827 7.27.839.839 0 11-1.028-1.326zM26.144 59.096c2.097-1.494 6.269-4.721 10.638-9.555a37.715 37.715 0 006.15-9.177.84.84 0 111.52.71 39.414 39.414 0 01-6.426 9.59c-4.476 4.953-8.756 8.264-10.91 9.797a.839.839 0 01-.972-1.366z"
+        fill="#2E63C8"
+      />
+      <Path
+        d="M24.125 56.42c1.987-1.406 5.95-4.46 10.168-9.128 5.223-5.78 6.739-11.205 6.8-11.433a.839.839 0 10-1.618-.44c-.014.052-1.506 5.304-6.426 10.748a63.16 63.16 0 01-1.29 1.385.838.838 0 11-1.21-1.161c.426-.444.849-.898 1.256-1.348 4.611-5.103 6.041-10.025 6.054-10.07a2.517 2.517 0 013.967-1.325 2.517 2.517 0 01.886 2.65c-.066.245-1.686 6.045-7.175 12.118-4.326 4.788-8.4 7.927-10.444 9.373a.84.84 0 11-.968-1.37z"
+        fill="#2E63C8"
+      />
+      <Path
+        d="M22.598 53.393a49.1 49.1 0 001.495-1.135 62.785 62.785 0 004.064-3.503.838.838 0 111.147 1.223 64.445 64.445 0 01-4.173 3.597c-.53.418-1.05.812-1.546 1.174a.84.84 0 11-.987-1.356z"
+        fill="#2E63C8"
+      />
+      <Circle cx={40} cy={40} r={39.5} stroke="#2E63C8" />
+    </Svg>
+  );
+};
+
+const LargeBlueCheckmark = (props?: any) => {
+  return (
+    <Svg
+      width={64}
+      height={64}
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M62.17 8.75a2.411 2.411 0 00-3.41-.005l-28.937 28.86-10.44-11.338a2.413 2.413 0 00-3.55 3.267l12.141 13.185a2.41 2.41 0 003.478.075L62.165 12.16c.944-.94.946-2.469.005-3.412z"
+        fill="#2E63C8"
+      />
+      <Path
+        d="M61.588 29.588A2.412 2.412 0 0059.176 32c0 14.985-12.19 27.176-27.176 27.176-14.985 0-27.176-12.19-27.176-27.176C4.824 17.015 17.015 4.824 32 4.824A2.412 2.412 0 1032 0C14.355 0 0 14.355 0 32c0 17.644 14.355 32 32 32 17.644 0 32-14.356 32-32a2.412 2.412 0 00-2.412-2.412z"
+        fill="#2E63C8"
+      />
+    </Svg>
+  );
+};
+
+const PenWriting = (props?: any) => {
+  return (
+    <Svg
+      width={18}
+      height={17}
+      viewBox="0 0 18 17"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M9 16.219h8M13 1.552a1.886 1.886 0 112.667 2.667L4.556 15.33 1 16.22l.889-3.556L13 1.553z"
+        stroke="#fff"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const AvatarPlaceholder = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(150)}
+      height={normalizeSize(150)}
+      viewBox="0 0 166 166"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        clipRule="evenodd"
+        d="M112.93 108.099c-10.186 11.071-23.823 18.661-30.542 18.661-5.955 0-16.347-5.067-25.399-12.871-5.533-4.771-9.7-10.323-12.439-16.525-5.026-1.671-9.277-7.603-10.29-15.123-1.049-7.787 1.702-14.85 6.4-17.603v-3.653c0-23.324 19.024-42.348 42.349-42.348h0c23.325 0 42.348 19.024 42.348 42.349v3.662c4.687 2.761 7.431 9.816 6.383 17.593-1.088 8.078-5.912 14.323-11.421 15.423-1.914 3.685-4.376 7.161-7.389 10.435z"
+        stroke="#ABB8C9"
+        strokeWidth={2}
+        strokeMiterlimit={22.9256}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M95.1 20.413c-5.053 24.21-28.233 39.422-51.84 35.65-.436-.069-1.808-.278-2.263-.377"
+        stroke="#ABB8C9"
+        strokeWidth={2}
+        strokeMiterlimit={22.9256}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M40.324 147.363c10.552 0 19.158-8.606 19.158-19.158v-12.261M125.694 147.363c-10.552 0-19.158-8.606-19.158-19.158v-13.953"
+        stroke="#ABB8C9"
+        strokeWidth={2}
+        strokeMiterlimit={22.9256}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M84.91 40.956c9.666 9.272 26.818 11.546 39.12 9.58"
+        stroke="#ABB8C9"
+        strokeWidth={2}
+        strokeMiterlimit={22.9256}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const Search = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(20)}
+      height={normalizeSize(20)}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M9 17A8 8 0 109 1a8 8 0 000 16zM19 19l-4.35-4.35"
+        stroke="#4E5C76"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const LeftArrow = (props?: any) => {
+  return (
+    <Svg
+      width={normalizeSize(8)}
+      height={normalizeSize(14)}
+      viewBox="0 0 8 14"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M7 13L1 7l6-6"
+        stroke="#283D59"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const WhiteCheckmark = (props?: any) => {
+  return (
+    <Svg
+      width={24}
+      height={18}
+      viewBox="0 0 24 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M23.576.356a1.21 1.21 0 00-1.712-.002L7.341 14.838l-5.24-5.69a1.211 1.211 0 00-1.781 1.64l6.093 6.617c.224.242.536.383.865.39h.026c.32 0 .628-.127.855-.353L23.574 2.068a1.21 1.21 0 00.002-1.712z"
+        fill="#fff"
+      />
+    </Svg>
+  );
+};
+
+export {
+  LogoWithText,
+  KeyboardDelete,
+  KeyboardClear,
+  ArrowDown,
+  ArrowUp,
+  HomeBlurred,
+  HomeFocused,
+  ChatBlurred,
+  ChatFocused,
+  GroupsBlurred,
+  GroupsFocused,
+  ProfileBlurred,
+  ProfileFocused,
+  ChatPlus,
+  WhiteClose,
+  PaperClip,
+  PaperPlane,
+  MutedBell,
+  Bell,
+  ChevronLeft,
+  Phone,
+  Lock,
+  Close,
+  BlueWarning,
+  Cloud,
+  QRCode,
+  LogOut,
+  RedWarning,
+  RoundFingerprint,
+  LargeBlueCheckmark,
+  PenWriting,
+  AvatarPlaceholder,
+  Search,
+  LeftArrow,
+  WhiteCheckmark,
+};
