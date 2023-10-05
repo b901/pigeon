@@ -6,21 +6,21 @@ export class Message extends Realm.Object {
     name: REALM_SCHEMA_NAMES.MESSAGE,
     primaryKey: '_id',
     properties: {
-      _id: '_id',
-      myDid: 'myDid',
-      theirDid: 'theirDid',
-      timestamp: 'timestamp',
-      text: 'text',
-      status: 'status', // sent, delivered, read
+      _id: 'string',
+      myDid: 'string',
+      theirDid: 'string',
+      timestamp: 'date',
+      text: 'string',
+      status: 'string',
     },
   };
 
-  _id!: Realm.BSON.ObjectId;
+  _id!: string;
   myDid!: string;
   theirDid!: string;
   timestamp!: Date;
   text!: string;
-  status!: string;
+  status!: string; // sent, delivered, read
 }
 
 export class Chat extends Realm.Object {
@@ -28,13 +28,13 @@ export class Chat extends Realm.Object {
     name: REALM_SCHEMA_NAMES.CHAT,
     primaryKey: '_id',
     properties: {
-      _id: '_id',
-      members: 'members',
-      messages: 'messages',
+      _id: 'string',
+      members: 'Contact[]',
+      messages: 'Message[]',
     },
   };
 
-  _id!: Realm.BSON.ObjectId;
+  _id!: string;
   members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
 }
@@ -44,14 +44,14 @@ export class Group extends Realm.Object {
     name: REALM_SCHEMA_NAMES.GROUP,
     primaryKey: '_id',
     properties: {
-      _id: '_id',
-      name: 'name',
-      members: 'members',
-      messages: 'messages',
+      _id: 'string',
+      name: 'string',
+      members: 'Contact[]',
+      messages: 'Message[]',
     },
   };
 
-  _id!: Realm.BSON.ObjectId;
+  _id!: string;
   name!: string;
   members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
@@ -62,18 +62,18 @@ export class Contact extends Realm.Object {
     name: REALM_SCHEMA_NAMES.CONTACT,
     primaryKey: '_id',
     properties: {
-      _id: '_id',
-      myDid: 'myDid',
-      theirDid: 'theirDid',
-      publicKey: 'publicKey',
-      privateKey: 'privateKey',
-      displayName: 'displayName',
-      isServer: 'isServer',
-      avatar: 'avatar',
+      _id: 'string',
+      myDid: 'string',
+      theirDid: 'string',
+      publicKey: 'string',
+      privateKey: 'string',
+      displayName: 'string',
+      isServer: 'bool',
+      avatar: 'string?',
     },
   };
 
-  _id!: Realm.BSON.ObjectId;
+  _id!: string;
   myDid!: string;
   theirDid!: string;
   publicKey!: string;
@@ -88,13 +88,13 @@ export class Profile extends Realm.Object {
     name: REALM_SCHEMA_NAMES.PROFILE,
     primaryKey: '_id',
     properties: {
-      _id: '_id',
-      displayName: 'displayName',
-      avatar: 'avatar',
+      _id: 'string',
+      displayName: 'string',
+      avatar: 'string?',
     },
   };
 
-  _id!: Realm.BSON.ObjectId;
+  _id!: string;
   displayName!: string;
   avatar?: string;
 }

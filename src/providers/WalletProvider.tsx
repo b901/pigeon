@@ -7,14 +7,7 @@ import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
 import { KEYSTORE_SERVICE_NAMES, ASYNC_STORAGE_KEYS } from '~constants/keys';
-import {
-  Chat,
-  Contact,
-  Group,
-  KeyPair,
-  Message,
-  User,
-} from '~constants/schemas';
+import { Chat, Contact, Group, Profile, Message } from '~constants/schemas';
 
 const keystoreOptions = {
   accessControl: Keychain.ACCESS_CONTROL.USER_PRESENCE,
@@ -26,6 +19,7 @@ const WalletContext = createContext<any>(null);
 
 const WalletProvider: React.FC<any> = ({ children }) => {
   const [wallet, setWallet] = useState<any>(null);
+  const [walletReady, setWalletReady] = useState<any>(false);
   const { setLoading } = useLoading();
   const { setError } = useError();
   const { secureSetData, secureGetData } = useAsyncStorage();
@@ -130,6 +124,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     if (wallet) {
       wallet.close();
       setWallet(null);
+      setWalletReady(false);
     }
   };
 
@@ -149,14 +144,17 @@ const WalletProvider: React.FC<any> = ({ children }) => {
 
           if (!wallet && masterKey instanceof Uint8Array) {
             const walletConfig = {
-              schema: [KeyPair, Message, Chat, Group, Contact, User],
+              schema: [Message, Chat, Group, Contact, Profile],
               encryptionKey: masterKey,
             };
 
             const initializedWallet: any = new Realm(walletConfig);
 
-            setWallet(initializedWallet);
-            setLoading(false);
+            if (initializedWallet) {
+              setWallet(initializedWallet);
+              setWalletReady(true);
+              setLoading(false);
+            }
           }
         } catch (e) {
           setError(e);
@@ -181,6 +179,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
       value={{
         walletRead,
         walletWrite,
+        walletReady,
       }}>
       {children}
     </WalletContext.Provider>

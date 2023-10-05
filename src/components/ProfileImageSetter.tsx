@@ -17,12 +17,7 @@ const ProfileImageSetter: React.FC<ProfileImageSetterProps> = ({
 }) => {
   return (
     <View>
-      <Avatar
-        avatar={require('~assets/images/bogdan.jpg')}
-        firstName={'B'}
-        lastName={'B'}
-        variant={'h1'}
-      />
+      <Avatar avatar={avatar} variant={'h1'} placeholder={!avatar} />
       <View style={styles.buttonContainer}>
         <RoundButton
           onPress={handleSetAvatarImage}

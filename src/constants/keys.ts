@@ -1,9 +1,7 @@
 export enum REALM_SCHEMA_NAMES {
   CHAT = 'Chat',
   GROUP = 'Group',
-  KEY_PAIR = 'KeyPair',
   MESSAGE = 'Message',
-  USER = 'User',
   CONTACT = 'Contact',
   PROFILE = 'Profile',
 }

@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect } from 'react';
 import { useWallet } from '~providers/WalletProvider';
-import { useAuth } from '~providers/AuthProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { ASYNC_STORAGE_KEYS, REALM_SCHEMA_NAMES } from '~constants/keys';
 
@@ -19,57 +18,37 @@ const initialProfile = {
 };
 
 const ProfileProvider = ({ children }: any) => {
-  const { walletWrite } = useWallet();
-  const { setUpCompleted } = useAuth();
-  const { getData, setData } = useAsyncStorage();
+  const { walletWrite, walletRead, walletReady } = useWallet();
+  const { setData } = useAsyncStorage();
   const [profile, setProfile] = React.useState<IProfile>(initialProfile);
 
-  const updateProfile = async (updatedProfile: IProfile) => {
-    await setData(ASYNC_STORAGE_KEYS.PROFILE, updatedProfile);
-    await walletWrite(REALM_SCHEMA_NAMES.USER, updatedProfile);
-    setProfile(updatedProfile);
-  };
-
   const createProfile = async (newProfile: IProfile) => {
-    await setData(ASYNC_STORAGE_KEYS.PROFILE, newProfile);
     setProfile(newProfile);
   };
 
   useEffect(() => {
-    const saveProfileToWallet = async () => {
-      const profileCreatedAfterSetup = await getData(
-        ASYNC_STORAGE_KEYS.PROFILE_CREATED_AFTER_SETUP,
-      );
+    const initProfile = async () => {
+      if (walletReady) {
+        const profileFromWallet = await walletRead({
+          schema: REALM_SCHEMA_NAMES.PROFILE,
+        });
 
-      if (
-        setUpCompleted &&
-        walletWrite &&
-        profile &&
-        !profileCreatedAfterSetup
-      ) {
-        await walletWrite(REALM_SCHEMA_NAMES.USER, profile);
-        await setData(ASYNC_STORAGE_KEYS.PROFILE_CREATED_AFTER_SETUP, true);
+        if (profileFromWallet) {
+          setProfile(profileFromWallet);
+        } else {
+          await walletWrite(REALM_SCHEMA_NAMES.PROFILE, profile);
+          await setData(ASYNC_STORAGE_KEYS.PROFILE, profile);
+        }
       }
     };
 
-    saveProfileToWallet();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setUpCompleted, walletWrite, profile]);
+    initProfile();
 
-  useEffect(() => {
-    const initializeProfile = async () => {
-      const profileFromStorage = await getData(ASYNC_STORAGE_KEYS.PROFILE);
-      if (profileFromStorage) {
-        setProfile(profileFromStorage);
-      }
-    };
-
-    initializeProfile();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [walletReady]);
 
   return (
-    <ProfileContext.Provider value={{ profile, createProfile, updateProfile }}>
+    <ProfileContext.Provider value={{ profile, createProfile }}>
       {children}
     </ProfileContext.Provider>
   );
