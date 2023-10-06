@@ -34,6 +34,7 @@ import { useAuth } from '~providers/AuthProvider';
 import { useLoading } from '~providers/LoadingProvider';
 import NotificationField from '~components/NotificationField';
 import Avatar from '~components/Avatar';
+import { useProfile } from '~providers/ProfileProvider';
 
 const CELL_COUNT = 6;
 
@@ -43,6 +44,7 @@ enum NOTIFICATION_STRINGS {
 
 const LogInView = () => {
   useChangeAndroidNavBarColor();
+  const { profile } = useProfile();
   const { loading } = useLoading();
   const { showAuthenticationDialog } = useBiometricsAuth();
   const { getData } = useAsyncStorage();
@@ -285,12 +287,15 @@ const LogInView = () => {
     }
   };
 
+  const displayName = profile?.displayName;
+  const avatar = profile?.avatar;
+
   return (
     <View style={styles.container}>
-      <Avatar avatar={require('~assets/images/bogdan.jpg')} variant={'h2'} />
+      <Avatar avatar={{ uri: avatar }} variant={'h2'} />
       <Spacer distance={'h6'} vertical />
       <CustomText
-        text={'Hello, Bogdan'}
+        text={'Hello, ' + displayName}
         variant={'h2'}
         color={colors.black}
         weight={'semiBold'}

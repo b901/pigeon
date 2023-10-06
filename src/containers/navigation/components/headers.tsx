@@ -13,6 +13,7 @@ import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
+import { useProfile } from '~providers/ProfileProvider';
 
 const PinCodeTitle = () => (
   <CustomText
@@ -90,14 +91,20 @@ const TermsAndConditionsSubtitle = () => (
   />
 );
 
-const HomeTitle = () => (
-  <CustomText
-    text={'Home'}
-    variant={'h1'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
+const HomeTitle = () => {
+  const { profile } = useProfile();
+
+  const displayName = profile?.displayName;
+
+  return (
+    <CustomText
+      text={'Hello, ' + displayName}
+      variant={'h1'}
+      color={colors.black}
+      weight={'regular'}
+    />
+  );
+};
 
 const NotificationsTitle = () => (
   <CustomText

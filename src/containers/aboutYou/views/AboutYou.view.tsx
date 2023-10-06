@@ -51,7 +51,6 @@ const AboutYouView = ({ route }: { route: any }) => {
 
   const handleSetAvatarImage = async () => {
     const result = await launchImageLibrary(imageOptions);
-    console.log(result);
     if (result.assets) {
       setAvatar(
         `data:${result.assets[0].type};base64,${result.assets[0].base64}`,

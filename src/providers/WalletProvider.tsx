@@ -129,44 +129,45 @@ const WalletProvider: React.FC<any> = ({ children }) => {
   };
 
   useEffect(() => {
-    if (isValidSession) {
-      const initializeWallet = async () => {
-        setLoading(true);
-        try {
-          let masterKey = await getMasterKey();
-
-          console.log('existingMasterKey', masterKey);
-
-          if (!masterKey) {
-            masterKey = await writeMasterKey();
-            console.log('writtenMasterKey', masterKey);
-          }
-
-          if (!wallet && masterKey instanceof Uint8Array) {
-            const walletConfig = {
-              schema: [Message, Chat, Group, Contact, Profile],
-              encryptionKey: masterKey,
-            };
-
-            const initializedWallet: any = new Realm(walletConfig);
-
-            if (initializedWallet) {
-              setWallet(initializedWallet);
-              setWalletReady(true);
-              setLoading(false);
-            }
-          }
-        } catch (e) {
-          setError(e);
-          setLoading(false);
-          console.log(e);
-        }
-      };
-
-      initializeWallet();
-    } else {
+    if (!isValidSession) {
       closeWallet();
+      return;
     }
+
+    const initializeWallet = async () => {
+      setLoading(true);
+      try {
+        let masterKey = await getMasterKey();
+
+        console.log('existingMasterKey', masterKey);
+
+        if (!masterKey) {
+          masterKey = await writeMasterKey();
+          console.log('writtenMasterKey', masterKey);
+        }
+
+        if (!wallet && masterKey instanceof Uint8Array) {
+          const walletConfig = {
+            schema: [Message, Chat, Group, Contact, Profile],
+            encryptionKey: masterKey,
+          };
+
+          const initializedWallet: any = new Realm(walletConfig);
+
+          if (initializedWallet) {
+            setWallet(initializedWallet);
+            setWalletReady(true);
+            setLoading(false);
+          }
+        }
+      } catch (e) {
+        setError(e);
+        setLoading(false);
+        console.log(e);
+      }
+    };
+
+    initializeWallet();
 
     return () => {
       closeWallet();

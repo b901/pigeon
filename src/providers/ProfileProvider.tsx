@@ -2,24 +2,23 @@ import React, { createContext, useContext, useEffect } from 'react';
 import { useWallet } from '~providers/WalletProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { ASYNC_STORAGE_KEYS, REALM_SCHEMA_NAMES } from '~constants/keys';
+import { useAuth } from '~providers/AuthProvider';
 
 const ProfileContext = createContext<any>(null);
 
 interface IProfile {
-  _id: string;
   displayName: string;
   avatar: string;
 }
 
 const initialProfile = {
-  _id: '',
   displayName: '',
   avatar: '',
 };
-
 const ProfileProvider = ({ children }: any) => {
   const { walletWrite, walletRead, walletReady } = useWallet();
-  const { setData } = useAsyncStorage();
+  const { authenticated } = useAuth();
+  const { setData, getData } = useAsyncStorage();
   const [profile, setProfile] = React.useState<IProfile>(initialProfile);
 
   const createProfile = async (newProfile: IProfile) => {
@@ -28,13 +27,24 @@ const ProfileProvider = ({ children }: any) => {
 
   useEffect(() => {
     const initProfile = async () => {
+      if (!authenticated && !walletReady) {
+        const profileFromAsyncStorage = await getData(
+          ASYNC_STORAGE_KEYS.PROFILE,
+        );
+
+        if (profileFromAsyncStorage) {
+          setProfile(profileFromAsyncStorage);
+        }
+        return;
+      }
+
       if (walletReady) {
         const profileFromWallet = await walletRead({
           schema: REALM_SCHEMA_NAMES.PROFILE,
         });
 
-        if (profileFromWallet) {
-          setProfile(profileFromWallet);
+        if (profileFromWallet.length !== 0) {
+          setProfile(profileFromWallet[0]);
         } else {
           await walletWrite(REALM_SCHEMA_NAMES.PROFILE, profile);
           await setData(ASYNC_STORAGE_KEYS.PROFILE, profile);
