@@ -7,8 +7,8 @@ export class Message extends Realm.Object {
     primaryKey: '_id',
     properties: {
       _id: 'string',
-      myDid: 'string',
-      theirDid: 'string',
+      myDid: 'string', // fromDid
+      theirDid: 'string', // toDid
       timestamp: 'date',
       text: 'string',
       status: 'string',
@@ -65,7 +65,8 @@ export class Contact extends Realm.Object {
       _id: 'string',
       myDid: 'string',
       theirDid: 'string',
-      publicKey: 'string',
+      myPublicKey: 'string',
+      theirPublicKey: 'string',
       privateKey: 'string',
       displayName: 'string',
       isServer: 'bool',
@@ -76,7 +77,8 @@ export class Contact extends Realm.Object {
   _id!: string;
   myDid!: string;
   theirDid!: string;
-  publicKey!: string;
+  myPublicKey!: string;
+  theirPublicKey!: string;
   privateKey!: string;
   displayName!: string;
   isServer!: boolean;

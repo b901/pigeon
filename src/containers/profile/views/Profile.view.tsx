@@ -11,6 +11,7 @@ import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { FlashList } from '@shopify/flash-list';
 import ProfileImageSetter from '~components/ProfileImageSetter';
+import { useProfile } from '~providers/ProfileProvider';
 
 interface IListItem {
   itemName: string;
@@ -41,6 +42,7 @@ const LIST_ITEMS = [
 const ProfileView = () => {
   useChangeAndroidNavBarColor();
   const navigation = useNavigation<any>();
+  const { profile } = useProfile();
 
   const renderItem = ({ item, index }: { item: IListItem; index: number }) => {
     let onPress = () => {};
@@ -66,10 +68,13 @@ const ProfileView = () => {
 
   return (
     <View style={styles.container}>
-      <ProfileImageSetter handleSetAvatarImage={() => {}} avatar={''} />
+      <ProfileImageSetter
+        handleSetAvatarImage={() => {}}
+        avatar={profile?.avatar}
+      />
       <Spacer distance={'h5'} vertical />
       <CustomText
-        text={'Bogdan Boksan'}
+        text={profile?.displayName}
         variant={'h2'}
         color={colors.black}
         weight={'medium'}

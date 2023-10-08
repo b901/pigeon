@@ -60,7 +60,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     setLoading(true);
     try {
       wallet?.write(() => {
-        wallet.create(schema, data, 'modified');
+        wallet.create(schema, data, Realm.UpdateMode.Modified);
       });
     } catch (e) {
       setError(e);
