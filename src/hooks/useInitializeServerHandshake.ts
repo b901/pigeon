@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import io from 'socket.io-client';
 import { useWallet } from '~providers/WalletProvider';
-import { generatePeerDID } from '~utils/cryptographyHelpers';
+import { generatePeerDid } from '~utils/cryptographyHelpers';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 interface HandshakeMessage {
@@ -18,7 +19,10 @@ const useInitializeServerHandshake = () => {
 
   useEffect(() => {
     if (!websocketInitialized) {
-      setWebsocketInitialized(true);
+      const socket = io('http://192.168.1.196:3000');
+      if (socket) {
+        setWebsocketInitialized(true);
+      }
     }
 
     if (walletReady) {
@@ -30,7 +34,7 @@ const useInitializeServerHandshake = () => {
       if (serverAlreadyInitialized[0]) {
         return;
       } else {
-        const { did, privateKey, publicKey } = generatePeerDID();
+        const { did, privateKey, publicKey } = generatePeerDid();
         // 2. Razmeni sa serverom.
         // 3. Sacuvaj server kontakt u wallet-u.
       }

@@ -12,7 +12,7 @@ export const generateRandomBytes = (length: number) => {
   return new Uint8Array(randomBytes);
 };
 
-export const generatePeerDID = () => {
+export const generatePeerDid = () => {
   try {
     const keyPair = nacl.sign.keyPair();
     const publicKeyMultihash = encodeMultihash(keyPair.publicKey, 'sha2-256');
