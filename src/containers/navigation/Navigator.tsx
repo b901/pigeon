@@ -27,7 +27,7 @@ import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
-import SocketConnectionProvider from './src/providers/SocketConnectionProvider';
+import SocketConnectionProvider from '~/providers/SocketConnectionProvider';
 import {
   WelcomeHeader,
   PinCodeHeader,
