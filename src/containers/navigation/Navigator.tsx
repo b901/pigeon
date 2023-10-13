@@ -27,6 +27,7 @@ import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
+import SocketConnectionProvider from './src/providers/SocketConnectionProvider';
 import {
   WelcomeHeader,
   PinCodeHeader,
@@ -303,7 +304,11 @@ const Navigator = () => {
     } else if (setUpCompleted && profile && !isValidSession) {
       return <LogInStackNavigator />;
     } else if (setUpCompleted && isValidSession && profile) {
-      return <MainStackNavigator />;
+      return (
+        <SocketConnectionProvider>
+          <MainStackNavigator />
+        </SocketConnectionProvider>
+      );
     }
   };
 

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import io from 'socket.io-client';
+import { useEffect } from 'react';
 import { useWallet } from '~providers/WalletProvider';
 import { generatePeerDid } from '~utils/cryptographyHelpers';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { useSocketConnection } from '~providers/SocketConnectionProvider';
 
 interface HandshakeMessage {
   did: string;
@@ -14,18 +14,11 @@ interface HandshakeMessage {
 }
 
 const useInitializeServerHandshake = () => {
-  const [websocketInitialized, setWebsocketInitialized] = useState(false);
+  const { socket, isSocketConnectionEstablished } = useSocketConnection();
   const { walletRead, walletWrite, walletReady } = useWallet();
 
   useEffect(() => {
-    if (!websocketInitialized) {
-      const socket = io('http://192.168.1.196:3000');
-      if (socket) {
-        setWebsocketInitialized(true);
-      }
-    }
-
-    if (walletReady) {
+    if (walletReady && isSocketConnectionEstablished) {
       const serverAlreadyInitialized = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == true',
@@ -35,13 +28,15 @@ const useInitializeServerHandshake = () => {
         return;
       } else {
         const { did, privateKey, publicKey } = generatePeerDid();
-        // 2. Razmeni sa serverom.
-        // 3. Sacuvaj server kontakt u wallet-u.
+        // 1. Klijent ce da proveri da li vec ima konekciju sa serverom u svom walletu.
+        // 2. Ako nema, klijent ce da kreira novi did i javni kljuc i poslace ih serveru.
+        // 3. Server ce da vrati svoj novokreirani did i svoj javni kljuc klijentu.
+        // 4. Server i klijent ce upisati razmenjene didove i kljuceve u svoje wallet-e.
       }
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady]);
+  }, [walletReady, isSocketConnectionEstablished]);
 };
 
 export default useInitializeServerHandshake;
