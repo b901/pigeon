@@ -6,8 +6,8 @@ import { useLoading } from '~providers/LoadingProvider';
 import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
-import { KEYSTORE_SERVICE_NAMES, ASYNC_STORAGE_KEYS } from '~constants/keys';
-import { Chat, Contact, Group, Profile, Message } from '~constants/schemas';
+import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
+import { Chat, Contact, Group, Message, Profile } from '~constants/schemas';
 
 const keystoreOptions = {
   accessControl: Keychain.ACCESS_CONTROL.USER_PRESENCE,
@@ -44,12 +44,11 @@ const WalletProvider: React.FC<any> = ({ children }) => {
 
   const getMasterKey = async () => {
     try {
-      const masterKeyFromStorage = await secureGetData(
+      // console.log('master key retreived', masterKeyFromStorage);
+      return await secureGetData(
         ASYNC_STORAGE_KEYS.MASTER_KEY,
         KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
       );
-      console.log('master key retreived', masterKeyFromStorage);
-      return masterKeyFromStorage;
     } catch (e) {
       setError(e);
       console.log(e);
@@ -139,11 +138,11 @@ const WalletProvider: React.FC<any> = ({ children }) => {
       try {
         let masterKey = await getMasterKey();
 
-        console.log('existingMasterKey', masterKey);
+        // console.log('existingMasterKey', masterKey);
 
         if (!masterKey) {
           masterKey = await writeMasterKey();
-          console.log('writtenMasterKey', masterKey);
+          // console.log('writtenMasterKey', masterKey);
         }
 
         if (!wallet && masterKey instanceof Uint8Array) {

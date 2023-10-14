@@ -2,6 +2,25 @@ import Crypto from 'react-native-quick-crypto';
 import * as nacl from 'tweetnacl';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
+import { btoa, atob } from 'react-native-quick-base64';
+
+interface IGeneratePeerDid {
+  did: string;
+  publicKey: Uint8Array;
+  privateKey: Uint8Array;
+}
+
+export const encodeUInt8ArrayToBase64String = (arr: Uint8Array) => {
+  return btoa(String.fromCharCode(...arr));
+};
+
+export const decodeBase64StringToUInt8Array = (base64String: string) => {
+  return new Uint8Array(
+    atob(base64String)
+      .split('')
+      .map(char => char.charCodeAt(0)),
+  );
+};
 
 export const hashValue = (value: string) => {
   return Crypto.createHash('sha256').update(value).digest('hex');
@@ -12,7 +31,7 @@ export const generateRandomBytes = (length: number) => {
   return new Uint8Array(randomBytes);
 };
 
-export const generatePeerDid = () => {
+export const generatePeerDid: any = () => {
   try {
     const keyPair = nacl.sign.keyPair();
     const publicKeyMultihash = encodeMultihash(keyPair.publicKey, 'sha2-256');

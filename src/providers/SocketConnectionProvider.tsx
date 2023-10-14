@@ -7,6 +7,7 @@ import React, {
 } from 'react';
 import io from 'socket.io-client';
 import { useSession } from '~providers/SessionProvider';
+import { MESSAGE_TYPES } from '~constants/keys';
 
 interface ISocketConnectionState {
   socket: any;
@@ -31,13 +32,15 @@ const SocketConnectionProvider: React.FC<any> = ({ children }) => {
   useEffect(() => {
     if (isValidSession) {
       socketRef.current = io('http://192.168.1.196:3000');
-      socketRef.current.on('connect', () => {
+      socketRef.current.on(MESSAGE_TYPES.CONNECTION, () => {
         setIsSocketConnectionEstablished(true);
       });
 
       return () => {
         if (socketRef.current) {
           socketRef.current.disconnect();
+          socketRef.current = null;
+          setIsSocketConnectionEstablished(false);
         }
       };
     }
