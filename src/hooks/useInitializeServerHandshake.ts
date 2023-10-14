@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useWallet } from '~providers/WalletProvider';
+import uuid from 'react-native-uuid';
 import {
   generatePeerDid,
   encodeUInt8ArrayToBase64String,
-  decodeBase64StringToUInt8Array,
 } from '~utils/cryptographyHelpers';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
@@ -25,7 +25,6 @@ const useInitializeServerHandshake = () => {
 
   useEffect(() => {
     if (walletReady && isSocketConnectionEstablished) {
-      // 1. Klijent ce da proveri da li vec ima konekciju sa serverom u svom walletu.
       setLoading(true);
       const serverAlreadyInitialized = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
@@ -33,11 +32,9 @@ const useInitializeServerHandshake = () => {
       });
 
       if (serverAlreadyInitialized[0]) {
-        // 2.a. Ako ima, nastavi normalno koriscenje aplikacije.
         setLoading(false);
         return;
       } else {
-        // 2.b. Ako nema, klijent ce da kreira novi did i javni kljuc i poslace ih serveru
         const { did, privateKey, publicKey } = generatePeerDid();
 
         const handshakeMessage: HandshakeMessage = {
@@ -54,10 +51,21 @@ const useInitializeServerHandshake = () => {
             handshakeMessage,
           );
           console.log('received from server (handshake returned)', msg);
-        });
 
-        // 3. Server ce da vrati svoj novokreirani did i svoj javni kljuc klijentu
-        // 4. Server i klijent ce upisati razmenjene didove i kljuceve u svoje wallet-e.
+          const serverContact = {
+            _id: uuid.v4(),
+            myDid: did,
+            theirDid: msg.did,
+            myPublicKey: handshakeMessage.publicKey,
+            theirPublicKey: msg.publicKey,
+            privateKey: encodeUInt8ArrayToBase64String(privateKey),
+            isServer: true,
+            displayName: 'server',
+          };
+
+          walletWrite(REALM_SCHEMA_NAMES.CONTACT, serverContact);
+          setLoading(false);
+        });
       }
     }
 
