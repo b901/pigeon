@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect } from 'react';
+import uuid from 'react-native-uuid';
 import { useWallet } from '~providers/WalletProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { ASYNC_STORAGE_KEYS, REALM_SCHEMA_NAMES } from '~constants/keys';
@@ -46,7 +47,11 @@ const ProfileProvider = ({ children }: any) => {
         if (profileFromWallet.length !== 0) {
           setProfile(profileFromWallet[0]);
         } else {
-          await walletWrite(REALM_SCHEMA_NAMES.PROFILE, profile);
+          const profileForWallet = {
+            ...profile,
+            _id: uuid.v4(),
+          };
+          await walletWrite(REALM_SCHEMA_NAMES.PROFILE, profileForWallet);
           await setData(ASYNC_STORAGE_KEYS.PROFILE, profile);
         }
       }

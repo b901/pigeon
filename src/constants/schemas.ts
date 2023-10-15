@@ -68,7 +68,7 @@ export class Contact extends Realm.Object {
       myPublicKey: 'string',
       theirPublicKey: 'string',
       privateKey: 'string',
-      displayName: 'string',
+      displayName: 'string?',
       isServer: 'bool',
       avatar: 'string?',
     },
@@ -80,7 +80,7 @@ export class Contact extends Realm.Object {
   myPublicKey!: string;
   theirPublicKey!: string;
   privateKey!: string;
-  displayName!: string;
+  displayName?: string;
   isServer!: boolean;
   avatar?: string;
 }
@@ -88,12 +88,15 @@ export class Contact extends Realm.Object {
 export class Profile extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.PROFILE,
+    primaryKey: '_id',
     properties: {
+      _id: 'string',
       displayName: 'string',
       avatar: 'string?',
     },
   };
 
+  _id!: string;
   displayName!: string;
   avatar?: string;
 }

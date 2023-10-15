@@ -26,12 +26,12 @@ const useInitializeServerHandshake = () => {
   useEffect(() => {
     if (walletReady && isSocketConnectionEstablished) {
       setLoading(true);
-      const serverAlreadyInitialized = walletRead({
+      const serverAlreadyInitialized = !!walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == true',
-      });
+      })[0];
 
-      if (serverAlreadyInitialized[0]) {
+      if (serverAlreadyInitialized) {
         setLoading(false);
         return;
       } else {
@@ -46,12 +46,6 @@ const useInitializeServerHandshake = () => {
           .emit(MESSAGE_TYPES.HANDSHAKE_INIT, handshakeMessage);
 
         socket.on(MESSAGE_TYPES.HANDSHAKE_RETURN, (msg: any) => {
-          console.log(
-            'generated for server (handshake offer)',
-            handshakeMessage,
-          );
-          console.log('received from server (handshake returned)', msg);
-
           const serverContact = {
             _id: uuid.v4(),
             myDid: did,
@@ -60,7 +54,6 @@ const useInitializeServerHandshake = () => {
             theirPublicKey: msg.publicKey,
             privateKey: encodeUInt8ArrayToBase64String(privateKey),
             isServer: true,
-            displayName: 'server',
           };
 
           walletWrite(REALM_SCHEMA_NAMES.CONTACT, serverContact);
