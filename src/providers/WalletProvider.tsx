@@ -6,15 +6,8 @@ import { useLoading } from '~providers/LoadingProvider';
 import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
-import { KEYSTORE_SERVICE_NAMES, ASYNC_STORAGE_KEYS } from '~constants/keys';
-import {
-  Chat,
-  Contact,
-  Group,
-  KeyPair,
-  Message,
-  User,
-} from '~constants/schemas';
+import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
+import { Chat, Contact, Group, Message, Profile } from '~constants/schemas';
 
 const keystoreOptions = {
   accessControl: Keychain.ACCESS_CONTROL.USER_PRESENCE,
@@ -26,6 +19,7 @@ const WalletContext = createContext<any>(null);
 
 const WalletProvider: React.FC<any> = ({ children }) => {
   const [wallet, setWallet] = useState<any>(null);
+  const [walletReady, setWalletReady] = useState<any>(false);
   const { setLoading } = useLoading();
   const { setError } = useError();
   const { secureSetData, secureGetData } = useAsyncStorage();
@@ -50,12 +44,11 @@ const WalletProvider: React.FC<any> = ({ children }) => {
 
   const getMasterKey = async () => {
     try {
-      const masterKeyFromStorage = await secureGetData(
+      // console.log('master key retreived', masterKeyFromStorage);
+      return await secureGetData(
         ASYNC_STORAGE_KEYS.MASTER_KEY,
         KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
       );
-      console.log('master key retreived', masterKeyFromStorage);
-      return masterKeyFromStorage;
     } catch (e) {
       setError(e);
       console.log(e);
@@ -66,7 +59,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     setLoading(true);
     try {
       wallet?.write(() => {
-        wallet.create(schema, data, 'modified');
+        wallet.create(schema, data, Realm.UpdateMode.Modified);
       });
     } catch (e) {
       setError(e);
@@ -130,45 +123,50 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     if (wallet) {
       wallet.close();
       setWallet(null);
+      setWalletReady(false);
     }
   };
 
   useEffect(() => {
-    if (isValidSession) {
-      const initializeWallet = async () => {
-        setLoading(true);
-        try {
-          let masterKey = await getMasterKey();
+    if (!isValidSession) {
+      closeWallet();
+      return;
+    }
 
-          console.log('existingMasterKey', masterKey);
+    const initializeWallet = async () => {
+      setLoading(true);
+      try {
+        let masterKey = await getMasterKey();
 
-          if (!masterKey) {
-            masterKey = await writeMasterKey();
-            console.log('writtenMasterKey', masterKey);
-          }
+        // console.log('existingMasterKey', masterKey);
 
-          if (!wallet && masterKey instanceof Uint8Array) {
-            const walletConfig = {
-              schema: [KeyPair, Message, Chat, Group, Contact, User],
-              encryptionKey: masterKey,
-            };
+        if (!masterKey) {
+          masterKey = await writeMasterKey();
+          // console.log('writtenMasterKey', masterKey);
+        }
 
-            const initializedWallet: any = new Realm(walletConfig);
+        if (!wallet && masterKey instanceof Uint8Array) {
+          const walletConfig = {
+            schema: [Message, Chat, Group, Contact, Profile],
+            encryptionKey: masterKey,
+          };
 
+          const initializedWallet: any = new Realm(walletConfig);
+
+          if (initializedWallet) {
             setWallet(initializedWallet);
+            setWalletReady(true);
             setLoading(false);
           }
-        } catch (e) {
-          setError(e);
-          setLoading(false);
-          console.log(e);
         }
-      };
+      } catch (e) {
+        setError(e);
+        setLoading(false);
+        console.log(e);
+      }
+    };
 
-      initializeWallet();
-    } else {
-      closeWallet();
-    }
+    initializeWallet();
 
     return () => {
       closeWallet();
@@ -181,6 +179,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
       value={{
         walletRead,
         walletWrite,
+        walletReady,
       }}>
       {children}
     </WalletContext.Provider>

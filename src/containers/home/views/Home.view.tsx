@@ -1,15 +1,17 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import GroupChatCard from '~components/GroupChatCard';
 import ChatCard from '~components/ChatCard';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
+import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import { FlashList } from '@shopify/flash-list';
 import PROFILE from '~mocks';
 
 const HomeView = () => {
   useChangeAndroidNavBarColor();
+  useInitializeServerHandshake();
 
   const groupedChatsAndGroups = [...PROFILE.chats, ...PROFILE.groups];
 

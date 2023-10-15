@@ -1,9 +1,7 @@
 export enum REALM_SCHEMA_NAMES {
   CHAT = 'Chat',
   GROUP = 'Group',
-  KEY_PAIR = 'KeyPair',
   MESSAGE = 'Message',
-  USER = 'User',
   CONTACT = 'Contact',
   PROFILE = 'Profile',
 }
@@ -21,5 +19,10 @@ export enum ASYNC_STORAGE_KEYS {
   TOTAL_FAILED_LOGIN_ATTEMPTS = 'TOTAL_FAILED_LOGIN_ATTEMPTS',
   SET_UP_COMPLETED = 'SET_UP_COMPLETED',
   PROFILE = 'PROFILE',
-  PROFILE_CREATED_AFTER_SETUP = 'PROFILE_CREATED_AFTER_SETUP',
+}
+
+export enum MESSAGE_TYPES {
+  CONNECTION = 'connect',
+  HANDSHAKE_INIT = 'handshake init',
+  HANDSHAKE_RETURN = 'handshake return',
 }

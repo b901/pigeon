@@ -14,6 +14,7 @@ interface Props {
   lastName?: string;
   variant: AvatarVariants;
   customStyle?: any;
+  placeholder?: boolean;
 }
 
 const AVATAR_SIZES = {
@@ -55,10 +56,27 @@ const Avatar: React.FC<Props> = ({
   lastName,
   variant,
   customStyle,
+  placeholder,
 }) => {
   const style = styles(variant);
 
-  if (avatar) {
+  if (placeholder) {
+    return (
+      <View style={[style.container, customStyle]}>
+        <Image
+          source={require('~/assets/images/avatarPlaceholder.jpeg')}
+          style={style.image}
+        />
+      </View>
+    );
+  } else if (avatar) {
+    if (typeof avatar === 'string') {
+      return (
+        <View style={[style.container, customStyle]}>
+          <Image source={{ uri: avatar }} style={style.image} />
+        </View>
+      );
+    }
     return (
       <View style={[style.container, customStyle]}>
         <Image source={avatar} style={style.image} />
