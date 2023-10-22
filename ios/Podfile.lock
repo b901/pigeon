@@ -348,7 +348,7 @@ PODS:
     - React-Core
   - react-native-camera/RN (4.2.1):
     - React-Core
-  - react-native-flipper (0.182.0):
+  - react-native-flipper (0.212.0):
     - React-Core
   - react-native-get-random-values (1.9.0):
     - React-Core
@@ -781,7 +781,7 @@ SPEC CHECKSUMS:
   React-jsinspector: aaed4cf551c4a1c98092436518c2d267b13a673f
   React-logger: da1ebe05ae06eb6db4b162202faeafac4b435e77
   react-native-camera: 3eae183c1d111103963f3dd913b65d01aef8110f
-  react-native-flipper: 6e4e344a0104a34a4e189a9ef2b3b5634b516dc8
+  react-native-flipper: 9c1957af24b76493ba74f46d000a5c1d485e7731
   react-native-get-random-values: dee677497c6a740b71e5612e8dbd83e7539ed5bb
   react-native-image-picker: db60857e03d63721f19b6f4027de20429ddd9cba
   react-native-pager-view: 0ccb8bf60e2ebd38b1f3669fa3650ecce81db2df

@@ -17,12 +17,12 @@ interface ChatCardProps {
 export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   const navigation = useNavigation<any>();
 
-  const avatar = data?.members[0].avatar;
+  const avatar = data?.avatar;
 
-  const lastMessage = data?.messages[0] || 'No messages yet.';
+  const lastMessage = 'No messages yet.';
 
-  const firstName = data?.members[0].firstName;
-  const lastName = data?.members[0].lastName;
+  const firstName = data?.firstName;
+  const lastName = data?.lastName;
 
   return (
     <View style={styles.container}>
@@ -42,14 +42,14 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
           <CustomText
             variant={'h4'}
             color={colors.black}
-            text={`${data?.members[0].firstName} ${data?.members[0].lastName}`}
+            text={`${data?.firstName} ${data?.lastName}`}
             weight={'medium'}
           />
           <CustomText
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
-            text={lastMessage.text}
+            text={lastMessage}
             numberOfLines={1}
           />
           <LinearGradient
@@ -62,7 +62,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
         </View>
         <View style={styles.dateContainer}>
           <CustomText
-            text={lastMessage.timestamp}
+            text={'12:33 PM'}
             color={colors.shadowBlue}
             variant={'h7'}
             weight={'medium'}

@@ -313,16 +313,6 @@ const CreateBackupHeader = () => (
   <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
 );
 
-const NotificationsHeader = () => {
-  return (
-    <Header
-      title={NotificationsTitle}
-      rightButton={RoundCloseButton}
-      screenToNavigate={'back'}
-    />
-  );
-};
-
 const ChatHeader = ({ avatar, title }: any) => {
   const CustomChatTitle = () => {
     return (
@@ -373,7 +363,6 @@ export {
   GenerateQRCodeHeader,
   BackupsHeader,
   CreateBackupHeader,
-  NotificationsHeader,
   LogInHeader,
   NewChatHeader,
   SearchHeader,

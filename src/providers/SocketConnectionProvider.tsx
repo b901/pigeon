@@ -7,7 +7,8 @@ import React, {
 } from 'react';
 import io from 'socket.io-client';
 import { useSession } from '~providers/SessionProvider';
-import { MESSAGE_TYPES } from '~constants/keys';
+import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
+import { useWallet } from '~providers/WalletProvider';
 
 interface ISocketConnectionState {
   socket: any;
@@ -24,15 +25,32 @@ const SocketConnectionContext = createContext<ISocketConnectionState>(
 );
 
 const SocketConnectionProvider: React.FC<any> = ({ children }) => {
+  const { walletRead, walletReady } = useWallet();
   const { isValidSession } = useSession();
   const socketRef = useRef<any>(null);
   const [isSocketConnectionEstablished, setIsSocketConnectionEstablished] =
     useState(false);
 
   useEffect(() => {
-    if (isValidSession) {
-      socketRef.current = io('http://192.168.1.196:3000');
-      socketRef.current.on(MESSAGE_TYPES.CONNECTION, () => {
+    if (isValidSession && walletReady) {
+      const serverConnection =
+        walletRead({
+          schema: REALM_SCHEMA_NAMES.CONTACT,
+          filtered: 'isServer == true',
+        })[0] || null;
+
+      if (serverConnection) {
+        const connectionQuery = {
+          query: {
+            clientDidForServer: serverConnection?.myDid,
+          },
+        };
+        socketRef.current = io('http://192.168.1.196:3000', connectionQuery);
+      } else {
+        socketRef.current = io('http://192.168.1.196:3000');
+      }
+
+      socketRef.current.on(MESSAGE_TYPES.CONNECT, () => {
         setIsSocketConnectionEstablished(true);
       });
 
@@ -44,7 +62,8 @@ const SocketConnectionProvider: React.FC<any> = ({ children }) => {
         }
       };
     }
-  }, [isValidSession]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isValidSession, walletReady]);
 
   return (
     <SocketConnectionContext.Provider

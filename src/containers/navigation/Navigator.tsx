@@ -20,7 +20,6 @@ import ChatView from '~containers/chat/views/Chat.view';
 import GroupChatView from '~containers/groupChat/views/GroupChat.view';
 import ScanQRCodeView from '~containers/qrCode/views/ScanQRCode.view';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
-import NotificationsView from '~containers/notifications/views/Notifications.view';
 import SCREENS from '~constants/screens';
 import BackupsView from '~containers/profile/views/Backups.view';
 import CreateBackupView from '~containers/profile/views/CreateBackup.view';
@@ -38,13 +37,9 @@ import {
   ChatsHeader,
   GroupsHeader,
   ProfileHeader,
-  ChatHeader,
   GroupChatHeader,
-  ScanQRCodeHeader,
-  GenerateQRCodeHeader,
   BackupsHeader,
   CreateBackupHeader,
-  NotificationsHeader,
   LogInHeader,
   NewChatHeader,
   SearchHeader,
@@ -54,13 +49,12 @@ import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
 import { useProfile } from '~providers/ProfileProvider';
-import { ActivityIndicator, View } from 'react-native';
-import { colors } from '~constants/colors';
+import ConnectionInvitationSent from '~containers/connection/connectionInvitationSent/views/ConnectionInvitationSent';
+import ConnectionInvitationReceived from '~containers/connection/connectionInvitationReceived/views/ConnectionInvitationReceived';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
 const LogInStack = createNativeStackNavigator<any>();
-const QRCodeStack = createNativeStackNavigator<any>();
 const ProfileStack = createNativeStackNavigator<any>();
 const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
@@ -94,27 +88,6 @@ const LogInStackNavigator = () => {
         }}
       />
     </LogInStack.Navigator>
-  );
-};
-
-const QRCodeStackNavigator = () => {
-  return (
-    <QRCodeStack.Navigator>
-      <QRCodeStack.Screen
-        name={SCREENS.SCAN_QR_CODE}
-        component={ScanQRCodeView}
-        options={{
-          header: ScanQRCodeHeader,
-        }}
-      />
-      <QRCodeStack.Screen
-        name={SCREENS.GENERATE_QR_CODE}
-        component={GenerateQRCodeView}
-        options={{
-          header: GenerateQRCodeHeader,
-        }}
-      />
-    </QRCodeStack.Navigator>
   );
 };
 
@@ -188,10 +161,6 @@ const SetUpStackNavigator = () => {
   );
 };
 
-const QRCodeStackNavigatorComponent = (props: any) => (
-  <QRCodeStackNavigator {...props} />
-);
-
 const TabNavigator = () => {
   const { onTabStateChange } = useTabStateChangeListener();
 
@@ -240,25 +209,12 @@ const MainStackNavigator = () => {
           headerShown: false,
         }}
       />
-      <MainStack.Screen
-        name={SCREENS.CHAT}
-        component={ChatView}
-        // options={{
-        //   header: ChatHeader,
-        // }}
-      />
+      <MainStack.Screen name={SCREENS.CHAT} component={ChatView} />
       <MainStack.Screen
         name={SCREENS.GROUP_CHAT}
         component={GroupChatView}
         options={{
           header: GroupChatHeader,
-        }}
-      />
-      <MainStack.Screen
-        name={SCREENS.NOTIFICATIONS}
-        component={NotificationsView}
-        options={{
-          header: NotificationsHeader,
         }}
       />
       <MainStack.Screen
@@ -275,21 +231,21 @@ const MainStackNavigator = () => {
           header: SearchHeader,
         }}
       />
+      <MainStack.Screen
+        name={SCREENS.CONNECTION_INVITATION_SENT}
+        component={ConnectionInvitationSent}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <MainStack.Screen
+        name={SCREENS.CONNECTION_INVITATION_RECEIVED}
+        component={ConnectionInvitationReceived}
+        options={{
+          headerShown: false,
+        }}
+      />
     </MainStack.Navigator>
-  );
-};
-
-const LoadingScreen = () => {
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: colors.white,
-      }}>
-      <ActivityIndicator size="large" color={colors.primaryBlue} />
-    </View>
   );
 };
 

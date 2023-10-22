@@ -18,11 +18,12 @@ enum SCREENS {
   GENERATE_QR_CODE = 'Generate QR Code',
   BACKUPS = 'Backups',
   CREATE_BACKUP = 'Create Backup',
-  NOTIFICATIONS = 'Notifications',
   LOG_IN = 'Log In',
   CONTACTS = 'Contacts',
   SEARCH = 'Search',
   CONTACTS_SEARCH = 'Contacts Search',
+  CONNECTION_INVITATION_SENT = 'Connection Invitation Sent',
+  CONNECTION_INVITATION_RECEIVED = 'Connection Invitation Received',
 }
 
 export default SCREENS;

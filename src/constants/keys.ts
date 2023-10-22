@@ -22,7 +22,7 @@ export enum ASYNC_STORAGE_KEYS {
 }
 
 export enum MESSAGE_TYPES {
-  CONNECTION = 'connect',
-  HANDSHAKE_INIT = 'handshake init',
-  HANDSHAKE_RETURN = 'handshake return',
+  CONNECT = 'connect',
+  SERVER_HANDSHAKE_OFFER = 'server handshake offer',
+  SERVER_HANDSHAKE_ACCEPT = 'server handshake accept',
 }

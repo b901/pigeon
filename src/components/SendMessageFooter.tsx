@@ -8,6 +8,7 @@ import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
 import { Inter_400Regular, useFonts } from '@expo-google-fonts/inter';
 import LinearGradient from 'react-native-linear-gradient';
+import ReplyBox from '~components/ReplyBox';
 
 const SendMessageFooter: React.FC = () => {
   const [fontsLoaded] = useFonts({
@@ -19,23 +20,26 @@ const SendMessageFooter: React.FC = () => {
   }
 
   return (
-    <View style={styles.container}>
-      <IconButton icon={PaperClip} />
-      <View style={styles.verticalSeparator} />
-      <TextInput
-        style={styles.textInput}
-        placeholderTextColor={colors.darkBlueGray}
-        placeholder={'Type something...'}
-      />
-      <RoundButton icon={PaperPlane} backgroundColor={colors.primaryBlue} />
-      <LinearGradient
-        pointerEvents={'none'}
-        colors={['rgba(255, 255, 255, 0)', colors.white]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={styles.gradient}
-      />
-    </View>
+    <>
+      <ReplyBox />
+      <View style={styles.container}>
+        <IconButton icon={PaperClip} />
+        <View style={styles.verticalSeparator} />
+        <TextInput
+          style={styles.textInput}
+          placeholderTextColor={colors.darkBlueGray}
+          placeholder={'Type something...'}
+        />
+        <RoundButton icon={PaperPlane} backgroundColor={colors.primaryBlue} />
+        {/*<LinearGradient*/}
+        {/*  pointerEvents={'none'}*/}
+        {/*  colors={['rgba(255, 255, 255, 0)', colors.white]}*/}
+        {/*  start={{ x: 0, y: 0 }}*/}
+        {/*  end={{ x: 0, y: 1 }}*/}
+        {/*  style={styles.gradient}*/}
+        {/*/>*/}
+      </View>
+    </>
   );
 };
 

@@ -43,9 +43,9 @@ const useInitializeServerHandshake = () => {
         };
         socket
           .timeout(500)
-          .emit(MESSAGE_TYPES.HANDSHAKE_INIT, handshakeMessage);
+          .emit(MESSAGE_TYPES.SERVER_HANDSHAKE_OFFER, handshakeMessage);
 
-        socket.on(MESSAGE_TYPES.HANDSHAKE_RETURN, (msg: any) => {
+        socket.on(MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT, (msg: any) => {
           const serverContact = {
             _id: uuid.v4(),
             myDid: did,

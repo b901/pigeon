@@ -8,6 +8,15 @@ import normalizeSize from '~utils/normalizeSize';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { ChatHeader } from '~containers/navigation/components/headers';
 
+const renderContactDetails = (messages: any) => {
+  const personData =
+    messages?.[0]?.recipient === 'me'
+      ? messages?.[0]?.sender
+      : messages?.[0]?.recipient;
+
+  return <ChatHeaderComponent {...personData} />;
+};
+
 const MessagesList: React.FC<any> = ({ data }) => {
   const [messages, setMessages] = useState<any>([]);
   const navigation = useNavigation<any>();
@@ -44,18 +53,9 @@ const MessagesList: React.FC<any> = ({ data }) => {
     return <TheirBalloon message={item.text} messageTime={item.timestamp} />;
   };
 
-  const HeaderComponent = () => {
-    const personData =
-      messages?.[0]?.recipient === 'me'
-        ? messages?.[0]?.sender
-        : messages?.[0]?.recipient;
-
-    return <ChatHeaderComponent {...personData} />;
-  };
-
   return (
     <FlashList
-      ListFooterComponent={HeaderComponent}
+      ListFooterComponent={renderContactDetails(messages)}
       inverted
       estimatedItemSize={normalizeSize(86)}
       showsVerticalScrollIndicator={false}

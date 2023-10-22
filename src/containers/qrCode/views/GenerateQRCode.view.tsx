@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
@@ -7,9 +7,27 @@ import { BlueWarning } from '~assets/icons';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
+import { useProfile } from '~providers/ProfileProvider';
+import { generatePeerDid } from '~utils/cryptographyHelpers';
+import { useLoading } from '~providers/LoadingProvider';
+import { QR_CODE_URL } from '@env';
 
 const GenerateQRCodeView = () => {
+  const { loading, setLoading } = useLoading();
+  const [qrCodeData, setQrCodeData] = useState('');
+  const { profile } = useProfile();
   useChangeAndroidNavBarColor();
+
+  const qrCodeUrl = QR_CODE_URL || '';
+
+  const { did, publicKey, privateKey } = generatePeerDid();
+
+  useEffect(() => {
+    // 1. Ovde cemo pozvati /qrCode rest poziv preko axios-a.
+    // 2. U tom pozivu poslacemo JSON sa poljima avatar (base64 slika), display name, did, publicKey
+    // 4. Svakih minut, generisacemo novi qr kod, ako smo i dalje na ovom ekranu
+    // 5. Taj _id ce da bude renderovan kao QR kod koji se skenira
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -25,7 +43,10 @@ const GenerateQRCodeView = () => {
       </View>
       <Spacer distance={'h3'} vertical />
       <View style={styles.qrCodeContainer}>
-        <QRCode size={normalizeSize(180)} value="http://awesome.link.qr" />
+        <QRCode
+          size={normalizeSize(180)}
+          value={JSON.stringify(profile.displayName)}
+        />
       </View>
       <Spacer distance={'h4'} vertical />
       <View style={styles.bottomText}>

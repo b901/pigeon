@@ -7,32 +7,22 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import PROFILE from '~mocks';
+
+const MOCK_CONTACTS = [
+  {
+    id: 1,
+    firstName: 'Sara',
+    lastName: 'Koprivica',
+    avatar: require('~assets/images/sara.png'),
+  },
+];
 
 const HomeView = () => {
   useChangeAndroidNavBarColor();
   useInitializeServerHandshake();
 
-  const groupedChatsAndGroups = [...PROFILE.chats, ...PROFILE.groups];
-
   const renderItem = ({ item, index }: { item: any; index: number }) => {
-    const isGroupChat = item.members.length > 1;
-
-    if (isGroupChat) {
-      return (
-        <GroupChatCard
-          data={item}
-          isLast={index === groupedChatsAndGroups.length - 1}
-        />
-      );
-    }
-
-    return (
-      <ChatCard
-        data={item}
-        isLast={index === groupedChatsAndGroups.length - 1}
-      />
-    );
+    return <ChatCard data={item} isLast={true} />;
   };
 
   return (
@@ -42,7 +32,7 @@ const HomeView = () => {
         estimatedItemSize={normalizeSize(108)}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
-        data={[...groupedChatsAndGroups]}
+        data={MOCK_CONTACTS}
         renderItem={renderItem}
       />
     </View>

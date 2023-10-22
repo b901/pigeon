@@ -3,10 +3,29 @@ import { View, Image, StyleSheet } from 'react-native';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
+import RippleEffect from '~components/RippleEffect';
 
-type AvatarVariants = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'h7' | 'h8';
+type AvatarVariants =
+  | 'h0'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  | 'h4'
+  | 'h5'
+  | 'h6'
+  | 'h7'
+  | 'h8';
 
-type TextVariants = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'h7' | 'h8';
+type TextVariants =
+  | 'h0'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  | 'h4'
+  | 'h5'
+  | 'h6'
+  | 'h7'
+  | 'h8';
 
 interface Props {
   avatar?: any;
@@ -18,6 +37,7 @@ interface Props {
 }
 
 const AVATAR_SIZES = {
+  h0: normalizeSize(132),
   h1: normalizeSize(104),
   h2: normalizeSize(80),
   h3: normalizeSize(69),
@@ -29,6 +49,7 @@ const AVATAR_SIZES = {
 };
 
 const SHADOW_SIZES = {
+  h0: normalizeSize(14),
   h1: normalizeSize(12),
   h2: normalizeSize(10),
   h3: normalizeSize(9),
@@ -40,6 +61,7 @@ const SHADOW_SIZES = {
 };
 
 const TEXT_VARIANTS = {
+  h0: 'h0' as TextVariants,
   h1: 'h1' as TextVariants,
   h2: 'h2' as TextVariants,
   h3: 'h3' as TextVariants,
@@ -67,6 +89,7 @@ const Avatar: React.FC<Props> = ({
           source={require('~/assets/images/avatarPlaceholder.jpeg')}
           style={style.image}
         />
+        {/*<RippleEffect variant={variant} />*/}
       </View>
     );
   } else if (avatar) {
@@ -74,12 +97,14 @@ const Avatar: React.FC<Props> = ({
       return (
         <View style={[style.container, customStyle]}>
           <Image source={{ uri: avatar }} style={style.image} />
+          {/*<RippleEffect variant={variant} />*/}
         </View>
       );
     }
     return (
       <View style={[style.container, customStyle]}>
         <Image source={avatar} style={style.image} />
+        {/*<RippleEffect variant={variant} />*/}
       </View>
     );
   }
