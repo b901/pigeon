@@ -21,7 +21,7 @@ const HomeView = () => {
   useChangeAndroidNavBarColor();
   useInitializeServerHandshake();
 
-  const renderItem = ({ item, index }: { item: any; index: number }) => {
+  const renderItem = ({ item }: { item: any }) => {
     return <ChatCard data={item} isLast={true} />;
   };
 

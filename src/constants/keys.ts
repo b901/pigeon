@@ -25,4 +25,6 @@ export enum MESSAGE_TYPES {
   CONNECT = 'connect',
   SERVER_HANDSHAKE_OFFER = 'server handshake offer',
   SERVER_HANDSHAKE_ACCEPT = 'server handshake accept',
+  CLIENT_HANDSHAKE_OFFER = 'client handshake offer',
+  CLIENT_HANDSHAKE_ACCEPT = 'client handshake accept',
 }

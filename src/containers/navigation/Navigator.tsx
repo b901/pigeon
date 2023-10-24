@@ -61,7 +61,11 @@ const Tab = createBottomTabNavigator<any>();
 
 const ContactsTopTabNavigator = () => {
   return (
-    <ContactsTopTab.Navigator tabBar={props => <CustomTopTabBar {...props} />}>
+    <ContactsTopTab.Navigator
+      tabBar={props => <CustomTopTabBar {...props} />}
+      screenOptions={{
+        lazy: true,
+      }}>
       <ContactsTopTab.Screen name={SCREENS.CONTACTS} component={ContactsView} />
       <ContactsTopTab.Screen
         name={SCREENS.GENERATE_QR_CODE}

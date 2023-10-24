@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useCallback } from 'react';
+import dayjs from 'dayjs';
+import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
@@ -8,26 +9,75 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useProfile } from '~providers/ProfileProvider';
-import { generatePeerDid } from '~utils/cryptographyHelpers';
+import {
+  encodeUInt8ArrayToBase64String,
+  generatePeerDid,
+} from '~utils/cryptographyHelpers';
 import { useLoading } from '~providers/LoadingProvider';
-import { QR_CODE_URL } from '@env';
+import { useSocketConnection } from '~providers/SocketConnectionProvider';
+import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
+import { useFocusEffect } from '@react-navigation/native';
+import { useWallet } from '~providers/WalletProvider';
+import uuid from 'react-native-uuid';
 
 const GenerateQRCodeView = () => {
-  const { loading, setLoading } = useLoading();
-  const [qrCodeData, setQrCodeData] = useState('');
-  const { profile } = useProfile();
   useChangeAndroidNavBarColor();
+  const { loading, setLoading } = useLoading();
+  const { walletWrite, walletReady } = useWallet();
+  const { socket, isSocketConnectionEstablished } = useSocketConnection();
+  const { profile } = useProfile();
 
-  const qrCodeUrl = QR_CODE_URL || '';
+  useFocusEffect(
+    useCallback(() => {
+      setLoading(true);
 
-  const { did, publicKey, privateKey } = generatePeerDid();
+      if (isSocketConnectionEstablished && walletReady) {
+        const { did, publicKey, privateKey } = generatePeerDid();
+        const pendingContactId = uuid.v4();
 
-  useEffect(() => {
-    // 1. Ovde cemo pozvati /qrCode rest poziv preko axios-a.
-    // 2. U tom pozivu poslacemo JSON sa poljima avatar (base64 slika), display name, did, publicKey
-    // 4. Svakih minut, generisacemo novi qr kod, ako smo i dalje na ovom ekranu
-    // 5. Taj _id ce da bude renderovan kao QR kod koji se skenira
-  }, []);
+        const pendingContact = {
+          _id: pendingContactId,
+          myDid: did,
+          theirDid: '',
+          myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
+          theirPublicKey: '',
+          privateKey: encodeUInt8ArrayToBase64String(privateKey),
+          status: 'pending',
+          createdAt: dayjs(),
+          ttl: 10, // u minutima (ako je sadasnji trenutak > od createdAt + 10, ovaj unos ce se obrisati)
+          ...profile,
+        };
+
+        walletWrite(REALM_SCHEMA_NAMES.CONTACT, pendingContact);
+
+        const handshakeMessage = {
+          pendingContactId,
+          did,
+          publicKey: encodeUInt8ArrayToBase64String(publicKey),
+          ...profile,
+        };
+
+        socket
+          .timeout(1000)
+          .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_OFFER, handshakeMessage);
+      }
+
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isSocketConnectionEstablished, walletReady]),
+  );
+
+  const renderLoadingOrQRCode = () => {
+    if (loading) {
+      return <ActivityIndicator size={'large'} color={colors.primaryBlue} />;
+    }
+
+    return (
+      <QRCode
+        size={normalizeSize(180)}
+        value={JSON.stringify(profile.displayName)}
+      />
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -42,12 +92,7 @@ const GenerateQRCodeView = () => {
         />
       </View>
       <Spacer distance={'h3'} vertical />
-      <View style={styles.qrCodeContainer}>
-        <QRCode
-          size={normalizeSize(180)}
-          value={JSON.stringify(profile.displayName)}
-        />
-      </View>
+      <View style={styles.qrCodeContainer}>{renderLoadingOrQRCode()}</View>
       <Spacer distance={'h4'} vertical />
       <View style={styles.bottomText}>
         <BlueWarning />

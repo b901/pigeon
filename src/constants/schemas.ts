@@ -9,7 +9,6 @@ export class Message extends Realm.Object {
       _id: 'string',
       myDid: 'string', // fromDid
       theirDid: 'string', // toDid
-      timestamp: 'date',
       text: 'string',
       status: 'string',
     },
@@ -18,7 +17,6 @@ export class Message extends Realm.Object {
   _id!: string;
   myDid!: string;
   theirDid!: string;
-  timestamp!: Date;
   text!: string;
   status!: string; // sent, delivered, read
 }
@@ -71,6 +69,10 @@ export class Contact extends Realm.Object {
       displayName: 'string?',
       isServer: 'bool',
       avatar: 'string?',
+      status: 'string', // pending, connected
+      isNew: 'bool',
+      createdAt: 'date',
+      ttl: 'number',
     },
   };
 
@@ -83,6 +85,9 @@ export class Contact extends Realm.Object {
   displayName?: string;
   isServer!: boolean;
   avatar?: string;
+  status!: string;
+  createdAt!: Date;
+  ttl!: number;
 }
 
 export class Profile extends Realm.Object {
