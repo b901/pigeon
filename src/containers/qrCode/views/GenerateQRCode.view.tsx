@@ -1,5 +1,4 @@
-import React, { useCallback } from 'react';
-import dayjs from 'dayjs';
+import React, { useCallback, useState } from 'react';
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
@@ -13,27 +12,27 @@ import {
   encodeUInt8ArrayToBase64String,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
-import { useLoading } from '~providers/LoadingProvider';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useFocusEffect } from '@react-navigation/native';
 import { useWallet } from '~providers/WalletProvider';
-import uuid from 'react-native-uuid';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
-  const { loading, setLoading } = useLoading();
-  const { walletWrite, walletReady } = useWallet();
+  const { walletWrite, walletRead, walletReady } = useWallet();
   const { socket, isSocketConnectionEstablished } = useSocketConnection();
   const { profile } = useProfile();
+  const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
+  const [loading, setLoading] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      setLoading(true);
-
       if (isSocketConnectionEstablished && walletReady) {
+        setLoading(true);
+
         const { did, publicKey, privateKey } = generatePeerDid();
-        const pendingContactId = uuid.v4();
+        const createdAt = new Date();
+        const pendingContactId = new Realm.BSON.UUID();
 
         const pendingContact = {
           _id: pendingContactId,
@@ -43,23 +42,45 @@ const GenerateQRCodeView = () => {
           theirPublicKey: '',
           privateKey: encodeUInt8ArrayToBase64String(privateKey),
           status: 'pending',
-          createdAt: dayjs(),
-          ttl: 10, // u minutima (ako je sadasnji trenutak > od createdAt + 10, ovaj unos ce se obrisati)
+          isServer: false,
+          createdAt,
+          ttl: 10,
           ...profile,
         };
 
         walletWrite(REALM_SCHEMA_NAMES.CONTACT, pendingContact);
 
+        const didForServer = walletRead({
+          schema: REALM_SCHEMA_NAMES.CONTACT,
+          filtered: 'isServer == true',
+        })[0].myDid;
+
         const handshakeMessage = {
           pendingContactId,
           did,
+          didToSocketMapKey: didForServer,
           publicKey: encodeUInt8ArrayToBase64String(publicKey),
+          createdAt,
           ...profile,
+        };
+
+        const handleQRCodeIdResponse = (
+          dbEntryWithHandshakeOfferDataId: string,
+        ) => {
+          setIdToRenderAsQRCode(dbEntryWithHandshakeOfferDataId);
+          setLoading(false);
+          console.log(dbEntryWithHandshakeOfferDataId);
         };
 
         socket
           .timeout(1000)
           .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_OFFER, handshakeMessage);
+
+        socket.on(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
+
+        return () => {
+          socket.off(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
+        };
       }
 
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -69,14 +90,9 @@ const GenerateQRCodeView = () => {
   const renderLoadingOrQRCode = () => {
     if (loading) {
       return <ActivityIndicator size={'large'} color={colors.primaryBlue} />;
+    } else if (!loading && idToRenderAsQRCode) {
+      return <QRCode size={normalizeSize(180)} value={idToRenderAsQRCode} />;
     }
-
-    return (
-      <QRCode
-        size={normalizeSize(180)}
-        value={JSON.stringify(profile.displayName)}
-      />
-    );
   };
 
   return (
@@ -85,7 +101,7 @@ const GenerateQRCodeView = () => {
       <View style={styles.topText}>
         <CustomText
           variant={'h4'}
-          text={'Share this code with person you are trying to connect'}
+          text={'Share this code with person you are trying to connect.'}
           weight={'medium'}
           color={colors.black}
           textAlign={'center'}

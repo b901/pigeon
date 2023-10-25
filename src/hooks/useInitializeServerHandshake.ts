@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useWallet } from '~providers/WalletProvider';
-import uuid from 'react-native-uuid';
 import {
   generatePeerDid,
   encodeUInt8ArrayToBase64String,
@@ -41,24 +40,38 @@ const useInitializeServerHandshake = () => {
           did,
           publicKey: encodeUInt8ArrayToBase64String(publicKey),
         };
-        socket
-          .timeout(500)
-          .emit(MESSAGE_TYPES.SERVER_HANDSHAKE_OFFER, handshakeMessage);
 
-        socket.on(MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT, (msg: any) => {
+        const handleHandshakeResponse = (msg: any) => {
           const serverContact = {
-            _id: uuid.v4(),
+            _id: new Realm.BSON.UUID(),
             myDid: did,
             theirDid: msg.did,
             myPublicKey: handshakeMessage.publicKey,
             theirPublicKey: msg.publicKey,
             privateKey: encodeUInt8ArrayToBase64String(privateKey),
             isServer: true,
+            status: 'completed',
           };
 
           walletWrite(REALM_SCHEMA_NAMES.CONTACT, serverContact);
           setLoading(false);
-        });
+        };
+
+        socket
+          .timeout(500)
+          .emit(MESSAGE_TYPES.SERVER_HANDSHAKE_OFFER, handshakeMessage);
+
+        socket.on(
+          MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT,
+          handleHandshakeResponse,
+        );
+
+        return () => {
+          socket.off(
+            MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT,
+            handleHandshakeResponse,
+          );
+        };
       }
     }
 

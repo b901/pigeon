@@ -6,7 +6,7 @@ export class Message extends Realm.Object {
     name: REALM_SCHEMA_NAMES.MESSAGE,
     primaryKey: '_id',
     properties: {
-      _id: 'string',
+      _id: 'uuid',
       myDid: 'string', // fromDid
       theirDid: 'string', // toDid
       text: 'string',
@@ -14,7 +14,7 @@ export class Message extends Realm.Object {
     },
   };
 
-  _id!: string;
+  _id!: Realm.BSON.UUID;
   myDid!: string;
   theirDid!: string;
   text!: string;
@@ -26,13 +26,13 @@ export class Chat extends Realm.Object {
     name: REALM_SCHEMA_NAMES.CHAT,
     primaryKey: '_id',
     properties: {
-      _id: 'string',
+      _id: 'uuid',
       members: 'Contact[]',
       messages: 'Message[]',
     },
   };
 
-  _id!: string;
+  _id!: Realm.BSON.UUID;
   members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
 }
@@ -42,14 +42,14 @@ export class Group extends Realm.Object {
     name: REALM_SCHEMA_NAMES.GROUP,
     primaryKey: '_id',
     properties: {
-      _id: 'string',
+      _id: 'uuid',
       name: 'string',
       members: 'Contact[]',
       messages: 'Message[]',
     },
   };
 
-  _id!: string;
+  _id!: Realm.BSON.UUID;
   name!: string;
   members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
@@ -60,34 +60,35 @@ export class Contact extends Realm.Object {
     name: REALM_SCHEMA_NAMES.CONTACT,
     primaryKey: '_id',
     properties: {
-      _id: 'string',
+      _id: 'uuid',
       myDid: 'string',
       theirDid: 'string',
       myPublicKey: 'string',
       theirPublicKey: 'string',
       privateKey: 'string',
-      displayName: 'string?',
       isServer: 'bool',
-      avatar: 'string?',
       status: 'string', // pending, connected
-      isNew: 'bool',
-      createdAt: 'date',
-      ttl: 'number',
+      displayName: 'string?',
+      avatar: 'string?',
+      isNew: 'bool?',
+      createdAt: 'date?',
+      ttl: 'int?',
     },
   };
 
-  _id!: string;
+  _id!: Realm.BSON.UUID;
   myDid!: string;
   theirDid!: string;
   myPublicKey!: string;
   theirPublicKey!: string;
   privateKey!: string;
-  displayName?: string;
   isServer!: boolean;
-  avatar?: string;
   status!: string;
-  createdAt!: Date;
-  ttl!: number;
+  displayName?: string;
+  avatar?: string;
+  isNew?: boolean;
+  createdAt?: Date;
+  ttl?: number;
 }
 
 export class Profile extends Realm.Object {
@@ -95,13 +96,13 @@ export class Profile extends Realm.Object {
     name: REALM_SCHEMA_NAMES.PROFILE,
     primaryKey: '_id',
     properties: {
-      _id: 'string',
+      _id: 'uuid',
       displayName: 'string',
       avatar: 'string?',
     },
   };
 
-  _id!: string;
+  _id!: Realm.BSON.UUID;
   displayName!: string;
   avatar?: string;
 }

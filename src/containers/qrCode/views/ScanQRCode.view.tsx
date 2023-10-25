@@ -17,7 +17,6 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useLoading } from '~providers/LoadingProvider';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
 import { useProfile } from '~providers/ProfileProvider';
-import uuid from 'react-native-uuid';
 import {
   encodeUInt8ArrayToBase64String,
   generatePeerDid,
@@ -40,7 +39,7 @@ const GenerateQRCodeView = () => {
       const { did, publicKey, privateKey } = generatePeerDid();
 
       const pendingContact = {
-        _id: uuid.v4(),
+        _id: new Realm.BSON.UUID(),
         myDid: did,
         theirDid: '',
         myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
