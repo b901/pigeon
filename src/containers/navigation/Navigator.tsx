@@ -51,6 +51,7 @@ import { useAuth } from '~providers/AuthProvider';
 import { useProfile } from '~providers/ProfileProvider';
 import ConnectionInvitationSent from '~containers/connection/connectionInvitationSent/views/ConnectionInvitationSent';
 import ConnectionInvitationReceived from '~containers/connection/connectionInvitationReceived/views/ConnectionInvitationReceived';
+import ConnectionEstablished from '~containers/connection/connectionEstablished/views/ConnectionEstablished.view';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -245,6 +246,13 @@ const MainStackNavigator = () => {
       <MainStack.Screen
         name={SCREENS.CONNECTION_INVITATION_RECEIVED}
         component={ConnectionInvitationReceived}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <MainStack.Screen
+        name={SCREENS.CONNECTION_ESTABLISHED}
+        component={ConnectionEstablished}
         options={{
           headerShown: false,
         }}

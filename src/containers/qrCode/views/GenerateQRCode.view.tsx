@@ -31,11 +31,12 @@ const GenerateQRCodeView = () => {
         setLoading(true);
 
         const { did, publicKey, privateKey } = generatePeerDid();
-        const createdAt = new Date();
-        const pendingContactId = new Realm.BSON.UUID();
 
-        const pendingContact = {
-          _id: pendingContactId,
+        const createdAt = new Date();
+        const connectionOfferId = new Realm.BSON.UUID();
+
+        const connectionOffer = {
+          _id: connectionOfferId,
           myDid: did,
           theirDid: '',
           myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
@@ -48,7 +49,7 @@ const GenerateQRCodeView = () => {
           ...profile,
         };
 
-        walletWrite(REALM_SCHEMA_NAMES.CONTACT, pendingContact);
+        walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
 
         const didForServer = walletRead({
           schema: REALM_SCHEMA_NAMES.CONTACT,
@@ -56,7 +57,7 @@ const GenerateQRCodeView = () => {
         })[0].myDid;
 
         const handshakeMessage = {
-          pendingContactId,
+          connectionOfferId,
           did,
           didToSocketMapKey: didForServer,
           publicKey: encodeUInt8ArrayToBase64String(publicKey),
@@ -64,12 +65,10 @@ const GenerateQRCodeView = () => {
           ...profile,
         };
 
-        const handleQRCodeIdResponse = (
-          dbEntryWithHandshakeOfferDataId: string,
-        ) => {
-          setIdToRenderAsQRCode(dbEntryWithHandshakeOfferDataId);
+        const handleQRCodeIdResponse = (connectionOfferTempId: string) => {
+          setIdToRenderAsQRCode(connectionOfferTempId);
           setLoading(false);
-          console.log(dbEntryWithHandshakeOfferDataId);
+          console.log(connectionOfferTempId);
         };
 
         socket

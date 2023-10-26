@@ -24,6 +24,7 @@ enum SCREENS {
   CONTACTS_SEARCH = 'Contacts Search',
   CONNECTION_INVITATION_SENT = 'Connection Invitation Sent',
   CONNECTION_INVITATION_RECEIVED = 'Connection Invitation Received',
+  CONNECTION_ESTABLISHED = 'Connection Established',
 }
 
 export default SCREENS;

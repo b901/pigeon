@@ -14,47 +14,57 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { useLoading } from '~providers/LoadingProvider';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
 import { useProfile } from '~providers/ProfileProvider';
 import {
   encodeUInt8ArrayToBase64String,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
-import dayjs from 'dayjs';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useWallet } from '~providers/WalletProvider';
 
+interface IScannedData {
+  data?: string;
+}
+
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
-  const { loading, setLoading } = useLoading();
   const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket, isSocketConnectionEstablished } = useSocketConnection();
   const { profile } = useProfile();
   const navigation = useNavigation<any>();
-  const [scannedData, setScannedData] = useState(null);
+  const [scannedData, setScannedData] = useState<IScannedData>({});
 
   useEffect(() => {
-    if (walletReady && scannedData && isSocketConnectionEstablished) {
+    if (scannedData && walletReady && isSocketConnectionEstablished) {
       const { did, publicKey, privateKey } = generatePeerDid();
 
-      const pendingContact = {
-        _id: new Realm.BSON.UUID(),
+      const connectionAcceptanceId = new Realm.BSON.UUID();
+
+      const connectionAcceptance = {
+        _id: connectionAcceptanceId,
         myDid: did,
         theirDid: '',
         myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
         theirPublicKey: '',
         privateKey: encodeUInt8ArrayToBase64String(privateKey),
         status: 'pending',
-        createdAt: dayjs(),
-        ttl: 10, // u minutima (ako je sadasnji trenutak > od createdAt + 10, ovaj unos ce se obrisati)
+        isServer: false,
         ...profile,
       };
 
-      walletWrite(REALM_SCHEMA_NAMES.CONTACT, pendingContact);
+      walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionAcceptance);
+
+      const didForServer = walletRead({
+        schema: REALM_SCHEMA_NAMES.CONTACT,
+        filtered: 'isServer == true',
+      })[0].myDid;
 
       const handshakeMessage = {
+        connectionAcceptanceId,
+        connectionOfferTempId: scannedData.data,
         did,
+        didToSocketMapKey: didForServer,
         publicKey: encodeUInt8ArrayToBase64String(publicKey),
         ...profile,
       };
@@ -66,10 +76,9 @@ const GenerateQRCodeView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady, scannedData, isSocketConnectionEstablished]);
 
-  const handleScan = (data: any) => {
+  const handleScan = (data: IScannedData) => {
     if (data) {
       Vibration.vibrate(500);
-      console.log(data);
       setScannedData(data);
     }
   };
