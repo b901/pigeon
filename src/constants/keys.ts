@@ -28,4 +28,5 @@ export enum MESSAGE_TYPES {
   CLIENT_HANDSHAKE_OFFER = 'client handshake offer',
   CLIENT_HANDSHAKE_ACCEPT = 'client handshake accept',
   QR_CODE_ID_RESPONSE = 'qr code id response',
+  CLIENT_CONNECTION_COMPLETED = 'client connection completed',
 }

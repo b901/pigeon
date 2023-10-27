@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect } from 'react';
+import { Platform } from 'react-native';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
 import { useWallet } from '~providers/WalletProvider';
 import { MESSAGE_TYPES } from '~constants/keys';
@@ -11,8 +12,11 @@ const ClientConnectionProvider: React.FC<any> = ({ children }) => {
 
   useEffect(() => {
     if (isSocketConnectionEstablished && walletReady) {
-      socket.on(MESSAGE_TYPES.CLIENT_HANDSHAKE_ACCEPT, (msg: any) => {
-        console.log(msg);
+      socket.on(MESSAGE_TYPES.CLIENT_CONNECTION_COMPLETED, (msg: any) => {
+        if (Platform.OS === 'ios') {
+          console.log('iOS MSG:', msg);
+        }
+        console.log('Android MSG:', msg);
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

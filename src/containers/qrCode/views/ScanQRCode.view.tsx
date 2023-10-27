@@ -36,7 +36,7 @@ const GenerateQRCodeView = () => {
   const [scannedData, setScannedData] = useState<IScannedData>({});
 
   useEffect(() => {
-    if (scannedData && walletReady && isSocketConnectionEstablished) {
+    if (scannedData.data && walletReady && isSocketConnectionEstablished) {
       const { did, publicKey, privateKey } = generatePeerDid();
 
       const connectionAcceptanceId = new Realm.BSON.UUID();
@@ -74,7 +74,7 @@ const GenerateQRCodeView = () => {
         .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_ACCEPT, handshakeMessage);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, scannedData, isSocketConnectionEstablished]);
+  }, [walletReady, scannedData.data, isSocketConnectionEstablished]);
 
   const handleScan = (data: IScannedData) => {
     if (data) {

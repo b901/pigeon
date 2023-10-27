@@ -52,6 +52,7 @@ import { useProfile } from '~providers/ProfileProvider';
 import ConnectionInvitationSent from '~containers/connection/connectionInvitationSent/views/ConnectionInvitationSent';
 import ConnectionInvitationReceived from '~containers/connection/connectionInvitationReceived/views/ConnectionInvitationReceived';
 import ConnectionEstablished from '~containers/connection/connectionEstablished/views/ConnectionEstablished.view';
+import ClientConnectionProvider from '~providers/ClientConnectionProvider';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -274,7 +275,9 @@ const Navigator = () => {
     } else if (setUpCompleted && isValidSession && profile) {
       return (
         <SocketConnectionProvider>
-          <MainStackNavigator />
+          <ClientConnectionProvider>
+            <MainStackNavigator />
+          </ClientConnectionProvider>
         </SocketConnectionProvider>
       );
     }
