@@ -15,8 +15,9 @@ const ClientConnectionProvider: React.FC<any> = ({ children }) => {
       socket.on(MESSAGE_TYPES.CLIENT_CONNECTION_COMPLETED, (msg: any) => {
         if (Platform.OS === 'ios') {
           console.log('iOS MSG:', msg);
+        } else if (Platform.OS === 'android') {
+          console.log('Android MSG:', msg);
         }
-        console.log('Android MSG:', msg);
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
