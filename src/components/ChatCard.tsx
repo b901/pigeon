@@ -17,80 +17,93 @@ interface ChatCardProps {
 export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   const navigation = useNavigation<any>();
 
-  const avatar = data?.avatar;
+  const { avatar, displayName, chatId, isNew } = data?.members[0];
 
-  const lastMessage = 'No messages yet.';
+  const renderNewLabelOrDate = () => {
+    if (isNew) {
+      return (
+        <View style={styles.newLabelContainer}>
+          <CustomText
+            variant={'h7'}
+            text={'NEW'}
+            color={colors.white}
+            weight={'medium'}
+          />
+        </View>
+      );
+    }
 
-  const firstName = data?.firstName;
-  const lastName = data?.lastName;
+    return (
+      <>
+        <CustomText
+          text={'12:33 PM'}
+          color={colors.shadowBlue}
+          variant={'h7'}
+          weight={'medium'}
+        />
+        <View style={styles.dot}>
+          <CustomText
+            variant={'h7'}
+            text={'2'}
+            color={colors.white}
+            weight={'medium'}
+          />
+        </View>
+      </>
+    );
+  };
+
+  const renderLinearGradient = () => {
+    if (!isNew) {
+      return (
+        <LinearGradient
+          pointerEvents={'none'}
+          colors={['rgba(255, 255, 255, 0)', colors.white]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.gradient}
+        />
+      );
+    }
+  };
 
   return (
-    <View style={styles.container}>
-      <Pressable
-        style={styles.pressableContainer}
-        onPress={() => navigation.navigate(SCREENS.CHAT, { chatId: data.id })}>
+    <Pressable
+      style={styles.pressableContainer}
+      onPress={() => navigation.navigate(SCREENS.CHAT, { chatId })}>
+      <View style={styles.containerNewChat}>
         <View style={styles.imageContainer}>
-          <Avatar
-            avatar={avatar}
-            firstName={firstName}
-            lastName={lastName}
-            variant={'h4'}
-          />
+          <Avatar avatar={avatar} displayName={displayName} variant={'h4'} />
         </View>
         <Spacer distance={'h5'} />
         <View style={styles.textContainer}>
           <CustomText
             variant={'h4'}
             color={colors.black}
-            text={`${data?.firstName} ${data?.lastName}`}
+            text={displayName}
             weight={'medium'}
           />
           <CustomText
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
-            text={lastMessage}
+            text={isNew ? 'Start chatting now!' : ''}
             numberOfLines={1}
           />
-          <LinearGradient
-            pointerEvents={'none'}
-            colors={['rgba(255, 255, 255, 0)', colors.white]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.gradient}
-          />
+          {renderLinearGradient()}
         </View>
-        <View style={styles.dateContainer}>
-          <CustomText
-            text={'12:33 PM'}
-            color={colors.shadowBlue}
-            variant={'h7'}
-            weight={'medium'}
-          />
-          <View style={styles.dot}>
-            <CustomText
-              variant={'h7'}
-              text={'2'}
-              color={colors.white}
-              weight={'medium'}
-            />
-          </View>
-        </View>
-      </Pressable>
+        <View style={styles.dateContainer}>{renderNewLabelOrDate()}</View>
+      </View>
       {!isLast && <View style={styles.bottomBorder} />}
-    </View>
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  pressableContainer: {
     paddingHorizontal: normalizeSize(30),
     alignItems: 'center',
-  },
-  pressableContainer: {
-    height: normalizeSize(110),
-    width: '100%',
-    flexDirection: 'row',
+    paddingVertical: normalizeSize(30),
   },
   imageContainer: {
     height: '100%',
@@ -125,6 +138,22 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     width: '50%',
+  },
+  newLabelContainer: {
+    paddingVertical: normalizeSize(4),
+    paddingHorizontal: normalizeSize(7),
+    backgroundColor: colors.primaryBlue,
+    borderRadius: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: normalizeSize(15),
+  },
+  containerNewChat: {
+    backgroundColor: colors.paleBlue,
+    width: '100%',
+    flexDirection: 'row',
+    borderRadius: 100,
+    // paddingVertical: normalizeSize(15),
   },
 });
 

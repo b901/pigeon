@@ -3,9 +3,8 @@ import { View, Image, StyleSheet } from 'react-native';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import RippleEffect from '~components/RippleEffect';
 
-type AvatarVariants =
+export type AvatarVariants =
   | 'h0'
   | 'h1'
   | 'h2'
@@ -29,8 +28,7 @@ type TextVariants =
 
 interface Props {
   avatar?: any;
-  firstName?: string;
-  lastName?: string;
+  displayName?: string;
   variant: AvatarVariants;
   customStyle?: any;
   placeholder?: boolean;
@@ -74,8 +72,7 @@ const TEXT_VARIANTS = {
 
 const Avatar: React.FC<Props> = ({
   avatar,
-  firstName,
-  lastName,
+  displayName,
   variant,
   customStyle,
   placeholder,
@@ -89,7 +86,6 @@ const Avatar: React.FC<Props> = ({
           source={require('~/assets/images/avatarPlaceholder.jpeg')}
           style={style.image}
         />
-        {/*<RippleEffect variant={variant} />*/}
       </View>
     );
   } else if (avatar) {
@@ -97,14 +93,12 @@ const Avatar: React.FC<Props> = ({
       return (
         <View style={[style.container, customStyle]}>
           <Image source={{ uri: avatar }} style={style.image} />
-          {/*<RippleEffect variant={variant} />*/}
         </View>
       );
     }
     return (
       <View style={[style.container, customStyle]}>
         <Image source={avatar} style={style.image} />
-        {/*<RippleEffect variant={variant} />*/}
       </View>
     );
   }
@@ -114,7 +108,7 @@ const Avatar: React.FC<Props> = ({
       <CustomText
         variant={TEXT_VARIANTS[variant]}
         color={colors.white}
-        text={`${firstName && firstName[0]}${lastName && lastName[0]}`}
+        text={`${displayName?.[0]}`}
         weight={'regular'}
       />
     </View>

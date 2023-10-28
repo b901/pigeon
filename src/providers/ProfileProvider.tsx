@@ -48,7 +48,7 @@ const ProfileProvider = ({ children }: any) => {
         } else {
           const profileForWallet = {
             ...profile,
-            _id: new Realm.BSON.UUID(),
+            _id: new Realm.BSON.UUID().toString(),
           };
           await walletWrite(REALM_SCHEMA_NAMES.PROFILE, profileForWallet);
           await setData(ASYNC_STORAGE_KEYS.PROFILE, profile);

@@ -6,7 +6,7 @@ export class Message extends Realm.Object {
     name: REALM_SCHEMA_NAMES.MESSAGE,
     primaryKey: '_id',
     properties: {
-      _id: 'uuid',
+      _id: 'string',
       myDid: 'string', // fromDid
       theirDid: 'string', // toDid
       text: 'string',
@@ -14,7 +14,7 @@ export class Message extends Realm.Object {
     },
   };
 
-  _id!: Realm.BSON.UUID;
+  _id!: string;
   myDid!: string;
   theirDid!: string;
   text!: string;
@@ -26,13 +26,13 @@ export class Chat extends Realm.Object {
     name: REALM_SCHEMA_NAMES.CHAT,
     primaryKey: '_id',
     properties: {
-      _id: 'uuid',
+      _id: 'string',
       members: 'Contact[]',
       messages: 'Message[]',
     },
   };
 
-  _id!: Realm.BSON.UUID;
+  _id!: string;
   members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
 }
@@ -42,14 +42,14 @@ export class Group extends Realm.Object {
     name: REALM_SCHEMA_NAMES.GROUP,
     primaryKey: '_id',
     properties: {
-      _id: 'uuid',
+      _id: 'string',
       name: 'string',
       members: 'Contact[]',
       messages: 'Message[]',
     },
   };
 
-  _id!: Realm.BSON.UUID;
+  _id!: string;
   name!: string;
   members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
@@ -60,7 +60,7 @@ export class Contact extends Realm.Object {
     name: REALM_SCHEMA_NAMES.CONTACT,
     primaryKey: '_id',
     properties: {
-      _id: 'uuid',
+      _id: 'string',
       myDid: 'string',
       theirDid: 'string',
       myPublicKey: 'string',
@@ -76,7 +76,7 @@ export class Contact extends Realm.Object {
     },
   };
 
-  _id!: Realm.BSON.UUID;
+  _id!: string;
   myDid!: string;
   theirDid!: string;
   myPublicKey!: string;
@@ -96,13 +96,13 @@ export class Profile extends Realm.Object {
     name: REALM_SCHEMA_NAMES.PROFILE,
     primaryKey: '_id',
     properties: {
-      _id: 'uuid',
+      _id: 'string',
       displayName: 'string',
       avatar: 'string?',
     },
   };
 
-  _id!: Realm.BSON.UUID;
+  _id!: string;
   displayName!: string;
   avatar?: string;
 }

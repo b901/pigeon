@@ -33,7 +33,7 @@ const GenerateQRCodeView = () => {
         const { did, publicKey, privateKey } = generatePeerDid();
 
         const createdAt = new Date();
-        const connectionOfferId = new Realm.BSON.UUID();
+        const connectionOfferId = new Realm.BSON.UUID().toString();
 
         const connectionOffer = {
           _id: connectionOfferId,

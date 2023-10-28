@@ -1,31 +1,64 @@
-import React, { useEffect } from 'react';
-import { View, StyleSheet, ActivityIndicator } from 'react-native';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
-import Avatar from '~components/Avatar';
 import normalizeSize from '~utils/normalizeSize';
 import Button from '~components/Button';
 import LinearGradient from 'react-native-linear-gradient';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { useWallet } from '~providers/WalletProvider';
-import { useSocketConnection } from '~providers/SocketConnectionProvider';
 import { useProfile } from '~providers/ProfileProvider';
 import { useNavigation } from '@react-navigation/native';
+import AvatarsGroup from '~components/AvatarsGroup';
+import SCREENS from '~constants/screens';
 
-const ConnectionEstablished = () => {
+const ConnectionEstablished = ({ route }: { route: any }) => {
   useChangeAndroidNavBarColor(colors.paleBlue);
-  const { walletRead, walletWrite, walletReady } = useWallet();
-  const { socket, isSocketConnectionEstablished } = useSocketConnection();
-  const { profile } = useProfile();
+  const { profile: myProfile } = useProfile();
   const navigation = useNavigation<any>();
 
-  useEffect(() => {}, []);
+  const connectionProfile = route?.params;
 
-  const renderLoadingOrData = () => {};
+  const handleMaybeLater = () => {
+    navigation.navigate(SCREENS.HOME);
+  };
 
   return (
     <View style={styles.container}>
-      <Button label={'Done'} onPress={() => {}} primary style={styles.button} />
+      <CustomText
+        variant={'h4'}
+        text={'Congrats!'}
+        weight={'regular'}
+        color={colors.lightBlueGray}
+        textAlign={'center'}
+        customStyle={styles.sendingConnectionText}
+      />
+      <AvatarsGroup
+        profile1={myProfile}
+        profile2={connectionProfile}
+        variant={'h0'}
+      />
+      <CustomText
+        variant={'h1.5'}
+        text={`You are now connected with ${connectionProfile.displayName}`}
+        weight={'medium'}
+        color={colors.black}
+        textAlign={'center'}
+        customStyle={styles.infoText}
+      />
+      <View style={styles.buttonsContainer}>
+        <Button
+          label={'Start chatting'}
+          onPress={() => {}}
+          primary
+          style={styles.button}
+        />
+        <Button
+          label={'Maybe later'}
+          onPress={handleMaybeLater}
+          secondary
+          style={styles.button}
+        />
+      </View>
       <LinearGradient
         pointerEvents={'none'}
         colors={[colors.white, colors.paleBlue]}
@@ -43,22 +76,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: normalizeSize(60),
   },
   sendingConnectionText: {
-    marginBottom: normalizeSize(65),
-  },
-  avatar: {
-    marginBottom: normalizeSize(33),
-  },
-  nameText: {
-    marginBottom: normalizeSize(45),
+    marginBottom: normalizeSize(17),
   },
   infoText: {
-    marginBottom: normalizeSize(55),
+    marginBottom: normalizeSize(145),
+    marginTop: normalizeSize(17),
+    paddingHorizontal: normalizeSize(45),
   },
   button: {
-    width: normalizeSize(175),
+    width: normalizeSize(145),
   },
   gradient: {
     position: 'absolute',
@@ -67,6 +95,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     height: '100%',
     zIndex: -1,
+  },
+  buttonsContainer: {
+    flexDirection: 'row',
+    width: '100%',
+    justifyContent: 'space-between',
+    paddingHorizontal: normalizeSize(37),
   },
 });
 

@@ -23,23 +23,19 @@ import {
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useWallet } from '~providers/WalletProvider';
 
-interface IScannedData {
-  data?: string;
-}
-
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
   const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket, isSocketConnectionEstablished } = useSocketConnection();
   const { profile } = useProfile();
   const navigation = useNavigation<any>();
-  const [scannedData, setScannedData] = useState<IScannedData>({});
+  const [scannedData, setScannedData] = useState<any>(null);
 
   useEffect(() => {
-    if (scannedData.data && walletReady && isSocketConnectionEstablished) {
+    if (scannedData && walletReady && isSocketConnectionEstablished) {
       const { did, publicKey, privateKey } = generatePeerDid();
 
-      const connectionAcceptanceId = new Realm.BSON.UUID();
+      const connectionAcceptanceId = new Realm.BSON.UUID().toString();
 
       const connectionAcceptance = {
         _id: connectionAcceptanceId,
@@ -50,7 +46,6 @@ const GenerateQRCodeView = () => {
         privateKey: encodeUInt8ArrayToBase64String(privateKey),
         status: 'pending',
         isServer: false,
-        ...profile,
       };
 
       walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionAcceptance);
@@ -71,12 +66,14 @@ const GenerateQRCodeView = () => {
 
       socket
         .timeout(1000)
-        .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_ACCEPT, handshakeMessage);
+        .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_ACCEPT, handshakeMessage, () => {
+          setScannedData(null);
+        });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, scannedData.data, isSocketConnectionEstablished]);
+  }, [walletReady, scannedData, isSocketConnectionEstablished]);
 
-  const handleScan = (data: IScannedData) => {
+  const handleScan = (data: any) => {
     if (data) {
       Vibration.vibrate(500);
       setScannedData(data);

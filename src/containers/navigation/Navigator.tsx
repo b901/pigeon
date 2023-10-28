@@ -238,20 +238,6 @@ const MainStackNavigator = () => {
         }}
       />
       <MainStack.Screen
-        name={SCREENS.CONNECTION_INVITATION_SENT}
-        component={ConnectionInvitationSent}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <MainStack.Screen
-        name={SCREENS.CONNECTION_INVITATION_RECEIVED}
-        component={ConnectionInvitationReceived}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <MainStack.Screen
         name={SCREENS.CONNECTION_ESTABLISHED}
         component={ConnectionEstablished}
         options={{

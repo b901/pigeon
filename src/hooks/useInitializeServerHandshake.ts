@@ -43,7 +43,7 @@ const useInitializeServerHandshake = () => {
 
         const handleHandshakeResponse = (msg: any) => {
           const serverContact = {
-            _id: new Realm.BSON.UUID(),
+            _id: new Realm.BSON.UUID().toString(),
             myDid: did,
             theirDid: msg.did,
             myPublicKey: handshakeMessage.publicKey,

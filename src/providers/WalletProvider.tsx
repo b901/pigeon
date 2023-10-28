@@ -57,9 +57,11 @@ const WalletProvider: React.FC<any> = ({ children }) => {
 
   const walletWrite = (schema: string, data: any) => {
     setLoading(true);
+    let writtenData = null;
+
     try {
       wallet?.write(() => {
-        wallet.create(schema, data, Realm.UpdateMode.Modified);
+        writtenData = wallet.create(schema, data, Realm.UpdateMode.Modified);
       });
     } catch (e) {
       setError(e);
@@ -68,6 +70,8 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     }
     setError(null);
     setLoading(false);
+
+    return writtenData;
   };
 
   const walletRead = ({
