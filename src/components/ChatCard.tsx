@@ -102,11 +102,10 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
 const styles = StyleSheet.create({
   pressableContainer: {
     paddingHorizontal: normalizeSize(30),
+    marginBottom: normalizeSize(30),
     alignItems: 'center',
-    paddingVertical: normalizeSize(30),
   },
   imageContainer: {
-    height: '100%',
     justifyContent: 'center',
     width: normalizeSize(55),
   },
@@ -122,6 +121,7 @@ const styles = StyleSheet.create({
     height: 1,
     width: '80%',
     backgroundColor: colors.bluishWhiteDark,
+    marginTop: normalizeSize(30),
   },
   dot: {
     width: normalizeSize(19),

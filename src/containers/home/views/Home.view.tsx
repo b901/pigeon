@@ -15,7 +15,7 @@ const HomeView = () => {
   useChangeAndroidNavBarColor();
   useInitializeServerHandshake();
   const { walletReady, walletRead } = useWallet();
-  const [chats, setChats] = useState(null);
+  const [chats, setChats] = useState<any>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -32,8 +32,9 @@ const HomeView = () => {
     }, [walletReady]),
   );
 
-  const renderItem = ({ item }: { item: any }) => {
-    return <ChatCard data={item} isLast={true} />;
+  const renderItem = ({ item, index }: { item: any; index: number }) => {
+    const isLast = index === chats?.length - 1;
+    return <ChatCard data={item} isLast={isLast} />;
   };
 
   return (
