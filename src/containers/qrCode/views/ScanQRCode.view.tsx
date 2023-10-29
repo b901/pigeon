@@ -5,9 +5,9 @@ import {
   Vibration,
   ImageBackground,
   Pressable,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import QRCodeScanner from 'react-native-qrcode-scanner';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -22,14 +22,38 @@ import {
 } from '~utils/cryptographyHelpers';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useWallet } from '~providers/WalletProvider';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+  useCodeScanner,
+} from 'react-native-vision-camera';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
+  const { hasPermission, requestPermission } = useCameraPermission();
   const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket, isSocketConnectionEstablished } = useSocketConnection();
   const { profile } = useProfile();
   const navigation = useNavigation<any>();
   const [scannedData, setScannedData] = useState<any>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    const handleCameraPermissions = async () => {
+      // TODO: Proci ove korake:
+      //     1. First time opening the app, hasPermission is false. Call requestPermission() now.
+      //     2. User already granted permission, hasPermission is true. Continue with using the <Camera> view.
+      //     3. User explicitly denied permission, hasPermission is false and requestPermission() will return false.
+      //        Tell the user that he needs to grant Camera Permission, potentially by using the Linking API to open the App Settings.
+      if (!hasPermission) {
+        await requestPermission();
+      }
+    };
+
+    handleCameraPermissions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasPermission]);
 
   useEffect(() => {
     if (scannedData && walletReady && isSocketConnectionEstablished) {
@@ -57,7 +81,7 @@ const GenerateQRCodeView = () => {
 
       const handshakeMessage = {
         connectionAcceptanceId,
-        connectionOfferTempId: scannedData.data,
+        connectionOfferTempId: scannedData,
         did,
         didToSocketMapKey: didForServer,
         publicKey: encodeUInt8ArrayToBase64String(publicKey),
@@ -67,21 +91,56 @@ const GenerateQRCodeView = () => {
       socket
         .timeout(1000)
         .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_ACCEPT, handshakeMessage, () => {
-          setScannedData(null);
+          setLoading(false);
         });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady, scannedData, isSocketConnectionEstablished]);
 
-  const handleScan = (data: any) => {
-    if (data) {
-      Vibration.vibrate(500);
-      setScannedData(data);
+  const device = useCameraDevice('back', {
+    physicalDevices: ['telephoto-camera'],
+  });
+  const codeScanner = useCodeScanner({
+    codeTypes: ['qr'],
+    onCodeScanned: codes => {
+      console.log(codes);
+      if (!loading && codes?.[0]?.value) {
+        Vibration.vibrate([500, 500, 500]);
+        setLoading(true);
+        setTimeout(() => {
+          setScannedData(codes[0].value);
+        }, 2000);
+      }
+    },
+  });
+
+  const renderCameraOrError = () => {
+    // TODO: Prikazati gresku ako kamera nije dostupna.
+    // TODO: Videti da li ce biti fix za crash prilikom unmount-a kamere.
+    if (device) {
+      return (
+        <ImageBackground
+          style={styles.rectangleContainer}
+          source={require('~assets/images/cameraFrame.png')}>
+          {loading ? (
+            <View style={styles.activityIndicatorContainer}>
+              <ActivityIndicator size={'large'} color={colors.primaryBlue} />
+            </View>
+          ) : null}
+          <Camera
+            style={styles.camera}
+            device={device}
+            isActive={!loading}
+            codeScanner={codeScanner}
+          />
+        </ImageBackground>
+      );
     }
   };
 
   return (
     <View style={styles.container}>
+      <Spacer distance={'h6'} vertical />
       <CustomText
         variant={'h2'}
         text={'Scan QR code to connect'}
@@ -101,18 +160,9 @@ const GenerateQRCodeView = () => {
           textAlign={'center'}
         />
       </View>
-      <QRCodeScanner
-        onRead={handleScan}
-        cameraProps={{ ratio: '1:1' }}
-        cameraStyle={styles.camera}
-        showMarker={true}
-        customMarker={
-          <ImageBackground
-            style={styles.rectangleContainer}
-            source={require('~assets/images/cameraFrame.png')}
-          />
-        }
-      />
+      <Spacer distance={'h3'} vertical />
+      {renderCameraOrError()}
+      <Spacer distance={'h3'} vertical />
       <View style={styles.infoDetailsContainer}>
         <CustomText
           variant={'h4'}
@@ -132,8 +182,6 @@ const GenerateQRCodeView = () => {
           />
         </Pressable>
       </View>
-      <Spacer distance={'h1'} vertical />
-      <Spacer distance={'h3'} vertical />
     </View>
   );
 };
@@ -147,14 +195,24 @@ const styles = StyleSheet.create({
   camera: {
     width: normalizeSize(195),
     height: normalizeSize(195),
-    alignSelf: 'center',
   },
   rectangleContainer: {
     width: normalizeSize(250),
     height: normalizeSize(250),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   infoDetailsContainer: {
     maxWidth: normalizeSize(300),
+  },
+  activityIndicatorContainer: {
+    position: 'absolute',
+    zIndex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.white,
+    width: normalizeSize(200),
+    height: normalizeSize(200),
   },
 });
 

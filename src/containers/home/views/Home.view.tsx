@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import GroupChatCard from '~components/GroupChatCard';
@@ -41,7 +41,7 @@ const HomeView = () => {
     <View style={styles.container}>
       <FlashList
         numColumns={1}
-        estimatedItemSize={normalizeSize(108)}
+        estimatedItemSize={normalizeSize(113)}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
         data={chats}

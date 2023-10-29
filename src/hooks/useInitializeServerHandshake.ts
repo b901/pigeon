@@ -67,10 +67,7 @@ const useInitializeServerHandshake = () => {
         );
 
         return () => {
-          socket.off(
-            MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT,
-            handleHandshakeResponse,
-          );
+          socket.off(MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT);
         };
       }
     }

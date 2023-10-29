@@ -48,6 +48,10 @@ const ClientConnectionProvider: React.FC<any> = ({ children }) => {
           newChatId: writtenChat._id,
         });
       });
+
+      return () => {
+        socket.off(MESSAGE_TYPES.CLIENT_CONNECTION_COMPLETED);
+      };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSocketConnectionEstablished, walletReady]);

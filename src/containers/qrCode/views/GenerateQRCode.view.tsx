@@ -68,7 +68,6 @@ const GenerateQRCodeView = () => {
         const handleQRCodeIdResponse = (connectionOfferTempId: string) => {
           setIdToRenderAsQRCode(connectionOfferTempId);
           setLoading(false);
-          console.log(connectionOfferTempId);
         };
 
         socket
@@ -78,7 +77,7 @@ const GenerateQRCodeView = () => {
         socket.on(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
 
         return () => {
-          socket.off(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
+          socket.off(MESSAGE_TYPES.QR_CODE_ID_RESPONSE);
         };
       }
 
@@ -108,7 +107,7 @@ const GenerateQRCodeView = () => {
       </View>
       <Spacer distance={'h3'} vertical />
       <View style={styles.qrCodeContainer}>{renderLoadingOrQRCode()}</View>
-      <Spacer distance={'h4'} vertical />
+      <Spacer distance={'h3'} vertical />
       <View style={styles.bottomText}>
         <BlueWarning />
         <Spacer distance={'h6'} vertical />

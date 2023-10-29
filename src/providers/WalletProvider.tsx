@@ -2,7 +2,6 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import Keychain from 'react-native-keychain';
 import { Realm } from '@realm/react';
 import { useSession } from '~providers/SessionProvider';
-import { useLoading } from '~providers/LoadingProvider';
 import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
@@ -20,7 +19,6 @@ const WalletContext = createContext<any>(null);
 const WalletProvider: React.FC<any> = ({ children }) => {
   const [wallet, setWallet] = useState<any>(null);
   const [walletReady, setWalletReady] = useState<any>(false);
-  const { setLoading } = useLoading();
   const { setError } = useError();
   const { secureSetData, secureGetData } = useAsyncStorage();
   const { isValidSession } = useSession();
@@ -56,7 +54,6 @@ const WalletProvider: React.FC<any> = ({ children }) => {
   };
 
   const walletWrite = (schema: string, data: any) => {
-    setLoading(true);
     let writtenData = null;
 
     try {
@@ -65,11 +62,8 @@ const WalletProvider: React.FC<any> = ({ children }) => {
       });
     } catch (e) {
       setError(e);
-      setLoading(false);
       console.log(e);
     }
-    setError(null);
-    setLoading(false);
 
     return writtenData;
   };
@@ -83,15 +77,12 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     filtered: string;
     sorted: any;
   }) => {
-    setLoading(true);
-
     let walletData: any = null;
     if (filtered && sorted) {
       try {
         walletData = wallet?.objects(schema).filtered(filtered).sorted(sorted);
       } catch (e) {
         setError(e);
-        setLoading(false);
         console.log(e);
       }
     } else if (filtered) {
@@ -99,7 +90,6 @@ const WalletProvider: React.FC<any> = ({ children }) => {
         walletData = wallet?.objects(schema).filtered(filtered);
       } catch (e) {
         setError(e);
-        setLoading(false);
         console.log(e);
       }
     } else if (sorted) {
@@ -107,14 +97,11 @@ const WalletProvider: React.FC<any> = ({ children }) => {
         walletData = wallet?.objects(schema).sorted(sorted);
       } catch (e) {
         setError(e);
-        setLoading(false);
         console.log(e);
       }
     } else {
       walletData = wallet?.objects(schema);
     }
-
-    setLoading(false);
 
     if (walletData) {
       setError(null);
@@ -138,7 +125,6 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     }
 
     const initializeWallet = async () => {
-      setLoading(true);
       try {
         let masterKey = await getMasterKey();
 
@@ -160,12 +146,10 @@ const WalletProvider: React.FC<any> = ({ children }) => {
           if (initializedWallet) {
             setWallet(initializedWallet);
             setWalletReady(true);
-            setLoading(false);
           }
         }
       } catch (e) {
         setError(e);
-        setLoading(false);
         console.log(e);
       }
     };
