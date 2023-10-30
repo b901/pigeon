@@ -42,7 +42,6 @@ const WalletProvider: React.FC<any> = ({ children }) => {
 
   const getMasterKey = async () => {
     try {
-      // console.log('master key retreived', masterKeyFromStorage);
       return await secureGetData(
         ASYNC_STORAGE_KEYS.MASTER_KEY,
         KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
@@ -128,11 +127,8 @@ const WalletProvider: React.FC<any> = ({ children }) => {
       try {
         let masterKey = await getMasterKey();
 
-        // console.log('existingMasterKey', masterKey);
-
         if (!masterKey) {
           masterKey = await writeMasterKey();
-          // console.log('writtenMasterKey', masterKey);
         }
 
         if (!wallet && masterKey instanceof Uint8Array) {
@@ -165,6 +161,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
   return (
     <WalletContext.Provider
       value={{
+        wallet,
         walletRead,
         walletWrite,
         walletReady,

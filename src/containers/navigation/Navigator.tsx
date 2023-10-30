@@ -49,10 +49,9 @@ import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
 import { useProfile } from '~providers/ProfileProvider';
-import ConnectionInvitationSent from '~containers/connection/connectionInvitationSent/views/ConnectionInvitationSent';
-import ConnectionInvitationReceived from '~containers/connection/connectionInvitationReceived/views/ConnectionInvitationReceived';
 import ConnectionEstablished from '~containers/connection/connectionEstablished/views/ConnectionEstablished.view';
 import ClientConnectionProvider from '~providers/ClientConnectionProvider';
+import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -262,7 +261,9 @@ const Navigator = () => {
       return (
         <SocketConnectionProvider>
           <ClientConnectionProvider>
-            <MainStackNavigator />
+            <ChatsAndGroupsProvider>
+              <MainStackNavigator />
+            </ChatsAndGroupsProvider>
           </ClientConnectionProvider>
         </SocketConnectionProvider>
       );

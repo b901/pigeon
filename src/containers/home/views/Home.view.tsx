@@ -1,36 +1,17 @@
-import React, { useCallback, useState, useEffect } from 'react';
+import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import GroupChatCard from '~components/GroupChatCard';
 import ChatCard from '~components/ChatCard';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import { useWallet } from '~providers/WalletProvider';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
-import { useFocusEffect } from '@react-navigation/native';
+import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 
 const HomeView = () => {
   useChangeAndroidNavBarColor();
   useInitializeServerHandshake();
-  const { walletReady, walletRead } = useWallet();
-  const [chats, setChats] = useState<any>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (walletReady) {
-        const allChats = walletRead({
-          schema: REALM_SCHEMA_NAMES.CHAT,
-        });
-
-        if (allChats) {
-          setChats(allChats);
-        }
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [walletReady]),
-  );
+  const { chats } = useChatsAndGroups();
 
   const renderItem = ({ item, index }: { item: any; index: number }) => {
     const isLast = index === chats?.length - 1;

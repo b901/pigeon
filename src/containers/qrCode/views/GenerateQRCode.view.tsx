@@ -46,7 +46,6 @@ const GenerateQRCodeView = () => {
           isServer: false,
           createdAt,
           ttl: 10,
-          ...profile,
         };
 
         walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);

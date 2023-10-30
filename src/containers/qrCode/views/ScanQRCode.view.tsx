@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -6,8 +6,10 @@ import {
   ImageBackground,
   Pressable,
   ActivityIndicator,
+  NativeSyntheticEvent,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { Camera, CameraType } from 'react-native-camera-kit';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -22,38 +24,17 @@ import {
 } from '~utils/cryptographyHelpers';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useWallet } from '~providers/WalletProvider';
-import {
-  Camera,
-  useCameraDevice,
-  useCameraPermission,
-  useCodeScanner,
-} from 'react-native-vision-camera';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
-  const { hasPermission, requestPermission } = useCameraPermission();
   const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket, isSocketConnectionEstablished } = useSocketConnection();
   const { profile } = useProfile();
   const navigation = useNavigation<any>();
   const [scannedData, setScannedData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
-
-  useEffect(() => {
-    const handleCameraPermissions = async () => {
-      // TODO: Proci ove korake:
-      //     1. First time opening the app, hasPermission is false. Call requestPermission() now.
-      //     2. User already granted permission, hasPermission is true. Continue with using the <Camera> view.
-      //     3. User explicitly denied permission, hasPermission is false and requestPermission() will return false.
-      //        Tell the user that he needs to grant Camera Permission, potentially by using the Linking API to open the App Settings.
-      if (!hasPermission) {
-        await requestPermission();
-      }
-    };
-
-    handleCameraPermissions();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasPermission]);
+  const cameraRef = useRef(null);
+  const isFocused = useIsFocused(); // TODO: ispratiti ovo jer je ovo workaround za kameru da nece da skenira za redom
 
   useEffect(() => {
     if (scannedData && walletReady && isSocketConnectionEstablished) {
@@ -97,45 +78,37 @@ const GenerateQRCodeView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady, scannedData, isSocketConnectionEstablished]);
 
-  const device = useCameraDevice('back', {
-    physicalDevices: ['telephoto-camera'],
-  });
-  const codeScanner = useCodeScanner({
-    codeTypes: ['qr'],
-    onCodeScanned: codes => {
-      console.log(codes);
-      if (!loading && codes?.[0]?.value) {
-        Vibration.vibrate([500, 500, 500]);
-        setLoading(true);
-        setTimeout(() => {
-          setScannedData(codes[0].value);
-        }, 2000);
-      }
-    },
-  });
-
   const renderCameraOrError = () => {
-    // TODO: Prikazati gresku ako kamera nije dostupna.
-    // TODO: Videti da li ce biti fix za crash prilikom unmount-a kamere.
-    if (device) {
-      return (
-        <ImageBackground
-          style={styles.rectangleContainer}
-          source={require('~assets/images/cameraFrame.png')}>
-          {loading ? (
-            <View style={styles.activityIndicatorContainer}>
-              <ActivityIndicator size={'large'} color={colors.primaryBlue} />
-            </View>
-          ) : null}
-          <Camera
-            style={styles.camera}
-            device={device}
-            isActive={!loading}
-            codeScanner={codeScanner}
-          />
-        </ImageBackground>
-      );
-    }
+    return (
+      <ImageBackground
+        style={styles.rectangleContainer}
+        source={require('~assets/images/cameraFrame.png')}>
+        {loading ? (
+          <ActivityIndicator size={'large'} color={colors.primaryBlue} />
+        ) : (
+          <View style={styles.cameraContainer}>
+            {isFocused ? (
+              <Camera
+                style={styles.camera}
+                ref={(ref: any) => (cameraRef.current = ref)}
+                cameraType={CameraType.Back}
+                scanBarcode={!loading}
+                onReadCode={(event: NativeSyntheticEvent<any>) => {
+                  event.persist();
+                  if (event.nativeEvent.codeStringValue) {
+                    Vibration.vibrate([500, 500, 500]);
+                    setLoading(true);
+                    setTimeout(() => {
+                      setScannedData(event.nativeEvent.codeStringValue);
+                    }, 2000);
+                  }
+                }}
+              />
+            ) : null}
+          </View>
+        )}
+      </ImageBackground>
+    );
   };
 
   return (
@@ -205,14 +178,11 @@ const styles = StyleSheet.create({
   infoDetailsContainer: {
     maxWidth: normalizeSize(300),
   },
-  activityIndicatorContainer: {
-    position: 'absolute',
-    zIndex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.white,
-    width: normalizeSize(200),
-    height: normalizeSize(200),
+  cameraContainer: {
+    width: normalizeSize(195),
+    height: normalizeSize(195),
+    borderRadius: normalizeSize(10),
+    overflow: 'hidden',
   },
 });
 

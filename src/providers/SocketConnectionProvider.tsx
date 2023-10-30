@@ -39,10 +39,10 @@ const SocketConnectionProvider: React.FC<any> = ({ children }) => {
           filtered: 'isServer == true',
         })[0] || null;
 
-      if (serverConnection) {
+      if (serverConnection && serverConnection.myDid) {
         const connectionQuery = {
           query: {
-            clientDidForServer: serverConnection?.myDid,
+            clientDidForServer: serverConnection.myDid,
           },
         };
         socketRef.current = io('http://192.168.1.196:3000', connectionQuery);
