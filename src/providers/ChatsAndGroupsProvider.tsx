@@ -25,7 +25,6 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   useEffect(() => {
     if (walletReady) {
       const chatWalletObjects = wallet.objects(REALM_SCHEMA_NAMES.CHAT);
-      console.log(chatWalletObjects);
 
       try {
         chatWalletObjects.addListener(onWalletChatsChange);

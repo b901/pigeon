@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect } from 'react';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
+import Realm from 'realm';
 import { useWallet } from '~providers/WalletProvider';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
@@ -24,6 +25,7 @@ const ClientConnectionProvider: React.FC<any> = ({ children }) => {
             displayName: msg.displayName,
             createdAt: msg.createdAt,
             status: 'connected',
+            serverContactId: msg.serverContactId, // Koristi se za brisanje writtenContactAddress iz baze kad jedan od korisnika obrise kontakt
             isNew: true,
           };
 
@@ -52,6 +54,14 @@ const ClientConnectionProvider: React.FC<any> = ({ children }) => {
           } else {
             console.log('Chat not written.');
           }
+        }
+      });
+
+      socket.on(MESSAGE_TYPES.CLIENT_CONNECTION_FAILED, (msg: any) => {
+        if (msg) {
+          navigation.navigate(SCREENS.CONNECTION_ESTABLISHED, {
+            error: msg,
+          });
         }
       });
 

@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   NativeSyntheticEvent,
 } from 'react-native';
+import Realm from 'realm';
 import { Camera, CameraType } from 'react-native-camera-kit';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
@@ -50,6 +51,8 @@ const GenerateQRCodeView = () => {
         theirPublicKey: '',
         privateKey: encodeUInt8ArrayToBase64String(privateKey),
         status: 'pending',
+        createdAt: new Date(),
+        ttl: 10,
         isServer: false,
       };
 

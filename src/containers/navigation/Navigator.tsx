@@ -52,6 +52,7 @@ import { useProfile } from '~providers/ProfileProvider';
 import ConnectionEstablished from '~containers/connection/connectionEstablished/views/ConnectionEstablished.view';
 import ClientConnectionProvider from '~providers/ClientConnectionProvider';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
+import ContactsProvider from '~providers/ContactsProvider';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -261,9 +262,11 @@ const Navigator = () => {
       return (
         <SocketConnectionProvider>
           <ClientConnectionProvider>
-            <ChatsAndGroupsProvider>
-              <MainStackNavigator />
-            </ChatsAndGroupsProvider>
+            <ContactsProvider>
+              <ChatsAndGroupsProvider>
+                <MainStackNavigator />
+              </ChatsAndGroupsProvider>
+            </ContactsProvider>
           </ClientConnectionProvider>
         </SocketConnectionProvider>
       );

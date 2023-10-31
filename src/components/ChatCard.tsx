@@ -8,6 +8,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import SCREENS from '~constants/screens';
 import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
+import LongPressPopUp from '~components/LongPressPopUp';
 
 interface ChatCardProps {
   isLast?: boolean;

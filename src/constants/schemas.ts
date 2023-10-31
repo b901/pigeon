@@ -68,6 +68,7 @@ export class Contact extends Realm.Object {
       privateKey: 'string',
       isServer: 'bool',
       status: 'string', // pending, connected
+      serverContactId: 'string?', // Koristi se za brisanje kontakta i iz baze na serveru, ako se obrise u aplikaciji
       displayName: 'string?',
       avatar: 'string?',
       isNew: 'bool?',
@@ -84,6 +85,7 @@ export class Contact extends Realm.Object {
   privateKey!: string;
   isServer!: boolean;
   status!: string;
+  serverContactId?: string;
   displayName?: string;
   avatar?: string;
   isNew?: boolean;

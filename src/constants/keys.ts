@@ -29,4 +29,5 @@ export enum MESSAGE_TYPES {
   CLIENT_HANDSHAKE_ACCEPT = 'client handshake accept',
   QR_CODE_ID_RESPONSE = 'qr code id response',
   CLIENT_CONNECTION_COMPLETED = 'client connection completed',
+  CLIENT_CONNECTION_FAILED = 'client connection failed',
 }

@@ -9,10 +9,9 @@ import Spacer from '~components/Spacer';
 
 interface ISearchContactsItemProps {
   data: {
-    id: number;
-    firstName: string;
-    lastName: string;
-    avatar: any;
+    _id: string;
+    displayName: string;
+    avatar?: string;
   };
   onPress: (item: any) => void;
   searchedSubstring?: string;
@@ -30,8 +29,7 @@ const SearchContactsItem: React.FC<ISearchContactsItemProps> = ({
       <View style={styles.avatarContainer}>
         <Avatar
           avatar={data.avatar}
-          firstName={data.firstName}
-          lastName={data.lastName}
+          displayName={data.displayName}
           variant={'h2'}
         />
         {isSelected && (
@@ -45,7 +43,7 @@ const SearchContactsItem: React.FC<ISearchContactsItemProps> = ({
         variant={'h4'}
         color={colors.black}
         weight={'medium'}
-        text={data.firstName}
+        text={data.displayName}
       />
     </Pressable>
   );

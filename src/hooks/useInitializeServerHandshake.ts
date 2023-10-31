@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import Realm from 'realm';
 import { useWallet } from '~providers/WalletProvider';
 import {
   generatePeerDid,

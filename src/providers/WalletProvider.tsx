@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import Realm from 'realm';
 import Keychain from 'react-native-keychain';
-import { Realm } from '@realm/react';
 import { useSession } from '~providers/SessionProvider';
 import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';

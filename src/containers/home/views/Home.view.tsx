@@ -7,6 +7,7 @@ import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
+import LongPressPopUp from '~components/LongPressPopUp';
 
 const HomeView = () => {
   useChangeAndroidNavBarColor();
@@ -20,14 +21,15 @@ const HomeView = () => {
 
   return (
     <View style={styles.container}>
-      <FlashList
-        numColumns={1}
-        estimatedItemSize={normalizeSize(113)}
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-        data={chats}
-        renderItem={renderItem}
-      />
+      <LongPressPopUp />
+      {/*<FlashList*/}
+      {/*  numColumns={1}*/}
+      {/*  estimatedItemSize={normalizeSize(113)}*/}
+      {/*  contentContainerStyle={styles.contentContainer}*/}
+      {/*  showsVerticalScrollIndicator={false}*/}
+      {/*  data={chats}*/}
+      {/*  renderItem={renderItem}*/}
+      {/*/>*/}
     </View>
   );
 };
@@ -36,6 +38,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   contentContainer: {
     paddingBottom:

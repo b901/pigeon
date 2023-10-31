@@ -16,7 +16,8 @@ const ConnectionEstablished = ({ route }: { route: any }) => {
   const { profile: myProfile } = useProfile();
   const navigation = useNavigation<any>();
 
-  const connectionProfile = route?.params;
+  // TODO: Implementiraj reagovanje kada je qr kod invalidan.
+  const connectionProfileOrErrorObject = route?.params;
 
   const handleMaybeLater = () => {
     navigation.navigate(SCREENS.HOME);
@@ -34,12 +35,12 @@ const ConnectionEstablished = ({ route }: { route: any }) => {
       />
       <AvatarsGroup
         profile1={myProfile}
-        profile2={connectionProfile}
+        profile2={connectionProfileOrErrorObject}
         variant={'h0'}
       />
       <CustomText
         variant={'h1.5'}
-        text={`You are now connected with ${connectionProfile.displayName}`}
+        text={`You are now connected with ${connectionProfileOrErrorObject.displayName}`}
         weight={'medium'}
         color={colors.black}
         textAlign={'center'}

@@ -8,6 +8,7 @@ export const colors = {
   primaryBlueDark: '#204CAA',
   primaryBlue: '#2E63C8',
   secondaryBlue: '#D9E8FB',
+  lightPigeonBlue: '#D3DBED',
   washedBlue: '#CED8EB',
   tertiaryBlue: '#DEE5F5',
   bluishWhiteDark: '#ECF1FB',

@@ -1,5 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
+import Realm from 'realm';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
@@ -14,7 +15,7 @@ import {
 } from '~utils/cryptographyHelpers';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
-import { useFocusEffect } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import { useWallet } from '~providers/WalletProvider';
 
 const GenerateQRCodeView = () => {
@@ -24,65 +25,66 @@ const GenerateQRCodeView = () => {
   const { profile } = useProfile();
   const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
   const [loading, setLoading] = useState(false);
+  const isFocused = useIsFocused();
 
-  useFocusEffect(
-    useCallback(() => {
-      if (isSocketConnectionEstablished && walletReady) {
-        setLoading(true);
+  useEffect(() => {
+    // TODO: Dodati error handling na serveru da ako se slucajno posalje connectionOfferId kao duplikat usleg loseg state-a
+    //       da vrati gresku na koju ce klijent reagovati tako sto ce kreirati novi did, kljuceve i connectionOfferId.
+    if (isSocketConnectionEstablished && walletReady && isFocused) {
+      setLoading(true);
 
-        const { did, publicKey, privateKey } = generatePeerDid();
+      const { did, publicKey, privateKey } = generatePeerDid();
 
-        const createdAt = new Date();
-        const connectionOfferId = new Realm.BSON.UUID().toString();
+      const createdAt = new Date();
+      const connectionOfferId = new Realm.BSON.UUID().toString();
 
-        const connectionOffer = {
-          _id: connectionOfferId,
-          myDid: did,
-          theirDid: '',
-          myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
-          theirPublicKey: '',
-          privateKey: encodeUInt8ArrayToBase64String(privateKey),
-          status: 'pending',
-          isServer: false,
-          createdAt,
-          ttl: 10,
-        };
+      const connectionOffer = {
+        _id: connectionOfferId,
+        myDid: did,
+        theirDid: '',
+        myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
+        theirPublicKey: '',
+        privateKey: encodeUInt8ArrayToBase64String(privateKey),
+        status: 'pending',
+        isServer: false,
+        createdAt,
+        ttl: 10,
+      };
 
-        walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
+      walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
 
-        const didForServer = walletRead({
-          schema: REALM_SCHEMA_NAMES.CONTACT,
-          filtered: 'isServer == true',
-        })[0].myDid;
+      const didForServer = walletRead({
+        schema: REALM_SCHEMA_NAMES.CONTACT,
+        filtered: 'isServer == true',
+      })[0].myDid;
 
-        const handshakeMessage = {
-          connectionOfferId,
-          did,
-          didToSocketMapKey: didForServer,
-          publicKey: encodeUInt8ArrayToBase64String(publicKey),
-          createdAt,
-          ...profile,
-        };
+      const handshakeMessage = {
+        connectionOfferId,
+        did,
+        didToSocketMapKey: didForServer,
+        publicKey: encodeUInt8ArrayToBase64String(publicKey),
+        createdAt,
+        ...profile,
+      };
 
-        const handleQRCodeIdResponse = (connectionOfferTempId: string) => {
-          setIdToRenderAsQRCode(connectionOfferTempId);
-          setLoading(false);
-        };
+      const handleQRCodeIdResponse = (connectionOfferTempId: string) => {
+        setIdToRenderAsQRCode(connectionOfferTempId);
+        setLoading(false);
+      };
 
-        socket
-          .timeout(1000)
-          .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_OFFER, handshakeMessage);
+      socket
+        .timeout(1000)
+        .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_OFFER, handshakeMessage);
 
-        socket.on(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
+      socket.on(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
 
-        return () => {
-          socket.off(MESSAGE_TYPES.QR_CODE_ID_RESPONSE);
-        };
-      }
+      return () => {
+        socket.off(MESSAGE_TYPES.QR_CODE_ID_RESPONSE);
+      };
+    }
 
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isSocketConnectionEstablished, walletReady]),
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSocketConnectionEstablished, walletReady, isFocused]);
 
   const renderLoadingOrQRCode = () => {
     if (loading) {

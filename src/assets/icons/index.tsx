@@ -826,6 +826,120 @@ const WhiteCheckmark = (props?: any) => {
   );
 };
 
+const ReplyToMessage = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M3.333 3.333V4.5c0 2.8 0 4.2.545 5.27a5 5 0 002.186 2.185c1.07.545 2.47.545 5.27.545h5.333m0 0L12.5 8.333m4.167 4.167L12.5 16.667"
+        stroke="#2E63CA"
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const CopyMessage = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <G clipPath="url(#clip0_779_3973)">
+        <Path
+          d="M4.167 12.5c-.777 0-1.165 0-1.472-.127a1.666 1.666 0 01-.902-.902c-.126-.306-.126-.694-.126-1.47V4.332c0-.933 0-1.4.181-1.756.16-.314.415-.569.729-.729.356-.181.823-.181 1.756-.181H10c.776 0 1.165 0 1.471.127.408.169.733.493.902.902.127.306.127.694.127 1.47m-2.334 14.167h5.5c.934 0 1.4 0 1.757-.181.314-.16.569-.415.729-.729.181-.356.181-.823.181-1.756v-5.5c0-.934 0-1.4-.181-1.757a1.667 1.667 0 00-.729-.728C17.067 7.5 16.6 7.5 15.667 7.5h-5.5c-.934 0-1.4 0-1.757.182-.314.16-.569.414-.729.728-.181.357-.181.823-.181 1.757v5.5c0 .933 0 1.4.181 1.756.16.314.415.569.729.729.356.181.823.181 1.756.181z"
+          stroke="#2E63CA"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </G>
+      <Defs>
+        <ClipPath id="clip0_779_3973">
+          <Path fill="#fff" d="M0 0H20V20H0z" />
+        </ClipPath>
+      </Defs>
+    </Svg>
+  );
+};
+
+const ReactToMessage = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <G clipPath="url(#clip0_779_3981)">
+        <Path
+          d="M6.667 11.667s1.25 1.666 3.333 1.666 3.333-1.666 3.333-1.666M12.5 7.5h.008M7.5 7.5h.008M18.333 10a8.333 8.333 0 11-16.666 0 8.333 8.333 0 0116.666 0zm-5.416-2.5a.417.417 0 11-.834 0 .417.417 0 01.833 0zm-5 0a.417.417 0 11-.834 0 .417.417 0 01.833 0z"
+          stroke="#2E63CA"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </G>
+      <Defs>
+        <ClipPath id="clip0_779_3981">
+          <Path fill="#fff" d="M0 0H20V20H0z" />
+        </ClipPath>
+      </Defs>
+    </Svg>
+  );
+};
+
+const PinMessage = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M6.98 13.014l-4.713 4.714M9.745 5.535l-1.3 1.3c-.106.107-.16.16-.22.202a.834.834 0 01-.172.092 1.753 1.753 0 01-.29.071l-3.053.61c-.794.16-1.19.239-1.376.448a.833.833 0 00-.203.668c.039.277.325.563.897 1.135l5.905 5.905c.572.572.858.858 1.136.897a.833.833 0 00.667-.202c.21-.186.289-.583.447-1.376l.611-3.054c.03-.147.044-.22.071-.29a.836.836 0 01.092-.172 1.75 1.75 0 01.202-.22l1.3-1.3c.068-.068.102-.102.14-.132a.825.825 0 01.104-.07c.042-.024.086-.043.174-.08l2.079-.892c.606-.26.91-.39 1.047-.6a.834.834 0 00.12-.622c-.05-.246-.283-.48-.75-.946l-4.286-4.286c-.466-.466-.7-.7-.946-.75a.833.833 0 00-.622.12c-.21.138-.34.441-.6 1.048l-.89 2.078c-.039.088-.058.133-.081.174a.833.833 0 01-.071.105c-.03.037-.064.071-.132.139z"
+        stroke="#2E63C9"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const DeleteItem = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M7.5 2.5h5M2.5 5h15m-1.667 0l-.584 8.766c-.088 1.315-.132 1.973-.416 2.472a2.5 2.5 0 01-1.082 1.012c-.516.25-1.175.25-2.493.25H8.742c-1.318 0-1.977 0-2.493-.25a2.5 2.5 0 01-1.082-1.012c-.284-.5-.328-1.157-.416-2.472L4.167 5m4.166 3.75v4.167m3.334-4.167v4.167"
+        stroke="#D34646"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -863,4 +977,9 @@ export {
   LeftArrow,
   WhiteCheckmark,
   Cancel,
+  ReplyToMessage,
+  CopyMessage,
+  ReactToMessage,
+  PinMessage,
+  DeleteItem,
 };

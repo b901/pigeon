@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect } from 'react';
+import Realm from 'realm';
 import { useWallet } from '~providers/WalletProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { ASYNC_STORAGE_KEYS, REALM_SCHEMA_NAMES } from '~constants/keys';

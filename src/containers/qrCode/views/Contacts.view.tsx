@@ -7,28 +7,28 @@ import SearchContactsItem from '~components/SearchContactsItem';
 import { distances } from '~constants/distances';
 import Button from '~components/Button';
 import { FlashList } from '@shopify/flash-list';
-import PROFILE from '~mocks';
+import { useContacts } from '~providers/ContactsProvider';
 
 interface IItem {
-  id: number;
-  firstName: string;
-  lastName: string;
-  avatar: any;
+  _id: string;
+  displayName: string;
+  avatar?: string;
 }
 
 const ContactsView = () => {
   useChangeAndroidNavBarColor();
+  const { contacts } = useContacts();
   const [selectedItems, setSelectedItems] = useState<any>([]);
 
   const handleSelectItem = (item: IItem) => {
     const isAlreadySelected = selectedItems.find(
-      (selectedItem: IItem) => selectedItem.id === item.id,
+      (selectedItem: IItem) => selectedItem._id === item._id,
     );
 
     if (isAlreadySelected) {
       setSelectedItems(
         selectedItems.filter(
-          (selectedItem: IItem) => selectedItem.id !== item.id,
+          (selectedItem: IItem) => selectedItem._id !== item._id,
         ),
       );
     } else {
@@ -43,10 +43,11 @@ const ContactsView = () => {
         estimatedItemSize={normalizeSize(139)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
-        data={[...PROFILE.contacts]}
+        data={[...contacts]}
         renderItem={({ item }) => {
+          console.log(item);
           const isSelectedItem = selectedItems.find(
-            (selectedItem: IItem) => selectedItem.id === item.id,
+            (selectedItem: IItem) => selectedItem._id === item._id,
           );
 
           return (
