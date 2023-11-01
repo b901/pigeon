@@ -940,6 +940,26 @@ const DeleteItem = (props?: any) => {
   );
 };
 
+const ReloadQRCode = (props?: any) => {
+  return (
+    <Svg
+      width={33}
+      height={27}
+      viewBox="0 0 33 27"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M27.691 9.906a11.864 11.864 0 00-19.575-4.43L2 11.225m29 5.273l-6.116 5.747a11.864 11.864 0 01-19.575-4.429"
+        stroke="#4E5C76"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -982,4 +1002,5 @@ export {
   ReactToMessage,
   PinMessage,
   DeleteItem,
+  ReloadQRCode,
 };

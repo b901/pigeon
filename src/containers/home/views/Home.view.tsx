@@ -21,25 +21,22 @@ const HomeView = () => {
 
   return (
     <View style={styles.container}>
-      <LongPressPopUp />
-      {/*<FlashList*/}
-      {/*  numColumns={1}*/}
-      {/*  estimatedItemSize={normalizeSize(113)}*/}
-      {/*  contentContainerStyle={styles.contentContainer}*/}
-      {/*  showsVerticalScrollIndicator={false}*/}
-      {/*  data={chats}*/}
-      {/*  renderItem={renderItem}*/}
-      {/*/>*/}
+      <FlashList
+        numColumns={1}
+        estimatedItemSize={normalizeSize(119)}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+        data={chats}
+        renderItem={renderItem}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   contentContainer: {
     paddingBottom:

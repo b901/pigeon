@@ -11,6 +11,8 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 
+type PopUpType = 'message' | 'contact' | 'chat';
+
 const POP_UP_BUTTONS: any = {
   message: [
     {
@@ -97,7 +99,7 @@ const POP_UP_BUTTONS: any = {
   ],
 };
 
-const LongPressPopUp = ({ type = 'message' }: { type: string }) => {
+const LongPressPopUp = ({ type = 'message' }: { type: PopUpType }) => {
   const renderButtons = () => {
     return POP_UP_BUTTONS[type].map((item: any, index: number) => {
       const isLast = index === POP_UP_BUTTONS[type].length - 1;

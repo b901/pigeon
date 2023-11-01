@@ -30,4 +30,5 @@ export enum MESSAGE_TYPES {
   QR_CODE_ID_RESPONSE = 'qr code id response',
   CLIENT_CONNECTION_COMPLETED = 'client connection completed',
   CLIENT_CONNECTION_FAILED = 'client connection failed',
+  QR_CODE_ID_ERROR = 'qr code id error',
 }

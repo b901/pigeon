@@ -45,7 +45,6 @@ const ContactsView = () => {
         contentContainerStyle={styles.contentContainer}
         data={[...contacts]}
         renderItem={({ item }) => {
-          console.log(item);
           const isSelectedItem = selectedItems.find(
             (selectedItem: IItem) => selectedItem._id === item._id,
           );

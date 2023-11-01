@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ActivityIndicator } from 'react-native';
-import Realm from 'realm';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { v4 as uuidv4 } from 'uuid';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
-import { BlueWarning } from '~assets/icons';
+import { BlueWarning, ReloadQRCode } from '~assets/icons';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -17,60 +17,99 @@ import { useSocketConnection } from '~providers/SocketConnectionProvider';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
 import { useWallet } from '~providers/WalletProvider';
+import IconButton from '~components/IconButton';
+
+interface IHandshakeMessage {
+  _id: string;
+  connectionOfferId: string;
+  did: string;
+  didToSocketMapKey: string;
+  publicKey: string;
+  createdAt: Date;
+  displayName: string;
+  avatar?: string;
+}
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
-  const { walletWrite, walletRead, walletReady } = useWallet();
+  const { walletWrite, walletRead, walletReady, walletDelete } = useWallet();
   const { socket, isSocketConnectionEstablished } = useSocketConnection();
   const { profile } = useProfile();
   const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<any>(null);
   const isFocused = useIsFocused();
 
+  const handleQRCodeIdResponse = (connectionOfferTempId: string) => {
+    setIdToRenderAsQRCode(connectionOfferTempId);
+    setLoading(false);
+  };
+
+  const handleQRCodeIdError = (msg: any) => {
+    if (msg && walletReady) {
+      walletDelete(
+        REALM_SCHEMA_NAMES.CONTACT,
+        msg.idToDeleteTempContactFromWallet,
+      );
+
+      setError(msg.error);
+      setLoading(false);
+      setIdToRenderAsQRCode('');
+    }
+  };
+
+  const setUpHandshakeMessage = (): IHandshakeMessage => {
+    setIdToRenderAsQRCode('');
+    setError(null);
+    setLoading(true);
+
+    const { did, publicKey, privateKey } = generatePeerDid();
+
+    const createdAt = new Date();
+    const connectionOfferId = uuidv4();
+
+    const connectionOffer = {
+      _id: connectionOfferId,
+      myDid: did,
+      theirDid: '',
+      myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
+      theirPublicKey: '',
+      privateKey: encodeUInt8ArrayToBase64String(privateKey),
+      status: 'pending',
+      isServer: false,
+      createdAt,
+      ttl: 10,
+    };
+
+    walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
+
+    const didForServer = walletRead({
+      schema: REALM_SCHEMA_NAMES.CONTACT,
+      filtered: 'isServer == true',
+    })[0].myDid;
+
+    return {
+      _id: connectionOfferId,
+      connectionOfferId,
+      did,
+      didToSocketMapKey: didForServer,
+      publicKey: encodeUInt8ArrayToBase64String(publicKey),
+      createdAt,
+      displayName: profile.displayName,
+      avatar: profile.avatar,
+    };
+  };
+
+  const reloadQRCode = () => {
+    const handshakeMessage = setUpHandshakeMessage();
+    socket
+      .timeout(1000)
+      .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_OFFER, handshakeMessage);
+  };
+
   useEffect(() => {
-    // TODO: Dodati error handling na serveru da ako se slucajno posalje connectionOfferId kao duplikat usleg loseg state-a
-    //       da vrati gresku na koju ce klijent reagovati tako sto ce kreirati novi did, kljuceve i connectionOfferId.
-    if (isSocketConnectionEstablished && walletReady && isFocused) {
-      setLoading(true);
-
-      const { did, publicKey, privateKey } = generatePeerDid();
-
-      const createdAt = new Date();
-      const connectionOfferId = new Realm.BSON.UUID().toString();
-
-      const connectionOffer = {
-        _id: connectionOfferId,
-        myDid: did,
-        theirDid: '',
-        myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
-        theirPublicKey: '',
-        privateKey: encodeUInt8ArrayToBase64String(privateKey),
-        status: 'pending',
-        isServer: false,
-        createdAt,
-        ttl: 10,
-      };
-
-      walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
-
-      const didForServer = walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: 'isServer == true',
-      })[0].myDid;
-
-      const handshakeMessage = {
-        connectionOfferId,
-        did,
-        didToSocketMapKey: didForServer,
-        publicKey: encodeUInt8ArrayToBase64String(publicKey),
-        createdAt,
-        ...profile,
-      };
-
-      const handleQRCodeIdResponse = (connectionOfferTempId: string) => {
-        setIdToRenderAsQRCode(connectionOfferTempId);
-        setLoading(false);
-      };
+    if (isSocketConnectionEstablished && walletReady && isFocused && !error) {
+      const handshakeMessage = setUpHandshakeMessage();
 
       socket
         .timeout(1000)
@@ -78,8 +117,14 @@ const GenerateQRCodeView = () => {
 
       socket.on(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
 
+      socket.on(MESSAGE_TYPES.QR_CODE_ID_ERROR, handleQRCodeIdError);
+
       return () => {
         socket.off(MESSAGE_TYPES.QR_CODE_ID_RESPONSE);
+        socket.off(MESSAGE_TYPES.QR_CODE_ID_ERROR);
+        setError(null);
+        setLoading(false);
+        setIdToRenderAsQRCode('');
       };
     }
 
@@ -87,9 +132,11 @@ const GenerateQRCodeView = () => {
   }, [isSocketConnectionEstablished, walletReady, isFocused]);
 
   const renderLoadingOrQRCode = () => {
-    if (loading) {
+    if (error?.code === 1001) {
+      return <IconButton icon={ReloadQRCode} onPress={reloadQRCode} />;
+    } else if (loading) {
       return <ActivityIndicator size={'large'} color={colors.primaryBlue} />;
-    } else if (!loading && idToRenderAsQRCode) {
+    } else if (!loading && !error && idToRenderAsQRCode) {
       return <QRCode size={normalizeSize(180)} value={idToRenderAsQRCode} />;
     }
   };

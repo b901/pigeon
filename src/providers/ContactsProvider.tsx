@@ -13,10 +13,12 @@ const ContactsProvider: React.FC<any> = ({ children }) => {
   const [contacts, setContacts] = useState<any>(null);
 
   const onWalletContactsChange = (objects: any, _changes: any) => {
-    const filteredObjects = objects.filter(
-      (item: any) => !item.isServer && item.status === 'connected',
-    );
-    setContacts(filteredObjects);
+    if (objects.length) {
+      const filteredObjects = objects.filter(
+        (item: any) => !item.isServer && item.status === 'connected',
+      );
+      setContacts(filteredObjects);
+    }
   };
 
   useEffect(() => {

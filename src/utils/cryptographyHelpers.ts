@@ -31,7 +31,7 @@ export const generateRandomBytes = (length: number) => {
   return new Uint8Array(randomBytes);
 };
 
-export const generatePeerDid: any = () => {
+export const generatePeerDid = (): IGeneratePeerDid | undefined => {
   try {
     const keyPair = nacl.sign.keyPair();
     const publicKeyMultihash = encodeMultihash(keyPair.publicKey, 'sha2-256');
@@ -47,6 +47,6 @@ export const generatePeerDid: any = () => {
       privateKey,
     };
   } catch (error) {
-    console.log('generatePeerDID error', error);
+    console.log('generatePeerDID errorr', error);
   }
 };

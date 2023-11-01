@@ -11,8 +11,8 @@ const ChatsAndGroupsContext = createContext<any>(initialState);
 
 const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   const { wallet, walletReady } = useWallet();
-  const [chats, setChats] = useState<any>(null);
-  const [groups, setGroups] = useState<any>(null);
+  const [chats, setChats] = useState<any[]>([]);
+  const [groups, setGroups] = useState<any[]>([]);
 
   const onWalletChatsChange = (objects: any, _changes: any) => {
     setChats([...objects]);

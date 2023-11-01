@@ -67,6 +67,20 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     return writtenData;
   };
 
+  const walletDelete = (schema: string, primaryKey: any) => {
+    try {
+      wallet?.write(() => {
+        const objectToDelete = wallet.objectForPrimaryKey(schema, primaryKey);
+        if (objectToDelete) {
+          wallet.delete(objectToDelete);
+        }
+      });
+    } catch (e) {
+      setError(e);
+      console.log(e);
+    }
+  };
+
   const walletRead = ({
     schema,
     filtered,
@@ -162,6 +176,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     <WalletContext.Provider
       value={{
         wallet,
+        walletDelete,
         walletRead,
         walletWrite,
         walletReady,
