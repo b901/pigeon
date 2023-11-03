@@ -44,7 +44,7 @@ const ContactsView = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
         data={[...contacts]}
-        renderItem={({ item }) => {
+        renderItem={({ item }: { item: IItem }) => {
           const isSelectedItem = selectedItems.find(
             (selectedItem: IItem) => selectedItem._id === item._id,
           );

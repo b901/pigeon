@@ -11,7 +11,6 @@ import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { useAuth } from '~providers/AuthProvider';
 import { useProfile } from '~providers/ProfileProvider';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
-import { useLoading } from '~providers/LoadingProvider';
 import { distances } from '~constants/distances';
 
 const TERMS_AND_CONDITIONS =
@@ -20,7 +19,7 @@ const TERMS_AND_CONDITIONS =
 
 const TermsAndConditionsView = ({ route }: { route: any }) => {
   const { pin, biometricsEnabled, displayName, avatar } = route?.params;
-  const { loading, setLoading } = useLoading();
+  const [loading, setLoading] = useState(false);
   const { createProfile } = useProfile();
   const { setData } = useAsyncStorage();
   const { setUp } = useAuth();

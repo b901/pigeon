@@ -8,7 +8,6 @@ import {
   ActivityIndicator,
   NativeSyntheticEvent,
 } from 'react-native';
-import Realm from 'realm';
 import { Camera, CameraType } from 'react-native-camera-kit';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
@@ -21,6 +20,7 @@ import { useSocketConnection } from '~providers/SocketConnectionProvider';
 import { useProfile } from '~providers/ProfileProvider';
 import {
   encodeUInt8ArrayToBase64String,
+  generateNewUUID,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
@@ -41,7 +41,7 @@ const GenerateQRCodeView = () => {
     if (scannedData && walletReady && isSocketConnectionEstablished) {
       const { did, publicKey, privateKey } = generatePeerDid();
 
-      const connectionAcceptanceId = new Realm.BSON.UUID().toString();
+      const connectionAcceptanceId = generateNewUUID();
 
       const connectionAcceptance = {
         _id: connectionAcceptanceId,

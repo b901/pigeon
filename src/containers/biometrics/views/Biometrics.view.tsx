@@ -5,15 +5,13 @@ import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import { SetUpStackNavigationProp } from '~types/navigation';
 import { useBiometricsAuth } from '~hooks/useBiometricsAuth';
-import { useLoading } from '~providers/LoadingProvider';
 import { distances } from '~constants/distances';
 
 const BiometricsView: React.FC<any> = ({ route }) => {
   const { pin } = route.params;
   const navigation = useNavigation<any>();
-  const { loading, setLoading } = useLoading();
+  const [loading, setLoading] = useState(false);
   const [isBioEnabled, setIsBioEnabled] = useState<any>(false);
   const { showAuthenticationDialog } = useBiometricsAuth();
 

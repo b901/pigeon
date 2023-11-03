@@ -1,10 +1,10 @@
 import React, { createContext, useContext, useEffect } from 'react';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
-import Realm from 'realm';
 import { useWallet } from '~providers/WalletProvider';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens';
+import { generateNewUUID } from '~utils/cryptographyHelpers';
 
 const ClientConnectionContext = createContext<any>(null);
 
@@ -34,7 +34,7 @@ const ClientConnectionProvider: React.FC<any> = ({ children }) => {
             contactToUpdate,
           );
 
-          const newChatId = new Realm.BSON.UUID().toString();
+          const newChatId = generateNewUUID();
 
           const newChat = {
             _id: newChatId,

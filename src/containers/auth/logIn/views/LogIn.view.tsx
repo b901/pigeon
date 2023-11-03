@@ -1,11 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  StyleSheet,
-  Image,
-  Vibration,
-  ActivityIndicator,
-} from 'react-native';
+import { View, StyleSheet, Vibration, ActivityIndicator } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -31,7 +25,6 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { useAuth } from '~providers/AuthProvider';
-import { useLoading } from '~providers/LoadingProvider';
 import NotificationField from '~components/NotificationField';
 import Avatar from '~components/Avatar';
 import { useProfile } from '~providers/ProfileProvider';
@@ -45,7 +38,6 @@ enum NOTIFICATION_STRINGS {
 const LogInView = () => {
   useChangeAndroidNavBarColor();
   const { profile } = useProfile();
-  const { loading } = useLoading();
   const { showAuthenticationDialog } = useBiometricsAuth();
   const { getData } = useAsyncStorage();
   const { logIn } = useAuth();
@@ -175,21 +167,15 @@ const LogInView = () => {
         </View>
         <Spacer distance={'h5'} vertical />
         <InteractionHelperButton
-          disabled={loading}
           onPress={handleSwitchToPin}
           label={'Use PIN instead'}
         />
         {biometricsEnabled && (
           <View style={styles.fingerprintButtonContainer}>
-            {loading ? (
-              <ActivityIndicator size={'large'} color={colors.primaryBlue} />
-            ) : (
-              <IconButton
-                disabled={loading}
-                icon={RoundFingerprint}
-                onPress={handleBiometricsDialogue}
-              />
-            )}
+            <IconButton
+              icon={RoundFingerprint}
+              onPress={handleBiometricsDialogue}
+            />
           </View>
         )}
       </>
@@ -256,15 +242,8 @@ const LogInView = () => {
           />
         </View>
         <Spacer vertical distance={'h4'} />
-        <View
-          style={[
-            styles.notificationContainer,
-            loading && styles.pinCheckLoading,
-          ]}>
+        <View style={styles.notificationContainer}>
           {renderNotificationField()}
-          {loading && (
-            <ActivityIndicator size={'large'} color={colors.primaryBlue} />
-          )}
         </View>
         <WarningModal
           icon={RedWarning}

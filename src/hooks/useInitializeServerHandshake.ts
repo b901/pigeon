@@ -1,13 +1,12 @@
 import { useEffect } from 'react';
-import Realm from 'realm';
 import { useWallet } from '~providers/WalletProvider';
 import {
   generatePeerDid,
   encodeUInt8ArrayToBase64String,
+  generateNewUUID,
 } from '~utils/cryptographyHelpers';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
-import { useLoading } from '~providers/LoadingProvider';
 
 interface HandshakeMessage {
   did: string;
@@ -19,20 +18,17 @@ interface HandshakeMessage {
 }
 
 const useInitializeServerHandshake = () => {
-  const { setLoading } = useLoading();
   const { socket, isSocketConnectionEstablished } = useSocketConnection();
   const { walletRead, walletWrite, walletReady } = useWallet();
 
   useEffect(() => {
     if (walletReady && isSocketConnectionEstablished) {
-      setLoading(true);
       const serverAlreadyInitialized = !!walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == true',
       })[0];
 
       if (serverAlreadyInitialized) {
-        setLoading(false);
         return;
       } else {
         const { did, privateKey, publicKey } = generatePeerDid();
@@ -44,7 +40,7 @@ const useInitializeServerHandshake = () => {
 
         const handleHandshakeResponse = (msg: any) => {
           const serverContact = {
-            _id: new Realm.BSON.UUID().toString(),
+            _id: generateNewUUID(),
             myDid: did,
             theirDid: msg.did,
             myPublicKey: handshakeMessage.publicKey,
@@ -55,7 +51,6 @@ const useInitializeServerHandshake = () => {
           };
 
           walletWrite(REALM_SCHEMA_NAMES.CONTACT, serverContact);
-          setLoading(false);
         };
 
         socket

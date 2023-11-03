@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Pressable, StyleSheet } from 'react-native';
+import { View, Pressable, StyleSheet, Dimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import normalizeSize from '~utils/normalizeSize';
@@ -9,16 +9,26 @@ import SCREENS from '~constants/screens';
 import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
 import LongPressPopUp from '~components/LongPressPopUp';
+import { withMenuContext } from 'react-native-popup-menu';
 
 interface ChatCardProps {
   isLast?: boolean;
   data?: any;
+  ctx: any;
 }
 
-export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
+export const ChatCardBase: React.FC<ChatCardProps> = ({
+  isLast,
+  data,
+  ctx,
+}) => {
   const navigation = useNavigation<any>();
 
   const { avatar, displayName, chatId, isNew } = data?.members[0];
+
+  const handleLongPress = () => {
+    ctx.menuActions.openMenu(`menu_${data._id}`);
+  };
 
   const renderNewLabelOrDate = () => {
     if (isNew) {
@@ -71,7 +81,9 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   return (
     <Pressable
       style={styles.pressableContainer}
+      onLongPress={handleLongPress}
       onPress={() => navigation.navigate(SCREENS.CHAT, { chatId })}>
+      <LongPressPopUp type={'chat'} name={`menu_${data._id}`} />
       <View style={styles.containerNewChat}>
         <View style={styles.imageContainer}>
           <Avatar avatar={avatar} displayName={displayName} variant={'h4'} />
@@ -157,5 +169,7 @@ const styles = StyleSheet.create({
     // paddingVertical: normalizeSize(15),
   },
 });
+
+const ChatCard = withMenuContext(ChatCardBase);
 
 export default ChatCard;

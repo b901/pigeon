@@ -10,7 +10,7 @@ const ContactsContext = createContext<any>(initialState);
 
 const ContactsProvider: React.FC<any> = ({ children }) => {
   const { wallet, walletReady } = useWallet();
-  const [contacts, setContacts] = useState<any>(null);
+  const [contacts, setContacts] = useState([]);
 
   const onWalletContactsChange = (objects: any, _changes: any) => {
     if (objects.length) {

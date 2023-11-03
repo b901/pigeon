@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Pressable, StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import {
   ReplyToMessage,
   CopyMessage,
@@ -10,8 +10,16 @@ import {
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
+import {
+  Menu,
+  MenuOptions,
+  MenuOption,
+  MenuTrigger,
+} from 'react-native-popup-menu';
 
 type PopUpType = 'message' | 'contact' | 'chat';
+
+const screenWidth = Dimensions.get('screen').width;
 
 const POP_UP_BUTTONS: any = {
   message: [
@@ -49,25 +57,25 @@ const POP_UP_BUTTONS: any = {
   chat: [
     {
       label: 'Pin',
-      icon: '',
+      icon: DeleteItem,
       func: () => {},
       color: colors.shadowBlue,
     },
     {
       label: 'Mute',
-      icon: '',
+      icon: DeleteItem,
       func: () => {},
       color: colors.shadowBlue,
     },
     {
       label: 'Hide',
-      icon: '',
+      icon: DeleteItem,
       func: () => {},
       color: colors.shadowBlue,
     },
     {
       label: 'Delete',
-      icon: '',
+      icon: DeleteItem,
       func: () => {},
       color: colors.red,
     },
@@ -75,45 +83,52 @@ const POP_UP_BUTTONS: any = {
   contact: [
     {
       label: 'Favorites',
-      icon: '',
+      icon: DeleteItem,
       func: () => {},
     },
     {
       label: 'Chat',
-      icon: '',
+      icon: DeleteItem,
       func: () => {},
       color: colors.shadowBlue,
     },
     {
       label: 'Call',
-      icon: '',
+      icon: DeleteItem,
       func: () => {},
       color: colors.shadowBlue,
     },
     {
       label: 'Delete',
-      icon: '',
+      icon: DeleteItem,
       func: () => {},
       color: colors.red,
     },
   ],
 };
 
-const LongPressPopUp = ({ type = 'message' }: { type: PopUpType }) => {
+const LongPressPopUp = ({
+  type = 'message',
+  name,
+}: {
+  type: PopUpType;
+  name: string;
+}) => {
   const renderButtons = () => {
     return POP_UP_BUTTONS[type].map((item: any, index: number) => {
       const isLast = index === POP_UP_BUTTONS[type].length - 1;
       const isFirst = index === 0;
 
       return (
-        <Pressable
+        <MenuOption
+          key={item.label}
           style={[
             styles.button,
             !isLast && styles.buttonBottomBorder,
             isLast && styles.buttonBottomRadius,
             isFirst && styles.buttonTopRadius,
           ]}
-          onPress={item.onPress}>
+          onSelect={() => {}}>
           <CustomText
             variant={'h4'}
             text={item.label}
@@ -121,21 +136,24 @@ const LongPressPopUp = ({ type = 'message' }: { type: PopUpType }) => {
             color={item.color}
           />
           {item.icon()}
-        </Pressable>
+        </MenuOption>
       );
     });
   };
 
-  return <View style={styles.container}>{renderButtons()}</View>;
+  return (
+    <Menu name={name} style={styles.container}>
+      <MenuTrigger customStyles={{ triggerOuterWrapper: styles.trigger }} />
+      <MenuOptions optionsContainerStyle={styles.menuOptions}>
+        {renderButtons()}
+      </MenuOptions>
+    </Menu>
+  );
 };
 
 const styles = StyleSheet.create({
   container: {
-    position: 'absolute',
-    backgroundColor: colors.tertiaryBlue,
-    width: normalizeSize(191),
-    borderRadius: normalizeSize(16),
-    paddingVertical: normalizeSize(5),
+    width: normalizeSize(190),
   },
   button: {
     width: '100%',
@@ -157,6 +175,18 @@ const styles = StyleSheet.create({
   buttonBottomRadius: {
     borderBottomLeftRadius: normalizeSize(16),
     borderBottomRightRadius: normalizeSize(16),
+  },
+  trigger: {
+    top: normalizeSize(55 + 16),
+    right: normalizeSize((screenWidth - 250) / 2),
+  },
+  menuOptions: {
+    shadowColor: colors.black,
+    shadowOpacity: 0.3,
+    shadowOffset: { width: 2, height: 2 },
+    shadowRadius: 5,
+    elevation: 5,
+    borderRadius: normalizeSize(16),
   },
 });
 

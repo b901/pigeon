@@ -3,6 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import { MenuProvider } from 'react-native-popup-menu';
 import TabNavigatorHistoryProvider from '~providers/TabNavigatorHistoryProvider';
 import useTabStateChangeListener from '~hooks/useTabStateChangeListener';
 import Welcome from '~containers/welcome/views/Welcome.view';
@@ -264,7 +265,9 @@ const Navigator = () => {
           <ClientConnectionProvider>
             <ContactsProvider>
               <ChatsAndGroupsProvider>
-                <MainStackNavigator />
+                <MenuProvider>
+                  <MainStackNavigator />
+                </MenuProvider>
               </ChatsAndGroupsProvider>
             </ContactsProvider>
           </ClientConnectionProvider>

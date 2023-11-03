@@ -7,7 +7,6 @@ import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
-import LongPressPopUp from '~components/LongPressPopUp';
 
 const HomeView = () => {
   useChangeAndroidNavBarColor();

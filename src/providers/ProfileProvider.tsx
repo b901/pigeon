@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useEffect } from 'react';
-import Realm from 'realm';
 import { useWallet } from '~providers/WalletProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { ASYNC_STORAGE_KEYS, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useAuth } from '~providers/AuthProvider';
+import { generateNewUUID } from '~utils/cryptographyHelpers';
 
 const ProfileContext = createContext<any>(null);
 
@@ -49,7 +49,7 @@ const ProfileProvider = ({ children }: any) => {
         } else {
           const profileForWallet = {
             ...profile,
-            _id: new Realm.BSON.UUID().toString(),
+            _id: generateNewUUID(),
           };
           await walletWrite(REALM_SCHEMA_NAMES.PROFILE, profileForWallet);
           await setData(ASYNC_STORAGE_KEYS.PROFILE, profile);

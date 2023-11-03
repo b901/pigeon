@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { v4 as uuidv4 } from 'uuid';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
@@ -11,6 +10,7 @@ import normalizeSize from '~utils/normalizeSize';
 import { useProfile } from '~providers/ProfileProvider';
 import {
   encodeUInt8ArrayToBase64String,
+  generateNewUUID,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
 import { useSocketConnection } from '~providers/SocketConnectionProvider';
@@ -66,7 +66,7 @@ const GenerateQRCodeView = () => {
     const { did, publicKey, privateKey } = generatePeerDid();
 
     const createdAt = new Date();
-    const connectionOfferId = uuidv4();
+    const connectionOfferId = generateNewUUID();
 
     const connectionOffer = {
       _id: connectionOfferId,
