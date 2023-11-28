@@ -3,14 +3,12 @@ import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatCard from '~components/ChatCard';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 
 const HomeView = () => {
   useChangeAndroidNavBarColor();
-  useInitializeServerHandshake();
   const { chats } = useChatsAndGroups();
 
   const renderItem = ({ item, index }: { item: any; index: number }) => {

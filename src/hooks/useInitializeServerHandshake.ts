@@ -1,39 +1,31 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useWallet } from '~providers/WalletProvider';
+import useSocket from '~hooks/useSocket';
 import {
   generatePeerDid,
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
 } from '~utils/cryptographyHelpers';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
-import { useSocketConnection } from '~providers/SocketConnectionProvider';
-
-interface HandshakeMessage {
-  did: string;
-  publicKey: string;
-  attributes?: {
-    avatar: string;
-    displayName: string;
-  };
-}
 
 const useInitializeServerHandshake = () => {
-  const { socket, isSocketConnectionEstablished } = useSocketConnection();
+  const { disconnectSocket, connectSocket } = useSocket();
   const { walletRead, walletWrite, walletReady } = useWallet();
+  const [clientDidForServer, setClientDidForServer] = useState('');
 
   useEffect(() => {
-    if (walletReady && isSocketConnectionEstablished) {
-      const serverAlreadyInitialized = !!walletRead({
+    if (walletReady) {
+      const serverConnection = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == true',
       })[0];
 
-      if (serverAlreadyInitialized) {
-        return;
-      } else {
+      if (!serverConnection) {
+        const socket = connectSocket();
+
         const { did, privateKey, publicKey } = generatePeerDid();
 
-        const handshakeMessage: HandshakeMessage = {
+        const handshakeMessage: any = {
           did,
           publicKey: encodeUInt8ArrayToBase64String(publicKey),
         };
@@ -50,26 +42,40 @@ const useInitializeServerHandshake = () => {
             status: 'completed',
           };
 
-          walletWrite(REALM_SCHEMA_NAMES.CONTACT, serverContact);
+          const writtenContact = walletWrite(
+            REALM_SCHEMA_NAMES.CONTACT,
+            serverContact,
+          );
+
+          if (writtenContact._id) {
+            disconnectSocket(socket);
+            setClientDidForServer(did);
+          }
         };
 
         socket
-          .timeout(500)
+          ?.timeout(500)
           .emit(MESSAGE_TYPES.SERVER_HANDSHAKE_OFFER, handshakeMessage);
 
-        socket.on(
+        socket?.on(
           MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT,
           handleHandshakeResponse,
         );
 
         return () => {
-          socket.off(MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT);
+          socket?.off(MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT);
         };
+      } else {
+        setClientDidForServer(serverConnection.myDid);
       }
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, isSocketConnectionEstablished]);
+  }, [walletReady]);
+
+  return {
+    clientDidForServer,
+  };
 };
 
 export default useInitializeServerHandshake;

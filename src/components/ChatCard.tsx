@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Pressable, StyleSheet, Dimensions } from 'react-native';
+import { View, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import normalizeSize from '~utils/normalizeSize';

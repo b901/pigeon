@@ -1,16 +1,17 @@
 import React, { createContext, useContext, useEffect } from 'react';
-import { useSocketConnection } from '~providers/SocketConnectionProvider';
 import { useWallet } from '~providers/WalletProvider';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens';
 import { generateNewUUID } from '~utils/cryptographyHelpers';
+import useSocket from '~hooks/useSocket';
 
 const ClientConnectionContext = createContext<any>(null);
 
 const ClientConnectionProvider: React.FC<any> = ({ children }) => {
   const { walletWrite, walletReady } = useWallet();
-  const { socket, isSocketConnectionEstablished } = useSocketConnection();
+  const { socket, isSocketConnectionEstablished, disconnectSocket } =
+    useSocket();
   const navigation = useNavigation<any>();
 
   useEffect(() => {
@@ -40,11 +41,17 @@ const ClientConnectionProvider: React.FC<any> = ({ children }) => {
             _id: newChatId,
             members: [writtenContact],
             messages: [],
+            isNew: true,
+            isMuted: false,
+            isHidden: false,
+            isPinned: false,
+            isMarkedAsUnread: false,
           };
 
           const writtenChat = walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
 
           if (writtenChat) {
+            disconnectSocket();
             navigation.navigate(SCREENS.CONNECTION_ESTABLISHED, {
               avatar: msg.avatar,
               displayName: msg.displayName,
@@ -59,6 +66,7 @@ const ClientConnectionProvider: React.FC<any> = ({ children }) => {
 
       socket.on(MESSAGE_TYPES.CLIENT_CONNECTION_FAILED, (msg: any) => {
         if (msg) {
+          disconnectSocket();
           navigation.navigate(SCREENS.CONNECTION_ESTABLISHED, {
             error: msg,
           });
@@ -67,6 +75,7 @@ const ClientConnectionProvider: React.FC<any> = ({ children }) => {
 
       return () => {
         socket.off(MESSAGE_TYPES.CLIENT_CONNECTION_COMPLETED);
+        socket.off(MESSAGE_TYPES.CLIENT_CONNECTION_FAILED);
       };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

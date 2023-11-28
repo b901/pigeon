@@ -13,7 +13,7 @@ import {
   generateNewUUID,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
-import { useSocketConnection } from '~providers/SocketConnectionProvider';
+import useSocket from '~hooks/useSocket';
 import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
 import { useWallet } from '~providers/WalletProvider';
@@ -23,7 +23,7 @@ interface IHandshakeMessage {
   _id: string;
   connectionOfferId: string;
   did: string;
-  didToSocketMapKey: string;
+  didForServer: string;
   publicKey: string;
   createdAt: Date;
   displayName: string;
@@ -33,12 +33,14 @@ interface IHandshakeMessage {
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
   const { walletWrite, walletRead, walletReady, walletDelete } = useWallet();
-  const { socket, isSocketConnectionEstablished } = useSocketConnection();
+  const { connectSocket, disconnectSocket } = useSocket();
   const { profile } = useProfile();
   const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<any>(null);
   const isFocused = useIsFocused();
+
+  const socket = connectSocket();
 
   const handleQRCodeIdResponse = (connectionOfferTempId: string) => {
     setIdToRenderAsQRCode(connectionOfferTempId);
@@ -92,7 +94,7 @@ const GenerateQRCodeView = () => {
       _id: connectionOfferId,
       connectionOfferId,
       did,
-      didToSocketMapKey: didForServer,
+      didForServer,
       publicKey: encodeUInt8ArrayToBase64String(publicKey),
       createdAt,
       displayName: profile.displayName,
@@ -103,36 +105,40 @@ const GenerateQRCodeView = () => {
   const reloadQRCode = () => {
     const handshakeMessage = setUpHandshakeMessage();
     socket
-      .timeout(1000)
+      ?.timeout(1000)
       .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_OFFER, handshakeMessage);
   };
 
   useEffect(() => {
-    if (isSocketConnectionEstablished && walletReady && isFocused && !error) {
+    if (walletReady && isFocused && !error) {
       const handshakeMessage = setUpHandshakeMessage();
 
       socket
-        .timeout(1000)
+        ?.timeout(1000)
         .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_OFFER, handshakeMessage);
 
-      socket.on(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
+      socket?.on(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
 
-      socket.on(MESSAGE_TYPES.QR_CODE_ID_ERROR, handleQRCodeIdError);
+      socket?.on(MESSAGE_TYPES.QR_CODE_ID_ERROR, handleQRCodeIdError);
 
       return () => {
-        socket.off(MESSAGE_TYPES.QR_CODE_ID_RESPONSE);
-        socket.off(MESSAGE_TYPES.QR_CODE_ID_ERROR);
+        socket?.off(MESSAGE_TYPES.QR_CODE_ID_RESPONSE);
+        socket?.off(MESSAGE_TYPES.QR_CODE_ID_ERROR);
         setError(null);
         setLoading(false);
         setIdToRenderAsQRCode('');
       };
     }
 
+    if (!isFocused) {
+      disconnectSocket(socket);
+    }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSocketConnectionEstablished, walletReady, isFocused]);
+  }, [walletReady, isFocused, error]);
 
   const renderLoadingOrQRCode = () => {
-    if (error?.code === 1001) {
+    if (error?.code) {
       return <IconButton icon={ReloadQRCode} onPress={reloadQRCode} />;
     } else if (loading) {
       return <ActivityIndicator size={'large'} color={colors.primaryBlue} />;

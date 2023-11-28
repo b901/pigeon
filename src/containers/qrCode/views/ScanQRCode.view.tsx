@@ -16,7 +16,7 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { useSocketConnection } from '~providers/SocketConnectionProvider';
+import useSocket from '~hooks/useSocket';
 import { useProfile } from '~providers/ProfileProvider';
 import {
   encodeUInt8ArrayToBase64String,
@@ -29,7 +29,7 @@ import { useWallet } from '~providers/WalletProvider';
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
   const { walletRead, walletWrite, walletReady } = useWallet();
-  const { socket, isSocketConnectionEstablished } = useSocketConnection();
+  const { connectSocket, disconnectSocket } = useSocket();
   const { profile } = useProfile();
   const navigation = useNavigation<any>();
   const [scannedData, setScannedData] = useState<any>(null);
@@ -38,7 +38,9 @@ const GenerateQRCodeView = () => {
   const isFocused = useIsFocused(); // TODO: ispratiti ovo jer je ovo workaround za kameru da nece da skenira za redom
 
   useEffect(() => {
-    if (scannedData && walletReady && isSocketConnectionEstablished) {
+    if (scannedData && walletReady) {
+      const socket = connectSocket();
+
       const { did, publicKey, privateKey } = generatePeerDid();
 
       const connectionAcceptanceId = generateNewUUID();
@@ -67,19 +69,20 @@ const GenerateQRCodeView = () => {
         connectionAcceptanceId,
         connectionOfferTempId: scannedData,
         did,
-        didToSocketMapKey: didForServer,
+        didForServer,
         publicKey: encodeUInt8ArrayToBase64String(publicKey),
         ...profile,
       };
 
       socket
-        .timeout(1000)
+        ?.timeout(1000)
         .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_ACCEPT, handshakeMessage, () => {
           setLoading(false);
+          disconnectSocket(socket);
         });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, scannedData, isSocketConnectionEstablished]);
+  }, [walletReady, scannedData]);
 
   const renderCameraOrError = () => {
     return (

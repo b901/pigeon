@@ -7,10 +7,13 @@ export class Message extends Realm.Object {
     primaryKey: '_id',
     properties: {
       _id: 'string',
-      myDid: 'string', // fromDid
-      theirDid: 'string', // toDid
+      myDid: 'string',
+      theirDid: 'string',
       text: 'string',
       status: 'string',
+      isPinned: 'bool',
+      reaction: 'string?',
+      repliedToId: 'string?',
     },
   };
 
@@ -19,6 +22,9 @@ export class Message extends Realm.Object {
   theirDid!: string;
   text!: string;
   status!: string; // sent, delivered, read
+  isPinned!: false;
+  reaction?: string;
+  repliedToId?: string;
 }
 
 export class Chat extends Realm.Object {
@@ -29,12 +35,22 @@ export class Chat extends Realm.Object {
       _id: 'string',
       members: 'Contact[]',
       messages: 'Message[]',
+      isNew: 'bool',
+      isMuted: 'bool',
+      isHidden: 'bool',
+      isPinned: 'bool',
+      isMarkedAsUnread: 'bool',
     },
   };
 
   _id!: string;
   members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
+  isNew!: boolean;
+  isMuted!: boolean;
+  isHidden!: boolean;
+  isPinned!: boolean;
+  isMarkedAsUnread!: boolean;
 }
 
 export class Group extends Realm.Object {
@@ -46,6 +62,11 @@ export class Group extends Realm.Object {
       name: 'string',
       members: 'Contact[]',
       messages: 'Message[]',
+      isNew: 'bool',
+      isMuted: 'bool',
+      isHidden: 'bool',
+      isPinned: 'bool',
+      isMarkedAsUnread: 'bool',
     },
   };
 
@@ -53,6 +74,11 @@ export class Group extends Realm.Object {
   name!: string;
   members!: Realm.List<Contact>;
   messages!: Realm.List<Message>;
+  isNew!: boolean;
+  isMuted!: boolean;
+  isHidden!: boolean;
+  isPinned!: boolean;
+  isMarkedAsUnread!: boolean;
 }
 
 export class Contact extends Realm.Object {
@@ -71,7 +97,6 @@ export class Contact extends Realm.Object {
       serverContactId: 'string?', // Koristi se za brisanje kontakta i iz baze na serveru, ako se obrise u aplikaciji
       displayName: 'string?',
       avatar: 'string?',
-      isNew: 'bool?',
       createdAt: 'date?',
       ttl: 'int?',
     },
@@ -88,7 +113,6 @@ export class Contact extends Realm.Object {
   serverContactId?: string;
   displayName?: string;
   avatar?: string;
-  isNew?: boolean;
   createdAt?: Date;
   ttl?: number;
 }

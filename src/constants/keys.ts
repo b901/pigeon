@@ -19,10 +19,12 @@ export enum ASYNC_STORAGE_KEYS {
   TOTAL_FAILED_LOGIN_ATTEMPTS = 'TOTAL_FAILED_LOGIN_ATTEMPTS',
   SET_UP_COMPLETED = 'SET_UP_COMPLETED',
   PROFILE = 'PROFILE',
+  NOTIFICATIONS_TOKEN = 'NOTIFICATIONS_TOKEN',
 }
 
 export enum MESSAGE_TYPES {
   CONNECT = 'connect',
+  DISCONNECT = 'disconnect',
   SERVER_HANDSHAKE_OFFER = 'server handshake offer',
   SERVER_HANDSHAKE_ACCEPT = 'server handshake accept',
   CLIENT_HANDSHAKE_OFFER = 'client handshake offer',
@@ -31,4 +33,5 @@ export enum MESSAGE_TYPES {
   CLIENT_CONNECTION_COMPLETED = 'client connection completed',
   CLIENT_CONNECTION_FAILED = 'client connection failed',
   QR_CODE_ID_ERROR = 'qr code id error',
+  UPDATE_PUSH_NOTIFICATION_TOKEN = 'update push notification token',
 }
