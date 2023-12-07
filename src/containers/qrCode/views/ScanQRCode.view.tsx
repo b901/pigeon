@@ -16,20 +16,19 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import useSocket from '~hooks/useSocket';
 import { useProfile } from '~providers/ProfileProvider';
 import {
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
-import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
+import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
 import { useWallet } from '~providers/WalletProvider';
+import { postData } from '~utils/comm/rest';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
   const { walletRead, walletWrite, walletReady } = useWallet();
-  const { connectSocket, disconnectSocket } = useSocket();
   const { profile } = useProfile();
   const navigation = useNavigation<any>();
   const [scannedData, setScannedData] = useState<any>(null);
@@ -39,33 +38,16 @@ const GenerateQRCodeView = () => {
 
   useEffect(() => {
     if (scannedData && walletReady) {
-      const socket = connectSocket();
-
       const { did, publicKey, privateKey } = generatePeerDid();
 
       const connectionAcceptanceId = generateNewUUID();
-
-      const connectionAcceptance = {
-        _id: connectionAcceptanceId,
-        myDid: did,
-        theirDid: '',
-        myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
-        theirPublicKey: '',
-        privateKey: encodeUInt8ArrayToBase64String(privateKey),
-        status: 'pending',
-        createdAt: new Date(),
-        ttl: 10,
-        isServer: false,
-      };
-
-      walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionAcceptance);
 
       const didForServer = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == true',
       })[0].myDid;
 
-      const handshakeMessage = {
+      const connectionAcceptanceMessage = {
         connectionAcceptanceId,
         connectionOfferTempId: scannedData,
         did,
@@ -74,11 +56,50 @@ const GenerateQRCodeView = () => {
         ...profile,
       };
 
-      socket
-        ?.timeout(1000)
-        .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_ACCEPT, handshakeMessage, () => {
+      postData(SERVER_PATHS.CONNECTION_ACCEPTANCE, connectionAcceptanceMessage)
+        .then(res => {
+          if (res) {
+            const connectionAcceptance = {
+              _id: connectionAcceptanceId,
+              myDid: did,
+              theirDid: res.did,
+              myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
+              theirPublicKey: res.publicKey,
+              privateKey: encodeUInt8ArrayToBase64String(privateKey),
+              status: 'connected',
+              createdAt: new Date(),
+              isServer: false,
+              isNew: true,
+              displayName: res.displayName,
+              avatar: res.avatar,
+            };
+
+            const writtenContact = walletWrite(
+              REALM_SCHEMA_NAMES.CONTACT,
+              connectionAcceptance,
+            );
+
+            const newChat = {
+              _id: generateNewUUID(),
+              members: [writtenContact._id],
+              messages: [],
+              isNew: true,
+              isMuted: false,
+              isHidden: false,
+              isPinned: false,
+              isMarkedAsUnread: false,
+            };
+
+            walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
+
+            setLoading(false);
+
+            navigation.navigate(SCREENS.HOME);
+          }
+        })
+        .catch(e => {
+          console.log(e);
           setLoading(false);
-          disconnectSocket(socket);
         });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

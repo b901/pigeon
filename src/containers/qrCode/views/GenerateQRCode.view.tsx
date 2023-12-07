@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
+import { postData } from '~utils/comm/rest';
 import { BlueWarning, ReloadQRCode } from '~assets/icons';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
@@ -13,56 +14,23 @@ import {
   generateNewUUID,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
-import useSocket from '~hooks/useSocket';
-import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
+import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
 import { useWallet } from '~providers/WalletProvider';
 import IconButton from '~components/IconButton';
 
-interface IHandshakeMessage {
-  _id: string;
-  connectionOfferId: string;
-  did: string;
-  didForServer: string;
-  publicKey: string;
-  createdAt: Date;
-  displayName: string;
-  avatar?: string;
-}
-
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
-  const { walletWrite, walletRead, walletReady, walletDelete } = useWallet();
-  const { connectSocket, disconnectSocket } = useSocket();
+  const isFocused = useIsFocused();
   const { profile } = useProfile();
+  const { walletWrite, walletRead, walletReady } = useWallet();
   const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<any>(null);
-  const isFocused = useIsFocused();
+  const [error, setError] = useState('');
 
-  const socket = connectSocket();
-
-  const handleQRCodeIdResponse = (connectionOfferTempId: string) => {
-    setIdToRenderAsQRCode(connectionOfferTempId);
-    setLoading(false);
-  };
-
-  const handleQRCodeIdError = (msg: any) => {
-    if (msg && walletReady) {
-      walletDelete(
-        REALM_SCHEMA_NAMES.CONTACT,
-        msg.idToDeleteTempContactFromWallet,
-      );
-
-      setError(msg.error);
-      setLoading(false);
-      setIdToRenderAsQRCode('');
-    }
-  };
-
-  const setUpHandshakeMessage = (): IHandshakeMessage => {
+  const generateQrCode = () => {
     setIdToRenderAsQRCode('');
-    setError(null);
+    setError('');
     setLoading(true);
 
     const { did, publicKey, privateKey } = generatePeerDid();
@@ -83,14 +51,12 @@ const GenerateQRCodeView = () => {
       ttl: 10,
     };
 
-    walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
-
     const didForServer = walletRead({
       schema: REALM_SCHEMA_NAMES.CONTACT,
       filtered: 'isServer == true',
-    })[0].myDid;
+    })[0]?.myDid;
 
-    return {
+    const connectionOfferMessage = {
       _id: connectionOfferId,
       connectionOfferId,
       did,
@@ -100,46 +66,35 @@ const GenerateQRCodeView = () => {
       displayName: profile.displayName,
       avatar: profile.avatar,
     };
-  };
 
-  const reloadQRCode = () => {
-    const handshakeMessage = setUpHandshakeMessage();
-    socket
-      ?.timeout(1000)
-      .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_OFFER, handshakeMessage);
+    postData(SERVER_PATHS.CONNECTION_OFFER, connectionOfferMessage)
+      .then(id => {
+        walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
+        setLoading(false);
+        setIdToRenderAsQRCode(id);
+      })
+      .catch(e => {
+        console.log(e);
+        setError(e.message);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
     if (walletReady && isFocused && !error) {
-      const handshakeMessage = setUpHandshakeMessage();
-
-      socket
-        ?.timeout(1000)
-        .emit(MESSAGE_TYPES.CLIENT_HANDSHAKE_OFFER, handshakeMessage);
-
-      socket?.on(MESSAGE_TYPES.QR_CODE_ID_RESPONSE, handleQRCodeIdResponse);
-
-      socket?.on(MESSAGE_TYPES.QR_CODE_ID_ERROR, handleQRCodeIdError);
-
-      return () => {
-        socket?.off(MESSAGE_TYPES.QR_CODE_ID_RESPONSE);
-        socket?.off(MESSAGE_TYPES.QR_CODE_ID_ERROR);
-        setError(null);
-        setLoading(false);
-        setIdToRenderAsQRCode('');
-      };
+      generateQrCode();
     }
 
     if (!isFocused) {
-      disconnectSocket(socket);
+      setError('');
+      setIdToRenderAsQRCode('');
     }
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady, isFocused, error]);
 
   const renderLoadingOrQRCode = () => {
-    if (error?.code) {
-      return <IconButton icon={ReloadQRCode} onPress={reloadQRCode} />;
+    if (error) {
+      return <IconButton icon={ReloadQRCode} onPress={generateQrCode} />;
     } else if (loading) {
       return <ActivityIndicator size={'large'} color={colors.primaryBlue} />;
     } else if (!loading && !error && idToRenderAsQRCode) {

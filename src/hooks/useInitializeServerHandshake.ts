@@ -1,28 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useWallet } from '~providers/WalletProvider';
-import useSocket from '~hooks/useSocket';
+import { postData } from '~/utils/comm/rest';
 import {
   generatePeerDid,
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
 } from '~utils/cryptographyHelpers';
-import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
+import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
 
 const useInitializeServerHandshake = () => {
-  const { disconnectSocket, connectSocket } = useSocket();
   const { walletRead, walletWrite, walletReady } = useWallet();
+  const [loading, setLoading] = useState(false);
   const [clientDidForServer, setClientDidForServer] = useState('');
 
   useEffect(() => {
     if (walletReady) {
+      setLoading(true);
       const serverConnection = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == true',
       })[0];
 
       if (!serverConnection) {
-        const socket = connectSocket();
-
         const { did, privateKey, publicKey } = generatePeerDid();
 
         const handshakeMessage: any = {
@@ -30,13 +29,18 @@ const useInitializeServerHandshake = () => {
           publicKey: encodeUInt8ArrayToBase64String(publicKey),
         };
 
-        const handleHandshakeResponse = (msg: any) => {
+        const initHandshake = async () => {
+          const serverContactData = await postData(
+            SERVER_PATHS.CLIENT_SERVER_HANDSHAKE,
+            handshakeMessage,
+          );
+
           const serverContact = {
             _id: generateNewUUID(),
             myDid: did,
-            theirDid: msg.did,
+            theirDid: serverContactData.did,
             myPublicKey: handshakeMessage.publicKey,
-            theirPublicKey: msg.publicKey,
+            theirPublicKey: serverContactData.publicKey,
             privateKey: encodeUInt8ArrayToBase64String(privateKey),
             isServer: true,
             status: 'completed',
@@ -48,33 +52,28 @@ const useInitializeServerHandshake = () => {
           );
 
           if (writtenContact._id) {
-            disconnectSocket(socket);
             setClientDidForServer(did);
           }
         };
 
-        socket
-          ?.timeout(500)
-          .emit(MESSAGE_TYPES.SERVER_HANDSHAKE_OFFER, handshakeMessage);
-
-        socket?.on(
-          MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT,
-          handleHandshakeResponse,
-        );
-
-        return () => {
-          socket?.off(MESSAGE_TYPES.SERVER_HANDSHAKE_ACCEPT);
-        };
+        initHandshake()
+          .then(() => {
+            setLoading(false);
+          })
+          .catch(e => {
+            console.log(e);
+          });
       } else {
         setClientDidForServer(serverConnection.myDid);
+        setLoading(false);
       }
     }
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady]);
 
   return {
     clientDidForServer,
+    loading,
   };
 };
 

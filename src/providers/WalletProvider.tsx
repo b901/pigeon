@@ -138,33 +138,31 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     }
 
     const initializeWallet = async () => {
-      try {
-        let masterKey = await getMasterKey();
+      let masterKey = await getMasterKey();
 
-        if (!masterKey) {
-          masterKey = await writeMasterKey();
+      if (!masterKey) {
+        masterKey = await writeMasterKey();
+      }
+
+      if (!wallet && masterKey instanceof Uint8Array) {
+        const walletConfig = {
+          schema: [Message, Chat, Group, Contact, Profile],
+          encryptionKey: masterKey,
+        };
+
+        const initializedWallet: any = new Realm(walletConfig);
+
+        if (initializedWallet) {
+          setWallet(initializedWallet);
+          setWalletReady(true);
         }
-
-        if (!wallet && masterKey instanceof Uint8Array) {
-          const walletConfig = {
-            schema: [Message, Chat, Group, Contact, Profile],
-            encryptionKey: masterKey,
-          };
-
-          const initializedWallet: any = new Realm(walletConfig);
-
-          if (initializedWallet) {
-            setWallet(initializedWallet);
-            setWalletReady(true);
-          }
-        }
-      } catch (e) {
-        setError(e);
-        console.log(e);
       }
     };
 
-    initializeWallet();
+    initializeWallet().catch(e => {
+      setError(e);
+      console.log(e);
+    });
 
     return () => {
       closeWallet();

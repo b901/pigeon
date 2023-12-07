@@ -27,7 +27,6 @@ import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
-import NotificationsProvider from '~providers/NotificationsProvider';
 import {
   WelcomeHeader,
   PinCodeHeader,
@@ -51,9 +50,9 @@ import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
 import { useProfile } from '~providers/ProfileProvider';
 import ConnectionEstablished from '~containers/connection/connectionEstablished/views/ConnectionEstablished.view';
-import ClientConnectionProvider from '~providers/ClientConnectionProvider';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
+import NotificationsProvider from '~providers/NotificationsProvider';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -265,17 +264,15 @@ const Navigator = () => {
       );
     } else if (setUpCompleted && isValidSession && profile) {
       return (
-        <ClientConnectionProvider>
+        <NotificationsProvider>
           <ContactsProvider>
             <ChatsAndGroupsProvider>
               <MenuProvider>
-                <NotificationsProvider>
-                  <MainStackNavigator />
-                </NotificationsProvider>
+                <MainStackNavigator />
               </MenuProvider>
             </ChatsAndGroupsProvider>
           </ContactsProvider>
-        </ClientConnectionProvider>
+        </NotificationsProvider>
       );
     }
   };

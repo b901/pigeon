@@ -33,5 +33,18 @@ export enum MESSAGE_TYPES {
   CLIENT_CONNECTION_COMPLETED = 'client connection completed',
   CLIENT_CONNECTION_FAILED = 'client connection failed',
   QR_CODE_ID_ERROR = 'qr code id error',
-  UPDATE_PUSH_NOTIFICATION_TOKEN = 'update push notification token',
+  GET_NEW_ACCEPTED_CONNECTIONS = 'get new accepted connections',
+  GET_NEW_ACCEPTED_CONNECTIONS_SUCCESS = 'get new accepted connections success',
+}
+
+export enum PUSH_NOTIFICATIONS_MESSAGE_TYPES {
+  NEW_CONNECTION = 'NEW_CONNECTION',
+}
+
+export enum SERVER_PATHS {
+  CLIENT_SERVER_HANDSHAKE = 'client-server-handshake',
+  PUSH_NOTIFICATIONS_TOKEN = 'push-notifications-token',
+  NEW_ACCEPTED_CONNECTIONS = 'new-accepted-connections',
+  CONNECTION_OFFER = 'connection-offer',
+  CONNECTION_ACCEPTANCE = 'connection-acceptance',
 }

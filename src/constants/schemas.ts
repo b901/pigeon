@@ -33,7 +33,7 @@ export class Chat extends Realm.Object {
     primaryKey: '_id',
     properties: {
       _id: 'string',
-      members: 'Contact[]',
+      members: 'string[]',
       messages: 'Message[]',
       isNew: 'bool',
       isMuted: 'bool',
@@ -44,7 +44,7 @@ export class Chat extends Realm.Object {
   };
 
   _id!: string;
-  members!: Realm.List<Contact>;
+  members!: Realm.List<string>;
   messages!: Realm.List<Message>;
   isNew!: boolean;
   isMuted!: boolean;
@@ -60,7 +60,7 @@ export class Group extends Realm.Object {
     properties: {
       _id: 'string',
       name: 'string',
-      members: 'Contact[]',
+      members: 'string[]',
       messages: 'Message[]',
       isNew: 'bool',
       isMuted: 'bool',
@@ -72,7 +72,7 @@ export class Group extends Realm.Object {
 
   _id!: string;
   name!: string;
-  members!: Realm.List<Contact>;
+  members!: Realm.List<string>;
   messages!: Realm.List<Message>;
   isNew!: boolean;
   isMuted!: boolean;
@@ -94,7 +94,6 @@ export class Contact extends Realm.Object {
       privateKey: 'string',
       isServer: 'bool',
       status: 'string', // pending, connected
-      serverContactId: 'string?', // Koristi se za brisanje kontakta i iz baze na serveru, ako se obrise u aplikaciji
       displayName: 'string?',
       avatar: 'string?',
       createdAt: 'date?',
@@ -110,7 +109,6 @@ export class Contact extends Realm.Object {
   privateKey!: string;
   isServer!: boolean;
   status!: string;
-  serverContactId?: string;
   displayName?: string;
   avatar?: string;
   createdAt?: Date;

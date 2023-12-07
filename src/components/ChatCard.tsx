@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
@@ -10,6 +10,8 @@ import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
 import LongPressPopUp from '~components/LongPressPopUp';
 import { withMenuContext } from 'react-native-popup-menu';
+import { useWallet } from '~providers/WalletProvider';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 interface ChatCardProps {
   isLast?: boolean;
@@ -23,15 +25,34 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
   ctx,
 }) => {
   const navigation = useNavigation<any>();
+  const { walletRead, walletReady } = useWallet();
+  const [chatData, setChatData] = useState<any>(null);
 
-  const { avatar, displayName, chatId, isNew } = data?.members[0];
+  useEffect(() => {
+    if (walletReady && data) {
+      const chatMemberId = data.members?.[0];
+
+      const contacts = walletRead({
+        schema: REALM_SCHEMA_NAMES.CONTACT,
+        filtered: `_id == "${chatMemberId}"`,
+      });
+
+      const dataToSet = {
+        ...data,
+        members: contacts,
+      };
+
+      setChatData(dataToSet);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, walletReady]);
 
   const handleLongPress = () => {
     ctx.menuActions.openMenu(`menu_${data._id}`);
   };
 
   const renderNewLabelOrDate = () => {
-    if (isNew) {
+    if (chatData?.isNew) {
       return (
         <View style={styles.newLabelContainer}>
           <CustomText
@@ -65,7 +86,7 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
   };
 
   const renderLinearGradient = () => {
-    if (!isNew) {
+    if (!chatData?.isNew) {
       return (
         <LinearGradient
           pointerEvents={'none'}
@@ -82,25 +103,31 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
     <Pressable
       style={styles.pressableContainer}
       onLongPress={handleLongPress}
-      onPress={() => navigation.navigate(SCREENS.CHAT, { chatId })}>
+      onPress={() =>
+        navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id })
+      }>
       <LongPressPopUp type={'chat'} name={`menu_${data._id}`} />
       <View style={styles.containerNewChat}>
         <View style={styles.imageContainer}>
-          <Avatar avatar={avatar} displayName={displayName} variant={'h4'} />
+          <Avatar
+            avatar={chatData?.members?.[0].avatar}
+            displayName={chatData?.members?.[0].displayName}
+            variant={'h4'}
+          />
         </View>
         <Spacer distance={'h5'} />
         <View style={styles.textContainer}>
           <CustomText
             variant={'h4'}
             color={colors.black}
-            text={displayName}
+            text={chatData?.members?.[0].displayName}
             weight={'medium'}
           />
           <CustomText
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
-            text={isNew ? 'Start chatting now!' : ''}
+            text={chatData?.isNew ? 'Start chatting now!' : ''}
             numberOfLines={1}
           />
           {renderLinearGradient()}
