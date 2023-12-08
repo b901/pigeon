@@ -90,37 +90,27 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     filtered: string;
     sorted: any;
   }) => {
-    let walletData: any = null;
-    if (filtered && sorted) {
-      try {
+    try {
+      let walletData: any = null;
+      if (filtered && sorted) {
         walletData = wallet?.objects(schema).filtered(filtered).sorted(sorted);
-      } catch (e) {
-        setError(e);
-        console.log(e);
-      }
-    } else if (filtered) {
-      try {
+      } else if (filtered) {
         walletData = wallet?.objects(schema).filtered(filtered);
-      } catch (e) {
-        setError(e);
-        console.log(e);
-      }
-    } else if (sorted) {
-      try {
+      } else if (sorted) {
         walletData = wallet?.objects(schema).sorted(sorted);
-      } catch (e) {
-        setError(e);
-        console.log(e);
+      } else {
+        walletData = wallet?.objects(schema);
       }
-    } else {
-      walletData = wallet?.objects(schema);
-    }
 
-    if (walletData) {
-      setError(null);
-    }
+      if (walletData) {
+        setError(null);
+      }
 
-    return walletData;
+      return walletData;
+    } catch (e) {
+      setError(e);
+      console.log(e);
+    }
   };
 
   const closeWallet = () => {

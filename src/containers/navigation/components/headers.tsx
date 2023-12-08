@@ -255,7 +255,6 @@ const HomeHeader = () => {
     <Header
       title={HomeTitle}
       rightButton={SearchButton}
-      gradient
       screenToNavigate={SCREENS.SEARCH}
     />
   );
@@ -270,7 +269,6 @@ const ChatsHeader = () => {
     <Header
       title={ChatsTitle}
       rightButton={SearchButton}
-      gradient
       screenToNavigate={SCREENS.SEARCH}
     />
   );
@@ -291,7 +289,6 @@ const GroupsHeader = () => {
     <Header
       title={GroupsTitle}
       rightButton={SearchButton}
-      gradient
       screenToNavigate={SCREENS.SEARCH}
     />
   );
@@ -334,12 +331,11 @@ const ChatHeader = ({ avatar, title }: any) => {
       avatar={avatar}
       firstName={title.split(' ')[0]}
       lastName={title.split(' ')[1]}
-      gradient
     />
   );
 };
 
-const GroupChatHeader = () => <Header title={GroupChatTitle} gradient />;
+const GroupChatHeader = () => <Header title={GroupChatTitle} />;
 
 const ScanQRCodeHeader = () => <Header />;
 

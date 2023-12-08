@@ -4,7 +4,6 @@ import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
-import LinearGradient from 'react-native-linear-gradient';
 import SCREENS from '~constants/screens';
 import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
@@ -85,20 +84,6 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
     );
   };
 
-  const renderLinearGradient = () => {
-    if (!chatData?.isNew) {
-      return (
-        <LinearGradient
-          pointerEvents={'none'}
-          colors={['rgba(255, 255, 255, 0)', colors.white]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.gradient}
-        />
-      );
-    }
-  };
-
   return (
     <Pressable
       style={styles.pressableContainer}
@@ -130,7 +115,6 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
             text={chatData?.isNew ? 'Start chatting now!' : ''}
             numberOfLines={1}
           />
-          {renderLinearGradient()}
         </View>
         <View style={styles.dateContainer}>{renderNewLabelOrDate()}</View>
       </View>
@@ -171,13 +155,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 8,
-  },
-  gradient: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    right: 0,
-    width: '50%',
   },
   newLabelContainer: {
     paddingVertical: normalizeSize(4),

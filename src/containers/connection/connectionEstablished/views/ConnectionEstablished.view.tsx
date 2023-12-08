@@ -4,7 +4,6 @@ import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Button from '~components/Button';
-import LinearGradient from 'react-native-linear-gradient';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useProfile } from '~providers/ProfileProvider';
 import { useNavigation } from '@react-navigation/native';
@@ -60,13 +59,6 @@ const ConnectionEstablished = ({ route }: { route: any }) => {
           style={styles.button}
         />
       </View>
-      <LinearGradient
-        pointerEvents={'none'}
-        colors={[colors.white, colors.paleBlue]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={styles.gradient}
-      />
     </View>
   );
 };
@@ -88,14 +80,6 @@ const styles = StyleSheet.create({
   },
   button: {
     width: normalizeSize(145),
-  },
-  gradient: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '100%',
-    zIndex: -1,
   },
   buttonsContainer: {
     flexDirection: 'row',

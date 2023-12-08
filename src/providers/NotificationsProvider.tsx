@@ -16,7 +16,6 @@ import { postData } from '~utils/comm/rest';
 const initialState = {
   loading: false,
   getNewAcceptedConnections: () => new Promise<void>((_resolve, _reject) => {}),
-  setNewAcceptedConnectionsLoading: (_value: boolean) => {},
 };
 
 const NotificationsContext = createContext(initialState);
@@ -24,11 +23,7 @@ const NotificationsContext = createContext(initialState);
 const NotificationsProvider: React.FC<any> = ({ children }) => {
   usePermissions();
   const { clientDidForServer } = useInitializeServerHandshake();
-  const {
-    loading,
-    getNewAcceptedConnections,
-    setLoading: setNewAcceptedConnectionsLoading,
-  } = useGetNewAcceptedConnections();
+  const { loading, getNewAcceptedConnections } = useGetNewAcceptedConnections();
   const navigation = useNavigation<any>();
 
   useEffect(() => {
@@ -105,14 +100,9 @@ const NotificationsProvider: React.FC<any> = ({ children }) => {
               detail.notification?.data?.messageType ===
               PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_CONNECTION
             ) {
-              getNewAcceptedConnections()
-                .then(() => {
-                  setNewAcceptedConnectionsLoading(false);
-                  navigation.navigate(SCREENS.HOME);
-                })
-                .catch(e => {
-                  console.log(e);
-                });
+              navigation.navigate(SCREENS.HOME, {
+                triggerGetNewAcceptedConnections: true,
+              });
             }
             break;
         }
@@ -132,7 +122,6 @@ const NotificationsProvider: React.FC<any> = ({ children }) => {
       value={{
         loading,
         getNewAcceptedConnections,
-        setNewAcceptedConnectionsLoading,
       }}>
       {children}
     </NotificationsContext.Provider>

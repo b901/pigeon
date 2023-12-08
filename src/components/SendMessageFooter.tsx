@@ -7,7 +7,6 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
 import { Inter_400Regular, useFonts } from '@expo-google-fonts/inter';
-import LinearGradient from 'react-native-linear-gradient';
 import ReplyBox from '~components/ReplyBox';
 
 const SendMessageFooter: React.FC = () => {
@@ -31,13 +30,6 @@ const SendMessageFooter: React.FC = () => {
           placeholder={'Type something...'}
         />
         <RoundButton icon={PaperPlane} backgroundColor={colors.primaryBlue} />
-        {/*<LinearGradient*/}
-        {/*  pointerEvents={'none'}*/}
-        {/*  colors={['rgba(255, 255, 255, 0)', colors.white]}*/}
-        {/*  start={{ x: 0, y: 0 }}*/}
-        {/*  end={{ x: 0, y: 1 }}*/}
-        {/*  style={styles.gradient}*/}
-        {/*/>*/}
       </View>
     </>
   );
@@ -62,14 +54,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     fontSize: fontSizes.h4,
     color: colors.darkBlueGray,
-  },
-  gradient: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
-    height: normalizeSize(50),
-    zIndex: 1,
   },
 });
 

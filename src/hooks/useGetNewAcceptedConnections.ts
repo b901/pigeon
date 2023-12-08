@@ -61,6 +61,7 @@ const useGetNewAcceptedConnections = () => {
           }
         }
       }
+      setLoading(false);
     } catch (e) {
       throw e;
     }

@@ -25,7 +25,6 @@ import {
   ProfileFocused,
   WhiteClose,
 } from '~assets/icons';
-import LinearGradient from 'react-native-linear-gradient';
 import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider';
 
 interface ICustomTabBarProps extends BottomTabBarProps {
@@ -152,13 +151,6 @@ const CustomTabBar: React.FC<ICustomTabBarProps> = ({
           </TouchableWithoutFeedback>
         );
       })}
-      <LinearGradient
-        pointerEvents={'none'}
-        colors={['rgba(255, 255, 255, 0)', colors.white]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={styles().gradient}
-      />
     </View>
   );
 };
@@ -185,14 +177,6 @@ const styles = (isChats = false, isGroups = false) =>
       borderRadius: normalizeSize(4 / 2),
       backgroundColor: colors.primaryBlue,
       marginTop: normalizeSize(1),
-    },
-    gradient: {
-      position: 'absolute',
-      left: 0,
-      right: 0,
-      bottom: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
-      height: normalizeSize(50),
-      zIndex: 1,
     },
   });
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatCard from '~components/ChatCard';
@@ -7,15 +7,15 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useNotifications } from '~providers/NotificationsProvider';
+import { useIsFocused } from '@react-navigation/native';
 
-const HomeView = () => {
+const HomeView = ({ route }: { route: any }) => {
   useChangeAndroidNavBarColor();
+  const isFocused = useIsFocused();
   const { chats } = useChatsAndGroups();
-  const {
-    loading,
-    getNewAcceptedConnections,
-    setNewAcceptedConnectionsLoading,
-  } = useNotifications();
+  const { loading, getNewAcceptedConnections } = useNotifications();
+
+  const { params } = route;
 
   const renderItem = ({ item, index }: { item: any; index: number }) => {
     const isLast = index === chats?.length - 1;
@@ -23,15 +23,17 @@ const HomeView = () => {
   };
 
   const handleGetNewAcceptedConnections = () => {
-    getNewAcceptedConnections()
-      .then(() => {
-        setNewAcceptedConnectionsLoading(false);
-      })
-      .catch(e => {
-        setNewAcceptedConnectionsLoading(false);
-        console.log(e);
-      });
+    getNewAcceptedConnections().catch(e => {
+      console.log(e);
+    });
   };
+
+  useEffect(() => {
+    if (params?.triggerGetNewAcceptedConnections && isFocused) {
+      handleGetNewAcceptedConnections();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params?.triggerGetNewAcceptedConnections, isFocused]);
 
   return (
     <View style={styles.container}>

@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, StyleSheet, Platform, ImageSourcePropType } from 'react-native';
+import { View, StyleSheet, ImageSourcePropType } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
-import LinearGradient from 'react-native-linear-gradient';
 import Spacer from '~components/Spacer';
 import { headerHeight } from '~constants/sizes';
 import { colors } from '~constants/colors';
@@ -20,7 +19,6 @@ interface HeaderProps {
   icon?: React.FC;
   avatar?: ImageSourcePropType;
   titleCenter?: boolean;
-  gradient?: boolean;
   lastTabRouteName?: string;
   screenToNavigate?: string;
   hasSearch?: boolean;
@@ -38,7 +36,6 @@ const Header: React.FC<HeaderProps> = ({
   avatar,
   subtitle: Subtitle,
   titleCenter,
-  gradient,
   screenToNavigate,
   animatedHeaderStyles,
   onRightButtonPress,
@@ -129,15 +126,6 @@ const Header: React.FC<HeaderProps> = ({
       {(avatar || firstName || lastName) && (
         <View style={styles.bottomBorder} />
       )}
-      {gradient && (
-        <LinearGradient
-          pointerEvents={'none'}
-          colors={['rgba(255, 255, 255, 0)', colors.white]}
-          start={{ x: 0, y: 1 }}
-          end={{ x: 0, y: 0 }}
-          style={styles.gradient}
-        />
-      )}
     </Animated.View>
   );
 };
@@ -180,14 +168,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bluishWhiteDark,
     width: '85%',
     alignSelf: 'center',
-  },
-  gradient: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
-    height: normalizeSize(50),
-    zIndex: 1,
   },
   rightCenter: {
     width: normalizeSize(30),

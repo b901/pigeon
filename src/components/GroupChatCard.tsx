@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Pressable, Image, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import LinearGradient from 'react-native-linear-gradient';
 import { MutedBell } from '~assets/icons';
 import CustomText from '~components/CustomText';
 import normalizeSize from '~utils/normalizeSize';
@@ -68,13 +67,6 @@ export const GroupChatCard: React.FC<GroupChatCardProps> = ({
             weight={'regular'}
             text={'Gde ste familijo?'}
             numberOfLines={1}
-          />
-          <LinearGradient
-            pointerEvents={'none'}
-            colors={['rgba(255, 255, 255, 0)', colors.white]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.gradient}
           />
         </View>
         <View style={styles.dateContainer}>
@@ -160,13 +152,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 8,
-  },
-  gradient: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    right: 0,
-    width: '50%',
   },
   topImageWrapper: {
     position: 'absolute',
