@@ -16,12 +16,14 @@ interface ChatCardProps {
   isLast?: boolean;
   data?: any;
   ctx: any;
+  index: string;
 }
 
 export const ChatCardBase: React.FC<ChatCardProps> = ({
   isLast,
   data,
   ctx,
+  index,
 }) => {
   const navigation = useNavigation<any>();
   const { walletRead, walletReady } = useWallet();
@@ -47,7 +49,7 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
   }, [data, walletReady]);
 
   const handleLongPress = () => {
-    ctx.menuActions.openMenu(`menu_${data._id}`);
+    ctx.menuActions.openMenu(`menu_${index}`);
   };
 
   const renderNewLabelOrDate = () => {
@@ -91,7 +93,7 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
       onPress={() =>
         navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id })
       }>
-      <LongPressPopUp type={'chat'} name={`menu_${data._id}`} />
+      <LongPressPopUp type={'chat'} name={`menu_${index}`} />
       <View style={styles.containerNewChat}>
         <View style={styles.imageContainer}>
           <Avatar

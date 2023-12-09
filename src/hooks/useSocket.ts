@@ -9,7 +9,7 @@ const useSocket = () => {
   };
 
   const connectSocket = (connectionQuery = {}, autoDisconnect = false) => {
-    const socket = io('http://192.168.1.196:3000', connectionQuery);
+    const socket = io('http://192.168.0.21:3000', connectionQuery);
 
     socket.on(MESSAGE_TYPES.CONNECT, () => {
       if (autoDisconnect) {
