@@ -109,15 +109,15 @@ const POP_UP_BUTTONS: any = {
 
 const LongPressPopUp = ({
   type = 'message',
-  name,
+  index,
 }: {
   type: PopUpType;
-  name: string;
+  index: number;
 }) => {
   const renderButtons = () => {
-    return POP_UP_BUTTONS[type].map((item: any, index: number) => {
-      const isLast = index === POP_UP_BUTTONS[type].length - 1;
-      const isFirst = index === 0;
+    return POP_UP_BUTTONS[type].map((item: any, i: number) => {
+      const isLast = i === POP_UP_BUTTONS[type].length - 1;
+      const isFirst = i === 0;
 
       return (
         <MenuOption
@@ -142,7 +142,7 @@ const LongPressPopUp = ({
   };
 
   return (
-    <Menu name={name} style={styles.container}>
+    <Menu key={`menu_${index}`} name={`menu_${index}`} style={styles.container}>
       <MenuTrigger customStyles={{ triggerOuterWrapper: styles.trigger }} />
       <MenuOptions optionsContainerStyle={styles.menuOptions}>
         {renderButtons()}

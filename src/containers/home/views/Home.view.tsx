@@ -19,7 +19,7 @@ const HomeView = ({ route }: { route: any }) => {
 
   const renderItem = ({ item, index }: { item: any; index: number }) => {
     const isLast = index === chats?.length - 1;
-    return <ChatCard data={item} isLast={isLast} index={index.toString()} />;
+    return <ChatCard data={item} isLast={isLast} index={index} />;
   };
 
   const handleGetNewAcceptedConnections = () => {

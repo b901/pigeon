@@ -1,13 +1,6 @@
 import React from 'react';
 import Header from '~components/Header';
-import {
-  LogoWithText,
-  Phone,
-  ChevronLeft,
-  Bell,
-  Close,
-  Search,
-} from '~assets/icons';
+import { LogoWithText, Phone, ChevronLeft, Close, Search } from '~assets/icons';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
@@ -106,15 +99,6 @@ const HomeTitle = () => {
   );
 };
 
-const NotificationsTitle = () => (
-  <CustomText
-    text={'Notifications'}
-    variant={'h1'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
-
 const ChatsTitle = () => (
   <CustomText
     text={'Chats'}
@@ -160,15 +144,6 @@ const CreateBackupTitle = () => (
   />
 );
 
-const ChatTitle = () => (
-  <CustomText
-    text={'John Doe'}
-    variant={'h4'}
-    color={colors.black}
-    weight={'medium'}
-  />
-);
-
 const ChatSubtitle = () => (
   <CustomText
     text={'online'}
@@ -192,15 +167,6 @@ const BackButton = ({ onPress }: { onPress: () => void }) => (
 );
 
 const PhoneButton = () => <IconButton icon={Phone} />;
-const NotificationsButton = ({ onPress }: { onPress: () => void }) => (
-  <RoundButton
-    icon={Bell}
-    onPress={onPress}
-    backgroundColor={'transparent'}
-    border
-    dot
-  />
-);
 
 const SearchButton = ({ onPress }: { onPress: () => void }) => (
   <RoundButton
@@ -310,7 +276,7 @@ const CreateBackupHeader = () => (
   <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
 );
 
-const ChatHeader = ({ avatar, title }: any) => {
+const ChatHeader = React.memo(({ avatar, title }: any) => {
   const CustomChatTitle = () => {
     return (
       <CustomText
@@ -329,11 +295,10 @@ const ChatHeader = ({ avatar, title }: any) => {
       title={CustomChatTitle}
       subtitle={ChatSubtitle}
       avatar={avatar}
-      firstName={title.split(' ')[0]}
-      lastName={title.split(' ')[1]}
+      displayName={title}
     />
   );
-};
+});
 
 const GroupChatHeader = () => <Header title={GroupChatTitle} />;
 

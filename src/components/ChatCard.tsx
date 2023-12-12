@@ -16,7 +16,7 @@ interface ChatCardProps {
   isLast?: boolean;
   data?: any;
   ctx: any;
-  index: string;
+  index: number;
 }
 
 export const ChatCardBase: React.FC<ChatCardProps> = ({
@@ -93,7 +93,7 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
       onPress={() =>
         navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id })
       }>
-      <LongPressPopUp type={'chat'} name={`menu_${index}`} />
+      <LongPressPopUp type={'chat'} index={index} />
       <View style={styles.containerNewChat}>
         <View style={styles.imageContainer}>
           <Avatar

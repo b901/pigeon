@@ -1,66 +1,59 @@
-import React, { useEffect, useState, useLayoutEffect } from 'react';
+import React, { useCallback, useLayoutEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
 import MyBalloon from '~components/MyBalloon';
 import TheirBalloon from '~components/TheirBalloon';
 import normalizeSize from '~utils/normalizeSize';
-import { useRoute, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { ChatHeader } from '~containers/navigation/components/headers';
 
-const renderContactDetails = (messages: any) => {
-  const personData =
-    messages?.[0]?.recipient === 'me'
-      ? messages?.[0]?.sender
-      : messages?.[0]?.recipient;
-
-  return <ChatHeaderComponent {...personData} />;
-};
-
 const MessagesList: React.FC<any> = ({ data }) => {
-  const [messages, setMessages] = useState<any>([]);
   const navigation = useNavigation<any>();
-  const route = useRoute<any>();
-  const chatId = route.params?.chatId;
+
+  const chatMembers = data?.members?.[0];
+  const chatMessages = data?.messages;
+
+  const memoizedHeader = useCallback(
+    () => (
+      <ChatHeader
+        avatar={chatMembers?.avatar}
+        title={`${chatMembers?.displayName}`}
+      />
+    ),
+    [chatMembers],
+  );
 
   useLayoutEffect(() => {
-    const personData =
-      messages?.[0]?.recipient === 'me'
-        ? messages?.[0]?.sender
-        : messages?.[0]?.recipient;
-
     navigation.setOptions({
-      header: () => (
-        <ChatHeader
-          avatar={personData?.avatar}
-          title={`${personData?.firstName} ${personData?.lastName}`}
-        />
-      ),
+      header: memoizedHeader,
     });
-  }, [messages, navigation]);
+  }, [memoizedHeader, navigation]);
 
-  useEffect(() => {
-    const chat = data.find((c: any) => c.id === chatId);
-    if (chat && chat.messages) {
-      setMessages(chat.messages);
-    }
-  }, [data, chatId]);
+  const renderContactDetails = () => {
+    return <ChatHeaderComponent data={chatMembers} />;
+  };
 
-  const renderBalloon = ({ item }: any) => {
-    if (item.sender === 'me') {
-      return <MyBalloon message={item.text} messageTime={item.timestamp} />;
+  const renderBalloon = ({ message }: any) => {
+    // TODO: Izmeniti ovo kad dodje vreme.
+    if (message?.sender === 'me') {
+      return (
+        <MyBalloon message={message.text} messageTime={message.timestamp} />
+      );
     }
-    return <TheirBalloon message={item.text} messageTime={item.timestamp} />;
+    return (
+      <TheirBalloon message={message?.text} messageTime={message?.timestamp} />
+    );
   };
 
   return (
     <FlashList
-      ListFooterComponent={renderContactDetails(messages)}
+      ListFooterComponent={renderContactDetails()}
       inverted
       estimatedItemSize={normalizeSize(86)}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
-      data={messages}
+      data={chatMessages}
       renderItem={renderBalloon}
     />
   );

@@ -24,8 +24,7 @@ interface HeaderProps {
   hasSearch?: boolean;
   animatedHeaderStyles?: any;
   onRightButtonPress?: () => void;
-  firstName?: string;
-  lastName?: string;
+  displayName?: string;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -40,8 +39,7 @@ const Header: React.FC<HeaderProps> = ({
   animatedHeaderStyles,
   onRightButtonPress,
   hasSearch,
-  firstName,
-  lastName,
+  displayName,
 }) => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -75,8 +73,7 @@ const Header: React.FC<HeaderProps> = ({
           Title &&
           Subtitle &&
           !avatar &&
-          !firstName &&
-          !lastName &&
+          !displayName &&
           styles.titleWithSubtitle,
       ]}>
       <View style={styles.innerContainer}>
@@ -86,17 +83,14 @@ const Header: React.FC<HeaderProps> = ({
           {LeftButton && <Spacer distance={'h5'} />}
           {!hasSearch && (
             <View style={styles.titleAndAvatarContainer}>
-              {(avatar || firstName || lastName) && (
+              {(avatar || displayName) && (
                 <Avatar
                   avatar={avatar}
-                  firstName={firstName}
-                  lastName={lastName}
+                  displayName={displayName}
                   variant={'h5'}
                 />
               )}
-              {(avatar || firstName || lastName) && (
-                <Spacer distance={'h5.5'} />
-              )}
+              {(avatar || displayName) && <Spacer distance={'h5.5'} />}
               <View>
                 {/*{!avatar && Subtitle && <Spacer distance={'h4'} vertical />}*/}
                 {!titleCenter && Title && <Title />}
@@ -123,9 +117,7 @@ const Header: React.FC<HeaderProps> = ({
           />
         )}
       </View>
-      {(avatar || firstName || lastName) && (
-        <View style={styles.bottomBorder} />
-      )}
+      {(avatar || displayName) && <View style={styles.bottomBorder} />}
     </Animated.View>
   );
 };

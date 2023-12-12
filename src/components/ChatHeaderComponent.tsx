@@ -7,19 +7,18 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
 
-const ChatHeaderComponent = ({ avatar, firstName, lastName }: any) => {
+const ChatHeaderComponent: React.FC<any> = ({ data }) => {
   return (
     <View style={styles.container}>
       <Avatar
-        avatar={avatar}
-        firstName={firstName}
-        lastName={lastName}
+        avatar={data?.avatar}
+        displayName={data?.displayName}
         variant={'h1'}
       />
       <Spacer distance={'h6'} vertical />
       <CustomText
         variant={'h2'}
-        text={`${firstName} ${lastName}`}
+        text={`${data?.displayName}`}
         weight={'medium'}
         color={colors.black}
       />
