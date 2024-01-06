@@ -1,8 +1,7 @@
 apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
 apply plugin: "org.jetbrains.kotlin.android"
-// apply plugin: "kotlin-android"
-apply plugin: "kotlin-android-extensions"
+apply plugin: "kotlin-android"
 apply plugin: "com.google.gms.google-services"
 
 /**
@@ -110,6 +109,9 @@ android {
     packagingOptions {
         pickFirst '**/libcrypto.so'
         pickFirst '**/libssl.so'
+    }
+    buildFeatures {
+        viewBinding true
     }
 }
 

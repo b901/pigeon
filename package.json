@@ -30,7 +30,7 @@
     "bs58": "^5.0.0",
     "crypto-js": "^4.2.0",
     "dayjs": "^1.11.10",
-    "expo": "^49.0.21",
+    "expo": "50.0.0-preview.8",
     "expo-local-authentication": "~13.6.0",
     "expo-navigation-bar": "^2.5.0",
     "multihashes": "^4.0.3",
