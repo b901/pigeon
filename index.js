@@ -52,30 +52,33 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
 
 messaging().setBackgroundMessageHandler(async remoteMessage => {
   // Hendluje prijem push notifikacija u pozadini, sluzi da prikaze baner push notifikacije preko notifee.
-  const parsedPayload = JSON.parse(remoteMessage.data?.payload);
-  const title = parsedPayload.title;
-  const subtitle = parsedPayload.subtitle;
-  const pnMessageType = remoteMessage.data?.messageType;
+  const parsedPayload = JSON.parse(remoteMessage.data?.payload || '');
 
-  const channelId = await notifee.createChannel({
-    id: 'default',
-    name: 'Default Channel',
-  });
+  if (parsedPayload) {
+    const title = parsedPayload.title;
+    const subtitle = parsedPayload.subtitle;
+    const pnMessageType = remoteMessage.data?.messageType;
 
-  await notifee.displayNotification({
-    title,
-    subtitle,
-    data: { messageType: pnMessageType },
-    android:
-      Platform.OS === 'android'
-        ? {
-            channelId,
-            pressAction: {
-              id: 'default',
-            },
-          }
-        : undefined,
-  });
+    const channelId = await notifee.createChannel({
+      id: 'default',
+      name: 'Default Channel',
+    });
+
+    await notifee.displayNotification({
+      title,
+      subtitle,
+      data: { messageType: pnMessageType },
+      android:
+        Platform.OS === 'android'
+          ? {
+              channelId,
+              pressAction: {
+                id: 'default',
+              },
+            }
+          : undefined,
+    });
+  }
 });
 
 AppRegistry.registerComponent(appName, () => App);

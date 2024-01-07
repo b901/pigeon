@@ -35,24 +35,26 @@ const useInitializeServerHandshake = () => {
             handshakeMessage,
           );
 
-          const serverContact = {
-            _id: generateNewUUID(),
-            myDid: did,
-            theirDid: serverContactData.did,
-            myPublicKey: handshakeMessage.publicKey,
-            theirPublicKey: serverContactData.publicKey,
-            privateKey: encodeUInt8ArrayToBase64String(privateKey),
-            isServer: true,
-            status: 'completed',
-          };
+          if (serverContactData?.did) {
+            const serverContact = {
+              _id: generateNewUUID(),
+              myDid: did,
+              theirDid: serverContactData.did,
+              myPublicKey: handshakeMessage.publicKey,
+              theirPublicKey: serverContactData.publicKey,
+              privateKey: encodeUInt8ArrayToBase64String(privateKey),
+              isServer: true,
+              status: 'completed',
+            };
 
-          const writtenContact = walletWrite(
-            REALM_SCHEMA_NAMES.CONTACT,
-            serverContact,
-          );
+            const writtenContact = walletWrite(
+              REALM_SCHEMA_NAMES.CONTACT,
+              serverContact,
+            );
 
-          if (writtenContact._id) {
-            setClientDidForServer(did);
+            if (writtenContact._id) {
+              setClientDidForServer(did);
+            }
           }
         };
 
