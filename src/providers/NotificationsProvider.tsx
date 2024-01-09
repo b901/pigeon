@@ -94,10 +94,9 @@ const NotificationsProvider: React.FC<any> = ({ children }) => {
 
     const onMessageUnsubscribe = messaging().onMessage(
       async (remoteMessage: any) => {
-        // Hendluje sve notifikacije kada je aplikacija u foreground-u.
-        const title = remoteMessage.data?.payload.title;
-        const subtitle = remoteMessage.data?.payload.subtitle;
-        const pnMessageType = remoteMessage.data?.messageType;
+        const title = remoteMessage.notification.title;
+        const body = remoteMessage.notification.body;
+        const messageType = remoteMessage.data.messageType;
 
         const channelId = await notifee.createChannel({
           id: 'default',
@@ -106,8 +105,8 @@ const NotificationsProvider: React.FC<any> = ({ children }) => {
 
         await notifee.displayNotification({
           title,
-          subtitle,
-          data: { messageType: pnMessageType },
+          body,
+          data: { messageType },
           android:
             Platform.OS === 'android'
               ? {

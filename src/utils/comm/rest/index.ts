@@ -15,7 +15,12 @@ export const postData = async (path: string, data: any) => {
       `http://192.168.1.196:3000/${path}`,
       data,
     );
-    return response.data;
+
+    if (response) {
+      return response.data;
+    }
+
+    return null;
   } catch (error) {
     console.error(error);
   }
