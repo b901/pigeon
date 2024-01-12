@@ -1,69 +1,82 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useWallet } from '~providers/WalletProvider';
-import uuid from 'react-native-uuid';
+import { postData } from '~/utils/comm/rest';
 import {
   generatePeerDid,
   encodeUInt8ArrayToBase64String,
+  generateNewUUID,
 } from '~utils/cryptographyHelpers';
-import { MESSAGE_TYPES, REALM_SCHEMA_NAMES } from '~constants/keys';
-import { useSocketConnection } from '~providers/SocketConnectionProvider';
-import { useLoading } from '~providers/LoadingProvider';
-
-interface HandshakeMessage {
-  did: string;
-  publicKey: string;
-  attributes?: {
-    avatar: string;
-    displayName: string;
-  };
-}
+import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
 
 const useInitializeServerHandshake = () => {
-  const { setLoading } = useLoading();
-  const { socket, isSocketConnectionEstablished } = useSocketConnection();
   const { walletRead, walletWrite, walletReady } = useWallet();
+  const [loading, setLoading] = useState(false);
+  const [clientDidForServer, setClientDidForServer] = useState('');
 
   useEffect(() => {
-    if (walletReady && isSocketConnectionEstablished) {
+    if (walletReady) {
       setLoading(true);
-      const serverAlreadyInitialized = !!walletRead({
+      const serverConnection = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == true',
       })[0];
 
-      if (serverAlreadyInitialized) {
-        setLoading(false);
-        return;
-      } else {
+      if (!serverConnection) {
         const { did, privateKey, publicKey } = generatePeerDid();
 
-        const handshakeMessage: HandshakeMessage = {
+        const handshakeMessage: any = {
           did,
           publicKey: encodeUInt8ArrayToBase64String(publicKey),
         };
-        socket
-          .timeout(500)
-          .emit(MESSAGE_TYPES.HANDSHAKE_INIT, handshakeMessage);
 
-        socket.on(MESSAGE_TYPES.HANDSHAKE_RETURN, (msg: any) => {
-          const serverContact = {
-            _id: uuid.v4(),
-            myDid: did,
-            theirDid: msg.did,
-            myPublicKey: handshakeMessage.publicKey,
-            theirPublicKey: msg.publicKey,
-            privateKey: encodeUInt8ArrayToBase64String(privateKey),
-            isServer: true,
-          };
+        const initHandshake = async () => {
+          const serverContactData = await postData(
+            SERVER_PATHS.CLIENT_SERVER_HANDSHAKE,
+            handshakeMessage,
+          );
 
-          walletWrite(REALM_SCHEMA_NAMES.CONTACT, serverContact);
-          setLoading(false);
-        });
+          if (serverContactData?.did) {
+            const serverContact = {
+              _id: generateNewUUID(),
+              myDid: did,
+              theirDid: serverContactData.did,
+              myPublicKey: handshakeMessage.publicKey,
+              theirPublicKey: serverContactData.publicKey,
+              privateKey: encodeUInt8ArrayToBase64String(privateKey),
+              isServer: true,
+              status: 'completed',
+            };
+
+            const writtenContact = walletWrite(
+              REALM_SCHEMA_NAMES.CONTACT,
+              serverContact,
+            );
+
+            if (writtenContact._id) {
+              setClientDidForServer(did);
+            }
+          }
+        };
+
+        initHandshake()
+          .then(() => {
+            setLoading(false);
+          })
+          .catch(e => {
+            console.log(e);
+          });
+      } else {
+        setClientDidForServer(serverConnection.myDid);
+        setLoading(false);
       }
     }
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, isSocketConnectionEstablished]);
+  }, [walletReady]);
+
+  return {
+    clientDidForServer,
+    loading,
+  };
 };
 
 export default useInitializeServerHandshake;

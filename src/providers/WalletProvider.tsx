@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import Realm from 'realm';
 import Keychain from 'react-native-keychain';
-import { Realm } from '@realm/react';
 import { useSession } from '~providers/SessionProvider';
-import { useLoading } from '~providers/LoadingProvider';
 import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
@@ -20,7 +19,6 @@ const WalletContext = createContext<any>(null);
 const WalletProvider: React.FC<any> = ({ children }) => {
   const [wallet, setWallet] = useState<any>(null);
   const [walletReady, setWalletReady] = useState<any>(false);
-  const { setLoading } = useLoading();
   const { setError } = useError();
   const { secureSetData, secureGetData } = useAsyncStorage();
   const { isValidSession } = useSession();
@@ -44,7 +42,6 @@ const WalletProvider: React.FC<any> = ({ children }) => {
 
   const getMasterKey = async () => {
     try {
-      // console.log('master key retreived', masterKeyFromStorage);
       return await secureGetData(
         ASYNC_STORAGE_KEYS.MASTER_KEY,
         KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
@@ -56,18 +53,32 @@ const WalletProvider: React.FC<any> = ({ children }) => {
   };
 
   const walletWrite = (schema: string, data: any) => {
-    setLoading(true);
+    let writtenData = null;
+
     try {
       wallet?.write(() => {
-        wallet.create(schema, data, Realm.UpdateMode.Modified);
+        writtenData = wallet.create(schema, data, Realm.UpdateMode.Modified);
       });
     } catch (e) {
       setError(e);
-      setLoading(false);
       console.log(e);
     }
-    setError(null);
-    setLoading(false);
+
+    return writtenData;
+  };
+
+  const walletDelete = (schema: string, primaryKey: any) => {
+    try {
+      wallet?.write(() => {
+        const objectToDelete = wallet.objectForPrimaryKey(schema, primaryKey);
+        if (objectToDelete) {
+          wallet.delete(objectToDelete);
+        }
+      });
+    } catch (e) {
+      setError(e);
+      console.log(e);
+    }
   };
 
   const walletRead = ({
@@ -79,44 +90,27 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     filtered: string;
     sorted: any;
   }) => {
-    setLoading(true);
-
-    let walletData: any = null;
-    if (filtered && sorted) {
-      try {
+    try {
+      let walletData: any = null;
+      if (filtered && sorted) {
         walletData = wallet?.objects(schema).filtered(filtered).sorted(sorted);
-      } catch (e) {
-        setError(e);
-        setLoading(false);
-        console.log(e);
-      }
-    } else if (filtered) {
-      try {
+      } else if (filtered) {
         walletData = wallet?.objects(schema).filtered(filtered);
-      } catch (e) {
-        setError(e);
-        setLoading(false);
-        console.log(e);
-      }
-    } else if (sorted) {
-      try {
+      } else if (sorted) {
         walletData = wallet?.objects(schema).sorted(sorted);
-      } catch (e) {
-        setError(e);
-        setLoading(false);
-        console.log(e);
+      } else {
+        walletData = wallet?.objects(schema);
       }
-    } else {
-      walletData = wallet?.objects(schema);
+
+      if (walletData) {
+        setError(null);
+      }
+
+      return walletData;
+    } catch (e) {
+      setError(e);
+      console.log(e);
     }
-
-    setLoading(false);
-
-    if (walletData) {
-      setError(null);
-    }
-
-    return walletData;
   };
 
   const closeWallet = () => {
@@ -134,39 +128,31 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     }
 
     const initializeWallet = async () => {
-      setLoading(true);
-      try {
-        let masterKey = await getMasterKey();
+      let masterKey = await getMasterKey();
 
-        // console.log('existingMasterKey', masterKey);
+      if (!masterKey) {
+        masterKey = await writeMasterKey();
+      }
 
-        if (!masterKey) {
-          masterKey = await writeMasterKey();
-          // console.log('writtenMasterKey', masterKey);
+      if (!wallet && masterKey instanceof Uint8Array) {
+        const walletConfig = {
+          schema: [Message, Chat, Group, Contact, Profile],
+          encryptionKey: masterKey,
+        };
+
+        const initializedWallet: any = new Realm(walletConfig);
+
+        if (initializedWallet) {
+          setWallet(initializedWallet);
+          setWalletReady(true);
         }
-
-        if (!wallet && masterKey instanceof Uint8Array) {
-          const walletConfig = {
-            schema: [Message, Chat, Group, Contact, Profile],
-            encryptionKey: masterKey,
-          };
-
-          const initializedWallet: any = new Realm(walletConfig);
-
-          if (initializedWallet) {
-            setWallet(initializedWallet);
-            setWalletReady(true);
-            setLoading(false);
-          }
-        }
-      } catch (e) {
-        setError(e);
-        setLoading(false);
-        console.log(e);
       }
     };
 
-    initializeWallet();
+    initializeWallet().catch(e => {
+      setError(e);
+      console.log(e);
+    });
 
     return () => {
       closeWallet();
@@ -177,6 +163,8 @@ const WalletProvider: React.FC<any> = ({ children }) => {
   return (
     <WalletContext.Provider
       value={{
+        wallet,
+        walletDelete,
         walletRead,
         walletWrite,
         walletReady,

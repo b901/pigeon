@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: normalizeSize(47 / 2),
     borderTopLeftRadius: normalizeSize(47 / 2),
     borderBottomLeftRadius: normalizeSize(47 / 2),
-    backgroundColor: colors.secondaryBlue,
+    backgroundColor: colors.tertiaryBlue,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: normalizeSize(15),

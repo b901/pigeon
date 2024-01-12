@@ -1,39 +1,104 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
-import LinearGradient from 'react-native-linear-gradient';
 import SCREENS from '~constants/screens';
 import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
+import LongPressPopUp from '~components/LongPressPopUp';
+import { withMenuContext } from 'react-native-popup-menu';
+import { useWallet } from '~providers/WalletProvider';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 interface ChatCardProps {
   isLast?: boolean;
   data?: any;
+  ctx: any;
+  index: number;
 }
 
-export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
+export const ChatCardBase: React.FC<ChatCardProps> = ({
+  isLast,
+  data,
+  ctx,
+  index,
+}) => {
   const navigation = useNavigation<any>();
+  const { walletRead, walletReady } = useWallet();
+  const [chatData, setChatData] = useState<any>(null);
 
-  const avatar = data?.members[0].avatar;
+  useEffect(() => {
+    if (walletReady && data) {
+      const chatMemberId = data.members?.[0];
 
-  const lastMessage = data?.messages[0] || 'No messages yet.';
+      const contacts = walletRead({
+        schema: REALM_SCHEMA_NAMES.CONTACT,
+        filtered: `_id == "${chatMemberId}"`,
+      });
 
-  const firstName = data?.members[0].firstName;
-  const lastName = data?.members[0].lastName;
+      const dataToSet = {
+        ...data,
+        members: contacts,
+      };
+
+      setChatData(dataToSet);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, walletReady]);
+
+  const handleLongPress = () => {
+    ctx.menuActions.openMenu(`menu_${index}`);
+  };
+
+  const renderNewLabelOrDate = () => {
+    if (chatData?.isNew) {
+      return (
+        <View style={styles.newLabelContainer}>
+          <CustomText
+            variant={'h7'}
+            text={'NEW'}
+            color={colors.white}
+            weight={'medium'}
+          />
+        </View>
+      );
+    }
+
+    return (
+      <>
+        <CustomText
+          text={'12:33 PM'}
+          color={colors.shadowBlue}
+          variant={'h7'}
+          weight={'medium'}
+        />
+        <View style={styles.dot}>
+          <CustomText
+            variant={'h7'}
+            text={'2'}
+            color={colors.white}
+            weight={'medium'}
+          />
+        </View>
+      </>
+    );
+  };
 
   return (
-    <View style={styles.container}>
-      <Pressable
-        style={styles.pressableContainer}
-        onPress={() => navigation.navigate(SCREENS.CHAT, { chatId: data.id })}>
+    <Pressable
+      style={styles.pressableContainer}
+      onLongPress={handleLongPress}
+      onPress={() =>
+        navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id })
+      }>
+      <LongPressPopUp type={'chat'} index={index} />
+      <View style={styles.containerNewChat}>
         <View style={styles.imageContainer}>
           <Avatar
-            avatar={avatar}
-            firstName={firstName}
-            lastName={lastName}
+            avatar={chatData?.members?.[0].avatar}
+            displayName={chatData?.members?.[0].displayName}
             variant={'h4'}
           />
         </View>
@@ -42,58 +107,31 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
           <CustomText
             variant={'h4'}
             color={colors.black}
-            text={`${data?.members[0].firstName} ${data?.members[0].lastName}`}
+            text={chatData?.members?.[0].displayName}
             weight={'medium'}
           />
           <CustomText
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
-            text={lastMessage.text}
+            text={chatData?.isNew ? 'Start chatting now!' : ''}
             numberOfLines={1}
           />
-          <LinearGradient
-            pointerEvents={'none'}
-            colors={['rgba(255, 255, 255, 0)', colors.white]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.gradient}
-          />
         </View>
-        <View style={styles.dateContainer}>
-          <CustomText
-            text={lastMessage.timestamp}
-            color={colors.shadowBlue}
-            variant={'h7'}
-            weight={'medium'}
-          />
-          <View style={styles.dot}>
-            <CustomText
-              variant={'h7'}
-              text={'2'}
-              color={colors.white}
-              weight={'medium'}
-            />
-          </View>
-        </View>
-      </Pressable>
+        <View style={styles.dateContainer}>{renderNewLabelOrDate()}</View>
+      </View>
       {!isLast && <View style={styles.bottomBorder} />}
-    </View>
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  pressableContainer: {
     paddingHorizontal: normalizeSize(30),
+    marginBottom: normalizeSize(30),
     alignItems: 'center',
   },
-  pressableContainer: {
-    height: normalizeSize(110),
-    width: '100%',
-    flexDirection: 'row',
-  },
   imageContainer: {
-    height: '100%',
     justifyContent: 'center',
     width: normalizeSize(55),
   },
@@ -109,6 +147,7 @@ const styles = StyleSheet.create({
     height: 1,
     width: '80%',
     backgroundColor: colors.bluishWhiteDark,
+    marginTop: normalizeSize(30),
   },
   dot: {
     width: normalizeSize(19),
@@ -119,13 +158,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 8,
   },
-  gradient: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    right: 0,
-    width: '50%',
+  newLabelContainer: {
+    paddingVertical: normalizeSize(4),
+    paddingHorizontal: normalizeSize(7),
+    backgroundColor: colors.primaryBlue,
+    borderRadius: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: normalizeSize(15),
+  },
+  containerNewChat: {
+    backgroundColor: colors.paleBlue,
+    width: '100%',
+    flexDirection: 'row',
+    borderRadius: 100,
+    // paddingVertical: normalizeSize(15),
   },
 });
+
+const ChatCard = withMenuContext(ChatCardBase);
 
 export default ChatCard;

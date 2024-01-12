@@ -7,20 +7,24 @@ export class Message extends Realm.Object {
     primaryKey: '_id',
     properties: {
       _id: 'string',
-      myDid: 'string', // fromDid
-      theirDid: 'string', // toDid
-      timestamp: 'date',
+      myDid: 'string',
+      theirDid: 'string',
       text: 'string',
       status: 'string',
+      isPinned: 'bool',
+      reaction: 'string?',
+      repliedToId: 'string?',
     },
   };
 
   _id!: string;
   myDid!: string;
   theirDid!: string;
-  timestamp!: Date;
   text!: string;
   status!: string; // sent, delivered, read
+  isPinned!: false;
+  reaction?: string;
+  repliedToId?: string;
 }
 
 export class Chat extends Realm.Object {
@@ -29,14 +33,24 @@ export class Chat extends Realm.Object {
     primaryKey: '_id',
     properties: {
       _id: 'string',
-      members: 'Contact[]',
+      members: 'string[]',
       messages: 'Message[]',
+      isNew: 'bool',
+      isMuted: 'bool',
+      isHidden: 'bool',
+      isPinned: 'bool',
+      isMarkedAsUnread: 'bool',
     },
   };
 
   _id!: string;
-  members!: Realm.List<Contact>;
+  members!: Realm.List<string>;
   messages!: Realm.List<Message>;
+  isNew!: boolean;
+  isMuted!: boolean;
+  isHidden!: boolean;
+  isPinned!: boolean;
+  isMarkedAsUnread!: boolean;
 }
 
 export class Group extends Realm.Object {
@@ -46,15 +60,25 @@ export class Group extends Realm.Object {
     properties: {
       _id: 'string',
       name: 'string',
-      members: 'Contact[]',
+      members: 'string[]',
       messages: 'Message[]',
+      isNew: 'bool',
+      isMuted: 'bool',
+      isHidden: 'bool',
+      isPinned: 'bool',
+      isMarkedAsUnread: 'bool',
     },
   };
 
   _id!: string;
   name!: string;
-  members!: Realm.List<Contact>;
+  members!: Realm.List<string>;
   messages!: Realm.List<Message>;
+  isNew!: boolean;
+  isMuted!: boolean;
+  isHidden!: boolean;
+  isPinned!: boolean;
+  isMarkedAsUnread!: boolean;
 }
 
 export class Contact extends Realm.Object {
@@ -68,9 +92,12 @@ export class Contact extends Realm.Object {
       myPublicKey: 'string',
       theirPublicKey: 'string',
       privateKey: 'string',
-      displayName: 'string?',
       isServer: 'bool',
+      status: 'string', // pending, connected
+      displayName: 'string?',
       avatar: 'string?',
+      createdAt: 'date?',
+      ttl: 'int?',
     },
   };
 
@@ -80,9 +107,12 @@ export class Contact extends Realm.Object {
   myPublicKey!: string;
   theirPublicKey!: string;
   privateKey!: string;
-  displayName?: string;
   isServer!: boolean;
+  status!: string;
+  displayName?: string;
   avatar?: string;
+  createdAt?: Date;
+  ttl?: number;
 }
 
 export class Profile extends Realm.Object {

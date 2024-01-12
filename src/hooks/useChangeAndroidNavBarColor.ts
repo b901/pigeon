@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
 import * as NavigationBar from 'expo-navigation-bar';
 import { colors } from '~constants/colors';
@@ -25,14 +26,18 @@ const changeColor = async (newColor: string) => {
   }
 };
 
-const useChangeAndroidNavBarColor = () => {
+const useChangeAndroidNavBarColor = (color?: string) => {
   const route = useRoute();
 
   useFocusEffect(() => {
-    if (darkNavBarScreens.includes(route.name as SCREENS)) {
-      changeColor(colors.darkestBlue);
-    } else {
-      changeColor(colors.white);
+    if (Platform.OS === 'android') {
+      if (color) {
+        changeColor(color);
+      } else if (darkNavBarScreens.includes(route.name as SCREENS)) {
+        changeColor(colors.darkestBlue);
+      } else {
+        changeColor(colors.white);
+      }
     }
   });
 };

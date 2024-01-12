@@ -19,10 +19,27 @@ export enum ASYNC_STORAGE_KEYS {
   TOTAL_FAILED_LOGIN_ATTEMPTS = 'TOTAL_FAILED_LOGIN_ATTEMPTS',
   SET_UP_COMPLETED = 'SET_UP_COMPLETED',
   PROFILE = 'PROFILE',
+  PENDING_NAVIGATION_PARAMS = 'PENDING_NAVIGATION_PARAMS',
 }
 
 export enum MESSAGE_TYPES {
-  CONNECTION = 'connect',
-  HANDSHAKE_INIT = 'handshake init',
-  HANDSHAKE_RETURN = 'handshake return',
+  CONNECT = 'connect',
+  DISCONNECT = 'disconnect',
+}
+
+export enum SOCKET_MESSAGE_TYPES {
+  CONNECT = 'connect',
+  DISCONNECT = 'disconnect',
+}
+
+export enum PUSH_NOTIFICATIONS_MESSAGE_TYPES {
+  NEW_CONNECTION = 'NEW_CONNECTION',
+}
+
+export enum SERVER_PATHS {
+  CLIENT_SERVER_HANDSHAKE = 'client-server-handshake',
+  PUSH_NOTIFICATIONS_TOKEN = 'push-notifications-token',
+  NEW_ACCEPTED_CONNECTIONS = 'new-accepted-connections',
+  CONNECTION_OFFER = 'connection-offer',
+  CONNECTION_ACCEPTANCE = 'connection-acceptance',
 }

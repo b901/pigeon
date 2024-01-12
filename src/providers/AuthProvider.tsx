@@ -1,6 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import Keychain from 'react-native-keychain';
-import { useLoading } from '~providers/LoadingProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { hashValue } from '~utils/cryptographyHelpers';
 import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
@@ -39,7 +38,6 @@ const AuthProvider: React.FC<any> = ({ children }) => {
   const [authenticated, setAuthenticated] = useState(false);
   const [setUpCompleted, setSetUpCompleted] = useState(false);
   const { getData, setData, secureSetData, secureGetData } = useAsyncStorage();
-  const { setLoading } = useLoading();
 
   const checkTotalFailedLoginAttempts = async () => {
     let totalLoginAttempts = await getData(
@@ -74,8 +72,6 @@ const AuthProvider: React.FC<any> = ({ children }) => {
     enteredPin?: string;
     authByBiometrics?: boolean;
   }) => {
-    setLoading(true);
-
     if (enteredPin) {
       const savedHashedPin = await secureGetData(
         ASYNC_STORAGE_KEYS.PIN,
@@ -86,20 +82,15 @@ const AuthProvider: React.FC<any> = ({ children }) => {
 
       if (savedHashedPin === enteredHashedPin) {
         await setData(ASYNC_STORAGE_KEYS.FAILED_PIN_ATTEMPTS, '0');
-        setLoading(false);
         setAuthenticated(true);
       } else {
         await checkCurrentFailedPinAttempts();
         await checkTotalFailedLoginAttempts();
-        setLoading(false);
 
         return false;
       }
     } else if (authByBiometrics) {
-      setLoading(false);
       setAuthenticated(true);
-    } else {
-      setLoading(false);
     }
   };
 

@@ -10,7 +10,9 @@ import {
 import { fontSizes } from '~constants/fonts';
 
 type TextVariants =
+  | 'h0'
   | 'h1'
+  | 'h1.5'
   | 'h2'
   | 'h2.5'
   | 'h3'
@@ -83,8 +85,22 @@ const styles = (
   underline: boolean | undefined,
 ) =>
   StyleSheet.create({
+    h0: {
+      fontSize: fontSizes.h1, // TODO: Dodati h0, za sad koristiti h1
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
     h1: {
       fontSize: fontSizes.h1,
+      fontFamily: weight,
+      color,
+      textAlign,
+      textDecorationLine: underline ? 'underline' : 'none',
+    },
+    'h1.5': {
+      fontSize: fontSizes['h1.5'],
       fontFamily: weight,
       color,
       textAlign,

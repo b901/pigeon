@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "296046334834",
+    "project_id": "pigeon-d9e7c",
+    "storage_bucket": "pigeon-d9e7c.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:296046334834:android:2b2625d48bc3edcc2e43eb",
+        "android_client_info": {
+          "package_name": "com.pigeon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJ_eifbE9Ijanw7wY4qKhMU6rcAWxBWZk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

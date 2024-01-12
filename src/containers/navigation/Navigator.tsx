@@ -3,6 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import { MenuProvider } from 'react-native-popup-menu';
 import TabNavigatorHistoryProvider from '~providers/TabNavigatorHistoryProvider';
 import useTabStateChangeListener from '~hooks/useTabStateChangeListener';
 import Welcome from '~containers/welcome/views/Welcome.view';
@@ -20,14 +21,12 @@ import ChatView from '~containers/chat/views/Chat.view';
 import GroupChatView from '~containers/groupChat/views/GroupChat.view';
 import ScanQRCodeView from '~containers/qrCode/views/ScanQRCode.view';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
-import NotificationsView from '~containers/notifications/views/Notifications.view';
 import SCREENS from '~constants/screens';
 import BackupsView from '~containers/profile/views/Backups.view';
 import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
-import SocketConnectionProvider from '~/providers/SocketConnectionProvider';
 import {
   WelcomeHeader,
   PinCodeHeader,
@@ -38,13 +37,9 @@ import {
   ChatsHeader,
   GroupsHeader,
   ProfileHeader,
-  ChatHeader,
   GroupChatHeader,
-  ScanQRCodeHeader,
-  GenerateQRCodeHeader,
   BackupsHeader,
   CreateBackupHeader,
-  NotificationsHeader,
   LogInHeader,
   NewChatHeader,
   SearchHeader,
@@ -54,20 +49,25 @@ import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
 import { useProfile } from '~providers/ProfileProvider';
-import { ActivityIndicator, View } from 'react-native';
-import { colors } from '~constants/colors';
+import ConnectionEstablished from '~containers/connection/connectionEstablished/views/ConnectionEstablished.view';
+import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
+import ContactsProvider from '~providers/ContactsProvider';
+import NotificationsProvider from '~providers/NotificationsProvider';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
 const LogInStack = createNativeStackNavigator<any>();
-const QRCodeStack = createNativeStackNavigator<any>();
 const ProfileStack = createNativeStackNavigator<any>();
 const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
 
 const ContactsTopTabNavigator = () => {
   return (
-    <ContactsTopTab.Navigator tabBar={props => <CustomTopTabBar {...props} />}>
+    <ContactsTopTab.Navigator
+      tabBar={props => <CustomTopTabBar {...props} />}
+      screenOptions={{
+        lazy: true,
+      }}>
       <ContactsTopTab.Screen name={SCREENS.CONTACTS} component={ContactsView} />
       <ContactsTopTab.Screen
         name={SCREENS.GENERATE_QR_CODE}
@@ -94,27 +94,6 @@ const LogInStackNavigator = () => {
         }}
       />
     </LogInStack.Navigator>
-  );
-};
-
-const QRCodeStackNavigator = () => {
-  return (
-    <QRCodeStack.Navigator>
-      <QRCodeStack.Screen
-        name={SCREENS.SCAN_QR_CODE}
-        component={ScanQRCodeView}
-        options={{
-          header: ScanQRCodeHeader,
-        }}
-      />
-      <QRCodeStack.Screen
-        name={SCREENS.GENERATE_QR_CODE}
-        component={GenerateQRCodeView}
-        options={{
-          header: GenerateQRCodeHeader,
-        }}
-      />
-    </QRCodeStack.Navigator>
   );
 };
 
@@ -188,10 +167,6 @@ const SetUpStackNavigator = () => {
   );
 };
 
-const QRCodeStackNavigatorComponent = (props: any) => (
-  <QRCodeStackNavigator {...props} />
-);
-
 const TabNavigator = () => {
   const { onTabStateChange } = useTabStateChangeListener();
 
@@ -240,25 +215,12 @@ const MainStackNavigator = () => {
           headerShown: false,
         }}
       />
-      <MainStack.Screen
-        name={SCREENS.CHAT}
-        component={ChatView}
-        // options={{
-        //   header: ChatHeader,
-        // }}
-      />
+      <MainStack.Screen name={SCREENS.CHAT} component={ChatView} />
       <MainStack.Screen
         name={SCREENS.GROUP_CHAT}
         component={GroupChatView}
         options={{
           header: GroupChatHeader,
-        }}
-      />
-      <MainStack.Screen
-        name={SCREENS.NOTIFICATIONS}
-        component={NotificationsView}
-        options={{
-          header: NotificationsHeader,
         }}
       />
       <MainStack.Screen
@@ -275,21 +237,14 @@ const MainStackNavigator = () => {
           header: SearchHeader,
         }}
       />
+      <MainStack.Screen
+        name={SCREENS.CONNECTION_ESTABLISHED}
+        component={ConnectionEstablished}
+        options={{
+          headerShown: false,
+        }}
+      />
     </MainStack.Navigator>
-  );
-};
-
-const LoadingScreen = () => {
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: colors.white,
-      }}>
-      <ActivityIndicator size="large" color={colors.primaryBlue} />
-    </View>
   );
 };
 
@@ -302,12 +257,22 @@ const Navigator = () => {
     if (!setUpCompleted && !isValidSession) {
       return <SetUpStackNavigator />;
     } else if (setUpCompleted && profile && !isValidSession) {
-      return <LogInStackNavigator />;
+      return (
+        <NotificationsProvider>
+          <LogInStackNavigator />
+        </NotificationsProvider>
+      );
     } else if (setUpCompleted && isValidSession && profile) {
       return (
-        <SocketConnectionProvider>
-          <MainStackNavigator />
-        </SocketConnectionProvider>
+        <NotificationsProvider>
+          <ContactsProvider>
+            <ChatsAndGroupsProvider>
+              <MenuProvider>
+                <MainStackNavigator />
+              </MenuProvider>
+            </ChatsAndGroupsProvider>
+          </ContactsProvider>
+        </NotificationsProvider>
       );
     }
   };

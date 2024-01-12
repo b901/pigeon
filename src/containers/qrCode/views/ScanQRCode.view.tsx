@@ -1,33 +1,146 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
   Vibration,
   ImageBackground,
   Pressable,
+  ActivityIndicator,
+  NativeSyntheticEvent,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import QRCodeScanner from 'react-native-qrcode-scanner';
+import { Camera, CameraType } from 'react-native-camera-kit';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
+import { useProfile } from '~providers/ProfileProvider';
+import {
+  encodeUInt8ArrayToBase64String,
+  generateNewUUID,
+  generatePeerDid,
+} from '~utils/cryptographyHelpers';
+import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
+import { useWallet } from '~providers/WalletProvider';
+import { postData } from '~utils/comm/rest';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
+  const { walletRead, walletWrite, walletReady } = useWallet();
+  const { profile } = useProfile();
   const navigation = useNavigation<any>();
+  const [scannedData, setScannedData] = useState<any>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const cameraRef = useRef(null);
+  const isFocused = useIsFocused(); // TODO: ispratiti ovo jer je ovo workaround za kameru da nece da skenira za redom
 
-  const handleScan = (data: any) => {
-    if (data) {
-      Vibration.vibrate(500);
-      console.log(data);
+  useEffect(() => {
+    if (scannedData && walletReady) {
+      const { did, publicKey, privateKey } = generatePeerDid();
+
+      const connectionAcceptanceId = generateNewUUID();
+
+      const didForServer = walletRead({
+        schema: REALM_SCHEMA_NAMES.CONTACT,
+        filtered: 'isServer == true',
+      })[0].myDid;
+
+      const connectionAcceptanceMessage = {
+        connectionAcceptanceId,
+        connectionOfferTempId: scannedData,
+        did,
+        didForServer,
+        publicKey: encodeUInt8ArrayToBase64String(publicKey),
+        ...profile,
+      };
+
+      postData(SERVER_PATHS.CONNECTION_ACCEPTANCE, connectionAcceptanceMessage)
+        .then(res => {
+          if (res) {
+            const connectionAcceptance = {
+              _id: connectionAcceptanceId,
+              myDid: did,
+              theirDid: res.did,
+              myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
+              theirPublicKey: res.publicKey,
+              privateKey: encodeUInt8ArrayToBase64String(privateKey),
+              status: 'connected',
+              createdAt: new Date(),
+              isServer: false,
+              isNew: true,
+              displayName: res.displayName,
+              avatar: res.avatar,
+            };
+
+            const writtenContact = walletWrite(
+              REALM_SCHEMA_NAMES.CONTACT,
+              connectionAcceptance,
+            );
+
+            const newChat = {
+              _id: generateNewUUID(),
+              members: [writtenContact._id],
+              messages: [],
+              isNew: true,
+              isMuted: false,
+              isHidden: false,
+              isPinned: false,
+              isMarkedAsUnread: false,
+            };
+
+            walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
+
+            setLoading(false);
+
+            navigation.navigate(SCREENS.HOME);
+          }
+        })
+        .catch(e => {
+          console.log(e);
+          setLoading(false);
+        });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [walletReady, scannedData]);
+
+  const renderCameraOrError = () => {
+    return (
+      <ImageBackground
+        style={styles.rectangleContainer}
+        source={require('~assets/images/cameraFrame.png')}>
+        {loading ? (
+          <ActivityIndicator size={'large'} color={colors.primaryBlue} />
+        ) : (
+          <View style={styles.cameraContainer}>
+            {isFocused ? (
+              <Camera
+                style={styles.camera}
+                ref={(ref: any) => (cameraRef.current = ref)}
+                cameraType={CameraType.Back}
+                scanBarcode={!loading}
+                onReadCode={(event: NativeSyntheticEvent<any>) => {
+                  event.persist();
+                  if (event.nativeEvent.codeStringValue) {
+                    Vibration.vibrate([500, 500, 500]);
+                    setLoading(true);
+                    setTimeout(() => {
+                      setScannedData(event.nativeEvent.codeStringValue);
+                    }, 2000);
+                  }
+                }}
+              />
+            ) : null}
+          </View>
+        )}
+      </ImageBackground>
+    );
   };
 
   return (
     <View style={styles.container}>
+      <Spacer distance={'h6'} vertical />
       <CustomText
         variant={'h2'}
         text={'Scan QR code to connect'}
@@ -47,18 +160,9 @@ const GenerateQRCodeView = () => {
           textAlign={'center'}
         />
       </View>
-      <QRCodeScanner
-        onRead={handleScan}
-        cameraProps={{ ratio: '1:1' }}
-        cameraStyle={styles.camera}
-        showMarker={true}
-        customMarker={
-          <ImageBackground
-            style={styles.rectangleContainer}
-            source={require('~assets/images/cameraFrame.png')}
-          />
-        }
-      />
+      <Spacer distance={'h3'} vertical />
+      {renderCameraOrError()}
+      <Spacer distance={'h3'} vertical />
       <View style={styles.infoDetailsContainer}>
         <CustomText
           variant={'h4'}
@@ -78,8 +182,6 @@ const GenerateQRCodeView = () => {
           />
         </Pressable>
       </View>
-      <Spacer distance={'h1'} vertical />
-      <Spacer distance={'h3'} vertical />
     </View>
   );
 };
@@ -93,14 +195,21 @@ const styles = StyleSheet.create({
   camera: {
     width: normalizeSize(195),
     height: normalizeSize(195),
-    alignSelf: 'center',
   },
   rectangleContainer: {
     width: normalizeSize(250),
     height: normalizeSize(250),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   infoDetailsContainer: {
     maxWidth: normalizeSize(300),
+  },
+  cameraContainer: {
+    width: normalizeSize(195),
+    height: normalizeSize(195),
+    borderRadius: normalizeSize(10),
+    overflow: 'hidden',
   },
 });
 

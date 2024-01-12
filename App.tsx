@@ -1,7 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { StatusBar } from 'react-native';
 import CustomSafeAreaView from '~components/CustomSafeAreaView';
-import SplashScreen from 'react-native-splash-screen';
 import SessionProvider from '~providers/SessionProvider';
 import Navigator from '~containers/navigation/Navigator';
 import AuthProvider from '~providers/AuthProvider';
@@ -12,12 +11,6 @@ import ProfileProvider from './src/providers/ProfileProvider';
 import { colors } from '~constants/colors';
 
 const App = (): JSX.Element => {
-  useEffect(() => {
-    setTimeout(() => {
-      SplashScreen.hide();
-    }, 1500);
-  }, []);
-
   return (
     <ErrorProvider>
       <LoadingProvider>
