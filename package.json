@@ -6,6 +6,7 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
+    "gpt-ready": "python3 ~/Desktop/prepareRnForGpt.py",
     "lint": "eslint .",
     "start": "react-native start --reset-cache",
     "test": "jest",
@@ -30,7 +31,7 @@
     "bs58": "^5.0.0",
     "crypto-js": "^4.2.0",
     "dayjs": "^1.11.10",
-    "expo": "50.0.0-preview.8",
+    "expo": "50.0.0-preview.10",
     "expo-local-authentication": "~13.6.0",
     "expo-navigation-bar": "^2.5.0",
     "multihashes": "^4.0.3",

@@ -1601,10 +1601,10 @@
     mv "~2"
     safe-json-stringify "~1"
 
-"@expo/cli@0.16.6":
-  version "0.16.6"
-  resolved "https://registry.yarnpkg.com/@expo/cli/-/cli-0.16.6.tgz#83a6606e2c9eb1cc1cbabe4ad623738935c4274a"
-  integrity sha512-nPfMR19LsljTo7hvgb5kcZJMUqxTEN70dMyNjQeeBn34PjX29QURN44kW4dY6Jl6Kxqg8yQdgJ8kE4j+VXKBXQ==
+"@expo/cli@0.16.7":
+  version "0.16.7"
+  resolved "https://registry.yarnpkg.com/@expo/cli/-/cli-0.16.7.tgz#61c623d8869973bed96e9876a0ec52f3578dd76e"
+  integrity sha512-e2zeT2/hs2KyV/aXl/1z5kDSPgCbqPgb7S2+211a+6178eqUr6JNn6TTIFdLNe9Q7/aJaLPFgO5KJhOkg9QgJw==
   dependencies:
     "@babel/runtime" "^7.20.0"
     "@expo/code-signing-certificates" "0.0.5"
@@ -5862,22 +5862,27 @@ expo-constants@~15.4.0:
   dependencies:
     "@expo/config" "~8.5.0"
 
-expo-file-system@~16.0.0, expo-file-system@~16.0.2:
+expo-file-system@~16.0.0:
   version "16.0.2"
   resolved "https://registry.yarnpkg.com/expo-file-system/-/expo-file-system-16.0.2.tgz#c0f482dd0bea59ea6331abf46ec319bf2ac9e110"
   integrity sha512-oqiM3aq4mGugdv6DRH0wjrULWdZFm4EMLgKmR24on/f9ZCDG9VB3waSy+9J3XaDTAXBaB9ta82ACnNzk8KPdMw==
 
-expo-font@~11.10.0:
-  version "11.10.0"
-  resolved "https://registry.yarnpkg.com/expo-font/-/expo-font-11.10.0.tgz#03bd0ad998f0295008572672f35e8018a84ea692"
-  integrity sha512-yqlsoOKWiYv8aBMFqheHSUKKEY/lrB7zHjzDc60OF1xGa1q8kh7mKQVwSaRMS0G77GEUvvk8Vb/uKw51KY1kGA==
+expo-file-system@~16.0.3:
+  version "16.0.3"
+  resolved "https://registry.yarnpkg.com/expo-file-system/-/expo-file-system-16.0.3.tgz#d7f45b77b6e085a106edb5178c3cbef884f42156"
+  integrity sha512-F1RGwrkz70sIqdTswhsawFRSCwBgrQO0BEX8IxzWYRiucL2MnazeZ6tUx1vSQunuw49JexMcEozEccb0YEDzIw==
+
+expo-font@~11.10.1:
+  version "11.10.1"
+  resolved "https://registry.yarnpkg.com/expo-font/-/expo-font-11.10.1.tgz#df9a853947d655c88f9286cfe6c11158958b066e"
+  integrity sha512-eEi/EoJWFUy5CHJudfUtS8VKQdTW04f+OaKEBYj7eLUwW8bccRkA1ADtxyxLIkKdWlt2oZuVezvcgab5pYbCtQ==
   dependencies:
     fontfaceobserver "^2.1.0"
 
-expo-keep-awake@~12.8.0:
-  version "12.8.0"
-  resolved "https://registry.yarnpkg.com/expo-keep-awake/-/expo-keep-awake-12.8.0.tgz#c70b6b3a04ecedb3117cd334fe74be846c5a879b"
-  integrity sha512-KMk9nnOEEI2w4aYr/PMnLT6ryXwmHfsb/baeHX/RSLNBZ4a5JVkNXP+mT66UNnYfXxy3pABruusd7KjeKW+F0A==
+expo-keep-awake@~12.8.1:
+  version "12.8.1"
+  resolved "https://registry.yarnpkg.com/expo-keep-awake/-/expo-keep-awake-12.8.1.tgz#3c8df9d86c265741b5e7bdd36965aa0c6fc17df0"
+  integrity sha512-P/VZFV02Rzgj13skMwH+ceGOGZSEdaUu5n7pCS3wThh2LppZjPJ7sBxUwyzeLa3DXEVUtwLZi+BiQ91wPwy9Gg==
 
 expo-local-authentication@~13.6.0:
   version "13.6.0"
@@ -5886,10 +5891,10 @@ expo-local-authentication@~13.6.0:
   dependencies:
     invariant "^2.2.4"
 
-expo-modules-autolinking@1.9.0:
-  version "1.9.0"
-  resolved "https://registry.yarnpkg.com/expo-modules-autolinking/-/expo-modules-autolinking-1.9.0.tgz#5bb11b5e2013b46888c2124d90cbd89f8ee6d91b"
-  integrity sha512-FVRuclmR7w6FZRXZmTwPdIr9PNCP7FUWMhpzaxbKU/xm7DbNw5ORAv2gaM8t9OaMxYjIAMSNYi0NnmLIinzBKA==
+expo-modules-autolinking@1.10.0:
+  version "1.10.0"
+  resolved "https://registry.yarnpkg.com/expo-modules-autolinking/-/expo-modules-autolinking-1.10.0.tgz#3ca55befdaf7bf0770d24df235be87597457ed78"
+  integrity sha512-3mM/pi4xVlGBr/+soD/ywBMWk9edRu/fRimocUkSrcwmFkwHDdjBaJdncKmq8ysroSn0tC8yHkKuuKitS+qoeg==
   dependencies:
     "@expo/config" "~8.5.0"
     chalk "^4.1.0"
@@ -5898,10 +5903,10 @@ expo-modules-autolinking@1.9.0:
     find-up "^5.0.0"
     fs-extra "^9.1.0"
 
-expo-modules-core@1.11.4:
-  version "1.11.4"
-  resolved "https://registry.yarnpkg.com/expo-modules-core/-/expo-modules-core-1.11.4.tgz#9b5cadc389b4df917a68c931344030bc8297b8af"
-  integrity sha512-MeDvWvdI3cHJO2VsASXsNYVoou1sdEO/SGBdLh2lxRhNpCLB0IIEZ3uPZwQQ8WBfFyPk4QT7M3XhCdPCKaT21A==
+expo-modules-core@1.11.6:
+  version "1.11.6"
+  resolved "https://registry.yarnpkg.com/expo-modules-core/-/expo-modules-core-1.11.6.tgz#3babed3b812a696ddec15cc4107ed4a77b7aaa05"
+  integrity sha512-5EWAGtDNVfkqFOPO3zNmsHgBbx5Y+jLoRaTybA+iF165YFho3QjOy6FvVGNJs+P15vAgus1W8MSZZTreUulOfw==
   dependencies:
     invariant "^2.2.4"
 
@@ -5913,24 +5918,24 @@ expo-navigation-bar@^2.5.0:
     "@react-native/normalize-color" "^2.0.0"
     debug "^4.3.2"
 
-expo@50.0.0-preview.8:
-  version "50.0.0-preview.8"
-  resolved "https://registry.yarnpkg.com/expo/-/expo-50.0.0-preview.8.tgz#e418499950dba033446661f54a6e711f3605b25e"
-  integrity sha512-NdXchTthMJyxLf71uipNDAMLbmmbqPaStjNC9qZBR6FX9wx4gQk55r1DgLMg82+y0fm8ZtRnZiIGmOhNLHw9Xg==
+expo@50.0.0-preview.10:
+  version "50.0.0-preview.10"
+  resolved "https://registry.yarnpkg.com/expo/-/expo-50.0.0-preview.10.tgz#344186fc6ded29aa0aeb93eae662aac5d396acc0"
+  integrity sha512-E+TIIXvhnNAOHBkVSohmW3uQhsWhPbyfpj05X4CA0Tr16ZmdYAW1V43q5Au1YULaptW6BtROcMopKFLEyGBlTA==
   dependencies:
     "@babel/runtime" "^7.20.0"
-    "@expo/cli" "0.16.6"
+    "@expo/cli" "0.16.7"
     "@expo/config" "8.5.3"
     "@expo/config-plugins" "7.8.3"
     "@expo/metro-config" "0.17.1"
     "@expo/vector-icons" "^14.0.0"
     babel-preset-expo "~10.0.1"
     expo-asset "~9.0.2"
-    expo-file-system "~16.0.2"
-    expo-font "~11.10.0"
-    expo-keep-awake "~12.8.0"
-    expo-modules-autolinking "1.9.0"
-    expo-modules-core "1.11.4"
+    expo-file-system "~16.0.3"
+    expo-font "~11.10.1"
+    expo-keep-awake "~12.8.1"
+    expo-modules-autolinking "1.10.0"
+    expo-modules-core "1.11.6"
     fbemitter "^3.0.0"
     whatwg-url-without-unicode "8.0.0-3"
 

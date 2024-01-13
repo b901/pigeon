@@ -3,8 +3,6 @@ import { PermissionsAndroid, Platform } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 
 const usePermissions = () => {
-  // TODO: Dodati i za kameru.
-
   const requestNotificationsPermissions = async () => {
     try {
       if (Platform.OS === 'ios') {
