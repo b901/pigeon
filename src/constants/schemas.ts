@@ -10,8 +10,9 @@ export class Message extends Realm.Object {
       myDid: 'string',
       theirDid: 'string',
       text: 'string',
-      status: 'string',
       isPinned: 'bool',
+      image: 'string?',
+      status: 'string?',
       reaction: 'string?',
       repliedToId: 'string?',
     },
@@ -21,8 +22,9 @@ export class Message extends Realm.Object {
   myDid!: string;
   theirDid!: string;
   text!: string;
-  status!: string; // sent, delivered, read
   isPinned!: false;
+  image?: string;
+  status?: string; // pending, sent, delivered, read, failed
   reaction?: string;
   repliedToId?: string;
 }
