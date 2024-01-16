@@ -49,26 +49,23 @@ const sendMessage = (
   myDid: string,
   theirDid: string,
   text: string,
-  file?: any,
+  image?: string,
 ) => {
-  // 1. Save message to wallet
-  // 2. Send message to socket
-
-  const newMessage = {
-    myDid: '',
-    theirDid: '',
+  const newMessageForWallet = {
+    myDid,
+    theirDid,
     text,
-    file,
+    image,
   };
-  const messageForWallet = constructMessageForWallet(
-    'TEXT_MESSAGE',
-    newMessage,
-  );
+
+  const messageForWallet = constructMessageForWallet(newMessageForWallet);
 
   const writtenMessage = walletWrite(
     REALM_SCHEMA_NAMES.MESSAGE,
     messageForWallet,
   );
+
+  const messageForSending = constructMessageForSending(writtenMessage);
 };
 
 const ChatView = () => {
