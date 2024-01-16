@@ -4,7 +4,7 @@ import Realm from 'realm';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
 import { btoa, atob } from 'react-native-quick-base64';
-import { exportJWK } from 'jose';
+import { exportJWK, JWK } from 'jose';
 import { Message } from '@sicpa_open_source/didcomm-react-native';
 import CustomDidResolver from '~utils/CustomDidResolver.ts';
 
@@ -67,7 +67,10 @@ const convertKeyPairToJWK = async (keyPair: IKeyPair) => {
   return { privateJWK, publicJWK };
 };
 
-const constructDidDocument = (myDid, verificationMaterialValue) => {
+const constructDidDocument = (
+  myDid: string,
+  verificationMaterialValue: JWK,
+) => {
   return {
     did: myDid,
     key_agreements: [
@@ -96,7 +99,7 @@ const constructDidDocument = (myDid, verificationMaterialValue) => {
   };
 };
 
-const constructDidSecrets = secretMaterialValue => {
+const constructDidSecrets = (secretMaterialValue: JWK) => {
   return [
     {
       id: 'did:example:alice#key-1',
