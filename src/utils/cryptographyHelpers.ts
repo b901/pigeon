@@ -8,16 +8,16 @@ import { exportJWK, JWK } from 'jose';
 import { Message } from '@sicpa_open_source/didcomm-react-native';
 import CustomDidResolver from '~utils/CustomDidResolver.ts';
 
-interface IKeyPair {
+type KeyPair = {
   publicKey: Uint8Array;
   privateKey: Uint8Array;
-}
+};
 
-interface IGeneratePeerDid {
+type GeneratePeerDid = {
   did: string;
   publicKey: Uint8Array;
   privateKey: Uint8Array;
-}
+};
 
 export const generateNewUUID = (): string => {
   return new Realm.BSON.UUID().toString();
@@ -44,7 +44,7 @@ export const generateRandomBytes = (length: number) => {
   return new Uint8Array(randomBytes);
 };
 
-export const generatePeerDid = (): IGeneratePeerDid => {
+export const generatePeerDid = (): GeneratePeerDid => {
   const keyPair = nacl.sign.keyPair();
   const publicKeyMultihash = encodeMultihash(keyPair.publicKey, 'sha2-256');
   const base58PublicKeyMultihash = bs58.encode(publicKeyMultihash);
@@ -60,7 +60,7 @@ export const generatePeerDid = (): IGeneratePeerDid => {
   };
 };
 
-const convertKeyPairToJWK = async (keyPair: IKeyPair) => {
+const convertKeyPairToJWK = async (keyPair: KeyPair) => {
   const privateJWK = await exportJWK(keyPair.privateKey);
   const publicJWK = await exportJWK(keyPair.publicKey);
 
@@ -73,22 +73,13 @@ const constructDidDocument = (
 ) => {
   return {
     did: myDid,
-    key_agreements: [
-      'did:example:alice#key-x25519-not-in-secrets-1',
-      'did:example:alice#key-x25519-1',
-      'did:example:alice#key-p256-1',
-      'did:example:alice#key-p521-1',
-    ],
-    authentications: [
-      'did:example:alice#key-1',
-      'did:example:alice#key-2',
-      'did:example:alice#key-3',
-    ],
+    key_agreements: [`${myDid}#key-x25519-1`],
+    authentications: [`${myDid}#key-ed25519-1`],
     verification_methods: [
       {
-        id: 'did:example:alice#key-x25519-1',
+        id: `${myDid}#key-x25519-1`,
         type: 'JsonWebKey2020',
-        controller: 'did:example:alice#key-x25519-1',
+        controller: `${myDid}#key-x25519-1`,
         verification_material: {
           format: 'JWK',
           value: verificationMaterialValue,
@@ -99,10 +90,10 @@ const constructDidDocument = (
   };
 };
 
-const constructDidSecrets = (secretMaterialValue: JWK) => {
+const constructDidSecrets = (myDid: string, secretMaterialValue: JWK) => {
   return [
     {
-      id: 'did:example:alice#key-1',
+      id: `${myDid}#key-ed25519-1`,
       type: 'JsonWebKey2020',
       secret_material: {
         format: 'JWK',
@@ -122,15 +113,15 @@ export const packMessage = async (
   const { privateJWK, publicJWK } = await convertKeyPairToJWK(keyPair);
 
   const didDocument = constructDidDocument(myDid, publicJWK);
-  const didSecrets = constructDidSecrets(privateJWK);
+  const didSecrets = constructDidSecrets(myDid, privateJWK);
 
   const didResolver = new CustomDidResolver([didDocument]);
   const secretsResolver = new CustomDidResolver(didSecrets);
 
   const [encryptedMsg, encryptMetadata] = await newMessageObject.pack_encrypted(
-    theirDid,
-    myDid,
-    myDid,
+    theirDid, // To:
+    myDid, // From:
+    myDid, // Signed by:
     didResolver,
     secretsResolver,
     {
