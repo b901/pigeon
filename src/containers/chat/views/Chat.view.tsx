@@ -65,8 +65,8 @@ const sendMessage = (
 
   walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 
-  const messageForClient = await constructMessageForSending(messageForWallet);
-  const messageForServer = await constructMessageForSending(messageForClient);
+  // const messageForClient = await constructMessageForSending(messageForWallet);
+  // const messageForServer = await constructMessageForSending(messageForClient);
 };
 
 const ChatView = () => {

@@ -1,10 +1,11 @@
 import React from 'react';
 import { StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
-import useKeyboardVerticalOffset from '~hooks/useKeyboardVerticalOffset';
+// import useKeyboardVerticalOffset from '~hooks/useKeyboardVerticalOffset';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
+import normalizeSize from '~utils/normalizeSize';
 
 const DATA = [
   {
@@ -154,13 +155,14 @@ const DATA = [
 
 const GroupChatView = () => {
   useChangeAndroidNavBarColor();
-  const keyboardVerticalOffset = useKeyboardVerticalOffset();
+  // const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={keyboardVerticalOffset}>
+      keyboardVerticalOffset={normalizeSize(150)}
+      >
       <MessagesList data={DATA} />
       <SendMessageFooter />
     </KeyboardAvoidingView>
