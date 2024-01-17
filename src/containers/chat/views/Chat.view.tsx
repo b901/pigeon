@@ -10,9 +10,16 @@ import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useRoute } from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
-import { generateNewUUID } from '~utils/cryptographyHelpers.ts';
+import { generateNewUUID, packMessage } from '~utils/cryptographyHelpers.ts';
 
-const constructMessageForSending = (message: any) => {};
+const constructMessageForSending = async (
+  message: any,
+  myDid: string,
+  theirDid: string,
+  keyPair: any,
+) => {
+  return await packMessage(message, myDid, theirDid, keyPair);
+};
 
 const constructMessageForWallet = (message: any) => {
   const baseMessage = {
@@ -46,26 +53,20 @@ const sendMessage = (
   walletWrite: (schema: string, data: any) => any,
   walletRead: (schema: string, filtered: string, sorted: any) => any,
   socket: Socket,
-  myDid: string,
-  theirDid: string,
   text: string,
   image?: string,
 ) => {
   const newMessageForWallet = {
-    myDid,
-    theirDid,
     text,
     image,
   };
 
   const messageForWallet = constructMessageForWallet(newMessageForWallet);
 
-  const writtenMessage = walletWrite(
-    REALM_SCHEMA_NAMES.MESSAGE,
-    messageForWallet,
-  );
+  walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 
-  const messageForSending = constructMessageForSending(writtenMessage);
+  const messageForClient = await constructMessageForSending(messageForWallet);
+  const messageForServer = await constructMessageForSending(messageForClient);
 };
 
 const ChatView = () => {

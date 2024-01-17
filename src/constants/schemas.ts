@@ -7,23 +7,16 @@ export class Message extends Realm.Object {
     primaryKey: '_id',
     properties: {
       _id: 'string',
-      myDid: 'string',
-      theirDid: 'string',
-      text: 'string',
       isPinned: 'bool',
-      image: 'string?',
       status: 'string?',
       reaction: 'string?',
       repliedToId: 'string?',
+      // Khagesh says to put didcomm message here as a sperate field. (spec...)
     },
   };
 
   _id!: string;
-  myDid!: string;
-  theirDid!: string;
-  text!: string;
   isPinned!: false;
-  image?: string;
   status?: string; // pending, sent, delivered, read, failed
   reaction?: string;
   repliedToId?: string;
