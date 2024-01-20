@@ -9,17 +9,17 @@ PODS:
   - DoubleConversion (1.1.6)
   - EXConstants (15.4.2):
     - ExpoModulesCore
-  - EXFont (11.10.1):
+  - EXFont (11.10.2):
     - ExpoModulesCore
-  - Expo (50.0.0-preview.10):
+  - Expo (50.0.2):
     - ExpoModulesCore
-  - ExpoFileSystem (16.0.3):
+  - ExpoFileSystem (16.0.4):
     - ExpoModulesCore
-  - ExpoKeepAwake (12.8.1):
+  - ExpoKeepAwake (12.8.2):
     - ExpoModulesCore
-  - ExpoLocalAuthentication (13.6.0):
+  - ExpoLocalAuthentication (13.8.0):
     - ExpoModulesCore
-  - ExpoModulesCore (1.11.6):
+  - ExpoModulesCore (1.11.7):
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
@@ -1460,12 +1460,12 @@ SPEC CHECKSUMS:
   DidcommSDK: f471c9e6378f212c4dbf8a7edf3f5722a96b8a24
   DoubleConversion: fea03f2699887d960129cc54bba7e52542b6f953
   EXConstants: e77cccf9afb245a6fb2ea917fe5f45f0e1d8b841
-  EXFont: eb7c1f2e068b6583dce24b267941bf21e47fd684
-  Expo: 6017117f2ba561b4bf0423a031891a63db935c90
-  ExpoFileSystem: 85832d6d4d283b2cfe09c4b76b8ba36d9d0251b0
-  ExpoKeepAwake: 3684cae50a2b11b45176f13c6bc41436e8ce869a
-  ExpoLocalAuthentication: 2fed4b25cf8e54d36d5d1ebc9917e8325b3b5911
-  ExpoModulesCore: 0dba030e655aa3994c6d98342ff7ad5057a0fbc8
+  EXFont: 21b9c760abd593ce8f0d5386b558ced76018506f
+  Expo: 6c6526e76864e140363431722b22d0fa3cdeafd2
+  ExpoFileSystem: 39e454b8e7f2358ae2c8f8ec255fede4c3039493
+  ExpoKeepAwake: 0f5cad99603a3268e50af9a6eb8b76d0d9ac956c
+  ExpoLocalAuthentication: c55ffb179683efed04cb144fc80ccf26891f0cb4
+  ExpoModulesCore: b442dfc02228b4d0d7fc475c5fba05cee360e6c7
   FBLazyVector: fbc4957d9aa695250b55d879c1d86f79d7e69ab4
   FBReactNativeSpec: 86de768f89901ef6ed3207cd686362189d64ac88
   Firebase: 63ce8ece0d43743dc28eacac0c6867a2d7fd5a9d
