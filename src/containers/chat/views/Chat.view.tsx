@@ -6,7 +6,7 @@ import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useWallet } from '~providers/WalletProvider';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
 import { useRoute } from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';

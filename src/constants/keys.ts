@@ -22,14 +22,10 @@ export enum ASYNC_STORAGE_KEYS {
   PENDING_NAVIGATION_PARAMS = 'PENDING_NAVIGATION_PARAMS',
 }
 
-export enum MESSAGE_TYPES {
-  CONNECT = 'connect',
-  DISCONNECT = 'disconnect',
-}
-
 export enum SOCKET_MESSAGE_TYPES {
   CONNECT = 'connect',
   DISCONNECT = 'disconnect',
+  CHAT_MESSAGE = 'CHAT_MESSAGE',
 }
 
 export enum PUSH_NOTIFICATIONS_MESSAGE_TYPES {

@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import io from 'socket.io-client';
-import { MESSAGE_TYPES } from '~constants/keys';
+import { SOCKET_MESSAGE_TYPES } from '~constants/keys';
 
 const useSocket = (connectionQuery = {}) => {
   const [socket, setSocket] = useState<any>(null);
@@ -14,24 +14,27 @@ const useSocket = (connectionQuery = {}) => {
 
       return () => disconnectSocket();
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []),
+    }, [socket]),
   );
 
   const disconnectSocket = () => {
-    socket.disconnect();
-    socket.off(MESSAGE_TYPES.CONNECT);
-    socket.off(MESSAGE_TYPES.DISCONNECT);
-    setSocket(null);
+    if (socket) {
+      socket.disconnect();
+    }
   };
 
   const connectSocket = () => {
-    const sock = io('http://192.168.0.21:3000', connectionQuery);
+    const sock = io('http://192.168.1.196:8000', connectionQuery);
 
-    socket.on(MESSAGE_TYPES.CONNECT, () => {
+    sock.on(SOCKET_MESSAGE_TYPES.CONNECT, () => {
       setSocket(sock);
     });
 
-    socket.on(MESSAGE_TYPES.DISCONNECT, () => {});
+    sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {
+      sock.off(SOCKET_MESSAGE_TYPES.CONNECT);
+      sock.off(SOCKET_MESSAGE_TYPES.DISCONNECT);
+      setSocket(null);
+    });
   };
 
   return {
