@@ -7,6 +7,7 @@ import { btoa, atob } from 'react-native-quick-base64';
 import { exportJWK, JWK } from 'jose';
 import { Message } from '@sicpa_open_source/didcomm-react-native';
 import CustomDidResolver from '~utils/CustomDidResolver.ts';
+import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
 
 type KeyPair = {
   publicKey: Uint8Array;
@@ -67,20 +68,49 @@ const convertKeyPairToJWK = async (keyPair: KeyPair) => {
   return { privateJWK, publicJWK };
 };
 
+// TODO: This DID Doc should reside somewhere else (blockchain) in a template form and be pulled down, not generated on the fly
 const constructDidDocument = (
-  myDid: string,
-  theirDid: string,
   serverDid: string,
   verificationMaterialValue: JWK,
+  myDidOrTheirDid?: string,
 ) => {
+  if (myDidOrTheirDid) {
+    return {
+      did: myDidOrTheirDid,
+      key_agreements: [`${myDidOrTheirDid}#key-1`],
+      verification_methods: [
+        {
+          id: `${myDidOrTheirDid}#key-1`,
+          type: 'JsonWebKey2020',
+          controller: `${myDidOrTheirDid}#key-1`,
+          verification_material: {
+            format: 'JWK',
+            value: verificationMaterialValue,
+          },
+        },
+      ],
+      service: [
+        {
+          id: `${myDidOrTheirDid}#didcomm-1`,
+          type: 'DIDCommMessaging',
+          serviceEndpoint: {
+            uri: 'https://example-didcomm.com/mediator', // TODO: Server address instead of this placeholder
+            accept: ['didcomm/v2'],
+            routingKeys: [`${serverDid}#key-1`],
+          },
+        },
+      ],
+    };
+  }
+
   return {
-    did: myDid,
-    key_agreements: [`${myDid}#key-1`],
+    did: serverDid,
+    key_agreements: [`${serverDid}#key-1`],
     verification_methods: [
       {
-        id: `${myDid}#key-1`,
+        id: `${serverDid}#key-1`,
         type: 'JsonWebKey2020',
-        controller: `${myDid}#key-1`,
+        controller: `${serverDid}#key-1`,
         verification_material: {
           format: 'JWK',
           value: verificationMaterialValue,
@@ -89,12 +119,12 @@ const constructDidDocument = (
     ],
     service: [
       {
-        id: `${myDid}#didcomm-1`,
+        id: `${serverDid}#didcomm-1`,
         type: 'DIDCommMessaging',
         serviceEndpoint: {
-          uri: 'https://example-didcomm.com/mediator', // TODO: Server address
+          uri: 'https://example-didcomm.com/mediator', // TODO: Server address instead of this placeholder
           accept: ['didcomm/v2'],
-          routingKeys: [`${serverDid}#key-1`], // TODO: This should be empty array on the server
+          routingKeys: [],
         },
       },
     ],
@@ -118,25 +148,41 @@ export const packMessage = async (
   message: any,
   myDid: string,
   theirDid: string,
+  serverDid: string,
   keyPair: { publicKey: Uint8Array; privateKey: Uint8Array },
+  serverKeyPair: { publicKey: Uint8Array; privateKey: Uint8Array },
 ) => {
   const newMessageObject = new Message(message);
-  const { privateJWK, publicJWK } = await convertKeyPairToJWK(keyPair);
 
-  const didDocument = constructDidDocument(myDid, publicJWK);
+  const { privateJWK, publicJWK } = await convertKeyPairToJWK(keyPair);
+  const { publicJWK: serverPublicJWK } = await convertKeyPairToJWK(
+    serverKeyPair,
+  );
+
+  const myDidDoc = constructDidDocument(serverDid, publicJWK, myDid);
+  const theirDidDoc = constructDidDocument(serverDid, publicJWK, theirDid);
+  const serverDidDoc = constructDidDocument(serverDid, serverPublicJWK);
+
   const didSecrets = constructDidSecrets(myDid, privateJWK);
 
-  const didResolver = new CustomDidResolver([didDocument]);
-  const secretsResolver = new CustomDidResolver(didSecrets);
+  // TODO: In production level app, we should probably include DID document constructors and wallet in the CustomDidResolver
+  //       and DID secrets constructors and wallet in the CustomSecretsResolver and not worry about passing them in as arguments.
+  //       For now, we're passing them in as arguments to keep things simple and transparent.
+  const didResolver = new CustomDidResolver([
+    myDidDoc,
+    theirDidDoc,
+    serverDidDoc,
+  ]);
+  const secretsResolver = new CustomSecretsResolver(didSecrets);
 
-  const [encryptedMsg, encryptMetadata] = await newMessageObject.pack_encrypted(
+  const [encryptedMsg] = await newMessageObject.pack_encrypted(
     theirDid, // To:
     myDid, // From:
     myDid, // Signed by:
     didResolver,
     secretsResolver,
     {
-      forward: false, // TODO: should be true by default
+      forward: true, // Needs to be true if we have a mediator
     },
   );
 
@@ -144,65 +190,3 @@ export const packMessage = async (
 
   return encryptedMsg;
 };
-
-// const porukaZaServer = {
-//   fromDid: '',
-//   toDid: '',
-//   _id: '',
-//   messageForClient: 'encryptovano sranje za Darka',
-// };
-//
-// const msg = new Message({
-//   id: '1234567890', // uuid
-//   typ: 'application/didcomm-plain+json',
-//   type: 'https://mojsajt.com/secure-chat/1.0/send-message', // TODO: negde napisati definiciju ovog protokola za pigeon i postaviti na net (github recimo)
-//   from: 'did:example:alice',
-//   to: ['did:example:bob'], // korisno za grupni chat (array)
-//   created_time: 1516269022,
-//   expires_time: 1516385931, // korisno za vanishing mode
-//   body: {}, // moze biti bilo sta json
-//   attachments: [],
-// });
-//
-// const pera = {
-//   'type': '<sometype>',
-//   'to': [
-//   'did:example:mediator'
-// ],
-//   body: {
-//   'attachment_id': '1',
-//     encrypted_details: {
-//     'id': 'x',
-//       'encrypted_to': '',
-//       'other_details': 'about attachment'
-//     },
-//   },
-//   attachments: [
-//     {
-//     'id': '1',
-//     'description': 'example b64 encoded attachment',
-//       data: {
-//       'base64': 'WW91ciBob3ZlcmNyYWZ0IGlzIGZ1bGwgb2YgZWVscw=='
-//       },
-//     },
-//     {
-//     'id': '2',
-//     'description': 'example linked attachment',
-//       data: {
-//       'hash': '<multi-hash>',
-//         links: ['https://path/to/resource'],
-//       },
-//     },
-//   },
-//   {
-//     'id': 'x',
-//     'description': 'example encrypted DIDComm message as attachment',
-//     'media_type': 'application/didcomm-encrypted+json',
-//       data: {
-//         json: {
-//           //jwe json structure
-//         },
-//       },
-//     },
-//   ],
-// };

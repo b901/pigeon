@@ -1,6 +1,31 @@
 import Realm from 'realm';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
+interface AttachmentData extends Realm.Dictionary {
+  base64?: string;
+  json?: string;
+  hash?: string;
+  links?: string[];
+}
+
+interface Attachment extends Realm.Dictionary {
+  id: string;
+  description: string;
+  data: AttachmentData;
+}
+
+interface DidCommMessage extends Realm.Dictionary {
+  id: Realm.Types.UUID;
+  typ: string; // application/didcomm-plain+json
+  type: string; // TODO: write a definition for this protocol somewhere (https://example.com/pigeon/1.0/send-message)
+  from: string;
+  to: string[]; // Useful for group chat (array)
+  created_time: number;
+  expires_time?: number; // Useful for vanishing mode
+  body: string; // JSON
+  attachments: Attachment[];
+}
+
 export class Message extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.MESSAGE,
@@ -8,15 +33,16 @@ export class Message extends Realm.Object {
     properties: {
       _id: 'string',
       isPinned: 'bool',
+      didCommMessage: 'mixed{}',
       status: 'string?',
       reaction: 'string?',
       repliedToId: 'string?',
-      // Khagesh says to put didcomm message here as a sperate field. (spec...)
     },
   };
 
   _id!: string;
   isPinned!: false;
+  didCommMessage!: DidCommMessage;
   status?: string; // pending, sent, delivered, read, failed
   reaction?: string;
   repliedToId?: string;

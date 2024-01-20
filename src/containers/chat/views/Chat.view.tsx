@@ -12,61 +12,55 @@ import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
 import { generateNewUUID, packMessage } from '~utils/cryptographyHelpers.ts';
 
-const constructMessageForSending = async (
-  message: any,
+const sendMessage = async (
+  walletWrite: (schema: string, data: any) => any,
+  socket: Socket,
   myDid: string,
   theirDid: string,
+  serverDid: string,
   keyPair: any,
+  serverKeyPair: any,
+  text: string,
+  image?: string,
 ) => {
-  return await packMessage(message, myDid, theirDid, keyPair);
-};
+  const didCommMessage = {
+    id: generateNewUUID(),
+    typ: 'application/didcomm-plain+json',
+    type: 'https://pigeonapp.org/protocol/didcomm/1.0/send-message',
+    from: myDid,
+    to: [theirDid],
+    created_time: new Date().getTime(),
+    body: text,
+    attachments: image
+      ? [
+          {
+            id: generateNewUUID(),
+            description: 'Base64 encoded image',
+            data: {
+              base64: image,
+            },
+          },
+        ]
+      : [],
+  };
 
-const constructMessageForWallet = (message: any) => {
-  const baseMessage = {
+  const messageForWallet = {
     _id: generateNewUUID(),
-    myDid: message.myDid,
-    theirDid: message.theirDid,
+    didCommMessage,
     status: 'pending',
     isPinned: false,
   };
 
-  if (message.text && !message.image) {
-    return {
-      ...baseMessage,
-      text: message.text,
-    };
-  } else if (!message.text && message.image) {
-    return {
-      ...baseMessage,
-      image: message.image,
-    };
-  } else if (message.text && message.image) {
-    return {
-      ...baseMessage,
-      text: message.text,
-      image: message.image,
-    };
-  }
-};
-
-const sendMessage = (
-  walletWrite: (schema: string, data: any) => any,
-  walletRead: (schema: string, filtered: string, sorted: any) => any,
-  socket: Socket,
-  text: string,
-  image?: string,
-) => {
-  const newMessageForWallet = {
-    text,
-    image,
-  };
-
-  const messageForWallet = constructMessageForWallet(newMessageForWallet);
-
   walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 
-  // const messageForClient = await constructMessageForSending(messageForWallet);
-  // const messageForServer = await constructMessageForSending(messageForClient);
+  const packedMessage = await packMessage(
+    didCommMessage,
+    myDid,
+    theirDid,
+    serverDid,
+    keyPair,
+    serverKeyPair,
+  );
 };
 
 const ChatView = () => {
