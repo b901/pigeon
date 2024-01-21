@@ -8,6 +8,7 @@ import { exportJWK, JWK } from 'jose';
 import { Message } from '@sicpa_open_source/didcomm-react-native';
 import CustomDidResolver from '~utils/CustomDidResolver.ts';
 import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
+import { stringify } from 'react-native-uuid/dist/stringify';
 
 type KeyPair = {
   publicKey: Uint8Array;
@@ -175,6 +176,9 @@ export const packMessage = async (
       serverDidDoc,
     ]);
     const secretsResolver = new CustomSecretsResolver(didSecrets);
+
+    console.log('didResolver', JSON.stringify(didResolver));
+    console.log('secretsResolver', JSON.stringify(secretsResolver));
 
     const [encryptedMsg] = await newMessageObject.pack_encrypted(
       theirDid, // To:
