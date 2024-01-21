@@ -10,7 +10,11 @@ import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
 import { useRoute } from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
-import { generateNewUUID, packMessage } from '~utils/cryptographyHelpers.ts';
+import {
+  decodeBase64StringToUInt8Array,
+  generateNewUUID,
+  packMessage,
+} from '~utils/cryptographyHelpers.ts';
 
 const sendMessage = async (
   walletWrite: (schema: string, data: any) => any,
@@ -30,7 +34,7 @@ const sendMessage = async (
     from: myDid,
     to: [theirDid],
     created_time: new Date().getTime(),
-    body: text,
+    body: { textMessage: text },
     attachments: image
       ? [
           {
@@ -51,7 +55,7 @@ const sendMessage = async (
     isPinned: false,
   };
 
-  walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+  // walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 
   const packedMessage = await packMessage(
     didCommMessage,
@@ -61,6 +65,8 @@ const sendMessage = async (
     keyPair,
     serverKeyPair,
   );
+
+  console.log('packedMessage', packedMessage);
 };
 
 const ChatView = () => {
@@ -81,12 +87,13 @@ const ChatView = () => {
 
         const chatMembers = await walletRead({
           schema: REALM_SCHEMA_NAMES.CONTACT,
-          filtered: `_id == "${chatDataInWallet?.members[0]}"`,
+          filtered: `_id == "${chatDataInWallet?.members[0]}" OR isServer == true`,
         });
 
         const transformedChatData = {
           ...chatDataInWallet,
-          members: chatMembers,
+          members: [chatMembers.find((member: any) => !member.isServer)],
+          server: chatMembers.find((member: any) => member.isServer),
         };
 
         setChatData(transformedChatData);
@@ -99,13 +106,50 @@ const ChatView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady]);
 
+  const handleSendMessage = async () => {
+    const myDid = chatData.members[0].myDid;
+    const theirDid = chatData.members[0].theirDid;
+    const serverDid = chatData.server.myDid;
+    const keyPair = {
+      publicKey: decodeBase64StringToUInt8Array(
+        chatData.members[0].theirPublicKey,
+      ),
+      privateKey: decodeBase64StringToUInt8Array(
+        chatData.members[0].privateKey,
+      ),
+    };
+    const serverKeyPair = {
+      publicKey: decodeBase64StringToUInt8Array(chatData.server.theirPublicKey),
+      privateKey: decodeBase64StringToUInt8Array(chatData.server.privateKey),
+    };
+
+    const testText = 'test message';
+
+    await sendMessage(
+      walletRead,
+      socket,
+      myDid,
+      theirDid,
+      serverDid,
+      keyPair,
+      serverKeyPair,
+      testText,
+    );
+
+    setChatText('');
+  };
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={normalizeSize(150)}>
       <MessagesList data={chatData} />
-      <SendMessageFooter setChatText={setChatText} chatText={chatText} />
+      <SendMessageFooter
+        setChatText={setChatText}
+        chatText={chatText}
+        handleSendMessage={handleSendMessage}
+      />
     </KeyboardAvoidingView>
   );
 };

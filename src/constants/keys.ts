@@ -25,7 +25,7 @@ export enum ASYNC_STORAGE_KEYS {
 export enum SOCKET_MESSAGE_TYPES {
   CONNECT = 'connect',
   DISCONNECT = 'disconnect',
-  CHAT_MESSAGE = 'CHAT_MESSAGE',
+  CHAT_MESSAGE = 'chat_message',
 }
 
 export enum PUSH_NOTIFICATIONS_MESSAGE_TYPES {

@@ -152,41 +152,45 @@ export const packMessage = async (
   keyPair: { publicKey: Uint8Array; privateKey: Uint8Array },
   serverKeyPair: { publicKey: Uint8Array; privateKey: Uint8Array },
 ) => {
-  const newMessageObject = new Message(message);
+  try {
+    const newMessageObject = new Message(message);
 
-  const { privateJWK, publicJWK } = await convertKeyPairToJWK(keyPair);
-  const { publicJWK: serverPublicJWK } = await convertKeyPairToJWK(
-    serverKeyPair,
-  );
+    const { privateJWK, publicJWK } = await convertKeyPairToJWK(keyPair);
+    const { publicJWK: serverPublicJWK } = await convertKeyPairToJWK(
+      serverKeyPair,
+    );
 
-  const myDidDoc = constructDidDocument(serverDid, publicJWK, myDid);
-  const theirDidDoc = constructDidDocument(serverDid, publicJWK, theirDid);
-  const serverDidDoc = constructDidDocument(serverDid, serverPublicJWK);
+    const myDidDoc = constructDidDocument(serverDid, publicJWK, myDid);
+    const theirDidDoc = constructDidDocument(serverDid, publicJWK, theirDid);
+    const serverDidDoc = constructDidDocument(serverDid, serverPublicJWK);
 
-  const didSecrets = constructDidSecrets(myDid, privateJWK);
+    const didSecrets = constructDidSecrets(myDid, privateJWK);
 
-  // TODO: In production level app, we should probably include DID document constructors and wallet in the CustomDidResolver
-  //       and DID secrets constructors and wallet in the CustomSecretsResolver and not worry about passing them in as arguments.
-  //       For now, we're passing them in as arguments to keep things simple and transparent.
-  const didResolver = new CustomDidResolver([
-    myDidDoc,
-    theirDidDoc,
-    serverDidDoc,
-  ]);
-  const secretsResolver = new CustomSecretsResolver(didSecrets);
+    // TODO: In production level app, we should probably include DID document constructors and wallet in the CustomDidResolver
+    //       and DID secrets constructors and wallet in the CustomSecretsResolver and not worry about passing them in as arguments.
+    //       For now, we're passing them in as arguments to keep things simple and transparent.
+    const didResolver = new CustomDidResolver([
+      myDidDoc,
+      theirDidDoc,
+      serverDidDoc,
+    ]);
+    const secretsResolver = new CustomSecretsResolver(didSecrets);
 
-  const [encryptedMsg] = await newMessageObject.pack_encrypted(
-    theirDid, // To:
-    myDid, // From:
-    myDid, // Signed by:
-    didResolver,
-    secretsResolver,
-    {
-      forward: true, // Needs to be true if we have a mediator
-    },
-  );
+    const [encryptedMsg] = await newMessageObject.pack_encrypted(
+      theirDid, // To:
+      myDid, // From:
+      myDid, // Signed by:
+      didResolver,
+      secretsResolver,
+      {
+        forward: true, // Needs to be true if we have a mediator
+      },
+    );
 
-  console.log('encryptedMsg', encryptedMsg);
+    console.log('encryptedMsg', encryptedMsg);
 
-  return encryptedMsg;
+    return encryptedMsg;
+  } catch (err) {
+    console.log(err);
+  }
 };

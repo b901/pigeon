@@ -14,6 +14,10 @@ interface Attachment extends Realm.Dictionary {
   data: AttachmentData;
 }
 
+interface Body extends Realm.Dictionary {
+  textMessage: string;
+}
+
 interface DidCommMessage extends Realm.Dictionary {
   id: Realm.Types.UUID;
   typ: string; // application/didcomm-plain+json
@@ -22,7 +26,7 @@ interface DidCommMessage extends Realm.Dictionary {
   to: string[]; // Useful for group chat (array)
   created_time: number;
   expires_time?: number; // Useful for vanishing mode
-  body: string; // JSON
+  body: Body;
   attachments: Attachment[];
 }
 

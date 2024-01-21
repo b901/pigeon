@@ -12,11 +12,13 @@ import ReplyBox from '~components/ReplyBox';
 interface ISendMessageFooterProps {
   chatText: string;
   setChatText: (text: string) => void;
+  handleSendMessage: () => void;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   chatText,
   setChatText,
+  handleSendMessage,
 }) => {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -41,7 +43,11 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           multiline
           scrollEnabled
         />
-        <RoundButton icon={PaperPlane} backgroundColor={colors.primaryBlue} />
+        <RoundButton
+          icon={PaperPlane}
+          backgroundColor={colors.primaryBlue}
+          onPress={handleSendMessage}
+        />
       </View>
     </>
   );
