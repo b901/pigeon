@@ -173,7 +173,7 @@ const constructDidDocument = (
         id: `${serverDid}#didcomm-1`,
         kind: {
           DIDCommMessaging: {
-            service_endpoint: 'https://example-didcomm.com/mediator', // TODO: Server address instead of this placeholder
+            service_endpoint: 'http://192.168.1.196:3000', // TODO: Server address instead of this placeholder
             accept: ['didcomm/v2'],
             routing_keys: [],
           },
