@@ -5,10 +5,18 @@ import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
 import { btoa, atob } from 'react-native-quick-base64';
 import { exportJWK, JWK } from 'jose';
-import { Message } from '@sicpa_open_source/didcomm-react-native';
+import {
+  DIDDoc,
+  Message,
+  Secret,
+} from '@sicpa_open_source/didcomm-react-native';
 import CustomDidResolver from '~utils/CustomDidResolver.ts';
 import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
-import { stringify } from 'react-native-uuid/dist/stringify';
+
+type StringKeyPair = {
+  publicKey: string;
+  privateKey: string;
+};
 
 type KeyPair = {
   publicKey: Uint8Array;
@@ -26,12 +34,27 @@ export const generateNewUUID = (): string => {
 };
 
 export const encodeUInt8ArrayToBase64String = (arr: Uint8Array) => {
-  return btoa(String.fromCharCode(...arr));
+  const base64String = btoa(String.fromCharCode(...arr));
+
+  // Step 2: Make the Base64 string URL-safe
+  return base64String
+    .replace(/\+/g, '-') // Replace '+' with '-'
+    .replace(/\//g, '_') // Replace '/' with '_'
+    .replace(/[=]+$/, ''); // Remove padding characters ('=')
 };
 
 export const decodeBase64StringToUInt8Array = (base64String: string) => {
+  // Convert URL-safe base64 to regular base64
+  let regularBase64 = base64String
+    .replace(/-/g, '+') // Replace '-' with '+'
+    .replace(/_/g, '/'); // Replace '_' with '/'
+
+  while (regularBase64.length % 4 !== 0) {
+    regularBase64 += '='; // Add '=' padding characters
+  }
+
   return new Uint8Array(
-    atob(base64String)
+    atob(regularBase64)
       .split('')
       .map(char => char.charCodeAt(0)),
   );
@@ -62,11 +85,36 @@ export const generatePeerDid = (): GeneratePeerDid => {
   };
 };
 
-const convertKeyPairToJWK = async (keyPair: KeyPair) => {
-  const privateJWK = await exportJWK(keyPair.privateKey);
-  const publicJWK = await exportJWK(keyPair.publicKey);
+const convertToKeyObject = (
+  privateKeyBase64: string,
+  publicKeyBase64: string,
+) => {
+  const privateKeyObject = {
+    kty: 'OKP',
+    crv: 'Ed25519',
+    d: privateKeyBase64,
+    x: publicKeyBase64,
+  };
 
-  return { privateJWK, publicJWK };
+  const publicKeyObject = {
+    kty: 'OKP',
+    crv: 'Ed25519',
+    x: publicKeyBase64,
+  };
+
+  return { privateKeyObject, publicKeyObject };
+};
+
+const convertKeyPairToJWK = async (keyPair: StringKeyPair) => {
+  const { privateKeyObject, publicKeyObject } = convertToKeyObject(
+    keyPair.privateKey,
+    keyPair.publicKey,
+  );
+
+  // const privateJWK = await exportJWK(privateKeyObject);
+  // const publicJWK = await exportJWK(publicKeyObject);
+
+  return { privateJWK: privateKeyObject, publicJWK: publicKeyObject };
 };
 
 // TODO: This DID Doc should reside somewhere else (blockchain) in a template form and be pulled down, not generated on the fly
@@ -74,11 +122,12 @@ const constructDidDocument = (
   serverDid: string,
   verificationMaterialValue: JWK,
   myDidOrTheirDid?: string,
-) => {
+): DIDDoc => {
   if (myDidOrTheirDid) {
     return {
       did: myDidOrTheirDid,
       key_agreements: [`${myDidOrTheirDid}#key-1`],
+      authentications: [`${myDidOrTheirDid}#key-1,`],
       verification_methods: [
         {
           id: `${myDidOrTheirDid}#key-1`,
@@ -90,14 +139,15 @@ const constructDidDocument = (
           },
         },
       ],
-      service: [
+      services: [
         {
           id: `${myDidOrTheirDid}#didcomm-1`,
-          type: 'DIDCommMessaging',
-          serviceEndpoint: {
-            uri: 'https://example-didcomm.com/mediator', // TODO: Server address instead of this placeholder
-            accept: ['didcomm/v2'],
-            routingKeys: [`${serverDid}#key-1`],
+          kind: {
+            DIDCommMessaging: {
+              service_endpoint: 'http://192.168.1.196:3000', // TODO: Server address instead of this placeholder
+              accept: ['didcomm/v2'],
+              routing_keys: [`${serverDid}#key-1`],
+            },
           },
         },
       ],
@@ -118,24 +168,28 @@ const constructDidDocument = (
         },
       },
     ],
-    service: [
+    services: [
       {
         id: `${serverDid}#didcomm-1`,
-        type: 'DIDCommMessaging',
-        serviceEndpoint: {
-          uri: 'https://example-didcomm.com/mediator', // TODO: Server address instead of this placeholder
-          accept: ['didcomm/v2'],
-          routingKeys: [],
+        kind: {
+          DIDCommMessaging: {
+            service_endpoint: 'https://example-didcomm.com/mediator', // TODO: Server address instead of this placeholder
+            accept: ['didcomm/v2'],
+            routing_keys: [],
+          },
         },
       },
     ],
   };
 };
 
-const constructDidSecrets = (myDid: string, secretMaterialValue: JWK) => {
+const constructDidSecrets = (
+  myDid: string,
+  secretMaterialValue: JWK,
+): Secret[] => {
   return [
     {
-      id: `${myDid}#key-ed25519-1`,
+      id: `${myDid}#key-1`,
       type: 'JsonWebKey2020',
       secret_material: {
         format: 'JWK',
@@ -150,8 +204,8 @@ export const packMessage = async (
   myDid: string,
   theirDid: string,
   serverDid: string,
-  keyPair: { publicKey: Uint8Array; privateKey: Uint8Array },
-  serverKeyPair: { publicKey: Uint8Array; privateKey: Uint8Array },
+  keyPair: StringKeyPair,
+  serverKeyPair: StringKeyPair,
 ) => {
   try {
     const newMessageObject = new Message(message);
@@ -176,9 +230,6 @@ export const packMessage = async (
       serverDidDoc,
     ]);
     const secretsResolver = new CustomSecretsResolver(didSecrets);
-
-    console.log('didResolver', JSON.stringify(didResolver));
-    console.log('secretsResolver', JSON.stringify(secretsResolver));
 
     const [encryptedMsg] = await newMessageObject.pack_encrypted(
       theirDid, // To:

@@ -10,11 +10,7 @@ import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
 import { useRoute } from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
-import {
-  decodeBase64StringToUInt8Array,
-  generateNewUUID,
-  packMessage,
-} from '~utils/cryptographyHelpers.ts';
+import { generateNewUUID, packMessage } from '~utils/cryptographyHelpers.ts';
 
 const sendMessage = async (
   walletWrite: (schema: string, data: any) => any,
@@ -65,8 +61,6 @@ const sendMessage = async (
     keyPair,
     serverKeyPair,
   );
-
-  console.log('packedMessage', packedMessage);
 };
 
 const ChatView = () => {
@@ -111,16 +105,12 @@ const ChatView = () => {
     const theirDid = chatData.members[0].theirDid;
     const serverDid = chatData.server.myDid;
     const keyPair = {
-      publicKey: decodeBase64StringToUInt8Array(
-        chatData.members[0].theirPublicKey,
-      ),
-      privateKey: decodeBase64StringToUInt8Array(
-        chatData.members[0].privateKey,
-      ),
+      publicKey: chatData.members[0].theirPublicKey,
+      privateKey: chatData.members[0].privateKey,
     };
     const serverKeyPair = {
-      publicKey: decodeBase64StringToUInt8Array(chatData.server.theirPublicKey),
-      privateKey: decodeBase64StringToUInt8Array(chatData.server.privateKey),
+      publicKey: chatData.server.theirPublicKey,
+      privateKey: chatData.server.privateKey,
     };
 
     const testText = 'test message';
