@@ -113,7 +113,7 @@ const ChatView = () => {
       privateKey: chatData.server.privateKey,
     };
 
-    const testText = 'test message';
+    const testText = 'Hi, I am a test';
 
     await sendMessage(
       walletRead,

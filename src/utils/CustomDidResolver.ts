@@ -8,6 +8,7 @@ class CustomDidResolver implements DIDResolver {
   }
 
   public async resolve(did: string): Promise<DIDDoc | null> {
+    // console.log('CustomDidResolver resolve:', did);
     return this.knownDids.find(ddoc => ddoc.did === did) || null;
   }
 }

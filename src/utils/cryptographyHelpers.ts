@@ -1,10 +1,9 @@
 import Crypto from 'react-native-quick-crypto';
-import * as nacl from 'tweetnacl';
+import { x25519 } from '@noble/curves/ed25519';
 import Realm from 'realm';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
 import { btoa, atob } from 'react-native-quick-base64';
-import { exportJWK, JWK } from 'jose';
 import {
   DIDDoc,
   Message,
@@ -16,11 +15,6 @@ import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
 type StringKeyPair = {
   publicKey: string;
   privateKey: string;
-};
-
-type KeyPair = {
-  publicKey: Uint8Array;
-  privateKey: Uint8Array;
 };
 
 type GeneratePeerDid = {
@@ -69,14 +63,20 @@ export const generateRandomBytes = (length: number) => {
   return new Uint8Array(randomBytes);
 };
 
+const generateX25519KeyPair = () => {
+  const privateKey = x25519.utils.randomPrivateKey();
+  const publicKey = x25519.getPublicKey(privateKey);
+
+  return { publicKey, privateKey };
+};
+
 export const generatePeerDid = (): GeneratePeerDid => {
-  const keyPair = nacl.sign.keyPair();
-  const publicKeyMultihash = encodeMultihash(keyPair.publicKey, 'sha2-256');
+  const { publicKey, privateKey } = generateX25519KeyPair();
+
+  const publicKeyMultihash = encodeMultihash(publicKey, 'sha2-256');
   const base58PublicKeyMultihash = bs58.encode(publicKeyMultihash);
 
   const did = 'did:peer:0z' + base58PublicKeyMultihash;
-  const publicKey = keyPair.publicKey;
-  const privateKey = keyPair.secretKey;
 
   return {
     did,
@@ -85,49 +85,34 @@ export const generatePeerDid = (): GeneratePeerDid => {
   };
 };
 
-const convertToKeyObject = (
-  privateKeyBase64: string,
-  publicKeyBase64: string,
-) => {
-  const privateKeyObject = {
+const convertKeyPairToJWK = (keyPair: StringKeyPair) => {
+  const privateJWK = {
     kty: 'OKP',
-    crv: 'Ed25519',
-    d: privateKeyBase64,
-    x: publicKeyBase64,
+    crv: 'X25519',
+    d: keyPair.privateKey,
+    x: keyPair.publicKey,
   };
 
-  const publicKeyObject = {
+  const publicJWK = {
     kty: 'OKP',
-    crv: 'Ed25519',
-    x: publicKeyBase64,
+    crv: 'X25519',
+    x: keyPair.publicKey,
   };
 
-  return { privateKeyObject, publicKeyObject };
-};
-
-const convertKeyPairToJWK = async (keyPair: StringKeyPair) => {
-  const { privateKeyObject, publicKeyObject } = convertToKeyObject(
-    keyPair.privateKey,
-    keyPair.publicKey,
-  );
-
-  // const privateJWK = await exportJWK(privateKeyObject);
-  // const publicJWK = await exportJWK(publicKeyObject);
-
-  return { privateJWK: privateKeyObject, publicJWK: publicKeyObject };
+  return { privateJWK, publicJWK };
 };
 
 // TODO: This DID Doc should reside somewhere else (blockchain) in a template form and be pulled down, not generated on the fly
 const constructDidDocument = (
   serverDid: string,
-  verificationMaterialValue: JWK,
+  verificationMaterialValue: any,
   myDidOrTheirDid?: string,
 ): DIDDoc => {
   if (myDidOrTheirDid) {
     return {
       did: myDidOrTheirDid,
       key_agreements: [`${myDidOrTheirDid}#key-1`],
-      authentications: [`${myDidOrTheirDid}#key-1,`],
+      authentications: [`${myDidOrTheirDid}#key-1`],
       verification_methods: [
         {
           id: `${myDidOrTheirDid}#key-1`,
@@ -144,7 +129,7 @@ const constructDidDocument = (
           id: `${myDidOrTheirDid}#didcomm-1`,
           kind: {
             DIDCommMessaging: {
-              service_endpoint: 'http://192.168.1.196:3000', // TODO: Server address instead of this placeholder
+              service_endpoint: 'http://192.168.1.196:3001', // TODO: See spec for this
               accept: ['didcomm/v2'],
               routing_keys: [`${serverDid}#key-1`],
             },
@@ -157,6 +142,7 @@ const constructDidDocument = (
   return {
     did: serverDid,
     key_agreements: [`${serverDid}#key-1`],
+    authentications: [`${serverDid}#key-1`],
     verification_methods: [
       {
         id: `${serverDid}#key-1`,
@@ -173,7 +159,7 @@ const constructDidDocument = (
         id: `${serverDid}#didcomm-1`,
         kind: {
           DIDCommMessaging: {
-            service_endpoint: 'http://192.168.1.196:3000', // TODO: Server address instead of this placeholder
+            service_endpoint: 'http://192.168.1.196:3001', // TODO: See spec for this
             accept: ['didcomm/v2'],
             routing_keys: [],
           },
@@ -185,7 +171,7 @@ const constructDidDocument = (
 
 const constructDidSecrets = (
   myDid: string,
-  secretMaterialValue: JWK,
+  secretMaterialValue: any,
 ): Secret[] => {
   return [
     {
@@ -210,10 +196,8 @@ export const packMessage = async (
   try {
     const newMessageObject = new Message(message);
 
-    const { privateJWK, publicJWK } = await convertKeyPairToJWK(keyPair);
-    const { publicJWK: serverPublicJWK } = await convertKeyPairToJWK(
-      serverKeyPair,
-    );
+    const { privateJWK, publicJWK } = convertKeyPairToJWK(keyPair);
+    const { publicJWK: serverPublicJWK } = convertKeyPairToJWK(serverKeyPair);
 
     const myDidDoc = constructDidDocument(serverDid, publicJWK, myDid);
     const theirDidDoc = constructDidDocument(serverDid, publicJWK, theirDid);
@@ -234,15 +218,13 @@ export const packMessage = async (
     const [encryptedMsg] = await newMessageObject.pack_encrypted(
       theirDid, // To:
       myDid, // From:
-      myDid, // Signed by:
+      null, // Signed by: (check this why it only works with null)
       didResolver,
       secretsResolver,
       {
         forward: true, // Needs to be true if we have a mediator
       },
     );
-
-    console.log('encryptedMsg', encryptedMsg);
 
     return encryptedMsg;
   } catch (err) {
