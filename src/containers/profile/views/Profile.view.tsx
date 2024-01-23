@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     width: normalizeSize(150),
     height: normalizeSize(150),
   },
-  listStyle: { width: '100%', height: '100%', marginBottom: 100 },
+  listStyle: { width: '100%', height: '100%', marginBottom: normalizeSize(100) },
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
   },
