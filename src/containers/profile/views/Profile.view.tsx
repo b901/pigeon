@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarContainer: {
-    marginTop: 60,
+    marginTop: normalizeSize(60),
     alignContent: 'center',
     alignItems: 'center',
   },
