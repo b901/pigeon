@@ -129,7 +129,7 @@ const constructDidDocument = (
           id: `${myDidOrTheirDid}#didcomm-1`,
           kind: {
             DIDCommMessaging: {
-              service_endpoint: 'http://192.168.1.196:3001', // TODO: See spec for this
+              service_endpoint: 'http://192.168.1.196:3000', // TODO: See spec for this
               accept: ['didcomm/v2'],
               routing_keys: [`${serverDid}#key-1`],
             },
@@ -159,7 +159,7 @@ const constructDidDocument = (
         id: `${serverDid}#didcomm-1`,
         kind: {
           DIDCommMessaging: {
-            service_endpoint: 'http://192.168.1.196:3001', // TODO: See spec for this
+            service_endpoint: 'http://192.168.1.196:3000', // TODO: See spec for this
             accept: ['didcomm/v2'],
             routing_keys: [],
           },
@@ -226,7 +226,47 @@ export const packMessage = async (
       },
     );
 
+    console.log('encryptedMsg', encryptedMsg);
+
     return encryptedMsg;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
+export const unpackMessage = async (
+  encryptedMessage: any,
+  myDid: string,
+  theirDid: string,
+  serverDid: string,
+  keyPair: StringKeyPair,
+  serverKeyPair: StringKeyPair,
+) => {
+  try {
+    const { privateJWK, publicJWK } = convertKeyPairToJWK(keyPair);
+    const { publicJWK: serverPublicJWK } = convertKeyPairToJWK(serverKeyPair);
+
+    const myDidDoc = constructDidDocument(serverDid, publicJWK, myDid);
+    const theirDidDoc = constructDidDocument(serverDid, publicJWK, theirDid);
+    const serverDidDoc = constructDidDocument(serverDid, serverPublicJWK);
+
+    const didSecrets = constructDidSecrets(myDid, privateJWK);
+
+    const didResolver = new CustomDidResolver([
+      myDidDoc,
+      theirDidDoc,
+      serverDidDoc,
+    ]);
+    const secretsResolver = new CustomSecretsResolver(didSecrets);
+
+    const [decryptedMessage] = await Message.unpack(
+      encryptedMessage,
+      didResolver,
+      secretsResolver,
+      {},
+    );
+
+    return decryptedMessage;
   } catch (err) {
     console.log(err);
   }
