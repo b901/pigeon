@@ -103,7 +103,7 @@ const ChatView = () => {
   const handleSendMessage = async () => {
     const myDid = chatData.members[0].myDid;
     const theirDid = chatData.members[0].theirDid;
-    const serverDid = chatData.server.myDid;
+    const serverDid = chatData.server.theirDid;
     const keyPair = {
       publicKey: chatData.members[0].theirPublicKey,
       privateKey: chatData.members[0].privateKey,
