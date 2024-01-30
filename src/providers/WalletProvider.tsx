@@ -6,7 +6,17 @@ import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
 import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
-import { Chat, Contact, Group, Message, Profile } from '~constants/schemas';
+import {
+  Chat,
+  Contact,
+  Group,
+  Message,
+  Profile,
+  Attachment,
+  AttachmentData,
+  Body,
+  DidCommMessage,
+} from '~constants/schemas';
 
 const keystoreOptions = {
   accessControl: Keychain.ACCESS_CONTROL.USER_PRESENCE,
@@ -136,7 +146,17 @@ const WalletProvider: React.FC<any> = ({ children }) => {
 
       if (!wallet && masterKey instanceof Uint8Array) {
         const walletConfig = {
-          schema: [Message, Chat, Group, Contact, Profile],
+          schema: [
+            Message,
+            Chat,
+            Group,
+            Contact,
+            Profile,
+            Attachment,
+            Body,
+            DidCommMessage,
+            AttachmentData,
+          ],
           encryptionKey: masterKey,
         };
 

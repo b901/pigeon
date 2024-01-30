@@ -9,8 +9,8 @@ import {
   Message,
   Secret,
 } from '@sicpa_open_source/didcomm-react-native';
-import CustomDidResolver from '~utils/CustomDidResolver.ts';
-import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
+import CustomDidResolver2 from '~utils/CustomDidResolver2.ts';
+import CustomSecretsResolver2 from '~utils/CustomSecretsResolver2.ts';
 
 type StringKeyPair = {
   publicKey: string;
@@ -189,36 +189,18 @@ export const packMessage = async (
   message: any,
   myDid: string,
   theirDid: string,
-  serverDid: string,
-  keyPair: StringKeyPair,
-  serverKeyPair: StringKeyPair,
+  walletRead: any,
 ) => {
   try {
     const newMessageObject = new Message(message);
 
-    const { privateJWK, publicJWK } = convertKeyPairToJWK(keyPair);
-    const { publicJWK: serverPublicJWK } = convertKeyPairToJWK(serverKeyPair);
-
-    const myDidDoc = constructDidDocument(serverDid, publicJWK, myDid);
-    const theirDidDoc = constructDidDocument(serverDid, publicJWK, theirDid);
-    const serverDidDoc = constructDidDocument(serverDid, serverPublicJWK);
-
-    const didSecrets = constructDidSecrets(myDid, privateJWK);
-
-    // TODO: In production level app, we should probably include DID document constructors and wallet in the CustomDidResolver
-    //       and DID secrets constructors and wallet in the CustomSecretsResolver and not worry about passing them in as arguments.
-    //       For now, we're passing them in as arguments to keep things simple and transparent.
-    const didResolver = new CustomDidResolver([
-      myDidDoc,
-      theirDidDoc,
-      serverDidDoc,
-    ]);
-    const secretsResolver = new CustomSecretsResolver(didSecrets);
+    const didResolver = new CustomDidResolver2(walletRead);
+    const secretsResolver = new CustomSecretsResolver2(walletRead, myDid);
 
     const [encryptedMsg] = await newMessageObject.pack_encrypted(
       theirDid, // To:
       myDid, // From:
-      null, // Signed by: (check this why it only works with null)
+      null, // Signed by: TODO: (check this why it only works with null)
       didResolver,
       secretsResolver,
       {
@@ -252,12 +234,12 @@ export const unpackMessage = async (
 
     const didSecrets = constructDidSecrets(myDid, privateJWK);
 
-    const didResolver = new CustomDidResolver([
+    const didResolver = new CustomDidResolver2([
       myDidDoc,
       theirDidDoc,
       serverDidDoc,
     ]);
-    const secretsResolver = new CustomSecretsResolver(didSecrets);
+    const secretsResolver = new CustomSecretsResolver2(didSecrets);
 
     const [decryptedMessage] = await Message.unpack(
       encryptedMessage,

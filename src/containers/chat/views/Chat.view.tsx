@@ -13,6 +13,7 @@ import normalizeSize from '~utils/normalizeSize.ts';
 import { generateNewUUID, packMessage } from '~utils/cryptographyHelpers.ts';
 
 const sendMessage = async (
+  walletRead: (schema: string, data: any) => any,
   walletWrite: (schema: string, data: any) => any,
   socket: Socket,
   myDid: string,
@@ -51,21 +52,19 @@ const sendMessage = async (
     isPinned: false,
   };
 
-  // walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+  walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 
   const packedMessage = await packMessage(
     didCommMessage,
     myDid,
     theirDid,
-    serverDid,
-    keyPair,
-    serverKeyPair,
+    walletRead,
   );
 };
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
-  const { walletRead, walletReady } = useWallet();
+  const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket } = useSocket();
   const { params } = useRoute<any>();
   const [chatData, setChatData] = useState<any>(null);
@@ -117,6 +116,7 @@ const ChatView = () => {
 
     await sendMessage(
       walletRead,
+      walletWrite,
       socket,
       myDid,
       theirDid,
