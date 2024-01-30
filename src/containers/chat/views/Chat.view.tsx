@@ -18,9 +18,6 @@ const sendMessage = async (
   socket: Socket,
   myDid: string,
   theirDid: string,
-  serverDid: string,
-  keyPair: any,
-  serverKeyPair: any,
   text: string,
   image?: string,
 ) => {
@@ -102,15 +99,6 @@ const ChatView = () => {
   const handleSendMessage = async () => {
     const myDid = chatData.members[0].myDid;
     const theirDid = chatData.members[0].theirDid;
-    const serverDid = chatData.server.theirDid;
-    const keyPair = {
-      publicKey: chatData.members[0].theirPublicKey,
-      privateKey: chatData.members[0].privateKey,
-    };
-    const serverKeyPair = {
-      publicKey: chatData.server.theirPublicKey,
-      privateKey: chatData.server.privateKey,
-    };
 
     const testText = 'Hi, I am a test';
 
@@ -120,9 +108,6 @@ const ChatView = () => {
       socket,
       myDid,
       theirDid,
-      serverDid,
-      keyPair,
-      serverKeyPair,
       testText,
     );
 
