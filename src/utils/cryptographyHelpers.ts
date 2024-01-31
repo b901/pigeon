@@ -4,18 +4,11 @@ import Realm from 'realm';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
 import { btoa, atob } from 'react-native-quick-base64';
-import {
-  DIDDoc,
-  Message,
-  Secret,
-} from '@sicpa_open_source/didcomm-react-native';
-import CustomDidResolver2 from '~utils/CustomDidResolver2.ts';
-import CustomSecretsResolver2 from '~utils/CustomSecretsResolver2.ts';
-
-type StringKeyPair = {
-  publicKey: string;
-  privateKey: string;
-};
+import { Message } from '@sicpa_open_source/didcomm-react-native';
+import CustomDidResolver from '~utils/CustomDidResolver.ts';
+import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
+import { Socket } from 'socket.io-client';
+import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
 
 type GeneratePeerDid = {
   did: string;
@@ -30,21 +23,17 @@ export const generateNewUUID = (): string => {
 export const encodeUInt8ArrayToBase64String = (arr: Uint8Array) => {
   const base64String = btoa(String.fromCharCode(...arr));
 
-  // Step 2: Make the Base64 string URL-safe
   return base64String
-    .replace(/\+/g, '-') // Replace '+' with '-'
-    .replace(/\//g, '_') // Replace '/' with '_'
-    .replace(/[=]+$/, ''); // Remove padding characters ('=')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/[=]+$/, '');
 };
 
 export const decodeBase64StringToUInt8Array = (base64String: string) => {
-  // Convert URL-safe base64 to regular base64
-  let regularBase64 = base64String
-    .replace(/-/g, '+') // Replace '-' with '+'
-    .replace(/_/g, '/'); // Replace '_' with '/'
+  let regularBase64 = base64String.replace(/-/g, '+').replace(/_/g, '/');
 
   while (regularBase64.length % 4 !== 0) {
-    regularBase64 += '='; // Add '=' padding characters
+    regularBase64 += '=';
   }
 
   return new Uint8Array(
@@ -85,107 +74,7 @@ export const generatePeerDid = (): GeneratePeerDid => {
   };
 };
 
-const convertKeyPairToJWK = (keyPair: StringKeyPair) => {
-  const privateJWK = {
-    kty: 'OKP',
-    crv: 'X25519',
-    d: keyPair.privateKey,
-    x: keyPair.publicKey,
-  };
-
-  const publicJWK = {
-    kty: 'OKP',
-    crv: 'X25519',
-    x: keyPair.publicKey,
-  };
-
-  return { privateJWK, publicJWK };
-};
-
-// TODO: This DID Doc should reside somewhere else (blockchain) in a template form and be pulled down, not generated on the fly
-const constructDidDocument = (
-  serverDid: string,
-  verificationMaterialValue: any,
-  myDidOrTheirDid?: string,
-): DIDDoc => {
-  if (myDidOrTheirDid) {
-    return {
-      did: myDidOrTheirDid,
-      key_agreements: [`${myDidOrTheirDid}#key-1`],
-      authentications: [`${myDidOrTheirDid}#key-1`],
-      verification_methods: [
-        {
-          id: `${myDidOrTheirDid}#key-1`,
-          type: 'JsonWebKey2020',
-          controller: `${myDidOrTheirDid}#key-1`,
-          verification_material: {
-            format: 'JWK',
-            value: verificationMaterialValue,
-          },
-        },
-      ],
-      services: [
-        {
-          id: `${myDidOrTheirDid}#didcomm-1`,
-          kind: {
-            DIDCommMessaging: {
-              service_endpoint: 'http://192.168.1.196:3000', // TODO: See spec for this
-              accept: ['didcomm/v2'],
-              routing_keys: [`${serverDid}#key-1`],
-            },
-          },
-        },
-      ],
-    };
-  }
-
-  return {
-    did: serverDid,
-    key_agreements: [`${serverDid}#key-1`],
-    authentications: [`${serverDid}#key-1`],
-    verification_methods: [
-      {
-        id: `${serverDid}#key-1`,
-        type: 'JsonWebKey2020',
-        controller: `${serverDid}#key-1`,
-        verification_material: {
-          format: 'JWK',
-          value: verificationMaterialValue,
-        },
-      },
-    ],
-    services: [
-      {
-        id: `${serverDid}#didcomm-1`,
-        kind: {
-          DIDCommMessaging: {
-            service_endpoint: 'http://192.168.1.196:3000', // TODO: See spec for this
-            accept: ['didcomm/v2'],
-            routing_keys: [],
-          },
-        },
-      },
-    ],
-  };
-};
-
-const constructDidSecrets = (
-  myDid: string,
-  secretMaterialValue: any,
-): Secret[] => {
-  return [
-    {
-      id: `${myDid}#key-1`,
-      type: 'JsonWebKey2020',
-      secret_material: {
-        format: 'JWK',
-        value: secretMaterialValue,
-      },
-    },
-  ];
-};
-
-export const packMessage = async (
+const packMessage = async (
   message: any,
   myDid: string,
   theirDid: string,
@@ -194,13 +83,13 @@ export const packMessage = async (
   try {
     const newMessageObject = new Message(message);
 
-    const didResolver = new CustomDidResolver2(walletRead);
-    const secretsResolver = new CustomSecretsResolver2(walletRead, myDid);
+    const didResolver = new CustomDidResolver(walletRead);
+    const secretsResolver = new CustomSecretsResolver(walletRead, myDid);
 
     const [encryptedMsg] = await newMessageObject.pack_encrypted(
-      theirDid, // To:
-      myDid, // From:
-      null, // Signed by: TODO: (check this why it only works with null)
+      theirDid, // To
+      myDid, // From
+      null, // Signed by TODO: (check this why it only works with null)
       didResolver,
       secretsResolver,
       {
@@ -216,40 +105,87 @@ export const packMessage = async (
   }
 };
 
-export const unpackMessage = async (
-  encryptedMessage: any,
+export const sendMessage = async (
+  walletRead: (schema: string, data: any) => any,
+  walletWrite: (schema: string, data: any) => any,
+  socket: Socket,
   myDid: string,
   theirDid: string,
-  serverDid: string,
-  keyPair: StringKeyPair,
-  serverKeyPair: StringKeyPair,
+  text: string,
+  image?: string,
 ) => {
-  try {
-    const { privateJWK, publicJWK } = convertKeyPairToJWK(keyPair);
-    const { publicJWK: serverPublicJWK } = convertKeyPairToJWK(serverKeyPair);
+  const didCommMessage = {
+    id: generateNewUUID(),
+    typ: 'application/didcomm-plain+json',
+    type: 'https://pigeonapp.org/protocol/didcomm/1.0/send-message',
+    from: myDid,
+    to: [theirDid],
+    created_time: new Date().getTime(),
+    body: { textMessage: text },
+    attachments: image
+      ? [
+          {
+            id: generateNewUUID(),
+            description: 'Base64 encoded image',
+            data: {
+              base64: image,
+            },
+          },
+        ]
+      : [],
+  };
 
-    const myDidDoc = constructDidDocument(serverDid, publicJWK, myDid);
-    const theirDidDoc = constructDidDocument(serverDid, publicJWK, theirDid);
-    const serverDidDoc = constructDidDocument(serverDid, serverPublicJWK);
+  const messageForWallet = {
+    _id: generateNewUUID(),
+    didCommMessage,
+    status: 'pending',
+    isPinned: false,
+  };
 
-    const didSecrets = constructDidSecrets(myDid, privateJWK);
+  walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 
-    const didResolver = new CustomDidResolver2([
-      myDidDoc,
-      theirDidDoc,
-      serverDidDoc,
-    ]);
-    const secretsResolver = new CustomSecretsResolver2(didSecrets);
-
-    const [decryptedMessage] = await Message.unpack(
-      encryptedMessage,
-      didResolver,
-      secretsResolver,
-      {},
-    );
-
-    return decryptedMessage;
-  } catch (err) {
-    console.log(err);
-  }
+  const packedMessage = await packMessage(
+    didCommMessage,
+    myDid,
+    theirDid,
+    walletRead,
+  );
 };
+
+// export const unpackMessage = async (
+//   encryptedMessage: any,
+//   myDid: string,
+//   theirDid: string,
+//   serverDid: string,
+//   keyPair: StringKeyPair,
+//   serverKeyPair: StringKeyPair,
+// ) => {
+//   try {
+//     const { privateJWK, publicJWK } = convertKeyPairToJWK(keyPair);
+//     const { publicJWK: serverPublicJWK } = convertKeyPairToJWK(serverKeyPair);
+//
+//     const myDidDoc = constructDidDocument(serverDid, publicJWK, myDid);
+//     const theirDidDoc = constructDidDocument(serverDid, publicJWK, theirDid);
+//     const serverDidDoc = constructDidDocument(serverDid, serverPublicJWK);
+//
+//     const didSecrets = constructDidSecrets(myDid, privateJWK);
+//
+//     const didResolver = new CustomDidResolver2([
+//       myDidDoc,
+//       theirDidDoc,
+//       serverDidDoc,
+//     ]);
+//     const secretsResolver = new CustomSecretsResolver2(didSecrets);
+//
+//     const [decryptedMessage] = await Message.unpack(
+//       encryptedMessage,
+//       didResolver,
+//       secretsResolver,
+//       {},
+//     );
+//
+//     return decryptedMessage;
+//   } catch (err) {
+//     console.log(err);
+//   }
+// };
