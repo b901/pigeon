@@ -69,7 +69,7 @@ const ChatView = () => {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.select({ ios: 'padding', android: 'height' })}
       keyboardVerticalOffset={normalizeSize(150)}>
       <MessagesList data={chatData} />
       <SendMessageFooter

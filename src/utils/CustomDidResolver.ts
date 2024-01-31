@@ -74,7 +74,6 @@ class CustomDidResolver implements DIDResolver {
   }
 
   private convertPublicKeyToJWK(publicKey: string) {
-    console.log('publicKey', publicKey);
     return {
       kty: 'OKP',
       crv: 'X25519',
