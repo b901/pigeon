@@ -19,13 +19,25 @@ class CustomSecretsResolver implements SecretsResolver {
       filtered: `myDid == "${didFromSecretId}"`,
     })[0];
 
+    const didData = this.walletRead({
+      schema: REALM_SCHEMA_NAMES.DID_DATA,
+      filtered: `_id == "${didFromSecretId}"`,
+    })[0];
+
     if (contact) {
       const privateJWK = this.convertPrivateKeyToJWK(
-        contact.privateKey,
-        contact.theirPublicKey,
+        didData.privateKey,
+        didData.publicKey,
       );
 
-      return this.constructDidSecrets(didFromSecretId, privateJWK);
+      const didDoc = this.constructDidSecrets(didFromSecretId, privateJWK);
+
+      console.log('### GET_SECRET - PACKING ###');
+      console.log('didData', didData);
+      console.log('didDoc', didDoc);
+      console.log('### GET_SECRET - PACKING ###');
+
+      return didDoc;
     }
 
     return null;
@@ -42,13 +54,23 @@ class CustomSecretsResolver implements SecretsResolver {
         filtered: `myDid == "${didFromSecretId}"`,
       })[0];
 
+      const didData = this.walletRead({
+        schema: REALM_SCHEMA_NAMES.DID_DATA,
+        filtered: `_id == "${didFromSecretId}"`,
+      })[0];
+
       if (contact) {
         const privateJWK = this.convertPrivateKeyToJWK(
-          contact.privateKey,
-          contact.theirPublicKey,
+          didData.privateKey,
+          didData.publicKey,
         );
 
         const didSecrets = this.constructDidSecrets(contact.myDid, privateJWK);
+
+        console.log('### FIND_SECRETS - PACKING ###');
+        console.log('didData', didData);
+        console.log('didDoc', didSecrets);
+        console.log('### FIND_SECRETS - PACKING ###');
 
         if (secretId === didSecrets.id) {
           matchedSecrets.push(secretId);
@@ -59,7 +81,7 @@ class CustomSecretsResolver implements SecretsResolver {
     return matchedSecrets;
   }
 
-  private convertPrivateKeyToJWK(publicKey: string, privateKey: string) {
+  private convertPrivateKeyToJWK(privateKey: string, publicKey: string) {
     return {
       kty: 'OKP',
       crv: 'X25519',

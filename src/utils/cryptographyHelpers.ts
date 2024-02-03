@@ -160,21 +160,22 @@ export const unpackMessage = async (
 ) => {
   const testEncryptedMsg = JSON.stringify({
     ciphertext:
-      'Il3OpV0FDIXOiXDxbKC7Zc27cBzl6nEvqt6Qsby74GbsFaZar4zZueBagBflaBF7krnOHBtJuGeYiuew02l9stwpQBgyA2ww6F5e72L8k5WGE7Qp3cERVqlbXOp1kP5sX1zC6nQN8qpmi7R2Iu6njz_VDyScKYeJKxi7eHdUEMsNNHGh6F3fg-UQ5g3Z8ywPSuBAURvOebU96olYYuH6POjCnikw2aOH0YwxgfdZoXxW2d7ByLDo76GFqZulb3d8nVbiuZ0BQ1F6LLJMzuNi824vEh2JVqFcWBEtne_WfYk3L4ySHWhvAvTDuIH0KY_L-3YWVZ-P2hVaEpPzqVajiUPks4h8wzoNCgRJ3PLqmbtFbL6JGUKuCGwNaQ2lI_P-B3EYqV95HYtHQxH--8x9fupzF-q8gXaBreSHgGF0RoiwIO6YeQ2JFPal94yxhnMK1y1vENSUgiExy1oF80laVcxotRxy0H1ggTryg-_4LKHLOfYcfIA19RrwjaEfVNo9',
-    iv: 'xSnU48ObSC5hXMZgRXkOhg',
+      '5GWdTdT8DMW6EynZWiBx-z9vCFNF2VBMgNzTMNEctqExAgSN5ZzVPORcMrAe3zSTpn-Yza9X188tXnlGZvDMuW4U9Inmsj30oOM7fX20dVs1u2MQr63uM4bdL2JU_RAf6LRlHscM9j78GH-u1SE66JMe-eTB5h9EM0Gz5Q9IdSziP-TyqdCSyjTiSFWceJbaortqTcEQpz6U-RhIGLj9cScOifOvNUSRwbF5zCe6i-zaVIg6l8UqTRLFVUNAC6WoNu8OiIYSiP8kFVfqOb-HPZ9c7FKz7asyNU5qTb6ecvLhhzz48h1d0npF7DWO_obZXKI2qhQNK4eR5L3IuFyE_6T0jrhLxt6G-Tix4WhnmXSRSlERBbwpwGJo3YpTXHK2qzFsieTdyLrwsEoLRvhhbjixTIVV1RAJLAGcAZodPw-u1y6G8qtr5lqzgB4_56D8YfGFHPBMbfh1Y_StvF-VY4cUAURuNbHyveDIMK7I769aGfPkjxiZJ99IhPQeVvKh',
+    iv: 'KV-lmZ8rJuf14meUGARukQ',
     protected:
-      'eyJlcGsiOnsia3R5IjoiT0tQIiwiY3J2IjoiWDI1NTE5IiwieCI6InFEVmN6Skl6NjdTeHFGTEh1eXJGWm1ic2lhSWh4cWVZLU1YMUlnTEJLUmMifSwiYXB2IjoiYkNSNkVXM3dSYWpCZENSYVNCcXQ2VzN6aXA4bVExQWJDSGV0QmJSTDI4WSIsInNraWQiOiJkaWQ6cGVlcjowelFtUmQxN1JCR1hkeG5FOWpoZ05zaHVjeERkdWRBZWVDVmZwWmtmUmNZYUVxc0Mja2V5LTEiLCJhcHUiOiJaR2xrT25CbFpYSTZNSHBSYlZKa01UZFNRa2RZWkhodVJUbHFhR2RPYzJoMVkzaEVaSFZrUVdWbFExWm1jRnByWmxKaldXRkZjWE5ESTJ0bGVTMHgiLCJ0eXAiOiJhcHBsaWNhdGlvblwvZGlkY29tbS1lbmNyeXB0ZWQranNvbiIsImVuYyI6IkEyNTZDQkMtSFM1MTIiLCJhbGciOiJFQ0RILTFQVStBMjU2S1cifQ',
+      'eyJlcGsiOnsia3R5IjoiT0tQIiwiY3J2IjoiWDI1NTE5IiwieCI6ImJ6RzU3T0dfbUU3ak1heFNEcHBBOHc2Q1prTzRlbmU3bEF1QWFrV3FTM2sifSwiYXB2IjoiYzdpVHZLY1FBSmRqbnV5SlVsRzM5VnF3TlN1Z0E0V2NjQXJUQmZkbUV2byIsInNraWQiOiJkaWQ6cGVlcjowelFtZVJpSmFtR0xSMWY0UncxaWQ2N1hzbmpVVVZHUW5DeTFWRzRqMlRodE1wRzIja2V5LTEiLCJhcHUiOiJaR2xrT25CbFpYSTZNSHBSYldWU2FVcGhiVWRNVWpGbU5GSjNNV2xrTmpkWWMyNXFWVlZXUjFGdVEza3hWa2MwYWpKVWFIUk5jRWN5STJ0bGVTMHgiLCJ0eXAiOiJhcHBsaWNhdGlvblwvZGlkY29tbS1lbmNyeXB0ZWQranNvbiIsImVuYyI6IkEyNTZDQkMtSFM1MTIiLCJhbGciOiJFQ0RILTFQVStBMjU2S1cifQ',
     recipients: [
       {
         encrypted_key:
-          'oGqceKeDIp-UUtZpb_njFglc019tKKxA67mEkwSuF8CYlPkLwo2Cpw-Ul-u1FqJem6u4R1bsQDBLJsTIy27R9N_EieRXubrY',
+          'ifQY2W5HJa3Rjws8LrGf4MtIgI5oe_0emxx5pO9zyl46JQ8l76f_SOnGAdQdkeB9PMpjRxtjHNEEBuxwu1QqvgfJNQEOf1tm',
         header: {
-          kid: 'did:peer:0zQmUhjXAXAQMiNCNoEhAxgKqyNxmFLU7TjAaf6SuAPAVHku#key-1',
+          kid: 'did:peer:0zQmfZYayL3sNRcgE84BwrEfKLANs5eN1PFuU9FiefsGAnQ5#key-1',
         },
       },
     ],
-    tag: 'AeIC7Rs1px-yN7tAxIkyuqAD-aIPFrb9geUwOcD3Co8',
+    tag: 'O74vwD6uE_sVrkYV0c3pDJTf6qm6sTj3O7YmIv9GPZQ',
   });
+
   try {
     const didResolver = new CustomDidResolver(walletRead);
     const secretsResolver = new CustomSecretsResolver(walletRead);
@@ -185,6 +186,8 @@ export const unpackMessage = async (
       secretsResolver,
       {},
     );
+
+    console.log('decryptedMessage', decryptedMessage);
 
     return decryptedMessage;
   } catch (err) {

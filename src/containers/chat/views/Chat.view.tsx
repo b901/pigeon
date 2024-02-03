@@ -52,8 +52,6 @@ const ChatView = () => {
     const myDid = chatData.members[0].myDid;
     const theirDid = chatData.members[0].theirDid;
 
-    console.log('chatData.members', chatData.members);
-
     const testText = 'Hi, I am a test';
 
     await sendMessage(

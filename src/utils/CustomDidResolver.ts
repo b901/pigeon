@@ -14,34 +14,43 @@ class CustomDidResolver implements DIDResolver {
       filtered: 'isServer == true',
     })[0];
 
-    const me = this.walletRead({
+    const contact = this.walletRead({
       schema: REALM_SCHEMA_NAMES.CONTACT,
-      filtered: `myDid == "${did}"`,
+      filtered: `myDid == "${did}" OR theirDid == "${did}"`,
     })[0];
 
-    const them = this.walletRead({
-      schema: REALM_SCHEMA_NAMES.CONTACT,
-      filtered: `theirDid == "${did}"`,
+    const didData = this.walletRead({
+      schema: REALM_SCHEMA_NAMES.DID_DATA,
+      filtered: `_id == "${did}"`,
     })[0];
 
-    if (me) {
-      const publicJWK = this.convertPublicKeyToJWK(me.myPublicKey);
-      return this.constructDidDocument(server.theirDid, publicJWK, did);
-    }
+    if (contact) {
+      const publicJWK = this.convertPublicKeyToJWK(didData.publicKey);
+      const didDoc = this.constructDidDocument(
+        server.theirDid,
+        publicJWK,
+        contact.routingKeys,
+        did,
+      );
 
-    if (them) {
-      const publicJWK = this.convertPublicKeyToJWK(them.theirPublicKey);
-      return this.constructDidDocument(server.theirDid, publicJWK, did);
+      console.log('### RESOLVE - PACKING ###');
+      console.log('didData', didData);
+      console.log('didDoc', JSON.stringify(didDoc));
+      console.log('### RESOLVE - PACKING ###');
+
+      return didDoc;
+    } else {
+      return null;
     }
   }
 
   private constructDidDocument(
     serverDid: string,
     publicJWK: any,
+    routingKeys: string[],
     did?: string,
   ): DIDDoc {
     const effectiveDid = did || serverDid;
-    const routingKeys = did ? [`${serverDid}#key-1`] : [];
 
     return {
       did: effectiveDid,

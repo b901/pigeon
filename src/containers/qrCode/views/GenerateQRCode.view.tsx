@@ -55,7 +55,7 @@ const GenerateQRCodeView = () => {
     const myDidData = {
       _id: did,
       publicKey: encodeUInt8ArrayToBase64String(publicKey),
-      myPrivateKey: encodeUInt8ArrayToBase64String(privateKey),
+      privateKey: encodeUInt8ArrayToBase64String(privateKey),
     };
 
     const connectionOfferMessage = {
