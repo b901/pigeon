@@ -35,34 +35,35 @@ const GenerateQRCodeView = () => {
 
     const { did, publicKey, privateKey } = generatePeerDid();
 
-    const createdAt = new Date();
     const connectionOfferId = generateNewUUID();
 
+    const server = walletRead({
+      schema: REALM_SCHEMA_NAMES.CONTACT,
+      filtered: 'isServer == true',
+    })[0];
+
     const connectionOffer = {
-      _id: connectionOfferId,
+      _id: connectionOfferId, // Used to update the pending contact (connection offer) status.
       myDid: did,
       theirDid: '',
-      myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
-      theirPublicKey: '',
-      privateKey: encodeUInt8ArrayToBase64String(privateKey),
+      routingKeys: [`${server.theirDid}#key-1`],
       status: 'pending',
       isServer: false,
-      createdAt,
       ttl: 10,
     };
 
-    const didForServer = walletRead({
-      schema: REALM_SCHEMA_NAMES.CONTACT,
-      filtered: 'isServer == true',
-    })[0]?.myDid;
+    const myDidData = {
+      _id: did,
+      publicKey: encodeUInt8ArrayToBase64String(publicKey),
+      myPrivateKey: encodeUInt8ArrayToBase64String(privateKey),
+    };
 
     const connectionOfferMessage = {
       _id: connectionOfferId,
-      connectionOfferId,
+      connectionOfferId, // Used to update the pending contact (connection offer) status.
       did,
-      didForServer,
+      didForServer: server.myDid,
       publicKey: encodeUInt8ArrayToBase64String(publicKey),
-      createdAt,
       displayName: profile.displayName,
       avatar: profile.avatar,
     };
@@ -70,6 +71,7 @@ const GenerateQRCodeView = () => {
     postData(SERVER_PATHS.CONNECTION_OFFER, connectionOfferMessage)
       .then(id => {
         walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
+        walletWrite(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
         setLoading(false);
         setIdToRenderAsQRCode(id);
       })

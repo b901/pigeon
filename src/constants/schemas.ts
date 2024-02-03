@@ -151,6 +151,22 @@ export class Group extends Realm.Object {
   isMarkedAsUnread!: boolean;
 }
 
+export class DidData extends Realm.Object {
+  static schema = {
+    name: 'DidData',
+    primaryKey: '_id',
+    properties: {
+      _id: 'string', // did
+      publicKey: 'string',
+      privateKey: 'string?',
+    },
+  };
+
+  _id!: string;
+  publicKey!: string;
+  privateKey?: string;
+}
+
 export class Contact extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.CONTACT,
@@ -159,11 +175,9 @@ export class Contact extends Realm.Object {
       _id: 'string',
       myDid: 'string',
       theirDid: 'string',
-      myPublicKey: 'string',
-      theirPublicKey: 'string',
-      privateKey: 'string',
       isServer: 'bool',
       status: 'string', // pending, connected
+      routingKeys: 'string[]',
       displayName: 'string?',
       avatar: 'string?',
       createdAt: 'date?',
@@ -174,11 +188,9 @@ export class Contact extends Realm.Object {
   _id!: string;
   myDid!: string;
   theirDid!: string;
-  myPublicKey!: string;
-  theirPublicKey!: string;
-  privateKey!: string;
   isServer!: boolean;
   status!: string;
+  routingKeys!: Realm.List<string>;
   displayName?: string;
   avatar?: string;
   createdAt?: Date;

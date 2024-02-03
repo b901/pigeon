@@ -52,7 +52,7 @@ import { useProfile } from '~providers/ProfileProvider';
 import ConnectionEstablished from '~containers/connection/connectionEstablished/views/ConnectionEstablished.view';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
-import NotificationsProvider from '~providers/NotificationsProvider';
+import PushNotificationsProvider from '~providers/PushNotificationsProvider.tsx';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -258,13 +258,13 @@ const Navigator = () => {
       return <SetUpStackNavigator />;
     } else if (setUpCompleted && profile && !isValidSession) {
       return (
-        <NotificationsProvider>
+        <PushNotificationsProvider>
           <LogInStackNavigator />
-        </NotificationsProvider>
+        </PushNotificationsProvider>
       );
     } else if (setUpCompleted && isValidSession && profile) {
       return (
-        <NotificationsProvider>
+        <PushNotificationsProvider>
           <ContactsProvider>
             <ChatsAndGroupsProvider>
               <MenuProvider>
@@ -272,7 +272,7 @@ const Navigator = () => {
               </MenuProvider>
             </ChatsAndGroupsProvider>
           </ContactsProvider>
-        </NotificationsProvider>
+        </PushNotificationsProvider>
       );
     }
   };

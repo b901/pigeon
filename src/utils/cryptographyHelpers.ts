@@ -84,7 +84,7 @@ const packMessage = async (
     const newMessageObject = new Message(message);
 
     const didResolver = new CustomDidResolver(walletRead);
-    const secretsResolver = new CustomSecretsResolver(walletRead, myDid);
+    const secretsResolver = new CustomSecretsResolver(walletRead);
 
     const [encryptedMsg] = await newMessageObject.pack_encrypted(
       theirDid, // To
@@ -142,50 +142,52 @@ export const sendMessage = async (
     isPinned: false,
   };
 
-  walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+  // walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 
-  const packedMessage = await packMessage(
-    didCommMessage,
-    myDid,
-    theirDid,
-    walletRead,
-  );
+  // const packedMessage = await packMessage(
+  //   didCommMessage,
+  //   myDid,
+  //   theirDid,
+  //   walletRead,
+  // );
+
+  await unpackMessage('', walletRead);
 };
 
-// export const unpackMessage = async (
-//   encryptedMessage: any,
-//   myDid: string,
-//   theirDid: string,
-//   serverDid: string,
-//   keyPair: StringKeyPair,
-//   serverKeyPair: StringKeyPair,
-// ) => {
-//   try {
-//     const { privateJWK, publicJWK } = convertKeyPairToJWK(keyPair);
-//     const { publicJWK: serverPublicJWK } = convertKeyPairToJWK(serverKeyPair);
-//
-//     const myDidDoc = constructDidDocument(serverDid, publicJWK, myDid);
-//     const theirDidDoc = constructDidDocument(serverDid, publicJWK, theirDid);
-//     const serverDidDoc = constructDidDocument(serverDid, serverPublicJWK);
-//
-//     const didSecrets = constructDidSecrets(myDid, privateJWK);
-//
-//     const didResolver = new CustomDidResolver2([
-//       myDidDoc,
-//       theirDidDoc,
-//       serverDidDoc,
-//     ]);
-//     const secretsResolver = new CustomSecretsResolver2(didSecrets);
-//
-//     const [decryptedMessage] = await Message.unpack(
-//       encryptedMessage,
-//       didResolver,
-//       secretsResolver,
-//       {},
-//     );
-//
-//     return decryptedMessage;
-//   } catch (err) {
-//     console.log(err);
-//   }
-// };
+export const unpackMessage = async (
+  encryptedMessage: any,
+  walletRead: (schema: string, data: any) => any,
+) => {
+  const testEncryptedMsg = JSON.stringify({
+    ciphertext:
+      'Il3OpV0FDIXOiXDxbKC7Zc27cBzl6nEvqt6Qsby74GbsFaZar4zZueBagBflaBF7krnOHBtJuGeYiuew02l9stwpQBgyA2ww6F5e72L8k5WGE7Qp3cERVqlbXOp1kP5sX1zC6nQN8qpmi7R2Iu6njz_VDyScKYeJKxi7eHdUEMsNNHGh6F3fg-UQ5g3Z8ywPSuBAURvOebU96olYYuH6POjCnikw2aOH0YwxgfdZoXxW2d7ByLDo76GFqZulb3d8nVbiuZ0BQ1F6LLJMzuNi824vEh2JVqFcWBEtne_WfYk3L4ySHWhvAvTDuIH0KY_L-3YWVZ-P2hVaEpPzqVajiUPks4h8wzoNCgRJ3PLqmbtFbL6JGUKuCGwNaQ2lI_P-B3EYqV95HYtHQxH--8x9fupzF-q8gXaBreSHgGF0RoiwIO6YeQ2JFPal94yxhnMK1y1vENSUgiExy1oF80laVcxotRxy0H1ggTryg-_4LKHLOfYcfIA19RrwjaEfVNo9',
+    iv: 'xSnU48ObSC5hXMZgRXkOhg',
+    protected:
+      'eyJlcGsiOnsia3R5IjoiT0tQIiwiY3J2IjoiWDI1NTE5IiwieCI6InFEVmN6Skl6NjdTeHFGTEh1eXJGWm1ic2lhSWh4cWVZLU1YMUlnTEJLUmMifSwiYXB2IjoiYkNSNkVXM3dSYWpCZENSYVNCcXQ2VzN6aXA4bVExQWJDSGV0QmJSTDI4WSIsInNraWQiOiJkaWQ6cGVlcjowelFtUmQxN1JCR1hkeG5FOWpoZ05zaHVjeERkdWRBZWVDVmZwWmtmUmNZYUVxc0Mja2V5LTEiLCJhcHUiOiJaR2xrT25CbFpYSTZNSHBSYlZKa01UZFNRa2RZWkhodVJUbHFhR2RPYzJoMVkzaEVaSFZrUVdWbFExWm1jRnByWmxKaldXRkZjWE5ESTJ0bGVTMHgiLCJ0eXAiOiJhcHBsaWNhdGlvblwvZGlkY29tbS1lbmNyeXB0ZWQranNvbiIsImVuYyI6IkEyNTZDQkMtSFM1MTIiLCJhbGciOiJFQ0RILTFQVStBMjU2S1cifQ',
+    recipients: [
+      {
+        encrypted_key:
+          'oGqceKeDIp-UUtZpb_njFglc019tKKxA67mEkwSuF8CYlPkLwo2Cpw-Ul-u1FqJem6u4R1bsQDBLJsTIy27R9N_EieRXubrY',
+        header: {
+          kid: 'did:peer:0zQmUhjXAXAQMiNCNoEhAxgKqyNxmFLU7TjAaf6SuAPAVHku#key-1',
+        },
+      },
+    ],
+    tag: 'AeIC7Rs1px-yN7tAxIkyuqAD-aIPFrb9geUwOcD3Co8',
+  });
+  try {
+    const didResolver = new CustomDidResolver(walletRead);
+    const secretsResolver = new CustomSecretsResolver(walletRead);
+
+    const [decryptedMessage] = await Message.unpack(
+      testEncryptedMsg,
+      didResolver,
+      secretsResolver,
+      {},
+    );
+
+    return decryptedMessage;
+  } catch (err) {
+    console.log(err);
+  }
+};

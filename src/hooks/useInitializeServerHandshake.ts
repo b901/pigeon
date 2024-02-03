@@ -40,11 +40,20 @@ const useInitializeServerHandshake = () => {
               _id: generateNewUUID(),
               myDid: did,
               theirDid: serverContactData.did,
-              myPublicKey: handshakeMessage.publicKey,
-              theirPublicKey: serverContactData.publicKey,
-              privateKey: encodeUInt8ArrayToBase64String(privateKey),
+              routingKeys: [],
               isServer: true,
               status: 'completed',
+            };
+
+            const myServerDidData = {
+              _id: did,
+              publicKey: handshakeMessage.publicKey,
+              privateKey: encodeUInt8ArrayToBase64String(privateKey),
+            };
+
+            const theirServerDidData = {
+              _id: serverContactData.did,
+              publicKey: serverContactData.publicKey,
             };
 
             const writtenContact = walletWrite(
@@ -52,7 +61,21 @@ const useInitializeServerHandshake = () => {
               serverContact,
             );
 
-            if (writtenContact._id) {
+            const writtenMyServerDidData = walletWrite(
+              REALM_SCHEMA_NAMES.DID_DATA,
+              myServerDidData,
+            );
+
+            const writtenTheirServerDidData = walletWrite(
+              REALM_SCHEMA_NAMES.DID_DATA,
+              theirServerDidData,
+            );
+
+            if (
+              writtenContact &&
+              writtenMyServerDidData &&
+              writtenTheirServerDidData
+            ) {
               setClientDidForServer(did);
             }
           }

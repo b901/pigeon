@@ -6,41 +6,57 @@ import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
 
 class CustomSecretsResolver implements SecretsResolver {
   private readonly walletRead: any;
-  private readonly did: string;
 
-  public constructor(walletRead: any, did: string) {
+  public constructor(walletRead: any) {
     this.walletRead = walletRead;
-    this.did = did;
   }
 
-  public async get_secret(_secretId: string): Promise<Secret | null> {
+  public async get_secret(secretId: string): Promise<Secret | null> {
+    const didFromSecretId = secretId.split('#')[0];
+
     const contact = this.walletRead({
       schema: REALM_SCHEMA_NAMES.CONTACT,
-      filtered: `myDid == "${this.did}"`,
+      filtered: `myDid == "${didFromSecretId}"`,
     })[0];
 
-    const privateJWK = this.convertPrivateKeyToJWK(
-      contact.privateKey,
-      contact.theirPublicKey,
-    );
+    if (contact) {
+      const privateJWK = this.convertPrivateKeyToJWK(
+        contact.privateKey,
+        contact.theirPublicKey,
+      );
 
-    return this.constructDidSecrets(contact.myDid, privateJWK);
+      return this.constructDidSecrets(didFromSecretId, privateJWK);
+    }
+
+    return null;
   }
 
   public async find_secrets(secretIds: string[]): Promise<string[]> {
-    const contact = this.walletRead({
-      schema: REALM_SCHEMA_NAMES.CONTACT,
-      filtered: `myDid == "${this.did}"`,
-    })[0];
+    let matchedSecrets: string[] = [];
 
-    const privateJWK = this.convertPrivateKeyToJWK(
-      contact.privateKey,
-      contact.theirPublicKey,
-    );
+    for (const secretId of secretIds) {
+      const didFromSecretId = secretId.split('#')[0];
 
-    const didSecrets = this.constructDidSecrets(contact.myDid, privateJWK);
+      const contact = this.walletRead({
+        schema: REALM_SCHEMA_NAMES.CONTACT,
+        filtered: `myDid == "${didFromSecretId}"`,
+      })[0];
 
-    return secretIds.filter(id => id === didSecrets.id);
+      if (contact) {
+        const privateJWK = this.convertPrivateKeyToJWK(
+          contact.privateKey,
+          contact.theirPublicKey,
+        );
+
+        const didSecrets = this.constructDidSecrets(contact.myDid, privateJWK);
+
+        if (secretId === didSecrets.id) {
+          matchedSecrets.push(secretId);
+        }
+      }
+    }
+
+    return matchedSecrets;
   }
 
   private convertPrivateKeyToJWK(publicKey: string, privateKey: string) {

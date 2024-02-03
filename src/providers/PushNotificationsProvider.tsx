@@ -20,9 +20,9 @@ const initialState = {
   getNewAcceptedConnections: () => new Promise<void>((_resolve, _reject) => {}),
 };
 
-const NotificationsContext = createContext(initialState);
+const PushNotificationsContext = createContext(initialState);
 
-const NotificationsProvider: React.FC<any> = ({ children }) => {
+const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   usePermissions();
   const { removeData, getData } = useAsyncStorage();
   const { clientDidForServer } = useInitializeServerHandshake();
@@ -147,16 +147,16 @@ const NotificationsProvider: React.FC<any> = ({ children }) => {
   }, []);
 
   return (
-    <NotificationsContext.Provider
+    <PushNotificationsContext.Provider
       value={{
         loading,
         getNewAcceptedConnections,
       }}>
       {children}
-    </NotificationsContext.Provider>
+    </PushNotificationsContext.Provider>
   );
 };
 
-export const useNotifications = () => useContext(NotificationsContext);
+export const usePushNotifications = () => useContext(PushNotificationsContext);
 
-export default NotificationsProvider;
+export default PushNotificationsProvider;

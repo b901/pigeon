@@ -16,6 +16,7 @@ import {
   AttachmentData,
   Body,
   DidCommMessage,
+  DidData,
 } from '~constants/schemas';
 
 const keystoreOptions = {
@@ -156,6 +157,7 @@ const WalletProvider: React.FC<any> = ({ children }) => {
             Body,
             DidCommMessage,
             AttachmentData,
+            DidData,
           ],
           encryptionKey: masterKey,
         };
