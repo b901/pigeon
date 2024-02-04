@@ -5,6 +5,7 @@ import { REALM_SCHEMA_NAMES } from '~constants/keys';
 const initialState = {
   chats: [],
   groups: [],
+  selectChatById: (_chatId: string) => {},
 };
 
 const ChatsAndGroupsContext = createContext<any>(initialState);
@@ -20,6 +21,10 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
 
   const onWalletGroupsChange = (objects: any, _changes: any) => {
     setGroups([...objects]);
+  };
+
+  const selectChatById = (chatId: string) => {
+    return chats.find(chat => chat._id === chatId);
   };
 
   useEffect(() => {
@@ -40,7 +45,7 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   }, [walletReady]);
 
   return (
-    <ChatsAndGroupsContext.Provider value={{ chats, groups }}>
+    <ChatsAndGroupsContext.Provider value={{ chats, groups, selectChatById }}>
       {children}
     </ChatsAndGroupsContext.Provider>
   );

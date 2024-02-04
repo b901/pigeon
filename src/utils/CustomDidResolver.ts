@@ -1,4 +1,4 @@
-import { DIDResolver, DIDDoc } from '@sicpa_open_source/didcomm-react-native';
+import { DIDDoc, DIDResolver } from '@sicpa_open_source/didcomm-react-native';
 import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
 
 class CustomDidResolver implements DIDResolver {
@@ -26,19 +26,12 @@ class CustomDidResolver implements DIDResolver {
 
     if (contact) {
       const publicJWK = this.convertPublicKeyToJWK(didData.publicKey);
-      const didDoc = this.constructDidDocument(
+      return this.constructDidDocument(
         server.theirDid,
         publicJWK,
         contact.routingKeys,
         did,
       );
-
-      console.log('### RESOLVE - PACKING ###');
-      console.log('didData', didData);
-      console.log('didDoc', JSON.stringify(didDoc));
-      console.log('### RESOLVE - PACKING ###');
-
-      return didDoc;
     } else {
       return null;
     }

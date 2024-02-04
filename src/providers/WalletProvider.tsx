@@ -63,12 +63,16 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     }
   };
 
-  const walletWrite = (schema: string, data: any) => {
+  const walletWrite = (schema?: string, data?: any, writeCallback?: any) => {
     let writtenData = null;
 
     try {
       wallet?.write(() => {
-        writtenData = wallet.create(schema, data, Realm.UpdateMode.Modified);
+        if (writeCallback) {
+          writtenData = writeCallback(data);
+        } else {
+          writtenData = wallet.create(schema, data, Realm.UpdateMode.Modified);
+        }
       });
     } catch (e) {
       setError(e);

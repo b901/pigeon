@@ -8,7 +8,7 @@ import { Message } from '@sicpa_open_source/didcomm-react-native';
 import CustomDidResolver from '~utils/CustomDidResolver.ts';
 import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
 import { Socket } from 'socket.io-client';
-import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
+import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys.ts';
 
 type GeneratePeerDid = {
   did: string;
@@ -97,20 +97,48 @@ const packMessage = async (
       },
     );
 
-    console.log('encryptedMsg', encryptedMsg);
-
     return encryptedMsg;
   } catch (err) {
     console.log(err);
   }
 };
 
-export const sendMessage = async (
+export const unpackMessage = async (
+  encryptedMessage: string,
   walletRead: (schema: string, data: any) => any,
-  walletWrite: (schema: string, data: any) => any,
+) => {
+  try {
+    const didResolver = new CustomDidResolver(walletRead);
+    const secretsResolver = new CustomSecretsResolver(walletRead);
+
+    const [decryptedMessage] = await Message.unpack(
+      encryptedMessage,
+      didResolver,
+      secretsResolver,
+      {},
+    );
+
+    return decryptedMessage;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
+export const sendMessage = async (
+  walletRead: ({
+    schema,
+    filtered,
+    sorted,
+  }: {
+    schema: string;
+    filtered: string;
+    sorted?: string;
+  }) => any,
+  walletWrite: (schema?: string, data?: any, callback?: any) => any,
   socket: Socket,
   myDid: string,
   theirDid: string,
+  chatId: string,
   text: string,
   image?: string,
 ) => {
@@ -142,55 +170,29 @@ export const sendMessage = async (
     isPinned: false,
   };
 
-  // walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+  const chatToUpdate = walletRead({
+    schema: REALM_SCHEMA_NAMES.CHAT,
+    filtered: `_id == "${chatId}"`,
+  })[0];
 
-  // const packedMessage = await packMessage(
-  //   didCommMessage,
-  //   myDid,
-  //   theirDid,
-  //   walletRead,
-  // );
+  const message = walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 
-  await unpackMessage('', walletRead);
-};
-
-export const unpackMessage = async (
-  encryptedMessage: any,
-  walletRead: (schema: string, data: any) => any,
-) => {
-  const testEncryptedMsg = JSON.stringify({
-    ciphertext:
-      '5GWdTdT8DMW6EynZWiBx-z9vCFNF2VBMgNzTMNEctqExAgSN5ZzVPORcMrAe3zSTpn-Yza9X188tXnlGZvDMuW4U9Inmsj30oOM7fX20dVs1u2MQr63uM4bdL2JU_RAf6LRlHscM9j78GH-u1SE66JMe-eTB5h9EM0Gz5Q9IdSziP-TyqdCSyjTiSFWceJbaortqTcEQpz6U-RhIGLj9cScOifOvNUSRwbF5zCe6i-zaVIg6l8UqTRLFVUNAC6WoNu8OiIYSiP8kFVfqOb-HPZ9c7FKz7asyNU5qTb6ecvLhhzz48h1d0npF7DWO_obZXKI2qhQNK4eR5L3IuFyE_6T0jrhLxt6G-Tix4WhnmXSRSlERBbwpwGJo3YpTXHK2qzFsieTdyLrwsEoLRvhhbjixTIVV1RAJLAGcAZodPw-u1y6G8qtr5lqzgB4_56D8YfGFHPBMbfh1Y_StvF-VY4cUAURuNbHyveDIMK7I769aGfPkjxiZJ99IhPQeVvKh',
-    iv: 'KV-lmZ8rJuf14meUGARukQ',
-    protected:
-      'eyJlcGsiOnsia3R5IjoiT0tQIiwiY3J2IjoiWDI1NTE5IiwieCI6ImJ6RzU3T0dfbUU3ak1heFNEcHBBOHc2Q1prTzRlbmU3bEF1QWFrV3FTM2sifSwiYXB2IjoiYzdpVHZLY1FBSmRqbnV5SlVsRzM5VnF3TlN1Z0E0V2NjQXJUQmZkbUV2byIsInNraWQiOiJkaWQ6cGVlcjowelFtZVJpSmFtR0xSMWY0UncxaWQ2N1hzbmpVVVZHUW5DeTFWRzRqMlRodE1wRzIja2V5LTEiLCJhcHUiOiJaR2xrT25CbFpYSTZNSHBSYldWU2FVcGhiVWRNVWpGbU5GSjNNV2xrTmpkWWMyNXFWVlZXUjFGdVEza3hWa2MwYWpKVWFIUk5jRWN5STJ0bGVTMHgiLCJ0eXAiOiJhcHBsaWNhdGlvblwvZGlkY29tbS1lbmNyeXB0ZWQranNvbiIsImVuYyI6IkEyNTZDQkMtSFM1MTIiLCJhbGciOiJFQ0RILTFQVStBMjU2S1cifQ',
-    recipients: [
-      {
-        encrypted_key:
-          'ifQY2W5HJa3Rjws8LrGf4MtIgI5oe_0emxx5pO9zyl46JQ8l76f_SOnGAdQdkeB9PMpjRxtjHNEEBuxwu1QqvgfJNQEOf1tm',
-        header: {
-          kid: 'did:peer:0zQmfZYayL3sNRcgE84BwrEfKLANs5eN1PFuU9FiefsGAnQ5#key-1',
-        },
-      },
-    ],
-    tag: 'O74vwD6uE_sVrkYV0c3pDJTf6qm6sTj3O7YmIv9GPZQ',
-  });
-
-  try {
-    const didResolver = new CustomDidResolver(walletRead);
-    const secretsResolver = new CustomSecretsResolver(walletRead);
-
-    const [decryptedMessage] = await Message.unpack(
-      testEncryptedMsg,
-      didResolver,
-      secretsResolver,
-      {},
+  if (chatToUpdate && message) {
+    walletWrite(undefined, undefined, () =>
+      chatToUpdate.messages.push(message._id),
     );
 
-    console.log('decryptedMessage', decryptedMessage);
+    const packedMessage = await packMessage(
+      didCommMessage,
+      myDid,
+      theirDid,
+      walletRead,
+    );
 
-    return decryptedMessage;
-  } catch (err) {
-    console.log(err);
+    console.log('packedMessage', packedMessage);
+
+    if (packedMessage) {
+      // socket.emit(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, packedMessage);
+    }
   }
 };

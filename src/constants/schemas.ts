@@ -104,7 +104,7 @@ export class Chat extends Realm.Object {
     properties: {
       _id: 'string',
       members: 'string[]',
-      messages: 'Message[]',
+      messages: 'string[]',
       isNew: 'bool',
       isMuted: 'bool',
       isHidden: 'bool',
@@ -115,7 +115,7 @@ export class Chat extends Realm.Object {
 
   _id!: string;
   members!: Realm.List<string>;
-  messages!: Realm.List<Message>;
+  messages!: Realm.List<string>;
   isNew!: boolean;
   isMuted!: boolean;
   isHidden!: boolean;

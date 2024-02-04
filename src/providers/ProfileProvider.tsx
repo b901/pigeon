@@ -40,7 +40,7 @@ const ProfileProvider = ({ children }: any) => {
       }
 
       if (walletReady) {
-        const profileFromWallet = await walletRead({
+        const profileFromWallet = walletRead({
           schema: REALM_SCHEMA_NAMES.PROFILE,
         });
 

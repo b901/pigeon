@@ -31,7 +31,7 @@ const MessagesList: React.FC<any> = ({ data }) => {
   }, [memoizedHeader, navigation]);
 
   const renderContactDetails = () => {
-    return <ChatHeaderComponent data={chatMembers} />;
+    return <ChatHeaderComponent />;
   };
 
   const renderBalloon = ({ message }: any) => {

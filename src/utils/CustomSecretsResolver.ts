@@ -1,6 +1,6 @@
 import {
-  SecretsResolver,
   Secret,
+  SecretsResolver,
 } from '@sicpa_open_source/didcomm-react-native';
 import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
 
@@ -30,14 +30,7 @@ class CustomSecretsResolver implements SecretsResolver {
         didData.publicKey,
       );
 
-      const didDoc = this.constructDidSecrets(didFromSecretId, privateJWK);
-
-      console.log('### GET_SECRET - PACKING ###');
-      console.log('didData', didData);
-      console.log('didDoc', didDoc);
-      console.log('### GET_SECRET - PACKING ###');
-
-      return didDoc;
+      return this.constructDidSecrets(didFromSecretId, privateJWK);
     }
 
     return null;
@@ -66,11 +59,6 @@ class CustomSecretsResolver implements SecretsResolver {
         );
 
         const didSecrets = this.constructDidSecrets(contact.myDid, privateJWK);
-
-        console.log('### FIND_SECRETS - PACKING ###');
-        console.log('didData', didData);
-        console.log('didDoc', didSecrets);
-        console.log('### FIND_SECRETS - PACKING ###');
 
         if (secretId === didSecrets.id) {
           matchedSecrets.push(secretId);

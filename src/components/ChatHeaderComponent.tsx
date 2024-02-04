@@ -5,33 +5,10 @@ import { Lock } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
-import Avatar from '~components/Avatar';
 
-const ChatHeaderComponent: React.FC<any> = ({ data }) => {
+const ChatHeaderComponent: React.FC<any> = () => {
   return (
     <View style={styles.container}>
-      <Avatar
-        avatar={data?.avatar}
-        displayName={data?.displayName}
-        variant={'h1'}
-      />
-      <Spacer distance={'h6'} vertical />
-      <CustomText
-        variant={'h2'}
-        text={`${data?.displayName}`}
-        weight={'medium'}
-        color={colors.black}
-      />
-      <Spacer distance={'h6'} vertical />
-      <View style={styles.statusContainer}>
-        <CustomText
-          variant={'h7'}
-          text={'Online'}
-          weight={'medium'}
-          color={colors.shadowBlue}
-        />
-      </View>
-      <Spacer distance={'h6'} vertical />
       <View style={styles.infoContainer}>
         <CustomText
           variant={'h7'}
