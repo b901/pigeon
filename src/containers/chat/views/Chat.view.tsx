@@ -32,7 +32,6 @@ const ChatView = () => {
   };
 
   useEffect(() => {
-    // TODO: Just for testing.
     console.log('server', server);
     console.log('chatMember', chatMember);
     console.log('messages', messages);
