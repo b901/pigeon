@@ -81,6 +81,7 @@ export class Message extends Realm.Object {
     primaryKey: '_id',
     properties: {
       _id: 'string',
+      chatId: 'string',
       isPinned: 'bool',
       didCommMessage: 'DidCommMessage',
       status: 'string?',
@@ -90,6 +91,7 @@ export class Message extends Realm.Object {
   };
 
   _id!: string;
+  chatId!: string;
   isPinned!: false;
   didCommMessage!: DidCommMessage;
   status?: string; // pending, sent, delivered, read, failed
@@ -104,7 +106,6 @@ export class Chat extends Realm.Object {
     properties: {
       _id: 'string',
       members: 'string[]',
-      messages: 'string[]',
       isNew: 'bool',
       isMuted: 'bool',
       isHidden: 'bool',
@@ -115,7 +116,6 @@ export class Chat extends Realm.Object {
 
   _id!: string;
   members!: Realm.List<string>;
-  messages!: Realm.List<string>;
   isNew!: boolean;
   isMuted!: boolean;
   isHidden!: boolean;

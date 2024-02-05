@@ -93,7 +93,6 @@ const GenerateQRCodeView = () => {
             const newChat = {
               _id: generateNewUUID(),
               members: [writtenContact._id],
-              messages: [],
               isNew: true,
               isMuted: false,
               isHidden: false,

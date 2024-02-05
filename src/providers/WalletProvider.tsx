@@ -63,16 +63,12 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     }
   };
 
-  const walletWrite = (schema?: string, data?: any, writeCallback?: any) => {
+  const walletWrite = (schema: string, data: any) => {
     let writtenData = null;
 
     try {
       wallet?.write(() => {
-        if (writeCallback) {
-          writtenData = writeCallback(data);
-        } else {
-          writtenData = wallet.create(schema, data, Realm.UpdateMode.Modified);
-        }
+        writtenData = wallet.create(schema, data, Realm.UpdateMode.Modified);
       });
     } catch (e) {
       setError(e);
@@ -100,13 +96,18 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     schema,
     filtered,
     sorted,
+    currentPage,
+    pageSize,
   }: {
     schema: string;
     filtered: string;
     sorted: any;
+    currentPage: number;
+    pageSize: number;
   }) => {
     try {
       let walletData: any = null;
+
       if (filtered && sorted) {
         walletData = wallet?.objects(schema).filtered(filtered).sorted(sorted);
       } else if (filtered) {
@@ -115,6 +116,13 @@ const WalletProvider: React.FC<any> = ({ children }) => {
         walletData = wallet?.objects(schema).sorted(sorted);
       } else {
         walletData = wallet?.objects(schema);
+      }
+
+      if (walletData && currentPage && pageSize) {
+        walletData = walletData.slice(
+          currentPage * pageSize,
+          (currentPage + 1) * pageSize,
+        );
       }
 
       if (walletData) {

@@ -56,7 +56,6 @@ const useGetNewAcceptedConnections = () => {
             const newChat = {
               _id: newChatId,
               members: [writtenContact._id],
-              messages: [],
               isNew: true,
               isMuted: false,
               isHidden: false,

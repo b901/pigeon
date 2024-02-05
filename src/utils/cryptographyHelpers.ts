@@ -134,7 +134,7 @@ export const sendMessage = async (
     filtered: string;
     sorted?: string;
   }) => any,
-  walletWrite: (schema?: string, data?: any, callback?: any) => any,
+  walletWrite: (schema: string, data: any) => any,
   socket: Socket,
   myDid: string,
   theirDid: string,
@@ -165,23 +165,15 @@ export const sendMessage = async (
 
   const messageForWallet = {
     _id: generateNewUUID(),
+    chatId,
     didCommMessage,
     status: 'pending',
     isPinned: false,
   };
 
-  const chatToUpdate = walletRead({
-    schema: REALM_SCHEMA_NAMES.CHAT,
-    filtered: `_id == "${chatId}"`,
-  })[0];
-
   const message = walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 
-  if (chatToUpdate && message) {
-    walletWrite(undefined, undefined, () =>
-      chatToUpdate.messages.push(message._id),
-    );
-
+  if (message) {
     const packedMessage = await packMessage(
       didCommMessage,
       myDid,
