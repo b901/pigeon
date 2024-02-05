@@ -17,10 +17,9 @@ const ChatView = () => {
   const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket } = useSocket();
   const { params } = useRoute<any>();
-  const { selectChatById } = useChatsAndGroups();
+  const { selectChatById, chatMessages } = useChatsAndGroups();
   const [server, setServer] = useState<any>(null);
   const [chatMember, setChatMember] = useState<any>(null);
-  const [messages, setMessages] = useState<any[]>([]);
   const [newMessageText, setNewMessageText] = useState('');
   const [currentPage, setCurrentPage] = useState(0);
 
@@ -33,25 +32,24 @@ const ChatView = () => {
   };
 
   useEffect(() => {
-    console.log('server', server);
-    console.log('chatMember', chatMember);
-    console.log('messages', messages);
-    console.log('chatData', chatData);
+    console.log('chatMessages', chatMessages);
   });
 
-  useEffect(() => {
-    if (walletReady) {
-      const chatMessages = walletRead({
-        schema: REALM_SCHEMA_NAMES.MESSAGE,
-        filtered: `_id == "${params?.chatId}"`,
-        currentPage,
-        pageSize,
-      });
-
-      setMessages(chatMessages);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, params?.chatId, walletReady]);
+  // useEffect(() => {
+  //   if (walletReady) {
+  //     const msgs = walletRead({
+  //       schema: REALM_SCHEMA_NAMES.MESSAGE,
+  //       filtered: `chatId == "${params?.chatId}"`,
+  //       currentPage,
+  //       pageSize,
+  //     });
+  //
+  //     if (msgs.length > 0) {
+  //       setMessages(prevMessages => [...prevMessages, ...msgs]);
+  //     }
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [currentPage, params?.chatId, walletReady, chatMessages]);
 
   useEffect(() => {
     if (walletReady) {
@@ -95,7 +93,7 @@ const ChatView = () => {
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
       keyboardVerticalOffset={normalizeSize(150)}>
-      <MessagesList data={chatData} onRefresh={handleNextPage} />
+      <MessagesList data={chatMessages} onEndReached={handleNextPage} />
       <SendMessageFooter
         setChatText={setNewMessageText}
         chatText={newMessageText}

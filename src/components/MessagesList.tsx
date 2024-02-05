@@ -8,7 +8,7 @@ import normalizeSize from '~utils/normalizeSize';
 import { useNavigation } from '@react-navigation/native';
 import { ChatHeader } from '~containers/navigation/components/headers';
 
-const MessagesList: React.FC<any> = ({ data, onRefresh }) => {
+const MessagesList: React.FC<any> = ({ data, onEndReached }) => {
   const navigation = useNavigation<any>();
 
   const chatMembers = data?.members?.[0];
@@ -52,7 +52,7 @@ const MessagesList: React.FC<any> = ({ data, onRefresh }) => {
     <FlashList
       ListFooterComponent={renderContactDetails()}
       inverted
-      onRefresh={onRefresh}
+      onEndReached={onEndReached}
       estimatedItemSize={normalizeSize(86)}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}

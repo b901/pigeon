@@ -181,7 +181,7 @@ export const sendMessage = async (
       walletRead,
     );
 
-    console.log('packedMessage', packedMessage);
+    // console.log('packedMessage', packedMessage);
 
     if (packedMessage) {
       // socket.emit(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, packedMessage);
