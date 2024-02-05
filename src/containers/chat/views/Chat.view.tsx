@@ -27,6 +27,10 @@ const ChatView = () => {
 
   const chatData = selectChatById(params?.chatId);
 
+  const handleNextPage = () => {
+    setCurrentPage(prevPage => prevPage + 1);
+  };
+
   useEffect(() => {
     console.log('server', server);
     console.log('chatMember', chatMember);
@@ -84,7 +88,7 @@ const ChatView = () => {
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
       keyboardVerticalOffset={normalizeSize(150)}>
-      <MessagesList data={chatData} />
+      <MessagesList data={chatData} onRefresh={handleNextPage} />
       <SendMessageFooter
         setChatText={setNewMessageText}
         chatText={newMessageText}

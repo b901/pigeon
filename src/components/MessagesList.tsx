@@ -8,12 +8,13 @@ import normalizeSize from '~utils/normalizeSize';
 import { useNavigation } from '@react-navigation/native';
 import { ChatHeader } from '~containers/navigation/components/headers';
 
-const MessagesList: React.FC<any> = ({ data }) => {
+const MessagesList: React.FC<any> = ({ data, onRefresh }) => {
   const navigation = useNavigation<any>();
 
   const chatMembers = data?.members?.[0];
   const chatMessages = data?.messages;
 
+  // TODO: Move this to the parent component (Chat.view.tsx)
   const memoizedHeader = useCallback(
     () => (
       <ChatHeader
@@ -24,6 +25,7 @@ const MessagesList: React.FC<any> = ({ data }) => {
     [chatMembers],
   );
 
+  // TODO: Move this to the parent component (Chat.view.tsx)
   useLayoutEffect(() => {
     navigation.setOptions({
       header: memoizedHeader,
@@ -35,7 +37,7 @@ const MessagesList: React.FC<any> = ({ data }) => {
   };
 
   const renderBalloon = ({ message }: any) => {
-    // TODO: Izmeniti ovo kad dodje vreme.
+    // TODO: Fix this
     if (message?.sender === 'me') {
       return (
         <MyBalloon message={message.text} messageTime={message.timestamp} />
@@ -50,6 +52,7 @@ const MessagesList: React.FC<any> = ({ data }) => {
     <FlashList
       ListFooterComponent={renderContactDetails()}
       inverted
+      onRefresh={onRefresh}
       estimatedItemSize={normalizeSize(86)}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
