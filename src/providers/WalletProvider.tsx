@@ -6,7 +6,18 @@ import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
 import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
-import { Chat, Contact, Group, Message, Profile } from '~constants/schemas';
+import {
+  Chat,
+  Contact,
+  Group,
+  Message,
+  Profile,
+  Attachment,
+  AttachmentData,
+  Body,
+  DidCommMessage,
+  DidData,
+} from '~constants/schemas';
 
 const keystoreOptions = {
   accessControl: Keychain.ACCESS_CONTROL.USER_PRESENCE,
@@ -85,13 +96,18 @@ const WalletProvider: React.FC<any> = ({ children }) => {
     schema,
     filtered,
     sorted,
+    currentPage,
+    pageSize,
   }: {
     schema: string;
     filtered: string;
     sorted: any;
+    currentPage: number;
+    pageSize: number;
   }) => {
     try {
       let walletData: any = null;
+
       if (filtered && sorted) {
         walletData = wallet?.objects(schema).filtered(filtered).sorted(sorted);
       } else if (filtered) {
@@ -100,6 +116,13 @@ const WalletProvider: React.FC<any> = ({ children }) => {
         walletData = wallet?.objects(schema).sorted(sorted);
       } else {
         walletData = wallet?.objects(schema);
+      }
+
+      if (walletData && currentPage && pageSize) {
+        walletData = walletData.slice(
+          currentPage * pageSize,
+          (currentPage + 1) * pageSize,
+        );
       }
 
       if (walletData) {
@@ -136,7 +159,18 @@ const WalletProvider: React.FC<any> = ({ children }) => {
 
       if (!wallet && masterKey instanceof Uint8Array) {
         const walletConfig = {
-          schema: [Message, Chat, Group, Contact, Profile],
+          schema: [
+            Message,
+            Chat,
+            Group,
+            Contact,
+            Profile,
+            Attachment,
+            Body,
+            DidCommMessage,
+            AttachmentData,
+            DidData,
+          ],
           encryptionKey: masterKey,
         };
 

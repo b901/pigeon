@@ -1,143 +1,93 @@
 import React, { useEffect, useState } from 'react';
-import { Socket } from 'socket.io-client';
 import { StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useWallet } from '~providers/WalletProvider';
-import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useRoute } from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
-import { generateNewUUID, packMessage } from '~utils/cryptographyHelpers.ts';
-
-const sendMessage = async (
-  walletWrite: (schema: string, data: any) => any,
-  socket: Socket,
-  myDid: string,
-  theirDid: string,
-  serverDid: string,
-  keyPair: any,
-  serverKeyPair: any,
-  text: string,
-  image?: string,
-) => {
-  const didCommMessage = {
-    id: generateNewUUID(),
-    typ: 'application/didcomm-plain+json',
-    type: 'https://pigeonapp.org/protocol/didcomm/1.0/send-message',
-    from: myDid,
-    to: [theirDid],
-    created_time: new Date().getTime(),
-    body: { textMessage: text },
-    attachments: image
-      ? [
-          {
-            id: generateNewUUID(),
-            description: 'Base64 encoded image',
-            data: {
-              base64: image,
-            },
-          },
-        ]
-      : [],
-  };
-
-  const messageForWallet = {
-    _id: generateNewUUID(),
-    didCommMessage,
-    status: 'pending',
-    isPinned: false,
-  };
-
-  // walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
-
-  const packedMessage = await packMessage(
-    didCommMessage,
-    myDid,
-    theirDid,
-    serverDid,
-    keyPair,
-    serverKeyPair,
-  );
-};
+import { sendMessage } from '~utils/cryptographyHelpers.ts';
+import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
-  const { walletRead, walletReady } = useWallet();
+  const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket } = useSocket();
   const { params } = useRoute<any>();
-  const [chatData, setChatData] = useState<any>(null);
-  const [chatText, setChatText] = useState('');
+  const { selectChatById } = useChatsAndGroups();
+  const [server, setServer] = useState<any>(null);
+  const [chatMember, setChatMember] = useState<any>(null);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [newMessageText, setNewMessageText] = useState('');
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 20;
+
+  const chatData = selectChatById(params?.chatId);
+
+  useEffect(() => {
+    console.log('server', server);
+    console.log('chatMember', chatMember);
+    console.log('messages', messages);
+    console.log('chatData', chatData);
+  });
 
   useEffect(() => {
     if (walletReady) {
-      const getChatData = async () => {
-        const chatDataInWallet = await walletRead({
-          schema: REALM_SCHEMA_NAMES.CHAT,
-          filtered: `_id == "${params?.chatId}"`,
-        })[0];
+      const mediator = walletRead({
+        schema: REALM_SCHEMA_NAMES.CONTACT,
+        filtered: 'isServer == true',
+      })[0];
 
-        const chatMembers = await walletRead({
-          schema: REALM_SCHEMA_NAMES.CONTACT,
-          filtered: `_id == "${chatDataInWallet?.members[0]}" OR isServer == true`,
-        });
+      const member = walletRead({
+        schema: REALM_SCHEMA_NAMES.CONTACT,
+        filtered: `_id == "${chatData?.members[0]}"`,
+      })[0];
 
-        const transformedChatData = {
-          ...chatDataInWallet,
-          members: [chatMembers.find((member: any) => !member.isServer)],
-          server: chatMembers.find((member: any) => member.isServer),
-        };
-
-        setChatData(transformedChatData);
-      };
-
-      getChatData().catch(e => {
-        console.log(e);
+      const chatMessages = walletRead({
+        schema: REALM_SCHEMA_NAMES.MESSAGE,
+        filtered: `_id == "${params?.chatId}"`,
+        currentPage,
+        pageSize,
       });
+
+      setMessages(chatMessages);
+      setChatMember(member);
+      setServer(mediator);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady]);
+  }, [walletReady, chatData]);
 
   const handleSendMessage = async () => {
-    const myDid = chatData.members[0].myDid;
-    const theirDid = chatData.members[0].theirDid;
-    const serverDid = chatData.server.theirDid;
-    const keyPair = {
-      publicKey: chatData.members[0].theirPublicKey,
-      privateKey: chatData.members[0].privateKey,
-    };
-    const serverKeyPair = {
-      publicKey: chatData.server.theirPublicKey,
-      privateKey: chatData.server.privateKey,
-    };
+    const myDid = chatMember.myDid;
+    const theirDid = chatMember.theirDid;
 
     const testText = 'Hi, I am a test';
 
     await sendMessage(
       walletRead,
+      walletWrite,
       socket,
       myDid,
       theirDid,
-      serverDid,
-      keyPair,
-      serverKeyPair,
+      params?.chatId,
       testText,
     );
 
-    setChatText('');
+    setNewMessageText('');
   };
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.select({ ios: 'padding', android: 'height' })}
       keyboardVerticalOffset={normalizeSize(150)}>
       <MessagesList data={chatData} />
       <SendMessageFooter
-        setChatText={setChatText}
-        chatText={chatText}
+        setChatText={setNewMessageText}
+        chatText={newMessageText}
         handleSendMessage={handleSendMessage}
       />
     </KeyboardAvoidingView>

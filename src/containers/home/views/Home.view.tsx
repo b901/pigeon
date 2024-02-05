@@ -6,14 +6,14 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
-import { useNotifications } from '~providers/NotificationsProvider';
+import { usePushNotifications } from '~providers/PushNotificationsProvider.tsx';
 import { useIsFocused } from '@react-navigation/native';
 
 const HomeView = ({ route }: { route: any }) => {
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
   const { chats } = useChatsAndGroups();
-  const { loading, getNewAcceptedConnections } = useNotifications();
+  const { loading, getNewAcceptedConnections } = usePushNotifications();
 
   const { params } = route;
 

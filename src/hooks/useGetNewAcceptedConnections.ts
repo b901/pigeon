@@ -11,6 +11,7 @@ const useGetNewAcceptedConnections = () => {
   const getNewAcceptedConnections = async () => {
     try {
       setLoading(true);
+
       const pendingConnectionOffers = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == false && status == "pending"',
@@ -31,7 +32,6 @@ const useGetNewAcceptedConnections = () => {
             const contactToUpdate = {
               _id: acceptedConnectionOffer.connectionOfferId,
               theirDid: acceptedConnectionOffer.did,
-              theirPublicKey: acceptedConnectionOffer.publicKey,
               avatar: acceptedConnectionOffer.avatar,
               displayName: acceptedConnectionOffer.displayName,
               createdAt: acceptedConnectionOffer.createdAt,
@@ -39,17 +39,23 @@ const useGetNewAcceptedConnections = () => {
               isNew: true,
             };
 
+            const theirDidData = {
+              _id: acceptedConnectionOffer.did,
+              publicKey: acceptedConnectionOffer.publicKey,
+            };
+
             const writtenContact = walletWrite(
               REALM_SCHEMA_NAMES.CONTACT,
               contactToUpdate,
             );
+
+            walletWrite(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
 
             const newChatId = generateNewUUID();
 
             const newChat = {
               _id: newChatId,
               members: [writtenContact._id],
-              messages: [],
               isNew: true,
               isMuted: false,
               isHidden: false,

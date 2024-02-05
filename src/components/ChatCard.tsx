@@ -38,12 +38,10 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
         filtered: `_id == "${chatMemberId}"`,
       });
 
-      const dataToSet = {
+      setChatData({
         ...data,
         members: contacts,
-      };
-
-      setChatData(dataToSet);
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, walletReady]);
@@ -172,7 +170,6 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     borderRadius: 100,
-    // paddingVertical: normalizeSize(15),
   },
 });
 

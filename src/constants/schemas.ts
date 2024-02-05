@@ -1,33 +1,78 @@
 import Realm from 'realm';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
-interface AttachmentData extends Realm.Dictionary {
+export class AttachmentData extends Realm.Object {
+  static schema = {
+    name: 'AttachmentData',
+    embedded: true,
+    properties: {
+      base64: 'string?',
+      json: 'string?',
+      hash: 'string?',
+      links: 'string?[]',
+    },
+  };
+
   base64?: string;
   json?: string;
   hash?: string;
   links?: string[];
 }
 
-interface Attachment extends Realm.Dictionary {
-  id: string;
-  description: string;
-  data: AttachmentData;
+export class Attachment extends Realm.Object {
+  static schema = {
+    name: 'Attachment',
+    embedded: true,
+    properties: {
+      id: 'string',
+      description: 'string',
+      data: 'AttachmentData',
+    },
+  };
+
+  id!: string;
+  description!: string;
+  data!: AttachmentData;
 }
 
-interface Body extends Realm.Dictionary {
-  textMessage: string;
+export class Body extends Realm.Object {
+  static schema = {
+    name: 'Body',
+    embedded: true,
+    properties: {
+      textMessage: 'string',
+    },
+  };
+
+  textMessage!: string;
 }
 
-interface DidCommMessage extends Realm.Dictionary {
-  id: Realm.Types.UUID;
-  typ: string; // application/didcomm-plain+json
-  type: string; // TODO: write a definition for this protocol somewhere (https://example.com/pigeon/1.0/send-message)
-  from: string;
-  to: string[]; // Useful for group chat (array)
-  created_time: number;
-  expires_time?: number; // Useful for vanishing mode
-  body: Body;
-  attachments: Attachment[];
+export class DidCommMessage extends Realm.Object {
+  static schema = {
+    name: 'DidCommMessage',
+    embedded: true,
+    properties: {
+      id: 'string',
+      typ: 'string',
+      type: 'string',
+      from: 'string',
+      to: 'string[]',
+      created_time: 'int',
+      expires_time: 'int?',
+      body: 'Body',
+      attachments: 'Attachment[]',
+    },
+  };
+
+  id!: string;
+  typ!: string;
+  type!: string;
+  from!: string;
+  to!: string[];
+  created_time!: number;
+  expires_time?: number;
+  body!: Body;
+  attachments!: Attachment[];
 }
 
 export class Message extends Realm.Object {
@@ -36,8 +81,9 @@ export class Message extends Realm.Object {
     primaryKey: '_id',
     properties: {
       _id: 'string',
+      chatId: 'string',
       isPinned: 'bool',
-      didCommMessage: 'mixed{}',
+      didCommMessage: 'DidCommMessage',
       status: 'string?',
       reaction: 'string?',
       repliedToId: 'string?',
@@ -45,6 +91,7 @@ export class Message extends Realm.Object {
   };
 
   _id!: string;
+  chatId!: string;
   isPinned!: false;
   didCommMessage!: DidCommMessage;
   status?: string; // pending, sent, delivered, read, failed
@@ -59,7 +106,6 @@ export class Chat extends Realm.Object {
     properties: {
       _id: 'string',
       members: 'string[]',
-      messages: 'Message[]',
       isNew: 'bool',
       isMuted: 'bool',
       isHidden: 'bool',
@@ -70,7 +116,6 @@ export class Chat extends Realm.Object {
 
   _id!: string;
   members!: Realm.List<string>;
-  messages!: Realm.List<Message>;
   isNew!: boolean;
   isMuted!: boolean;
   isHidden!: boolean;
@@ -106,6 +151,22 @@ export class Group extends Realm.Object {
   isMarkedAsUnread!: boolean;
 }
 
+export class DidData extends Realm.Object {
+  static schema = {
+    name: 'DidData',
+    primaryKey: '_id',
+    properties: {
+      _id: 'string', // did
+      publicKey: 'string',
+      privateKey: 'string?',
+    },
+  };
+
+  _id!: string;
+  publicKey!: string;
+  privateKey?: string;
+}
+
 export class Contact extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.CONTACT,
@@ -114,11 +175,9 @@ export class Contact extends Realm.Object {
       _id: 'string',
       myDid: 'string',
       theirDid: 'string',
-      myPublicKey: 'string',
-      theirPublicKey: 'string',
-      privateKey: 'string',
       isServer: 'bool',
       status: 'string', // pending, connected
+      routingKeys: 'string[]',
       displayName: 'string?',
       avatar: 'string?',
       createdAt: 'date?',
@@ -129,11 +188,9 @@ export class Contact extends Realm.Object {
   _id!: string;
   myDid!: string;
   theirDid!: string;
-  myPublicKey!: string;
-  theirPublicKey!: string;
-  privateKey!: string;
   isServer!: boolean;
   status!: string;
+  routingKeys!: Realm.List<string>;
   displayName?: string;
   avatar?: string;
   createdAt?: Date;

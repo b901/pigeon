@@ -34,7 +34,7 @@ const GenerateQRCodeView = () => {
   const [scannedData, setScannedData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const cameraRef = useRef(null);
-  const isFocused = useIsFocused(); // TODO: ispratiti ovo jer je ovo workaround za kameru da nece da skenira za redom
+  const isFocused = useIsFocused(); // TODO: Re-check this workaround for camera not being able to scan in succession.
 
   useEffect(() => {
     if (scannedData && walletReady) {
@@ -42,16 +42,16 @@ const GenerateQRCodeView = () => {
 
       const connectionAcceptanceId = generateNewUUID();
 
-      const didForServer = walletRead({
+      const server = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == true',
-      })[0].myDid;
+      })[0];
 
       const connectionAcceptanceMessage = {
         connectionAcceptanceId,
         connectionOfferTempId: scannedData,
         did,
-        didForServer,
+        didForServer: server.myDid,
         publicKey: encodeUInt8ArrayToBase64String(publicKey),
         ...profile,
       };
@@ -63,16 +63,27 @@ const GenerateQRCodeView = () => {
               _id: connectionAcceptanceId,
               myDid: did,
               theirDid: res.did,
-              myPublicKey: encodeUInt8ArrayToBase64String(publicKey),
-              theirPublicKey: res.publicKey,
-              privateKey: encodeUInt8ArrayToBase64String(privateKey),
+              routingKeys: [`${server.theirDid}#key-1`],
               status: 'connected',
-              createdAt: new Date(),
               isServer: false,
               isNew: true,
               displayName: res.displayName,
               avatar: res.avatar,
             };
+
+            const myDidData = {
+              _id: did,
+              publicKey: encodeUInt8ArrayToBase64String(publicKey),
+              privateKey: encodeUInt8ArrayToBase64String(privateKey),
+            };
+
+            const theirDidData = {
+              _id: res.did,
+              publicKey: res.publicKey,
+            };
+
+            walletWrite(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
+            walletWrite(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
 
             const writtenContact = walletWrite(
               REALM_SCHEMA_NAMES.CONTACT,
@@ -82,7 +93,6 @@ const GenerateQRCodeView = () => {
             const newChat = {
               _id: generateNewUUID(),
               members: [writtenContact._id],
-              messages: [],
               isNew: true,
               isMuted: false,
               isHidden: false,
