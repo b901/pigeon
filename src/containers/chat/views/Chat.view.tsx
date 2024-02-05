@@ -23,6 +23,7 @@ const ChatView = () => {
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessageText, setNewMessageText] = useState('');
   const [currentPage, setCurrentPage] = useState(0);
+
   const pageSize = 20;
 
   const chatData = selectChatById(params?.chatId);
@@ -40,6 +41,20 @@ const ChatView = () => {
 
   useEffect(() => {
     if (walletReady) {
+      const chatMessages = walletRead({
+        schema: REALM_SCHEMA_NAMES.MESSAGE,
+        filtered: `_id == "${params?.chatId}"`,
+        currentPage,
+        pageSize,
+      });
+
+      setMessages(chatMessages);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, params?.chatId, walletReady]);
+
+  useEffect(() => {
+    if (walletReady) {
       const mediator = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: 'isServer == true',
@@ -50,14 +65,6 @@ const ChatView = () => {
         filtered: `_id == "${chatData?.members[0]}"`,
       })[0];
 
-      const chatMessages = walletRead({
-        schema: REALM_SCHEMA_NAMES.MESSAGE,
-        filtered: `_id == "${params?.chatId}"`,
-        currentPage,
-        pageSize,
-      });
-
-      setMessages(chatMessages);
       setChatMember(member);
       setServer(mediator);
     }
