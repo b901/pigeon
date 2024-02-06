@@ -7,25 +7,40 @@ const initialState = {
   groups: [],
   selectChatById: (_chatId: string) => {},
   chatMessages: [],
+  fetchPaginatedMessages: (_chatId: string, _currentPage: number) => {},
 };
 
 const ChatsAndGroupsContext = createContext<any>(initialState);
 
 const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
-  const { wallet, walletReady } = useWallet();
+  const { wallet, walletReady, walletRead } = useWallet();
   const [chats, setChats] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
   const [chatMessages, setChatMessages] = useState<any[]>([]);
 
-  const onWalletChatsChange = (objects: any, _changes: any) => {
+  const onChatsChange = (objects: any, _changes: any) => {
     setChats([...objects]);
   };
 
-  const onWalletChatMessagesChange = (objects: any, _changes: any) => {
-    setChatMessages([...objects]);
+  const fetchPaginatedMessages = (chatId: string, currentPage: number) => {
+    if (walletReady) {
+      const messages = walletRead({
+        schema: REALM_SCHEMA_NAMES.MESSAGE,
+        filtered: `chatId == "${chatId}"`,
+        currentPage,
+        pageSize: 20,
+      });
+
+      setChatMessages([...chatMessages, ...messages]);
+    }
   };
 
-  const onWalletGroupsChange = (objects: any, _changes: any) => {
+  const onChatMessagesChange = (objects: any, _changes: any) => {
+    const slicedMessages = objects.slice(0, 20);
+    setChatMessages([...slicedMessages]);
+  };
+
+  const onGroupsChange = (objects: any, _changes: any) => {
     setGroups([...objects]);
   };
 
@@ -41,8 +56,8 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
       );
 
       try {
-        chatWalletObjects.addListener(onWalletChatsChange);
-        chatMessagesWalletObjects.addListener(onWalletChatMessagesChange);
+        chatWalletObjects.addListener(onChatsChange);
+        chatMessagesWalletObjects.addListener(onChatMessagesChange);
       } catch (error) {
         console.log(
           `An exception was thrown within the wallet onChange listener: ${error}`,
@@ -50,8 +65,8 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
       }
 
       return () => {
-        chatWalletObjects.removeListener(onWalletChatsChange);
-        chatMessagesWalletObjects.removeListener(onWalletChatMessagesChange);
+        chatWalletObjects.removeListener(onChatsChange);
+        chatMessagesWalletObjects.removeListener(onChatMessagesChange);
       };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -59,7 +74,13 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
 
   return (
     <ChatsAndGroupsContext.Provider
-      value={{ chats, groups, selectChatById, chatMessages }}>
+      value={{
+        chats,
+        groups,
+        selectChatById,
+        chatMessages,
+        fetchPaginatedMessages,
+      }}>
       {children}
     </ChatsAndGroupsContext.Provider>
   );
