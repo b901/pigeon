@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
+import dayjs from 'dayjs';
 
 interface TheirBalloonProps {
   message: string;
@@ -28,7 +29,7 @@ const TheirBalloon: React.FC<TheirBalloonProps> = ({
       <View style={styles.dateContainer}>
         <CustomText
           variant={'h5'}
-          text={messageTime}
+          text={dayjs(messageTime).format('h:mm A')}
           weight={'medium'}
           color={colors.shadowBlue}
         />

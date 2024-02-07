@@ -34,9 +34,7 @@ const ChatView = () => {
     fetchPaginatedMessages,
     initializeChatMessages,
     isFetching,
-    setCurrentPage,
-    setIsFetching,
-    setHasMoreMessages,
+    reset,
   } = useChatsAndGroups();
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
@@ -62,9 +60,7 @@ const ChatView = () => {
 
   useEffect(() => {
     if (isFocused) {
-      setCurrentPage(1);
-      setHasMoreMessages(true);
-      setIsFetching(false);
+      reset();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFocused]);
@@ -77,10 +73,7 @@ const ChatView = () => {
       });
 
       const reversedMessages = messages.slice(-20).reverse();
-
-      if (reversedMessages.length > 0) {
-        initializeChatMessages([...reversedMessages]);
-      }
+      initializeChatMessages([...reversedMessages]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady, params?.chatId]);

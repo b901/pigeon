@@ -8,6 +8,7 @@ const initialState = {
   selectChatById: (_chatId: string) => {},
   chatMessages: [],
   fetchPaginatedMessages: (_chatId: string, _currentPage: number) => {},
+  reset: () => {},
 };
 
 const ChatsAndGroupsContext = createContext<any>(initialState);
@@ -19,6 +20,12 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isFetching, setIsFetching] = useState(false);
   const [hasMoreMessages, setHasMoreMessages] = useState(true);
+
+  const reset = () => {
+    setCurrentPage(1);
+    setHasMoreMessages(true);
+    setIsFetching(false);
+  };
 
   const initializeChatMessages = (messages: any[]) => {
     setChatMessages(messages);
@@ -109,9 +116,7 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
         fetchPaginatedMessages,
         initializeChatMessages,
         isFetching,
-        setCurrentPage,
-        setHasMoreMessages,
-        setIsFetching,
+        reset,
       }}>
       {children}
     </ChatsAndGroupsContext.Provider>
