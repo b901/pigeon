@@ -11,7 +11,11 @@ import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useWallet } from '~providers/WalletProvider';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import {
+  useIsFocused,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
 import { sendMessage } from '~utils/cryptographyHelpers.ts';
@@ -29,9 +33,14 @@ const ChatView = () => {
     chatMessages,
     fetchPaginatedMessages,
     initializeChatMessages,
+    isFetching,
+    setCurrentPage,
+    setIsFetching,
+    setHasMoreMessages,
   } = useChatsAndGroups();
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
+  const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
 
@@ -52,18 +61,29 @@ const ChatView = () => {
   }, [memoizedHeader, navigation]);
 
   useEffect(() => {
+    if (isFocused) {
+      setCurrentPage(1);
+      setHasMoreMessages(true);
+      setIsFetching(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFocused]);
+
+  useEffect(() => {
     if (walletReady) {
       const messages = walletRead({
         schema: REALM_SCHEMA_NAMES.MESSAGE,
         filtered: `chatId == "${params?.chatId}"`,
-        currentPage: 0,
-        pageSize: 20,
       });
 
-      initializeChatMessages([...messages]);
+      const reversedMessages = messages.slice(-20).reverse();
+
+      if (reversedMessages.length > 0) {
+        initializeChatMessages([...reversedMessages]);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady]);
+  }, [walletReady, params?.chatId]);
 
   useEffect(() => {
     if (walletReady) {
@@ -103,6 +123,7 @@ const ChatView = () => {
         messages={chatMessages}
         chatMember={chatMember}
         onEndReached={() => fetchPaginatedMessages(params?.chatId)}
+        isFetching={isFetching}
       />
       <SendMessageFooter
         setChatText={setNewMessageText}

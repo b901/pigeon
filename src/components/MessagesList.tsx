@@ -10,6 +10,7 @@ const MessagesList: React.FC<any> = ({
   messages,
   chatMember,
   onEndReached,
+  isFetching,
 }) => {
   const renderContactDetails = () => {
     return <ChatHeaderComponent />;
@@ -36,6 +37,8 @@ const MessagesList: React.FC<any> = ({
     <FlashList
       ListFooterComponent={renderContactDetails()}
       inverted
+      refreshing={isFetching}
+      onEndReachedThreshold={0.01}
       onEndReached={onEndReached}
       estimatedItemSize={normalizeSize(86)}
       showsVerticalScrollIndicator={false}
@@ -50,6 +53,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
     paddingTop: normalizeSize(30),
+    paddingBottom: normalizeSize(30),
   },
 });
 

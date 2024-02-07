@@ -118,11 +118,11 @@ const WalletProvider: React.FC<any> = ({ children }) => {
         walletData = wallet?.objects(schema);
       }
 
-      if (walletData && currentPage && pageSize) {
-        walletData = walletData.slice(
-          currentPage * pageSize,
-          (currentPage + 1) * pageSize,
-        );
+      const offset = currentPage * pageSize;
+
+      if (walletData && pageSize) {
+        const reversedData = walletData.slice().reverse();
+        walletData = reversedData.slice(offset, offset + pageSize).reverse();
       }
 
       if (walletData) {
