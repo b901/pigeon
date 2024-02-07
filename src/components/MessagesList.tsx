@@ -1,48 +1,35 @@
-import React, { useCallback, useLayoutEffect } from 'react';
+import React from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
 import MyBalloon from '~components/MyBalloon';
 import TheirBalloon from '~components/TheirBalloon';
 import normalizeSize from '~utils/normalizeSize';
-import { useNavigation } from '@react-navigation/native';
-import { ChatHeader } from '~containers/navigation/components/headers';
 
-const MessagesList: React.FC<any> = ({ data }) => {
-  const navigation = useNavigation<any>();
-
-  const chatMembers = data?.members?.[0];
-  const chatMessages = data?.messages;
-
-  const memoizedHeader = useCallback(
-    () => (
-      <ChatHeader
-        avatar={chatMembers?.avatar}
-        title={`${chatMembers?.displayName}`}
-      />
-    ),
-    [chatMembers],
-  );
-
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      header: memoizedHeader,
-    });
-  }, [memoizedHeader, navigation]);
-
+const MessagesList: React.FC<any> = ({
+  messages,
+  chatMember,
+  onEndReached,
+  isFetching,
+}) => {
   const renderContactDetails = () => {
     return <ChatHeaderComponent />;
   };
 
-  const renderBalloon = ({ message }: any) => {
-    // TODO: Izmeniti ovo kad dodje vreme.
-    if (message?.sender === 'me') {
+  const renderBalloon = ({ item }: any) => {
+    if (chatMember.myDid === item.didCommMessage.from) {
       return (
-        <MyBalloon message={message.text} messageTime={message.timestamp} />
+        <MyBalloon
+          message={item.didCommMessage.body.textMessage}
+          messageTime={item.didCommMessage.created_time}
+        />
       );
     }
     return (
-      <TheirBalloon message={message?.text} messageTime={message?.timestamp} />
+      <TheirBalloon
+        message={item.didCommMessage.body.textMessage}
+        messageTime={item.didCommMessage.created_time}
+      />
     );
   };
 
@@ -50,10 +37,13 @@ const MessagesList: React.FC<any> = ({ data }) => {
     <FlashList
       ListFooterComponent={renderContactDetails()}
       inverted
+      refreshing={isFetching}
+      onEndReachedThreshold={0.01}
+      onEndReached={onEndReached}
       estimatedItemSize={normalizeSize(86)}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
-      data={chatMessages}
+      data={messages}
       renderItem={renderBalloon}
     />
   );
@@ -63,6 +53,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
     paddingTop: normalizeSize(30),
+    paddingBottom: normalizeSize(30),
   },
 });
 

@@ -1,4 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from 'react';
 import { StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
@@ -6,56 +11,81 @@ import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useWallet } from '~providers/WalletProvider';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
-import { useRoute } from '@react-navigation/native';
+import {
+  useIsFocused,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
 import { sendMessage } from '~utils/cryptographyHelpers.ts';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
+import { ChatHeader } from '~containers/navigation/components/headers.tsx';
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
+  const navigation = useNavigation();
   const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket } = useSocket();
   const { params } = useRoute<any>();
-  const { selectChatById } = useChatsAndGroups();
-  const [server, setServer] = useState<any>(null);
+  const {
+    selectChatById,
+    chatMessages,
+    fetchPaginatedMessages,
+    initializeChatMessages,
+    isFetching,
+    reset,
+  } = useChatsAndGroups();
   const [chatMember, setChatMember] = useState<any>(null);
-  const [messages, setMessages] = useState<any[]>([]);
   const [newMessageText, setNewMessageText] = useState('');
-  const [currentPage, setCurrentPage] = useState(0);
-  const pageSize = 20;
+  const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
 
+  const memoizedHeader = useCallback(
+    () => (
+      <ChatHeader
+        avatar={chatMember?.avatar}
+        title={`${chatMember?.displayName}`}
+      />
+    ),
+    [chatMember],
+  );
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      header: memoizedHeader,
+    });
+  }, [memoizedHeader, navigation]);
+
   useEffect(() => {
-    console.log('server', server);
-    console.log('chatMember', chatMember);
-    console.log('messages', messages);
-    console.log('chatData', chatData);
-  });
+    if (isFocused) {
+      reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFocused]);
 
   useEffect(() => {
     if (walletReady) {
-      const mediator = walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: 'isServer == true',
-      })[0];
+      const messages = walletRead({
+        schema: REALM_SCHEMA_NAMES.MESSAGE,
+        filtered: `chatId == "${params?.chatId}"`,
+      });
 
+      const reversedMessages = messages.slice(-20).reverse();
+      initializeChatMessages([...reversedMessages]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [walletReady, params?.chatId]);
+
+  useEffect(() => {
+    if (walletReady) {
       const member = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: `_id == "${chatData?.members[0]}"`,
       })[0];
 
-      const chatMessages = walletRead({
-        schema: REALM_SCHEMA_NAMES.MESSAGE,
-        filtered: `_id == "${params?.chatId}"`,
-        currentPage,
-        pageSize,
-      });
-
-      setMessages(chatMessages);
       setChatMember(member);
-      setServer(mediator);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady, chatData]);
@@ -64,8 +94,6 @@ const ChatView = () => {
     const myDid = chatMember.myDid;
     const theirDid = chatMember.theirDid;
 
-    const testText = 'Hi, I am a test';
-
     await sendMessage(
       walletRead,
       walletWrite,
@@ -73,7 +101,7 @@ const ChatView = () => {
       myDid,
       theirDid,
       params?.chatId,
-      testText,
+      newMessageText,
     );
 
     setNewMessageText('');
@@ -84,7 +112,12 @@ const ChatView = () => {
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
       keyboardVerticalOffset={normalizeSize(150)}>
-      <MessagesList data={chatData} />
+      <MessagesList
+        messages={chatMessages}
+        chatMember={chatMember}
+        onEndReached={() => fetchPaginatedMessages(params?.chatId)}
+        isFetching={isFetching}
+      />
       <SendMessageFooter
         setChatText={setNewMessageText}
         chatText={newMessageText}

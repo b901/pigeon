@@ -46,7 +46,7 @@ const GenerateQRCodeView = () => {
       _id: connectionOfferId, // Used to update the pending contact (connection offer) status.
       myDid: did,
       theirDid: '',
-      routingKeys: [`${server.theirDid}#key-1`],
+      routingKeys: [`${server?.theirDid}#key-1`],
       status: 'pending',
       isServer: false,
       ttl: 10,
@@ -62,7 +62,7 @@ const GenerateQRCodeView = () => {
       _id: connectionOfferId,
       connectionOfferId, // Used to update the pending contact (connection offer) status.
       did,
-      didForServer: server.myDid,
+      didForServer: server?.myDid,
       publicKey: encodeUInt8ArrayToBase64String(publicKey),
       displayName: profile.displayName,
       avatar: profile.avatar,
