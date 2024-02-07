@@ -24,23 +24,16 @@ const ChatView = () => {
   const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket } = useSocket();
   const { params } = useRoute<any>();
-  const { selectChatById, chatMessages, fetchPaginatedMessages } =
-    useChatsAndGroups();
-  const [server, setServer] = useState<any>(null);
+  const {
+    selectChatById,
+    chatMessages,
+    fetchPaginatedMessages,
+    initializeChatMessages,
+  } = useChatsAndGroups();
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
 
   const chatData = selectChatById(params?.chatId);
-
-  const handleNextPage = () => {
-    setCurrentPage(prevPage => prevPage + 1);
-  };
-
-  const handleFetchPaginatedMessages = () => {
-    fetchPaginatedMessages(params?.chatId, currentPage);
-    handleNextPage();
-  };
 
   const memoizedHeader = useCallback(
     () => (
@@ -60,18 +53,26 @@ const ChatView = () => {
 
   useEffect(() => {
     if (walletReady) {
-      const mediator = walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: 'isServer == true',
-      })[0];
+      const messages = walletRead({
+        schema: REALM_SCHEMA_NAMES.MESSAGE,
+        filtered: `chatId == "${params?.chatId}"`,
+        currentPage: 0,
+        pageSize: 20,
+      });
 
+      initializeChatMessages([...messages]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [walletReady]);
+
+  useEffect(() => {
+    if (walletReady) {
       const member = walletRead({
         schema: REALM_SCHEMA_NAMES.CONTACT,
         filtered: `_id == "${chatData?.members[0]}"`,
       })[0];
 
       setChatMember(member);
-      setServer(mediator);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady, chatData]);
@@ -80,8 +81,6 @@ const ChatView = () => {
     const myDid = chatMember.myDid;
     const theirDid = chatMember.theirDid;
 
-    const testText = 'Hi, I am a test';
-
     await sendMessage(
       walletRead,
       walletWrite,
@@ -89,7 +88,7 @@ const ChatView = () => {
       myDid,
       theirDid,
       params?.chatId,
-      testText,
+      newMessageText,
     );
 
     setNewMessageText('');
@@ -103,7 +102,7 @@ const ChatView = () => {
       <MessagesList
         messages={chatMessages}
         chatMember={chatMember}
-        onEndReached={handleFetchPaginatedMessages}
+        onEndReached={() => fetchPaginatedMessages(params?.chatId)}
       />
       <SendMessageFooter
         setChatText={setNewMessageText}

@@ -15,14 +15,22 @@ const ChatsAndGroupsContext = createContext<any>(initialState);
 const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   const { wallet, walletReady, walletRead } = useWallet();
   const [chats, setChats] = useState<any[]>([]);
-  const [groups, setGroups] = useState<any[]>([]);
   const [chatMessages, setChatMessages] = useState<any[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const initializeChatMessages = (messages: any[]) => {
+    setChatMessages(messages);
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage(currentPage + 1);
+  };
 
   const onChatsChange = (objects: any, _changes: any) => {
     setChats([...objects]);
   };
 
-  const fetchPaginatedMessages = (chatId: string, currentPage: number) => {
+  const fetchPaginatedMessages = (chatId: string) => {
     if (walletReady) {
       const messages = walletRead({
         schema: REALM_SCHEMA_NAMES.MESSAGE,
@@ -31,17 +39,20 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
         pageSize: 20,
       });
 
-      setChatMessages([...chatMessages, ...messages]);
+      if (messages.length) {
+        setChatMessages([...chatMessages, ...messages]);
+        handleNextPage();
+      }
     }
   };
 
-  const onChatMessagesChange = (objects: any, _changes: any) => {
-    const slicedMessages = objects.slice(0, 20);
-    setChatMessages([...slicedMessages]);
-  };
+  const onChatMessagesChange = (objects: any, changes: any) => {
+    const index = changes.insertions[changes.insertions.length - 1];
+    const insertedMessage = objects[index];
 
-  const onGroupsChange = (objects: any, _changes: any) => {
-    setGroups([...objects]);
+    if (insertedMessage) {
+      setChatMessages([...chatMessages, insertedMessage]);
+    }
   };
 
   const selectChatById = (chatId: string) => {
@@ -76,10 +87,10 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
     <ChatsAndGroupsContext.Provider
       value={{
         chats,
-        groups,
         selectChatById,
         chatMessages,
         fetchPaginatedMessages,
+        initializeChatMessages,
       }}>
       {children}
     </ChatsAndGroupsContext.Provider>
