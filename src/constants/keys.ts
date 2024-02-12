@@ -27,6 +27,7 @@ export enum SOCKET_MESSAGE_TYPES {
   CONNECT = 'connect',
   DISCONNECT = 'disconnect',
   CHAT_MESSAGE = 'chat_message',
+  MESSAGE_RECEIVED = 'message_received',
 }
 
 export enum PUSH_NOTIFICATIONS_MESSAGE_TYPES {

@@ -10,7 +10,7 @@ import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useWallet } from '~providers/WalletProvider';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
 import {
   useIsFocused,
   useNavigation,
@@ -18,7 +18,7 @@ import {
 } from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
-import { sendMessage } from '~utils/cryptographyHelpers.ts';
+import { sendMessage, receiveMessage } from '~utils/cryptographyHelpers.ts';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
 import { ChatHeader } from '~containers/navigation/components/headers.tsx';
 
@@ -64,6 +64,25 @@ const ChatView = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFocused]);
+
+  useEffect(() => {
+    if (socket && walletReady) {
+      socket.on(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, async (message: any) => {
+        const decryptedMessage = await receiveMessage(
+          message,
+          walletRead,
+          walletWrite,
+          socket,
+          params?.chatId,
+        );
+      });
+
+      return () => {
+        socket.off(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE);
+      };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket, walletReady]);
 
   useEffect(() => {
     if (walletReady) {

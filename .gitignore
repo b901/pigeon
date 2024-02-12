@@ -23,6 +23,10 @@ DerivedData
 *.xcuserstate
 ios/.xcode.env.local
 
+#Zed
+#
+.zed/
+
 # Android/IntelliJ
 #
 build/

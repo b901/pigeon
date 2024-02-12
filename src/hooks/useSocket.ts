@@ -33,6 +33,7 @@ const useSocket = (connectionQuery = {}) => {
     sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {
       sock.off(SOCKET_MESSAGE_TYPES.CONNECT);
       sock.off(SOCKET_MESSAGE_TYPES.DISCONNECT);
+      sock.off(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE);
       setSocket(null);
     });
   };
