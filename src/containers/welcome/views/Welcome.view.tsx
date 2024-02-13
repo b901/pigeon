@@ -9,7 +9,10 @@ import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
+import { useTranslation } from '~providers/LanguageSwitchProvider';
+
 const Welcome = () => {
+   const { t, changeLanguage } = useTranslation();
   useChangeAndroidNavBarColor();
   const navigation = useNavigation<SetUpStackNavigationProp>();
 
@@ -19,13 +22,13 @@ const Welcome = () => {
       source={require('~assets/images/welcomeImage.png')}>
       <View style={styles.textContainer}>
         <CustomText
-          text={'Communicate better.\nWherever.'}
+          text={t('Communicate better')}
           variant={'h1'}
           weight={'semiBold'}
           color={colors.black}
         />
         <CustomText
-          text={'Connect with your friends quickly and securely.'}
+          text={t('Connect with your friends quickly and securely.')}
           variant={'h6'}
           weight={'light'}
           color={colors.darkGray}
@@ -33,7 +36,7 @@ const Welcome = () => {
       </View>
       <View style={styles.buttonContainer}>
         <Button
-          label={'Set Up'}
+          label={t('Set Up')}
           onPress={() => navigation.navigate(SCREENS.PIN_CODE_SET_UP)}
           primary
         />
