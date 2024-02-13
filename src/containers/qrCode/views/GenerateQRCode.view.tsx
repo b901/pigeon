@@ -18,6 +18,7 @@ import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
 import { useWallet } from '~providers/WalletProvider';
 import IconButton from '~components/IconButton';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
@@ -27,7 +28,7 @@ const GenerateQRCodeView = () => {
   const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
+  const { t } = useTranslation();
   const generateQrCode = () => {
     setIdToRenderAsQRCode('');
     setError('');
@@ -110,7 +111,7 @@ const GenerateQRCodeView = () => {
       <View style={styles.topText}>
         <CustomText
           variant={'h4'}
-          text={'Share this code with person you are trying to connect.'}
+          text={t('Share this code with person you are trying to connect.')}
           weight={'medium'}
           color={colors.black}
           textAlign={'center'}
@@ -124,9 +125,9 @@ const GenerateQRCodeView = () => {
         <Spacer distance={'h6'} vertical />
         <CustomText
           variant={'h5'}
-          text={
-            'This is a single use code for your use only. Get a new code each time you want to connect with people.'
-          }
+          text={t(
+            'This is a single use code for your use only. Get a new code each time you want to connect with people.',
+          )}
           weight={'regular'}
           color={colors.darkGray}
           textAlign={'center'}

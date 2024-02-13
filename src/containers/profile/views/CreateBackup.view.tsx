@@ -7,6 +7,7 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 const RANDOM_WORDS = [
   'tree',
@@ -25,6 +26,7 @@ const RANDOM_WORDS = [
 
 const CreateBackupView = () => {
   useChangeAndroidNavBarColor();
+  const { t } = useTranslation();
 
   const renderRandomWords = () => {
     return RANDOM_WORDS.map(word => (
@@ -47,7 +49,7 @@ const CreateBackupView = () => {
         <View style={styles.topText}>
           <CustomText
             variant={'h4'}
-            text={'Create a backup to access all your data'}
+            text={t('Create a backup to access all your data')}
             weight={'medium'}
             color={colors.black}
             textAlign={'center'}
@@ -55,7 +57,7 @@ const CreateBackupView = () => {
           <Spacer distance={'h5'} vertical />
           <CustomText
             variant={'h4'}
-            text={'Backup a restore key'}
+            text={t('Backup a restore key')}
             weight={'regular'}
             color={colors.black}
             textAlign={'center'}
@@ -68,7 +70,7 @@ const CreateBackupView = () => {
           <View style={styles.statusContainer}>
             <CustomText
               variant={'h7'}
-              text={'Copy to clipboard'}
+              text={t('Copy to clipboard')}
               weight={'medium'}
               color={colors.shadowBlue}
             />
@@ -80,9 +82,9 @@ const CreateBackupView = () => {
           <Spacer distance={'h6'} vertical />
           <CustomText
             variant={'h5'}
-            text={
-              'Make sure not to lose your backup restore key or you will not be able to regain access to your data!'
-            }
+            text={t(
+              'Make sure not to lose your backup restore key or you will not be able to regain access to your data!',
+            )}
             weight={'regular'}
             color={colors.darkGray}
             textAlign={'center'}

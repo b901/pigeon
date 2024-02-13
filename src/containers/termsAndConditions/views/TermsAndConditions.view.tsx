@@ -12,6 +12,7 @@ import { useAuth } from '~providers/AuthProvider';
 import { useProfile } from '~providers/ProfileProvider';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { distances } from '~constants/distances';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 const TERMS_AND_CONDITIONS =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
@@ -24,6 +25,8 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
   const { setData } = useAsyncStorage();
   const { setUp } = useAuth();
   const [isAgreedToTC, setIsAgreedToTC] = useState(false);
+   
+  const { t } = useTranslation();
 
   const handleFinish = async () => {
     setLoading(true);
@@ -65,7 +68,9 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
           onPress={(isChecked: boolean) => setIsAgreedToTC(isChecked)}
         />
         <CustomText
-          text={'I agree to the Terms and Conditions'}
+          text={t(
+            'I agree to the Terms and Conditions":"I agree to the Terms and Conditions',
+          )}
           variant={'h5'}
           weight={'regular'}
           color={colors.charcoalBlack}

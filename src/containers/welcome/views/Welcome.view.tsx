@@ -12,7 +12,7 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 const Welcome = () => {
-   const { t, changeLanguage } = useTranslation();
+   const { t } = useTranslation();
   useChangeAndroidNavBarColor();
   const navigation = useNavigation<SetUpStackNavigationProp>();
 

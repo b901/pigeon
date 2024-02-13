@@ -7,8 +7,13 @@ import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { useProfile } from '~providers/ProfileProvider';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
+
+  
+
 
 const PinCodeTitle = () => (
+  
   <CustomText
     text={'Set up your pin code'}
     variant={'h1'}
