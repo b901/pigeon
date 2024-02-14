@@ -22,13 +22,13 @@ const Welcome = () => {
       source={require('~assets/images/welcomeImage.png')}>
       <View style={styles.textContainer}>
         <CustomText
-          text={t('Communicate better')}
+          text={t('welcomeScreen.communicateBetter')}
           variant={'h1'}
           weight={'semiBold'}
           color={colors.black}
         />
         <CustomText
-          text={t('Connect with your friends quickly and securely.')}
+          text={t('welcomeScreen.connectWithFriends')}
           variant={'h6'}
           weight={'light'}
           color={colors.darkGray}
@@ -36,7 +36,7 @@ const Welcome = () => {
       </View>
       <View style={styles.buttonContainer}>
         <Button
-          label={t('Set Up')}
+          label={t('welcomeScreen.setUp')}
           onPress={() => navigation.navigate(SCREENS.PIN_CODE_SET_UP)}
           primary
         />

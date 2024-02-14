@@ -52,7 +52,7 @@ const PrivacyView = () => {
       <View style={styles.container}>
         <View style={styles.textContainer}>
           <CustomText
-            text={t('Screen security')}
+            text={t('privacy.screenSecurity')}
             variant={'h4'}
             color={colors.black}
             weight={'regular'}
@@ -61,7 +61,7 @@ const PrivacyView = () => {
         <View style={styles.boxContainer}>
           <View style={styles.boxTextContainer}>
             <CustomText
-              text={t('Lock session')}
+              text={t('privacy.lockSession')}
               variant={'h4'}
               color={colors.black}
               weight={'semiBold'}
@@ -71,16 +71,14 @@ const PrivacyView = () => {
             <ReusableSwitch
               value={switchValues.switch1}
               onValueChange={value => handleSwitchChange(value, 'switch1')}
-              label={t(
-                'Require fingerprint, PIN, pattern or password to unlock session',
-              )}
+              label={t('privacy.requireFingerprint')}
               switchKey="switch1"
             />
           </View>
           <View style={styles.border}></View>
           <View style={styles.boxTextContainer}>
             <CustomText
-              text={t('Screen Security')}
+              text={t('privacy.screenSecurityBig')}
               variant={'h4'}
               color={colors.black}
               weight={'semiBold'}
@@ -91,16 +89,14 @@ const PrivacyView = () => {
               value={switchValues.switch2}
               onValueChange={value => handleSwitchChange(value, 'switch2')}
               switchKey="switch2"
-              label={t(
-                'Block screenshots in the recents lists and inside the app',
-              )}
+              label={t('privacy.blockScreenshot')}
             />
           </View>
         </View>
 
         <View style={styles.textContainer}>
           <CustomText
-            text={t('Read Receipts')}
+            text={t('privacy.readReceipts')}
             variant={'h4'}
             color={colors.black}
             weight={'regular'}
@@ -109,7 +105,7 @@ const PrivacyView = () => {
         <View style={styles.boxContainer}>
           <View style={styles.boxTextContainer}>
             <CustomText
-              text={t('Read Receipts')}
+              text={t('privacy.readReceipts')}
               variant={'h4'}
               color={colors.black}
               weight={'semiBold'}
@@ -120,13 +116,13 @@ const PrivacyView = () => {
               value={switchValues.switch4}
               onValueChange={value => handleSwitchChange(value, 'switch4')}
               switchKey="switch4"
-              label={t('Send read receipts in one-to-one chats.')}
+              label={t('privacy.sendReadReceipts')}
             />
           </View>
         </View>
         <View style={styles.textContainer}>
           <CustomText
-            text={t('Typing Indicatiors')}
+            text={t('privacy.typingIndicatiors')}
             variant={'h4'}
             color={colors.black}
             weight={'regular'}
@@ -135,7 +131,7 @@ const PrivacyView = () => {
         <View style={styles.boxContainer}>
           <View style={styles.boxTextContainer}>
             <CustomText
-              text={t('Typing Indicatiors')}
+              text={t('privacy.typingIndicatiors')}
               variant={'h4'}
               color={colors.black}
               weight={'semiBold'}
@@ -146,7 +142,7 @@ const PrivacyView = () => {
               value={switchValues.switch3}
               onValueChange={value => handleSwitchChange(value, 'switch3')}
               switchKey="switch3"
-              label={t('See and share typing indicatiors in one-to-one chats')}
+              label={t('privacy.seeAndShare')}
             />
           </View>
         </View>

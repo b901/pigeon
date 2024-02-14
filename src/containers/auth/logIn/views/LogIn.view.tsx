@@ -157,9 +157,7 @@ const LogInView = () => {
       <>
         <View style={styles.infoTextContainer}>
           <CustomText
-            text={t(
-              'Touch the fingerprint sensor bellow to verify your fingerprint.',
-            )}
+            text={t('login.touchFingerPrint')}
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
@@ -169,7 +167,7 @@ const LogInView = () => {
         <Spacer distance={'h5'} vertical />
         <InteractionHelperButton
           onPress={handleSwitchToPin}
-          label={t('Use PIN instead')}
+          label={t('login.usePin')}
         />
         {biometricsEnabled && (
           <View style={styles.fingerprintButtonContainer}>
@@ -200,7 +198,7 @@ const LogInView = () => {
         <View style={styles.infoTextContainer}>
           <View style={styles.infoTextInnerContainer}>
             <CustomText
-              text={t('Enter your PIN to log in.')}
+              text={t('login.enterPin')}
               variant={'h6'}
               color={colors.darkGray}
               weight={'regular'}
@@ -249,10 +247,8 @@ const LogInView = () => {
         <WarningModal
           icon={RedWarning}
           modalVisible={modalVisible}
-          buttonText={'I understand'}
-          text={t(
-            `You've entered incorrect passcode 3 times in a very short time, your profile is locked. Try again in 15 minutes. \n\n Any further incorrect passcode entry will lock your account for a longer period of time.`,
-          )}
+          buttonText={t('iUndrestand')}
+          text={t('login.incorrectPasscode')}
           closeModal={handleCloseModal}
         />
       </>
@@ -275,7 +271,7 @@ const LogInView = () => {
       <Avatar avatar={{ uri: avatar }} variant={'h2'} />
       <Spacer distance={'h6'} vertical />
       <CustomText
-        text={t('Hello, ') + displayName}
+        text={t('login.hello, ') + displayName}
         variant={'h2'}
         color={colors.black}
         weight={'semiBold'}

@@ -15,9 +15,7 @@ const ChatHeaderComponent: React.FC<any> = () => {
       <View style={styles.infoContainer}>
         <CustomText
           variant={'h7'}
-          text={t(
-            'Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.',
-          )}
+          text={t('encryptedMessageText')}
           weight={'medium'}
           color={colors.shadowBlue}
           textAlign={'center'}

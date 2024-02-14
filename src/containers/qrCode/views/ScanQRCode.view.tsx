@@ -157,7 +157,7 @@ const { t } = useTranslation();
       <Spacer distance={'h6'} vertical />
       <CustomText
         variant={'h2'}
-        text={t('Scan QR code to connect')}
+        text={t('scanQrCode.scanQrToConnect')}
         weight={'medium'}
         color={colors.black}
         textAlign={'center'}
@@ -166,9 +166,7 @@ const { t } = useTranslation();
       <View style={styles.infoDetailsContainer}>
         <CustomText
           variant={'h5'}
-          text={t(
-            'Place the QR code inside the area and scanning will start automatically',
-          )}
+          text={t('scanQrCode.placeQrCode')}
           weight={'regular'}
           color={colors.darkGray}
           textAlign={'center'}
@@ -180,7 +178,7 @@ const { t } = useTranslation();
       <View style={styles.infoDetailsContainer}>
         <CustomText
           variant={'h4'}
-          text={t('Let people connect to you?')}
+          text={t('scanQrCode.letPeopleConnect')}
           weight={'regular'}
           color={colors.darkGray}
           textAlign={'center'}
@@ -188,7 +186,7 @@ const { t } = useTranslation();
         <Pressable onPress={() => navigation.jumpTo(SCREENS.GENERATE_QR_CODE)}>
           <CustomText
             variant={'h4'}
-            text={t('Generate your QR code here.')}
+            text={t('scanQrCode.generateYourQr')}
             weight={'medium'}
             color={colors.charcoalBlack}
             textAlign={'center'}

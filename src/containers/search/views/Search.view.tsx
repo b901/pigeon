@@ -30,7 +30,7 @@ const SearchView = () => {
             variant={'h6'}
             color={buttonSelected === 0 ? colors.primaryBlue : colors.darkGray}
             weight={'regular'}
-            text={t('Chats')}
+            text={t('search.chats')}
           />
         </Pressable>
         <Pressable
@@ -43,7 +43,7 @@ const SearchView = () => {
             variant={'h6'}
             color={buttonSelected === 1 ? colors.primaryBlue : colors.darkGray}
             weight={'regular'}
-            text={t('Messages')}
+            text={t('search.messages')}
           />
         </Pressable>
       </View>
@@ -55,7 +55,7 @@ const SearchView = () => {
       <View style={styles.container}>
         <CustomText
           variant={'h5.5'}
-          text={t('Recent')}
+          text={t('search.recent')}
           weight={'regular'}
           color={colors.darkGray}
           customStyle={styles.recentText}

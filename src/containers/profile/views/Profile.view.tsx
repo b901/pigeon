@@ -131,13 +131,13 @@ const ProfileView = () => {
       <Spacer distance={'h5'} vertical />
       <View style={styles.textCenter}>
         <CustomText
-          text={t('display name')}
+          text={t('profile.displayName')}
           variant={'h2'}
           color={colors.black}
           weight={'medium'}
         />
         <CustomText
-          text={t('Your Pigeon profile')}
+          text={t('profile.yourPigeon')}
           variant={'h6'}
           color={colors.darkGray}
           weight={'regular'}

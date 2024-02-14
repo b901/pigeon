@@ -1,44 +1,77 @@
 {
-  "Communicate better": "Communicate better.\nWherever.",
-  "Connect with your friends quickly and securely.": "Connect with your friends quickly and securely.",
-  "Set Up":"Set Up",
-  "I agree to the Terms and Conditions":"I agree to the Terms and Conditions",
-  "Chats":"Chats",
-  "Messages":"Messages",
-  "Recent":"Recent",
-  "Scan QR code to connect":"Scan QR code to connect",
-  "Place the QR code inside the area and scanning will start automatically":"Place the QR code inside the area and scanning will start automatically",
-  "Let people connect to you?":"Let people connect to you?",
-  "Generate your QR code here.":"Generate your QR code here.",
-  "Share this code with person you are trying to connect.":"Share this code with person you are trying to connect.",
-  "This is a single use code for your use only. Get a new code each time you want to connect with people.":"This is a single use code for your use only. Get a new code each time you want to connect with people.",
-  "display name":"display name",
-  "Your Pigeon profile":"Your Pigeon profile",
-  "Backups":"Backups",
-  "Screen security":"Screen security",
-  "Lock session":"Lock session",
-  "Require fingerprint, PIN, pattern or password to unlock session":"Require fingerprint, PIN, pattern or password to unlock session",
-  "Screen Security":"Screen Security",
-  "Block screenshots in the recents lists and inside the app":"Block screenshots in the recents lists and inside the app",
-  "Read Receipts":"Read Receipts",
-  "Send read receipts in one-to-one chats.":"Send read receipts in one-to-one chats.",
-  "Typing Indicatiors":"Typing Indicatiors",
-  "See and share typing indicatiors in one-to-one chats":"See and share typing indicatiors in one-to-one chats",
-  "Create a backup to access all your data":"Create a backup to access all your data",
-  "Backup a restore key":"Backup a restore key",
-  "Copy to clipboard":"Copy to clipboard",
-  "Make sure not to lose your backup restore key or you will not be able to regain access to your data!":"Make sure not to lose your backup restore key or you will not be able to regain access to your data!",
-  "You are now connected with":"You are now connected with",
-  "Start chatting":"Start chatting",
-  "Maybe later":"Maybe later",
-  "Touch the fingerprint sensor bellow to verify your fingerprint.":"Touch the fingerprint sensor bellow to verify your fingerprint.",
-  "Use PIN instead":"Use PIN instead",
-  "Enter your PIN to log in.":"Enter your PIN to log in.",
-  "You've entered incorrect passcode 3 times in a very short time, your profile is locked. Try again in 15 minutes. \n\n Any further incorrect passcode entry will lock your account for a longer period of time.":"You've entered incorrect passcode 3 times in a very short time, your profile is locked. Try again in 15 minutes. \n\n Any further incorrect passcode entry will lock your account for a longer period of time.",
-  "Hello,":"Hello,",
-  "NEW":"NEW",
-  "Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.":"Messages are end-to-end encrypted. No one outside of this chat can read or listen to them."
+  "welcomeScreen": {
+    "communicateBetter": "Communicate better.\nWherever.",
+    "connectWithFriends": "Connect with your friends quickly and securely.",
+    "setUp": "Set Up"
+  },
+
+  "termsAndConditionsScreen": {
+    "termsAndConditions": "I agree to the Terms and Conditions",
+    "finish": "Finish"
+  },
+
+  "search":{
+    "chats": "Chats",
+    "messages": "Messages",
+    "recent": "Recent"
+  }, 
+
+ 
+
+  "scanQrCode":{
+    "scanQrToConnect": "Scan QR code to connect",
+    "placeQrCode": "Place the QR code inside the area and scanning will start automatically",
+    "letPeopleConnect": "Let people connect to you?",
+    "generateYourQr": "Generate your QR code here."
+  },
+
+
+  "generateQr":{
+       "shareThisCode":"Share this code with person you are trying to connect.",
+       "singleCode":"This is a single use code for your use only. Get a new code each time you want to connect with people."
+
+  },
+
+  "profile":{
+    "displayName": "display name",
+    "yourPigeon": "Your Pigeon profile"
+  },
   
+  
+  "Backups": "Backups",
+  
+  "privacy":{
+    "screenSecurity": "Screen security",
+    "lockSession": "Lock session",
+    "requireFingerprint": "Require fingerprint, PIN, pattern or password to unlock session",
+    "screenSecurityBig": "Screen Security",
+    "blockScreenshot": "Block screenshots in the recents lists and inside the app",
+    "readReceipts": "Read Receipts",
+    "sendReadReceipts": "Send read receipts in one-to-one chats.",
+    "typingIndicatiors": "Typing Indicatiors",
+    "seeAndShare": "See and share typing indicatiors in one-to-one chats"
+  },
+  "createBackup":{
+    "createBackupTo": "Create a backup to access all your data",
+    "backupRestoreKey": "Backup a restore key",
+    "copyClipboard": "Copy to clipboard",
+    "makeSureBackup": "Make sure not to lose your backup restore key or you will not be able to regain access to your data!"
+  },
+  "connectedWith": "You are now connected with",
+  "startChatting": "Start chatting",
+  "maybeLater": "Maybe later",
+  "allow": "Allow",
+  "startChatNow":"Start chatting now!",
+  "congrats":"Congrats!",
+  "login": {
+    "touchFingerPrint.": "Touch the fingerprint sensor bellow to verify your fingerprint.",
+    "usePin": "Use PIN instead",
+    "enterPin.": "Enter your PIN to log in.",
+    "incorrectPasscode.": "You've entered incorrect passcode 3 times in a very short time, your profile is locked. Try again in 15 minutes. \n\n Any further incorrect passcode entry will lock your account for a longer period of time.",
+    "hello,": "Hello,"
+  },
 
-
+  "NEW": "NEW",
+  "encryptedMessageText": " Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.",
+  "iUndrestand": "I understand"
 }

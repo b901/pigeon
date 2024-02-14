@@ -28,7 +28,7 @@ const ConnectionEstablished = ({ route }: { route: any }) => {
     <View style={styles.container}>
       <CustomText
         variant={'h4'}
-        text={t('Congrats!')}
+        text={t('congrats')}
         weight={'regular'}
         color={colors.lightBlueGray}
         textAlign={'center'}
@@ -41,7 +41,7 @@ const ConnectionEstablished = ({ route }: { route: any }) => {
       />
       <CustomText
         variant={'h1.5'}
-        text={`t('You are now connected with') ${connectionProfileOrErrorObject.displayName}`}
+        text={`t('connectedWith') ${connectionProfileOrErrorObject.displayName}`}
         weight={'medium'}
         color={colors.black}
         textAlign={'center'}
@@ -49,13 +49,13 @@ const ConnectionEstablished = ({ route }: { route: any }) => {
       />
       <View style={styles.buttonsContainer}>
         <Button
-          label={t('Start chatting')}
+          label={t('startChatting')}
           onPress={() => {}}
           primary
           style={styles.button}
         />
         <Button
-          label={t('Maybe later')}
+          label={t('maybeLater')}
           onPress={handleMaybeLater}
           secondary
           style={styles.button}

@@ -49,7 +49,7 @@ const CreateBackupView = () => {
         <View style={styles.topText}>
           <CustomText
             variant={'h4'}
-            text={t('Create a backup to access all your data')}
+            text={t('createBackup.createBackupTo')}
             weight={'medium'}
             color={colors.black}
             textAlign={'center'}
@@ -57,7 +57,7 @@ const CreateBackupView = () => {
           <Spacer distance={'h5'} vertical />
           <CustomText
             variant={'h4'}
-            text={t('Backup a restore key')}
+            text={t('createBackup.backupRestoreKey')}
             weight={'regular'}
             color={colors.black}
             textAlign={'center'}
@@ -70,7 +70,7 @@ const CreateBackupView = () => {
           <View style={styles.statusContainer}>
             <CustomText
               variant={'h7'}
-              text={t('Copy to clipboard')}
+              text={t('createBackup.copyClipboard')}
               weight={'medium'}
               color={colors.shadowBlue}
             />
@@ -82,9 +82,7 @@ const CreateBackupView = () => {
           <Spacer distance={'h6'} vertical />
           <CustomText
             variant={'h5'}
-            text={t(
-              'Make sure not to lose your backup restore key or you will not be able to regain access to your data!',
-            )}
+            text={t('createBackup.makeSureBackup')}
             weight={'regular'}
             color={colors.darkGray}
             textAlign={'center'}

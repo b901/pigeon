@@ -68,9 +68,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
           onPress={(isChecked: boolean) => setIsAgreedToTC(isChecked)}
         />
         <CustomText
-          text={t(
-            'I agree to the Terms and Conditions":"I agree to the Terms and Conditions',
-          )}
+          text={t('termsAndConditionsScreen.termsAndConditions')}
           variant={'h5'}
           weight={'regular'}
           color={colors.charcoalBlack}
@@ -79,7 +77,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
       <View style={styles.buttonContainer}>
         <Button
           loading={loading}
-          label={'Finish'}
+          label={t('termsAndConditionsScreen.finish')}
           onPress={handleFinish}
           primary
           disabled={!isAgreedToTC}

@@ -113,7 +113,7 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
-            text={chatData?.isNew ? 'Start chatting now!' : ''}
+            text={chatData?.isNew ? t('startChatNow') : ''}
             numberOfLines={1}
           />
         </View>
