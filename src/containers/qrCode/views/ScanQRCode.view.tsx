@@ -25,6 +25,10 @@ import {
 import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
 import { useWallet } from '~providers/WalletProvider';
 import { postData } from '~utils/comm/rest';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
+
+
+
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
@@ -35,7 +39,7 @@ const GenerateQRCodeView = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const cameraRef = useRef(null);
   const isFocused = useIsFocused(); // TODO: Re-check this workaround for camera not being able to scan in succession.
-
+const { t } = useTranslation();
   useEffect(() => {
     if (scannedData && walletReady) {
       const { did, publicKey, privateKey } = generatePeerDid();
@@ -153,7 +157,7 @@ const GenerateQRCodeView = () => {
       <Spacer distance={'h6'} vertical />
       <CustomText
         variant={'h2'}
-        text={'Scan QR code to connect'}
+        text={t('scanQrCode.scanQrToConnect')}
         weight={'medium'}
         color={colors.black}
         textAlign={'center'}
@@ -162,9 +166,7 @@ const GenerateQRCodeView = () => {
       <View style={styles.infoDetailsContainer}>
         <CustomText
           variant={'h5'}
-          text={
-            'Place the QR code inside the area and scanning will start automatically'
-          }
+          text={t('scanQrCode.placeQrCode')}
           weight={'regular'}
           color={colors.darkGray}
           textAlign={'center'}
@@ -176,7 +178,7 @@ const GenerateQRCodeView = () => {
       <View style={styles.infoDetailsContainer}>
         <CustomText
           variant={'h4'}
-          text={'Let people connect to you?'}
+          text={t('scanQrCode.letPeopleConnect')}
           weight={'regular'}
           color={colors.darkGray}
           textAlign={'center'}
@@ -184,7 +186,7 @@ const GenerateQRCodeView = () => {
         <Pressable onPress={() => navigation.jumpTo(SCREENS.GENERATE_QR_CODE)}>
           <CustomText
             variant={'h4'}
-            text={'Generate your QR code here.'}
+            text={t('scanQrCode.generateYourQr')}
             weight={'medium'}
             color={colors.charcoalBlack}
             textAlign={'center'}

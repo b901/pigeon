@@ -7,6 +7,7 @@ import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { useBiometricsAuth } from '~hooks/useBiometricsAuth';
 import { distances } from '~constants/distances';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 const BiometricsView: React.FC<any> = ({ route }) => {
   const { pin } = route.params;
@@ -14,6 +15,7 @@ const BiometricsView: React.FC<any> = ({ route }) => {
   const [loading, setLoading] = useState(false);
   const [isBioEnabled, setIsBioEnabled] = useState<any>(false);
   const { showAuthenticationDialog } = useBiometricsAuth();
+  const { t } = useTranslation();
 
   const handleBiometricsDialog = async () => {
     setLoading(true);
@@ -39,13 +41,13 @@ const BiometricsView: React.FC<any> = ({ route }) => {
       </View>
       <View style={styles.buttonContainer}>
         <Button
-          label={'Allow'}
+          label={t('allow')}
           loading={loading}
           onPress={handleBiometricsDialog}
           primary
         />
         <Spacer distance={'h5'} vertical />
-        <Button label={'Maybe later'} onPress={handleMaybeLater} secondary />
+        <Button label={t('maybeLater')} onPress={handleMaybeLater} secondary />
         <Spacer distance={'h5'} vertical />
       </View>
     </View>

@@ -11,6 +11,7 @@ import CustomText from '~components/CustomText';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { FlashList } from '@shopify/flash-list';
 import ReusableSwitch from '~components/Switch';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 interface IItem {
   text: string;
@@ -37,6 +38,7 @@ const PrivacyView = () => {
     switch3: false,
     switch4: false,
   });
+  const { t } = useTranslation();
 
   const handleSwitchChange = (value: boolean, key: string) => {
     setSwitchValues(prevValues => ({
@@ -50,7 +52,7 @@ const PrivacyView = () => {
       <View style={styles.container}>
         <View style={styles.textContainer}>
           <CustomText
-            text={'Screen security'}
+            text={t('privacy.screenSecurity')}
             variant={'h4'}
             color={colors.black}
             weight={'regular'}
@@ -59,7 +61,7 @@ const PrivacyView = () => {
         <View style={styles.boxContainer}>
           <View style={styles.boxTextContainer}>
             <CustomText
-              text={'Lock session'}
+              text={t('privacy.lockSession')}
               variant={'h4'}
               color={colors.black}
               weight={'semiBold'}
@@ -69,14 +71,14 @@ const PrivacyView = () => {
             <ReusableSwitch
               value={switchValues.switch1}
               onValueChange={value => handleSwitchChange(value, 'switch1')}
-              label="Require fingerprint, PIN, pattern or password to unlock session"
+              label={t('privacy.requireFingerprint')}
               switchKey="switch1"
             />
           </View>
           <View style={styles.border}></View>
           <View style={styles.boxTextContainer}>
             <CustomText
-              text={'Screen Security'}
+              text={t('privacy.screenSecurityBig')}
               variant={'h4'}
               color={colors.black}
               weight={'semiBold'}
@@ -87,14 +89,14 @@ const PrivacyView = () => {
               value={switchValues.switch2}
               onValueChange={value => handleSwitchChange(value, 'switch2')}
               switchKey="switch2"
-              label="Block screenshots in the recents lists and inside the app"
+              label={t('privacy.blockScreenshot')}
             />
           </View>
         </View>
 
         <View style={styles.textContainer}>
           <CustomText
-            text={'Read Receipts'}
+            text={t('privacy.readReceipts')}
             variant={'h4'}
             color={colors.black}
             weight={'regular'}
@@ -103,7 +105,7 @@ const PrivacyView = () => {
         <View style={styles.boxContainer}>
           <View style={styles.boxTextContainer}>
             <CustomText
-              text={'Read Receipts'}
+              text={t('privacy.readReceipts')}
               variant={'h4'}
               color={colors.black}
               weight={'semiBold'}
@@ -114,13 +116,13 @@ const PrivacyView = () => {
               value={switchValues.switch4}
               onValueChange={value => handleSwitchChange(value, 'switch4')}
               switchKey="switch4"
-              label="Send read receipts in one-to-one chats."
+              label={t('privacy.sendReadReceipts')}
             />
           </View>
         </View>
         <View style={styles.textContainer}>
           <CustomText
-            text={'Typing Indicatiors'}
+            text={t('privacy.typingIndicatiors')}
             variant={'h4'}
             color={colors.black}
             weight={'regular'}
@@ -129,7 +131,7 @@ const PrivacyView = () => {
         <View style={styles.boxContainer}>
           <View style={styles.boxTextContainer}>
             <CustomText
-              text={'Typing Indicatiors'}
+              text={t('privacy.typingIndicatiors')}
               variant={'h4'}
               color={colors.black}
               weight={'semiBold'}
@@ -140,7 +142,7 @@ const PrivacyView = () => {
               value={switchValues.switch3}
               onValueChange={value => handleSwitchChange(value, 'switch3')}
               switchKey="switch3"
-              label="See and share typing indicatiors in one-to-one chats"
+              label={t('privacy.seeAndShare')}
             />
           </View>
         </View>

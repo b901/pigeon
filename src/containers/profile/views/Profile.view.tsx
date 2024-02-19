@@ -26,6 +26,7 @@ import { FlashList } from '@shopify/flash-list';
 import ProfileImageSetter from '~components/ProfileImageSetter';
 import { useProfile } from '~providers/ProfileProvider';
 import NotificationField from '~components/NotificationField';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 interface IListItem {
   itemName: string;
@@ -92,6 +93,7 @@ const ProfileView = () => {
   // useChangeAndroidNavBarColor();
   // const navigation = useNavigation<any>();
   const { profile } = useProfile();
+  const { t } = useTranslation();
 
   const renderItem = ({ item, index }: { item: IListItem; index: number }) => {
     let onPress = () => {};
@@ -129,13 +131,13 @@ const ProfileView = () => {
       <Spacer distance={'h5'} vertical />
       <View style={styles.textCenter}>
         <CustomText
-          text={'display name'}
+          text={t('profile.displayName')}
           variant={'h2'}
           color={colors.black}
           weight={'medium'}
         />
         <CustomText
-          text={'Your Pigeon profile'}
+          text={t('profile.yourPigeon')}
           variant={'h6'}
           color={colors.darkGray}
           weight={'regular'}

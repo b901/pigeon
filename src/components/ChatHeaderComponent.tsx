@@ -5,16 +5,17 @@ import { Lock } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
-
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 const ChatHeaderComponent: React.FC<any> = () => {
+
+  const { t } = useTranslation();
+
   return (
     <View style={styles.container}>
       <View style={styles.infoContainer}>
         <CustomText
           variant={'h7'}
-          text={
-            ' Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.'
-          }
+          text={t('encryptedMessageText')}
           weight={'medium'}
           color={colors.shadowBlue}
           textAlign={'center'}

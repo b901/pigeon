@@ -4,6 +4,7 @@ import { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 const CustomTopTabBar: React.FC<MaterialTopTabBarProps> = ({
   state,
