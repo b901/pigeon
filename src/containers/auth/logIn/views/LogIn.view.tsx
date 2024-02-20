@@ -30,7 +30,7 @@ import Avatar from '~components/Avatar';
 import { useProfile } from '~providers/ProfileProvider';
 
 const CELL_COUNT = 6;
-
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 enum NOTIFICATION_STRINGS {
   INVALID_PIN = 'The pin you entered is invalid. Please try again.',
 }
@@ -56,6 +56,7 @@ const LogInView = () => {
     setValue: setPin,
   });
   const offsetX = useSharedValue(0);
+  const { t } = useTranslation();
 
   const restart = () => {
     setPin('');
@@ -156,9 +157,7 @@ const LogInView = () => {
       <>
         <View style={styles.infoTextContainer}>
           <CustomText
-            text={
-              'Touch the fingerprint sensor bellow to verify your fingerprint.'
-            }
+            text={t('login.touchFingerPrint')}
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
@@ -168,7 +167,7 @@ const LogInView = () => {
         <Spacer distance={'h5'} vertical />
         <InteractionHelperButton
           onPress={handleSwitchToPin}
-          label={'Use PIN instead'}
+          label={t('login.usePin')}
         />
         {biometricsEnabled && (
           <View style={styles.fingerprintButtonContainer}>
@@ -199,7 +198,7 @@ const LogInView = () => {
         <View style={styles.infoTextContainer}>
           <View style={styles.infoTextInnerContainer}>
             <CustomText
-              text={'Enter your PIN to log in.'}
+              text={t('login.enterPin')}
               variant={'h6'}
               color={colors.darkGray}
               weight={'regular'}
@@ -248,10 +247,8 @@ const LogInView = () => {
         <WarningModal
           icon={RedWarning}
           modalVisible={modalVisible}
-          buttonText={'I understand'}
-          text={
-            "You've entered incorrect passcode 3 times in a very short time, your profile is locked. Try again in 15 minutes. \n\n Any further incorrect passcode entry will lock your account for a longer period of time."
-          }
+          buttonText={t('iUndrestand')}
+          text={t('login.incorrectPasscode')}
           closeModal={handleCloseModal}
         />
       </>
@@ -274,7 +271,7 @@ const LogInView = () => {
       <Avatar avatar={{ uri: avatar }} variant={'h2'} />
       <Spacer distance={'h6'} vertical />
       <CustomText
-        text={'Hello, ' + displayName}
+        text={t('login.hello, ') + displayName}
         variant={'h2'}
         color={colors.black}
         weight={'semiBold'}

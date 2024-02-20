@@ -11,7 +11,7 @@ import LongPressPopUp from '~components/LongPressPopUp';
 import { withMenuContext } from 'react-native-popup-menu';
 import { useWallet } from '~providers/WalletProvider';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
-
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 interface ChatCardProps {
   isLast?: boolean;
   data?: any;
@@ -28,6 +28,7 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
   const navigation = useNavigation<any>();
   const { walletRead, walletReady } = useWallet();
   const [chatData, setChatData] = useState<any>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (walletReady && data) {
@@ -56,7 +57,7 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
         <View style={styles.newLabelContainer}>
           <CustomText
             variant={'h7'}
-            text={'NEW'}
+            text={t('NEW')}
             color={colors.white}
             weight={'medium'}
           />
@@ -112,7 +113,7 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
-            text={chatData?.isNew ? 'Start chatting now!' : ''}
+            text={chatData?.isNew ? t('startChatNow') : ''}
             numberOfLines={1}
           />
         </View>

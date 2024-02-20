@@ -9,10 +9,13 @@ import RecentItem from '~components/RecentSearchItem';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { FlashList } from '@shopify/flash-list';
 import PROFILE from '~mocks';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
+
 
 const SearchView = () => {
   useChangeAndroidNavBarColor();
   const [buttonSelected, setButtonSelected] = useState(0);
+  const { t } = useTranslation();
 
   const renderSelectionButtons = () => {
     return (
@@ -27,7 +30,7 @@ const SearchView = () => {
             variant={'h6'}
             color={buttonSelected === 0 ? colors.primaryBlue : colors.darkGray}
             weight={'regular'}
-            text={'Chats'}
+            text={t('search.chats')}
           />
         </Pressable>
         <Pressable
@@ -40,7 +43,7 @@ const SearchView = () => {
             variant={'h6'}
             color={buttonSelected === 1 ? colors.primaryBlue : colors.darkGray}
             weight={'regular'}
-            text={'Messages'}
+            text={t('search.messages')}
           />
         </Pressable>
       </View>
@@ -52,7 +55,7 @@ const SearchView = () => {
       <View style={styles.container}>
         <CustomText
           variant={'h5.5'}
-          text={'Recent'}
+          text={t('search.recent')}
           weight={'regular'}
           color={colors.darkGray}
           customStyle={styles.recentText}

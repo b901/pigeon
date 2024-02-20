@@ -1,0 +1,81 @@
+
+{
+  "welcomeScreen": {
+    "communicateBetter": "Bolje komunicirajte.\nKad god.",
+    "connectWithFriends": "Povežite se sa svojim prijateljima brzo i bezbedno.",
+    "setUp": "Podesi"
+  },
+
+  "termsAndConditionsScreen": {
+    "termsAndConditions": "Slažem se sa pravilima i uslovima",
+    "finish": "Zavrsi"
+  },
+
+  "search":{
+    "chats": "Ćaskanja",
+    "messages": "Poruke",
+    "recent": "Skorašnje"
+  }, 
+
+ 
+
+  "scanQrCode":{
+    "scanQrToConnect": "Skenirajte QR kod da biste se povezali",
+    "placeQrCode": "Postavite QR kod unutar oblasti i skeniranje će početi automatski",
+    "letPeopleConnect": "Neka se ljudi povežu sa vama?",
+    "generateYourQr": "Generišite vaš QR kod ovde."
+  },
+
+
+  "generateQr":{
+       "shareThisCode":"Podelite ovaj kod sa osobom sa kojom pokušavate da se povežete.",
+       "singleCode":"Ovo je kod za jednokratnu upotrebu samo za vašu upotrebu. Dobijte novi kod svaki put kada želite da se povežete sa ljudima."
+
+  },
+
+  "profile":{
+    "displayName": "prikazano ime",
+    "yourPigeon": "Tvoj Pigeon profil"
+  },
+  
+  
+  "Backups": "Rezervne kopije",
+  
+  "privacy":{
+    "screenSecurity": "Sigurnost ekrana",
+    "lockSession": "Zaključaj sesiju",
+    "requireFingerprint": "Za otključavanje sesije zahtevajte otisak prsta, PIN, šablon ili lozinku",
+    "screenSecurityBig": "Sigurnost Ekrana",
+    "blockScreenshot": "Blokirajte snimke ekrana na najnovijim listama i unutar aplikacije",
+    "readReceipts": "Pročitajte priznanice",
+    "sendReadReceipts": "Pošaljite potvrde o čitanju u razgovorima jedan na jedan.",
+    "typingIndicatiors": "Indikatori kucanja",
+    "seeAndShare": "Pogledajte i delite indikatore kucanja u razgovorima jedan na jedan"
+  },
+  "createBackup":{
+    "createBackupTo": "Napravite rezervnu kopiju da biste pristupili svim svojim podacima",
+    "backupRestoreKey": "Napravite rezervnu kopiju ključa za vraćanje",
+    "copyClipboard": "Kopiraj u clipboard",
+    "makeSureBackup": "Uverite se da ne izgubite ključ za vraćanje rezervne kopije ili nećete moći da povratite pristup svojim podacima!"
+  },
+  "connectedWith": "Sada ste povezani sa",
+  "startChatting": "Počnite razgovor",
+  "maybeLater": "Možda kasnije",
+  "allow": "Dozvoli",
+  "startChatNow":"Započni razgovor odmah!",
+  "congrats":"Čestitamo!",
+  "login": {
+    "touchFingerPrint.": "Dodirnite senzor otiska prsta ispod da biste potvrdili svoj otisak prsta.",
+    "usePin": "Umesto otiska prsta koristite PIN",
+    "enterPin.": "Unesite svoj PIN da biste se prijavili.",
+    "incorrectPasscode.": "Uneli ste pogrešnu šifru 3 puta za veoma kratko vreme, vaš profil je zaključan. Pokušajte ponovo za 15 minuta. \n\n Svaki dalji netačan unos lozinke će zaključati vaš nalog na duži vremenski period.",
+    "hello,": "Zdravo,"
+  },
+
+  "NEW": "NOVO",
+  "encryptedMessageText": "Poruke su šifrovane od kraja do kraja. Niko van ovog ćaskanja ne može da ih čita ili sluša.",
+  "iUndrestand": "Razumem"
+}
+
+
+

@@ -10,6 +10,7 @@ import ErrorProvider from '~providers/ErrorProvider';
 import ProfileProvider from './src/providers/ProfileProvider';
 import { colors } from '~constants/colors';
 import { DIDCommResolversProxy } from '@sicpa_open_source/didcomm-react-native';
+import {TranslationProvider} from './src/providers/LanguageSwitchProvider'
 
 const { DIDCommResolversProxyModule } = NativeModules;
 
@@ -25,21 +26,23 @@ const App = (): JSX.Element => {
   return (
     <ErrorProvider>
       <LoadingProvider>
-        <AuthProvider>
-          <SessionProvider>
-            <WalletProvider>
-              <ProfileProvider>
-                <StatusBar
-                  backgroundColor={colors.white}
-                  barStyle="dark-content"
-                />
-                <CustomSafeAreaView>
-                  <Navigator />
-                </CustomSafeAreaView>
-              </ProfileProvider>
-            </WalletProvider>
-          </SessionProvider>
-        </AuthProvider>
+        <TranslationProvider>
+          <AuthProvider>
+            <SessionProvider>
+              <WalletProvider>
+                <ProfileProvider>
+                  <StatusBar
+                    backgroundColor={colors.white}
+                    barStyle="dark-content"
+                  />
+                  <CustomSafeAreaView>
+                    <Navigator />
+                  </CustomSafeAreaView>
+                </ProfileProvider>
+              </WalletProvider>
+            </SessionProvider>
+          </AuthProvider>
+        </TranslationProvider>
       </LoadingProvider>
     </ErrorProvider>
   );

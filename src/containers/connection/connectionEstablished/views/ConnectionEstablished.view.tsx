@@ -9,11 +9,13 @@ import { useProfile } from '~providers/ProfileProvider';
 import { useNavigation } from '@react-navigation/native';
 import AvatarsGroup from '~components/AvatarsGroup';
 import SCREENS from '~constants/screens';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 const ConnectionEstablished = ({ route }: { route: any }) => {
   useChangeAndroidNavBarColor(colors.paleBlue);
   const { profile: myProfile } = useProfile();
   const navigation = useNavigation<any>();
+    const { t } = useTranslation();
 
   // TODO: Implementiraj reagovanje kada je qr kod invalidan.
   const connectionProfileOrErrorObject = route?.params;
@@ -26,7 +28,7 @@ const ConnectionEstablished = ({ route }: { route: any }) => {
     <View style={styles.container}>
       <CustomText
         variant={'h4'}
-        text={'Congrats!'}
+        text={t('congrats')}
         weight={'regular'}
         color={colors.lightBlueGray}
         textAlign={'center'}
@@ -39,7 +41,7 @@ const ConnectionEstablished = ({ route }: { route: any }) => {
       />
       <CustomText
         variant={'h1.5'}
-        text={`You are now connected with ${connectionProfileOrErrorObject.displayName}`}
+        text={`t('connectedWith') ${connectionProfileOrErrorObject.displayName}`}
         weight={'medium'}
         color={colors.black}
         textAlign={'center'}
@@ -47,13 +49,13 @@ const ConnectionEstablished = ({ route }: { route: any }) => {
       />
       <View style={styles.buttonsContainer}>
         <Button
-          label={'Start chatting'}
+          label={t('startChatting')}
           onPress={() => {}}
           primary
           style={styles.button}
         />
         <Button
-          label={'Maybe later'}
+          label={t('maybeLater')}
           onPress={handleMaybeLater}
           secondary
           style={styles.button}
