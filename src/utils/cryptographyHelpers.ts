@@ -89,11 +89,11 @@ const packMessage = async (
     const [encryptedMsg] = await newMessageObject.pack_encrypted(
       theirDid, // To
       myDid, // From
-      null, // Signed by TODO: (check this why it only works with null)
+      null, // Sign by TODO: (check this why it only works with null)
       didResolver,
       secretsResolver,
       {
-        forward: true, // Needs to be true if we have a mediator
+        forward: true, // Needs to be true if we have a mediator.
       },
     );
 
@@ -105,7 +105,13 @@ const packMessage = async (
 
 export const unpackMessage = async (
   encryptedMessage: string,
-  walletRead: (schema: string, data: any) => any,
+  walletRead: ({
+    schema,
+    filtered,
+  }: {
+    schema: string;
+    filtered: string;
+  }) => any,
 ) => {
   try {
     const didResolver = new CustomDidResolver(walletRead);
@@ -181,10 +187,47 @@ export const sendMessage = async (
       walletRead,
     );
 
-    // console.log('packedMessage', packedMessage);
+    const messageToSend = {
+      packedMessage,
+      senderMessageId: messageForWallet._id, // Used to update message status when the receiver receives the message.
+    };
 
     if (packedMessage) {
-      // socket.emit(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, packedMessage);
+      socket.emit(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, messageToSend);
     }
   }
+};
+
+export const receiveMessage = async (
+  message: any,
+  walletRead: ({
+    schema,
+    filtered,
+  }: {
+    schema: string;
+    filtered: string;
+  }) => any,
+  walletWrite: (schema: string, data: any) => any,
+  socket: Socket,
+  chatId: string,
+) => {
+  const { senderMessageId, packedMessage } = message;
+
+  const didCommMessage = await unpackMessage(packedMessage, walletRead);
+
+  // Here, we are emitting a message received event to the sender of the message,
+  // to update the status of the message in their wallet (checkmarks).
+  socket.emit(SOCKET_MESSAGE_TYPES.MESSAGE_RECEIVED, {
+    senderMessageId,
+  });
+
+  const messageForWallet = {
+    _id: generateNewUUID(),
+    chatId,
+    didCommMessage,
+    status: 'received',
+    isPinned: false,
+  };
+
+  return walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
 };
