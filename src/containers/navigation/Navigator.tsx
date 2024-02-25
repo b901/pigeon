@@ -1,4 +1,5 @@
 import React from 'react';
+import BootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -278,7 +279,7 @@ const Navigator = () => {
   };
 
   return (
-    <NavigationContainer>
+    <NavigationContainer onReady={() => BootSplash.hide({ fade: true })}>
       <TabNavigatorHistoryProvider>
         {renderCorrectNavigator()}
       </TabNavigatorHistoryProvider>

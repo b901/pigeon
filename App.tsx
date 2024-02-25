@@ -10,19 +10,22 @@ import ErrorProvider from '~providers/ErrorProvider';
 import ProfileProvider from './src/providers/ProfileProvider';
 import { colors } from '~constants/colors';
 import { DIDCommResolversProxy } from '@sicpa_open_source/didcomm-react-native';
-import {TranslationProvider} from './src/providers/LanguageSwitchProvider'
+import { TranslationProvider } from './src/providers/LanguageSwitchProvider';
 
 const { DIDCommResolversProxyModule } = NativeModules;
 
-const App = (): JSX.Element => {
+const App = () => {
   useEffect(() => {
     // NOTE: Added DIDComm resolvers initialization here (it's a workaround that will be removed later)
     const nativeEventEmitter = new NativeEventEmitter(
       DIDCommResolversProxyModule,
     );
+
     DIDCommResolversProxy.start(nativeEventEmitter);
+
     return () => DIDCommResolversProxy.stop();
   }, []);
+
   return (
     <ErrorProvider>
       <LoadingProvider>
