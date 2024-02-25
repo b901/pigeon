@@ -6,6 +6,7 @@ import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
+import com.zoontek.rnbootsplash.RNBootSplash
 
 class MainActivity : ReactActivity() {
 
@@ -29,5 +30,10 @@ class MainActivity : ReactActivity() {
                 fabricEnabled
             )
         )
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        RNBootSplash.init(this, R.style.BootTheme) // ⬅️ initialize the splash screen
+        super.onCreate(null) // super.onCreate(null) with react-native-screens
     }
 }
