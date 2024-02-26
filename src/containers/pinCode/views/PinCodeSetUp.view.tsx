@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   StyleSheet,
   View,
@@ -16,7 +16,7 @@ import Animated, {
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
 import { colors } from '~constants/colors';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import {
   CodeField,
   useBlurOnFulfill,
@@ -219,6 +219,7 @@ const PinCodeSetUpView = () => {
       <CodeField
         {...props}
         ref={refPin}
+        autoFocus={Platform.OS === 'android'}
         caretHidden={true}
         value={pin}
         onChangeText={setPin}

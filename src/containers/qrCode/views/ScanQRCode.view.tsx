@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -9,7 +9,7 @@ import {
   NativeSyntheticEvent,
 } from 'react-native';
 import { Camera, CameraType } from 'react-native-camera-kit';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -27,9 +27,6 @@ import { useWallet } from '~providers/WalletProvider';
 import { postData } from '~utils/comm/rest';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 
-
-
-
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
   const { walletRead, walletWrite, walletReady } = useWallet();
@@ -37,9 +34,8 @@ const GenerateQRCodeView = () => {
   const navigation = useNavigation<any>();
   const [scannedData, setScannedData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const cameraRef = useRef(null);
-  const isFocused = useIsFocused(); // TODO: Re-check this workaround for camera not being able to scan in succession.
-const { t } = useTranslation();
+  const { t } = useTranslation();
+
   useEffect(() => {
     if (scannedData && walletReady) {
       const { did, publicKey, privateKey } = generatePeerDid();
@@ -128,24 +124,21 @@ const { t } = useTranslation();
           <ActivityIndicator size={'large'} color={colors.primaryBlue} />
         ) : (
           <View style={styles.cameraContainer}>
-            {isFocused ? (
-              <Camera
-                style={styles.camera}
-                ref={(ref: any) => (cameraRef.current = ref)}
-                cameraType={CameraType.Back}
-                scanBarcode={!loading}
-                onReadCode={(event: NativeSyntheticEvent<any>) => {
-                  event.persist();
-                  if (event.nativeEvent.codeStringValue) {
-                    Vibration.vibrate([500, 500, 500]);
-                    setLoading(true);
-                    setTimeout(() => {
-                      setScannedData(event.nativeEvent.codeStringValue);
-                    }, 2000);
-                  }
-                }}
-              />
-            ) : null}
+            <Camera
+              style={styles.camera}
+              cameraType={CameraType.Back}
+              scanBarcode={!loading}
+              onReadCode={(event: NativeSyntheticEvent<any>) => {
+                event.persist();
+                if (event.nativeEvent.codeStringValue) {
+                  Vibration.vibrate([500, 500, 500]);
+                  setLoading(true);
+                  setTimeout(() => {
+                    setScannedData(event.nativeEvent.codeStringValue);
+                  }, 2000);
+                }
+              }}
+            />
           </View>
         )}
       </ImageBackground>
