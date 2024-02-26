@@ -1,5 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, View, Vibration } from 'react-native';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  StyleSheet,
+  View,
+  Vibration,
+  ActivityIndicator,
+  Platform,
+} from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -10,7 +16,7 @@ import Animated, {
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
 import { colors } from '~constants/colors';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import {
   CodeField,
   useBlurOnFulfill,
@@ -34,6 +40,7 @@ enum NOTIFICATION_STRINGS {
 
 const PinCodeSetUpView = () => {
   const [loading, setLoading] = useState(false);
+  const [screenLoading, setScreenLoading] = useState(true);
   const navigation = useNavigation<SetUpStackNavigationProp>();
   const [pin, setPin] = useState('');
   const [savedPin, setSavedPin] = useState('');
@@ -41,8 +48,8 @@ const PinCodeSetUpView = () => {
   const [notification, setNotification] = useState('');
   const [isInvalid, setIsInvalid] = useState(false);
   const offsetX = useSharedValue(0);
-
   const refPin = useRef(null);
+
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: pin,
     setValue: setPin,
@@ -52,6 +59,7 @@ const PinCodeSetUpView = () => {
     value: confirmationPin,
     cellCount: CELL_COUNT,
   });
+
   const [propsConfirmationPin, getCellOnLayoutHandlerConfirmationPin] =
     useClearByFocusCell({
       value: confirmationPin,
@@ -77,6 +85,21 @@ const PinCodeSetUpView = () => {
       1,
     );
   };
+
+  useEffect(() => {
+    // This is a workaround for the issue with the focus on iOS. On iOS, there is a known issue of screen
+    // stuttering when navigating to it and focusing on the input field. This is a workaround to fix that issue, until
+    // the issue is resolved in the library.
+    if (Platform.OS === 'ios') {
+      const unsubscribe = navigation.addListener('transitionEnd', _e => {
+        // @ts-ignore
+        refPin?.current?.focus();
+        setScreenLoading(false);
+      });
+
+      return () => unsubscribe();
+    }
+  }, [navigation]);
 
   useEffect(() => {
     if (pin.length === CELL_COUNT) {
@@ -196,7 +219,6 @@ const PinCodeSetUpView = () => {
       <CodeField
         {...props}
         ref={refPin}
-        autoFocus={true}
         caretHidden={true}
         value={pin}
         onChangeText={setPin}
@@ -260,6 +282,9 @@ const PinCodeSetUpView = () => {
           {renderNotificationField()}
         </View>
       </View>
+      {Platform.OS === 'ios' && screenLoading && (
+        <ActivityIndicator size={'large'} color={colors.primaryBlue} />
+      )}
       {renderButton()}
     </View>
   );

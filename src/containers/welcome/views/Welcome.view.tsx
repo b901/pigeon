@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, ImageBackground } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
@@ -12,14 +12,12 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 const Welcome = () => {
-   const { t } = useTranslation();
+  const { t } = useTranslation();
   useChangeAndroidNavBarColor();
   const navigation = useNavigation<SetUpStackNavigationProp>();
 
   return (
-    <ImageBackground
-      style={styles.container}
-      source={require('~assets/images/welcomeImage.png')}>
+    <View style={styles.container}>
       <View style={styles.textContainer}>
         <CustomText
           text={t('welcomeScreen.communicateBetter')}
@@ -42,7 +40,7 @@ const Welcome = () => {
         />
         <Spacer distance={'h5'} vertical />
       </View>
-    </ImageBackground>
+    </View>
   );
 };
 
