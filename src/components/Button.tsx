@@ -104,7 +104,7 @@ const Button: React.FC<ButtonProps> = ({
 
   return (
     <Pressable
-      onPress={disabled ? undefined : onPress}
+      onPress={onPress}
       style={[buttonStyle, style]}
       disabled={disabled || loading}>
       <CustomText {...customTextProps} />
