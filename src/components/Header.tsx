@@ -11,7 +11,7 @@ import SearchInput from '~components/SearchInput';
 import SCREENS from '~constants/screens';
 import Avatar from '~components/Avatar';
 
-interface HeaderProps {
+type HeaderProps = {
   rightButton?: React.FC<any>;
   leftButton?: React.FC<any>;
   title?: React.FC;
@@ -25,7 +25,7 @@ interface HeaderProps {
   animatedHeaderStyles?: any;
   onRightButtonPress?: () => void;
   displayName?: string;
-}
+};
 
 const Header: React.FC<HeaderProps> = ({
   rightButton: RightButton,

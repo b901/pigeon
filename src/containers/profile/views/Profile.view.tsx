@@ -24,7 +24,7 @@ import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { FlashList } from '@shopify/flash-list';
 import ProfileImageSetter from '~components/ProfileImageSetter';
-import { useProfile } from '~providers/ProfileProvider';
+import useProfile from '~hooks/useProfile.ts';
 import NotificationField from '~components/NotificationField';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 
@@ -167,7 +167,11 @@ const styles = StyleSheet.create({
     width: normalizeSize(150),
     height: normalizeSize(150),
   },
-  listStyle: { width: '100%', height: '100%', marginBottom: normalizeSize(100) },
+  listStyle: {
+    width: '100%',
+    height: '100%',
+    marginBottom: normalizeSize(100),
+  },
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
   },

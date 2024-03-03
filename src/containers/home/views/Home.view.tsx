@@ -22,15 +22,9 @@ const HomeView = ({ route }: { route: any }) => {
     return <ChatCard data={item} isLast={isLast} index={index} />;
   };
 
-  const handleGetNewAcceptedConnections = () => {
-    getNewAcceptedConnections().catch(e => {
-      console.log(e);
-    });
-  };
-
   useEffect(() => {
     if (params?.triggerGetNewAcceptedConnections && isFocused) {
-      handleGetNewAcceptedConnections();
+      getNewAcceptedConnections();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.triggerGetNewAcceptedConnections, isFocused]);
@@ -39,7 +33,7 @@ const HomeView = ({ route }: { route: any }) => {
     <View style={styles.container}>
       <FlashList
         refreshing={loading}
-        onRefresh={handleGetNewAcceptedConnections}
+        onRefresh={getNewAcceptedConnections}
         numColumns={1}
         keyExtractor={item => item._id}
         estimatedItemSize={normalizeSize(119)}

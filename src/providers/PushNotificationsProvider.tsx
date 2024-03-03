@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect } from 'react';
-import notifee, { EventType } from '@notifee/react-native';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import usePermissions from '~hooks/usePermissions';
 import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
@@ -30,8 +29,17 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   const navigation = useNavigation<any>();
 
   useEffect(() => {
-    // Kada se aplikacija pojavi iz pozadine u fokus, proveriti da li postoji pending navigation u async storage.
-    // Ovo nam je mehanizam za android, posto je listener u index.js, van bilo kakvog state-a.
+    messaging()
+      .getInitialNotification()
+      .then(async initialNotification => {
+        if (
+          initialNotification?.data?.messageType ===
+          PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_CONNECTION
+        ) {
+          await getNewAcceptedConnections();
+        }
+      });
+
     const handleAppStateChange = (nextAppState: string) => {
       if (nextAppState === 'active') {
         getData(ASYNC_STORAGE_KEYS.PENDING_NAVIGATION_PARAMS).then(
@@ -51,9 +59,7 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
       handleAppStateChange,
     );
 
-    return () => {
-      subscription.remove();
-    };
+    return () => subscription.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -97,51 +103,12 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
         const title = remoteMessage.notification.title;
         const body = remoteMessage.notification.body;
         const messageType = remoteMessage.data.messageType;
-
-        const channelId = await notifee.createChannel({
-          id: 'default',
-          name: 'Default Channel',
-        });
-
-        await notifee.displayNotification({
-          title,
-          body,
-          data: { messageType },
-          android:
-            Platform.OS === 'android'
-              ? {
-                  channelId,
-                  pressAction: {
-                    id: 'default',
-                  },
-                }
-              : undefined,
-        });
-      },
-    );
-
-    const onForegroundEventUnsubscribe = notifee.onForegroundEvent(
-      ({ type, detail }) => {
-        // Hendluje kada se klikom na notifikaciju u pozadini otvara aplikacija na iOS-u.
-        switch (type) {
-          case EventType.PRESS:
-            if (
-              detail.notification?.data?.messageType ===
-              PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_CONNECTION
-            ) {
-              navigation.navigate(SCREENS.HOME, {
-                triggerGetNewAcceptedConnections: true,
-              });
-            }
-            break;
-        }
       },
     );
 
     return () => {
       tokenRefreshUnsubscribe();
       onMessageUnsubscribe();
-      onForegroundEventUnsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

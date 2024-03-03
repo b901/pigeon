@@ -27,7 +27,7 @@ import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { useAuth } from '~providers/AuthProvider';
 import NotificationField from '~components/NotificationField';
 import Avatar from '~components/Avatar';
-import { useProfile } from '~providers/ProfileProvider';
+import useProfile from '~hooks/useProfile.ts';
 
 const CELL_COUNT = 6;
 import { useTranslation } from '~providers/LanguageSwitchProvider';

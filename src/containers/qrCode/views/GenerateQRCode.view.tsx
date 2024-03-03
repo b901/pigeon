@@ -8,7 +8,7 @@ import { BlueWarning, ReloadQRCode } from '~assets/icons';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import { useProfile } from '~providers/ProfileProvider';
+import useProfile from '~hooks/useProfile.ts';
 import {
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
@@ -65,8 +65,8 @@ const GenerateQRCodeView = () => {
       did,
       didForServer: server?.myDid,
       publicKey: encodeUInt8ArrayToBase64String(publicKey),
-      displayName: profile.displayName,
-      avatar: profile.avatar,
+      displayName: profile?.displayName,
+      avatar: profile?.avatar,
     };
 
     postData(SERVER_PATHS.CONNECTION_OFFER, connectionOfferMessage)

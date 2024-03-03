@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import Realm from 'realm';
 import Keychain from 'react-native-keychain';
-import { useSession } from '~providers/SessionProvider';
 import { useError } from '~providers/ErrorProvider';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
@@ -32,7 +31,6 @@ const WalletProvider: React.FC<any> = ({ children }) => {
   const [walletReady, setWalletReady] = useState<any>(false);
   const { setError } = useError();
   const { secureSetData, secureGetData } = useAsyncStorage();
-  const { isValidSession } = useSession();
 
   const writeMasterKey = async () => {
     try {
@@ -145,11 +143,6 @@ const WalletProvider: React.FC<any> = ({ children }) => {
   };
 
   useEffect(() => {
-    if (!isValidSession) {
-      closeWallet();
-      return;
-    }
-
     const initializeWallet = async () => {
       let masterKey = await getMasterKey();
 
@@ -188,11 +181,9 @@ const WalletProvider: React.FC<any> = ({ children }) => {
       console.log(e);
     });
 
-    return () => {
-      closeWallet();
-    };
+    return () => closeWallet();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isValidSession]);
+  }, []);
 
   return (
     <WalletContext.Provider

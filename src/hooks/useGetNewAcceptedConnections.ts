@@ -17,6 +17,8 @@ const useGetNewAcceptedConnections = () => {
         filtered: 'isServer == false && status == "pending"',
       });
 
+      console.log('pendingConnectionOffers', pendingConnectionOffers);
+
       if (pendingConnectionOffers?.length > 0) {
         const connectionOfferIds = pendingConnectionOffers.map(
           (connectionOffer: any) => connectionOffer._id,
@@ -26,6 +28,8 @@ const useGetNewAcceptedConnections = () => {
           SERVER_PATHS.NEW_ACCEPTED_CONNECTIONS,
           connectionOfferIds,
         );
+
+        console.log('acceptedConnectionOffers', acceptedConnectionOffers);
 
         if (acceptedConnectionOffers) {
           for (const acceptedConnectionOffer of acceptedConnectionOffers) {
@@ -49,6 +53,8 @@ const useGetNewAcceptedConnections = () => {
               contactToUpdate,
             );
 
+            console.log('writtenContact', writtenContact);
+
             walletWrite(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
 
             const newChatId = generateNewUUID();
@@ -63,12 +69,14 @@ const useGetNewAcceptedConnections = () => {
               isMarkedAsUnread: false,
             };
 
-            walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
+            const nc = walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
+            console.log('newChat', nc);
           }
         }
       }
       setLoading(false);
     } catch (e) {
+      console.log(e);
       throw e;
     }
   };

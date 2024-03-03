@@ -9,7 +9,7 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { useAuth } from '~providers/AuthProvider';
-import { useProfile } from '~providers/ProfileProvider';
+import useProfile from '~hooks/useProfile.ts';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { distances } from '~constants/distances';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
@@ -25,7 +25,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
   const { setData } = useAsyncStorage();
   const { setUp } = useAuth();
   const [isAgreedToTC, setIsAgreedToTC] = useState(false);
-   
+
   const { t } = useTranslation();
 
   const handleFinish = async () => {

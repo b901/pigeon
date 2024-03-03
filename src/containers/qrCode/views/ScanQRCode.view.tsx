@@ -9,14 +9,14 @@ import {
   NativeSyntheticEvent,
 } from 'react-native';
 import { Camera, CameraType } from 'react-native-camera-kit';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { useProfile } from '~providers/ProfileProvider';
+import useProfile from '~hooks/useProfile.ts';
 import {
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
@@ -29,6 +29,7 @@ import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
+  const isFocused = useIsFocused();
   const { walletRead, walletWrite, walletReady } = useWallet();
   const { profile } = useProfile();
   const navigation = useNavigation<any>();
@@ -124,21 +125,23 @@ const GenerateQRCodeView = () => {
           <ActivityIndicator size={'large'} color={colors.primaryBlue} />
         ) : (
           <View style={styles.cameraContainer}>
-            <Camera
-              style={styles.camera}
-              cameraType={CameraType.Back}
-              scanBarcode={!loading}
-              onReadCode={(event: NativeSyntheticEvent<any>) => {
-                event.persist();
-                if (event.nativeEvent.codeStringValue) {
-                  Vibration.vibrate([500, 500, 500]);
-                  setLoading(true);
-                  setTimeout(() => {
-                    setScannedData(event.nativeEvent.codeStringValue);
-                  }, 2000);
-                }
-              }}
-            />
+            {isFocused ? (
+              <Camera
+                style={styles.camera}
+                cameraType={CameraType.Back}
+                scanBarcode={!loading}
+                onReadCode={(event: NativeSyntheticEvent<any>) => {
+                  event.persist();
+                  if (event.nativeEvent.codeStringValue) {
+                    Vibration.vibrate([500, 500, 500]);
+                    setLoading(true);
+                    setTimeout(() => {
+                      setScannedData(event.nativeEvent.codeStringValue);
+                    }, 2000);
+                  }
+                }}
+              />
+            ) : null}
           </View>
         )}
       </ImageBackground>

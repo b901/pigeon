@@ -1,4 +1,5 @@
 import React from 'react';
+import WalletProvider from '~providers/WalletProvider';
 import BootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -49,8 +50,7 @@ import { SetUpStackParamList } from '~types/navigation';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
-import { useProfile } from '~providers/ProfileProvider';
-import ConnectionEstablished from '~containers/connection/connectionEstablished/views/ConnectionEstablished.view';
+import useProfile from '~hooks/useProfile.ts';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
 import PushNotificationsProvider from '~providers/PushNotificationsProvider.tsx';
@@ -62,10 +62,12 @@ const ProfileStack = createNativeStackNavigator<any>();
 const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
 
+const TopTabBar = (props: any) => <CustomTopTabBar {...props} />;
+
 const ContactsTopTabNavigator = () => {
   return (
     <ContactsTopTab.Navigator
-      tabBar={props => <CustomTopTabBar {...props} />}
+      tabBar={TopTabBar}
       screenOptions={{
         lazy: true,
       }}>
@@ -168,11 +170,13 @@ const SetUpStackNavigator = () => {
   );
 };
 
+const TabBar = (props: any) => <CustomTabBar {...props} />;
+
 const TabNavigator = () => {
   const { onTabStateChange } = useTabStateChangeListener();
 
   return (
-    <Tab.Navigator tabBar={(props: any) => <CustomTabBar {...props} />}>
+    <Tab.Navigator tabBar={TabBar}>
       <Tab.Screen
         name={SCREENS.HOME}
         component={HomeView}
@@ -238,13 +242,6 @@ const MainStackNavigator = () => {
           header: SearchHeader,
         }}
       />
-      <MainStack.Screen
-        name={SCREENS.CONNECTION_ESTABLISHED}
-        component={ConnectionEstablished}
-        options={{
-          headerShown: false,
-        }}
-      />
     </MainStack.Navigator>
   );
 };
@@ -258,22 +255,20 @@ const Navigator = () => {
     if (!setUpCompleted && !isValidSession) {
       return <SetUpStackNavigator />;
     } else if (setUpCompleted && profile && !isValidSession) {
-      return (
-        <PushNotificationsProvider>
-          <LogInStackNavigator />
-        </PushNotificationsProvider>
-      );
+      return <LogInStackNavigator />;
     } else if (setUpCompleted && isValidSession && profile) {
       return (
-        <PushNotificationsProvider>
-          <ContactsProvider>
-            <ChatsAndGroupsProvider>
-              <MenuProvider>
-                <MainStackNavigator />
-              </MenuProvider>
-            </ChatsAndGroupsProvider>
-          </ContactsProvider>
-        </PushNotificationsProvider>
+        <WalletProvider>
+          <PushNotificationsProvider>
+            <ContactsProvider>
+              <ChatsAndGroupsProvider>
+                <MenuProvider>
+                  <MainStackNavigator />
+                </MenuProvider>
+              </ChatsAndGroupsProvider>
+            </ContactsProvider>
+          </PushNotificationsProvider>
+        </WalletProvider>
       );
     }
   };

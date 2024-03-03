@@ -1,19 +1,14 @@
 import React from 'react';
 import Header from '~components/Header';
-import { LogoWithText, Phone, ChevronLeft, Close, Search } from '~assets/icons';
+import { LogoWithText, Phone, ChevronLeft, Search } from '~assets/icons';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import { useProfile } from '~providers/ProfileProvider';
-import { useTranslation } from '~providers/LanguageSwitchProvider';
-
-  
-
+import useProfile from '~hooks/useProfile.ts';
 
 const PinCodeTitle = () => (
-  
   <CustomText
     text={'Set up your pin code'}
     variant={'h1'}
@@ -92,11 +87,9 @@ const TermsAndConditionsSubtitle = () => (
 const HomeTitle = () => {
   const { profile } = useProfile();
 
-  const displayName = profile?.displayName;
-
   return (
     <CustomText
-      text={'Hello, ' + displayName}
+      text={'Hello, ' + profile?.displayName}
       variant={'h1'}
       color={colors.black}
       weight={'regular'}
@@ -167,6 +160,17 @@ const GroupChatTitle = () => (
   />
 );
 
+const CustomChatTitle = ({ title }: { title: string }) => {
+  return (
+    <CustomText
+      text={title}
+      variant={'h4'}
+      color={colors.black}
+      weight={'medium'}
+    />
+  );
+};
+
 const BackButton = ({ onPress }: { onPress: () => void }) => (
   <IconButton icon={ChevronLeft} onPress={onPress} />
 );
@@ -176,24 +180,6 @@ const PhoneButton = () => <IconButton icon={Phone} />;
 const SearchButton = ({ onPress }: { onPress: () => void }) => (
   <RoundButton
     icon={Search}
-    onPress={onPress}
-    backgroundColor={'transparent'}
-    border
-  />
-);
-
-const RoundCloseButton = ({ onPress }: { onPress: () => void }) => (
-  <RoundButton
-    icon={Close}
-    onPress={onPress}
-    backgroundColor={'transparent'}
-    border
-  />
-);
-
-const RoundBackButton = ({ onPress }: { onPress: () => void }) => (
-  <RoundButton
-    icon={ChevronLeft}
     onPress={onPress}
     backgroundColor={'transparent'}
     border
@@ -282,22 +268,11 @@ const CreateBackupHeader = () => (
 );
 
 const ChatHeader = React.memo(({ avatar, title }: any) => {
-  const CustomChatTitle = () => {
-    return (
-      <CustomText
-        text={title}
-        variant={'h4'}
-        color={colors.black}
-        weight={'medium'}
-      />
-    );
-  };
-
   return (
     <Header
       leftButton={BackButton}
       rightButton={PhoneButton}
-      title={CustomChatTitle}
+      title={() => CustomChatTitle(title)}
       subtitle={ChatSubtitle}
       avatar={avatar}
       displayName={title}
@@ -306,12 +281,6 @@ const ChatHeader = React.memo(({ avatar, title }: any) => {
 });
 
 const GroupChatHeader = () => <Header title={GroupChatTitle} />;
-
-const ScanQRCodeHeader = () => <Header />;
-
-const GenerateQRCodeHeader = () => (
-  <Header leftButton={RoundBackButton} rightButton={RoundCloseButton} />
-);
 
 export {
   WelcomeHeader,
@@ -325,8 +294,6 @@ export {
   ProfileHeader,
   ChatHeader,
   GroupChatHeader,
-  ScanQRCodeHeader,
-  GenerateQRCodeHeader,
   BackupsHeader,
   CreateBackupHeader,
   LogInHeader,
