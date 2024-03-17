@@ -1,8 +1,7 @@
-import React, { createContext, useContext, useEffect } from 'react';
+import React, { createContext, useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import usePermissions from '~hooks/usePermissions';
-import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import {
   ASYNC_STORAGE_KEYS,
   PUSH_NOTIFICATIONS_MESSAGE_TYPES,
@@ -10,23 +9,33 @@ import {
 } from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens';
-import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections';
 import { postData } from '~utils/comm/rest';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
+import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake.ts';
 
-const initialState = {
-  loading: false,
-  getNewAcceptedConnections: () => new Promise<void>((_resolve, _reject) => {}),
-};
-
-const PushNotificationsContext = createContext(initialState);
+const PushNotificationsContext = createContext(null);
 
 const PushNotificationsProvider: React.FC<any> = ({ children }) => {
+  const { didForServer } = useInitializeServerHandshake();
   usePermissions();
   const { removeData, getData } = useAsyncStorage();
-  const { clientDidForServer } = useInitializeServerHandshake();
-  const { loading, getNewAcceptedConnections } = useGetNewAcceptedConnections();
   const navigation = useNavigation<any>();
+
+  const handleUpdatePushToken = useCallback(
+    async (pushNotificationsToken: string) => {
+      const data = {
+        did: didForServer,
+        pushNotificationsToken,
+      };
+
+      if (didForServer) {
+        postData(SERVER_PATHS.PUSH_NOTIFICATIONS_TOKEN, data).catch(e => {
+          console.log(e);
+        });
+      }
+    },
+    [didForServer],
+  );
 
   useEffect(() => {
     messaging()
@@ -36,7 +45,7 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
           initialNotification?.data?.messageType ===
           PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_CONNECTION
         ) {
-          await getNewAcceptedConnections();
+          // TODO: handle new connection push notification (quit mode)
         }
       });
 
@@ -64,37 +73,21 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (clientDidForServer) {
-      messaging()
-        .getToken()
-        .then(pushNotificationsToken => {
-          const data = {
-            did: clientDidForServer,
-            pushNotificationsToken,
-          };
+    messaging()
+      .getToken()
+      .then(async pushNotificationsToken => {
+        await handleUpdatePushToken(pushNotificationsToken);
+      });
 
-          postData(SERVER_PATHS.PUSH_NOTIFICATIONS_TOKEN, data).catch(e => {
-            console.log(e);
-          });
-        });
-
-      // Ako se koriste drugi push notification provajderi (ie Amazon SNS, etc)
-      // moguce da je potrebno dobaviti APN tokene za iOS na ovaj nacin:
-      // if(Platform.OS == 'ios') { messaging().getAPNSToken().then(token => { return saveTokenToDatabase(token); }); }
-    }
-  }, [clientDidForServer]);
+    // If you are using other push notification providers (ie Amazon SNS, etc)
+    // you might need to get APN tokens for iOS like this:
+    // if(Platform.OS == 'ios') { messaging().getAPNSToken().then(token => { return saveTokenToDatabase(token); }); }
+  }, [handleUpdatePushToken]);
 
   useEffect(() => {
     const tokenRefreshUnsubscribe = messaging().onTokenRefresh(
-      pushNotificationsToken => {
-        const data = {
-          did: clientDidForServer,
-          pushNotificationsToken,
-        };
-
-        postData(SERVER_PATHS.PUSH_NOTIFICATIONS_TOKEN, data).catch(e => {
-          console.log(e);
-        });
+      async pushNotificationsToken => {
+        await handleUpdatePushToken(pushNotificationsToken);
       },
     );
 
@@ -110,20 +103,15 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
       tokenRefreshUnsubscribe();
       onMessageUnsubscribe();
     };
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <PushNotificationsContext.Provider
-      value={{
-        loading,
-        getNewAcceptedConnections,
-      }}>
+    <PushNotificationsContext.Provider value={null}>
       {children}
     </PushNotificationsContext.Provider>
   );
 };
-
-export const usePushNotifications = () => useContext(PushNotificationsContext);
 
 export default PushNotificationsProvider;

@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, ImageSourcePropType } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import Animated from 'react-native-reanimated';
 import Spacer from '~components/Spacer';
 import { headerHeight } from '~constants/sizes';
 import { colors } from '~constants/colors';
@@ -36,7 +35,6 @@ const Header: React.FC<HeaderProps> = ({
   subtitle: Subtitle,
   titleCenter,
   screenToNavigate,
-  animatedHeaderStyles,
   onRightButtonPress,
   hasSearch,
   displayName,
@@ -65,10 +63,9 @@ const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <Animated.View
+    <View
       style={[
         styles.container,
-        animatedHeaderStyles || undefined,
         !titleCenter &&
           Title &&
           Subtitle &&
@@ -118,7 +115,7 @@ const Header: React.FC<HeaderProps> = ({
         )}
       </View>
       {(avatar || displayName) && <View style={styles.bottomBorder} />}
-    </Animated.View>
+    </View>
   );
 };
 

@@ -6,12 +6,18 @@ import {
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
 } from '~utils/cryptographyHelpers';
-import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
+import {
+  ASYNC_STORAGE_KEYS,
+  REALM_SCHEMA_NAMES,
+  SERVER_PATHS,
+} from '~constants/keys';
+import { useAsyncStorage } from '~hooks/useAsyncStorage.ts';
 
 const useInitializeServerHandshake = () => {
+  const { setData, getData } = useAsyncStorage();
+  const [didForServer, setDidForServer] = useState<string | null>(null);
   const { walletRead, walletWrite, walletReady } = useWallet();
   const [loading, setLoading] = useState(false);
-  const [clientDidForServer, setClientDidForServer] = useState('');
 
   useEffect(() => {
     if (walletReady) {
@@ -76,7 +82,8 @@ const useInitializeServerHandshake = () => {
               writtenMyServerDidData &&
               writtenTheirServerDidData
             ) {
-              setClientDidForServer(did);
+              await setData(ASYNC_STORAGE_KEYS.DID_FOR_SERVER, did);
+              setDidForServer(did);
             }
           }
         };
@@ -88,17 +95,23 @@ const useInitializeServerHandshake = () => {
           .catch(e => {
             console.log(e);
           });
-      } else {
-        setClientDidForServer(serverConnection.myDid);
-        setLoading(false);
       }
+      setLoading(false);
+    } else {
+      getData(ASYNC_STORAGE_KEYS.DID_FOR_SERVER)
+        .then(d => {
+          setDidForServer(d);
+        })
+        .catch(e => {
+          console.log(e);
+        });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady]);
 
   return {
-    clientDidForServer,
     loading,
+    didForServer,
   };
 };
 

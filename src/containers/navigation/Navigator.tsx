@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import WalletProvider from '~providers/WalletProvider';
 import BootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
@@ -29,6 +29,7 @@ import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
+import LoadingView from '~containers/loading/views/Loading.view';
 import {
   WelcomeHeader,
   PinCodeHeader,
@@ -54,6 +55,7 @@ import useProfile from '~hooks/useProfile.ts';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
 import PushNotificationsProvider from '~providers/PushNotificationsProvider.tsx';
+import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake.ts';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -246,16 +248,28 @@ const MainStackNavigator = () => {
   );
 };
 
+const hideBootsplash = async () => {
+  await BootSplash.hide({ fade: true });
+};
+
 const Navigator = () => {
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
-  const { profile } = useProfile();
+  const { profile, loading } = useProfile();
 
   const renderCorrectNavigator = () => {
+    if (loading) {
+      return <LoadingView />;
+    }
+
     if (!setUpCompleted && !isValidSession) {
       return <SetUpStackNavigator />;
     } else if (setUpCompleted && profile && !isValidSession) {
-      return <LogInStackNavigator />;
+      return (
+        <PushNotificationsProvider>
+          <LogInStackNavigator />
+        </PushNotificationsProvider>
+      );
     } else if (setUpCompleted && isValidSession && profile) {
       return (
         <WalletProvider>
@@ -274,7 +288,7 @@ const Navigator = () => {
   };
 
   return (
-    <NavigationContainer onReady={() => BootSplash.hide({ fade: true })}>
+    <NavigationContainer onReady={hideBootsplash}>
       <TabNavigatorHistoryProvider>
         {renderCorrectNavigator()}
       </TabNavigatorHistoryProvider>
