@@ -48,8 +48,6 @@ const ScanQrCodeView = () => {
         filtered: 'isServer == true',
       })[0];
 
-      console.log('server', server);
-
       const connectionAcceptanceMessage = {
         connectionAcceptanceId,
         connectionOfferTempId: scannedData,
@@ -62,7 +60,6 @@ const ScanQrCodeView = () => {
       postData(SERVER_PATHS.CONNECTION_ACCEPTANCE, connectionAcceptanceMessage)
         .then(res => {
           if (res) {
-            console.log('res', res);
             const connectionAcceptance = {
               _id: connectionAcceptanceId,
               myDid: did,
@@ -93,8 +90,6 @@ const ScanQrCodeView = () => {
               REALM_SCHEMA_NAMES.CONTACT,
               connectionAcceptance,
             );
-
-            console.log('writtenContact', writtenContact);
 
             const newChat = {
               _id: generateNewUUID(),
