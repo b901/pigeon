@@ -21,7 +21,7 @@ import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import CustomTopTabBar from '~containers/navigation/components/CustomTopTabBar';
 import ChatView from '~containers/chat/views/Chat.view';
 import GroupChatView from '~containers/groupChat/views/GroupChat.view';
-import ScanQRCodeView from '~containers/qrCode/views/ScanQRCode.view';
+import ScanQrCodeView from '~containers/qrCode/views/ScanQrCode.view.tsx';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import SCREENS from '~constants/screens';
 import BackupsView from '~containers/profile/views/Backups.view';
@@ -81,7 +81,7 @@ const ContactsTopTabNavigator = () => {
       />
       <ContactsTopTab.Screen
         name={SCREENS.SCAN_QR_CODE}
-        component={ScanQRCodeView}
+        component={ScanQrCodeView}
         options={{ title: 'Scan code' }}
       />
     </ContactsTopTab.Navigator>

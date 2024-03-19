@@ -8,8 +8,10 @@ import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useIsFocused } from '@react-navigation/native';
 import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections.ts';
+import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake.ts';
 
 const HomeView = ({ route }: { route: any }) => {
+  useInitializeServerHandshake();
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
   const { chats } = useChatsAndGroups();

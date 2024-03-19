@@ -12,10 +12,11 @@ import {
   SERVER_PATHS,
 } from '~constants/keys';
 import { useAsyncStorage } from '~hooks/useAsyncStorage.ts';
+import { usePushNotifications } from '~providers/PushNotificationsProvider.tsx';
 
 const useInitializeServerHandshake = () => {
-  const { setData, getData } = useAsyncStorage();
-  const [didForServer, setDidForServer] = useState<string | null>(null);
+  const { setDidForServer } = usePushNotifications();
+  const { setData } = useAsyncStorage();
   const { walletRead, walletWrite, walletReady } = useWallet();
   const [loading, setLoading] = useState(false);
 
@@ -89,29 +90,19 @@ const useInitializeServerHandshake = () => {
         };
 
         initHandshake()
-          .then(() => {
-            setLoading(false);
-          })
           .catch(e => {
             console.log(e);
+          })
+          .finally(() => {
+            setLoading(false);
           });
       }
-      setLoading(false);
-    } else {
-      getData(ASYNC_STORAGE_KEYS.DID_FOR_SERVER)
-        .then(d => {
-          setDidForServer(d);
-        })
-        .catch(e => {
-          console.log(e);
-        });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletReady]);
 
   return {
     loading,
-    didForServer,
   };
 };
 

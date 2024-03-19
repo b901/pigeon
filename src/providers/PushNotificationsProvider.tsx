@@ -1,4 +1,10 @@
-import React, { createContext, useCallback, useEffect } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useState,
+  createContext,
+  useContext,
+} from 'react';
 import { AppState } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import usePermissions from '~hooks/usePermissions';
@@ -11,15 +17,14 @@ import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens';
 import { postData } from '~utils/comm/rest';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
-import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake.ts';
 
-const PushNotificationsContext = createContext(null);
+const PushNotificationsContext = createContext<any>(null);
 
 const PushNotificationsProvider: React.FC<any> = ({ children }) => {
-  const { didForServer } = useInitializeServerHandshake();
   usePermissions();
   const { removeData, getData } = useAsyncStorage();
   const navigation = useNavigation<any>();
+  const [didForServer, setDidForServer] = useState('');
 
   const handleUpdatePushToken = useCallback(
     async (pushNotificationsToken: string) => {
@@ -36,6 +41,14 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
     },
     [didForServer],
   );
+
+  useEffect(() => {
+    getData(ASYNC_STORAGE_KEYS.DID_FOR_SERVER).then(did => {
+      if (did) {
+        setDidForServer(did);
+      }
+    });
+  }, [getData]);
 
   useEffect(() => {
     messaging()
@@ -108,10 +121,12 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   }, []);
 
   return (
-    <PushNotificationsContext.Provider value={null}>
+    <PushNotificationsContext.Provider value={{ setDidForServer }}>
       {children}
     </PushNotificationsContext.Provider>
   );
 };
+
+export const usePushNotifications = () => useContext(PushNotificationsContext);
 
 export default PushNotificationsProvider;

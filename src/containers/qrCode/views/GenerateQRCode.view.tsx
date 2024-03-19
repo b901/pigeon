@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
@@ -29,7 +29,8 @@ const GenerateQRCodeView = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { t } = useTranslation();
-  const generateQrCode = () => {
+
+  const generateQrCode = useCallback(() => {
     setIdToRenderAsQRCode('');
     setError('');
     setLoading(true);
@@ -81,7 +82,7 @@ const GenerateQRCodeView = () => {
         setError(e.message);
         setLoading(false);
       });
-  };
+  }, [profile, walletRead, walletWrite]);
 
   useEffect(() => {
     if (walletReady && isFocused && !error) {
@@ -92,8 +93,7 @@ const GenerateQRCodeView = () => {
       setError('');
       setIdToRenderAsQRCode('');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, isFocused, error]);
+  }, [walletReady, isFocused, error, generateQrCode]);
 
   const renderLoadingOrQRCode = () => {
     if (error) {

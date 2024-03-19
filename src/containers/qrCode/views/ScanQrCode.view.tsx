@@ -27,7 +27,7 @@ import { useWallet } from '~providers/WalletProvider';
 import { postData } from '~utils/comm/rest';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 
-const GenerateQRCodeView = () => {
+const ScanQrCodeView = () => {
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
   const { walletRead, walletWrite, walletReady } = useWallet();
@@ -48,6 +48,8 @@ const GenerateQRCodeView = () => {
         filtered: 'isServer == true',
       })[0];
 
+      console.log('server', server);
+
       const connectionAcceptanceMessage = {
         connectionAcceptanceId,
         connectionOfferTempId: scannedData,
@@ -60,6 +62,7 @@ const GenerateQRCodeView = () => {
       postData(SERVER_PATHS.CONNECTION_ACCEPTANCE, connectionAcceptanceMessage)
         .then(res => {
           if (res) {
+            console.log('res', res);
             const connectionAcceptance = {
               _id: connectionAcceptanceId,
               myDid: did,
@@ -91,6 +94,8 @@ const GenerateQRCodeView = () => {
               connectionAcceptance,
             );
 
+            console.log('writtenContact', writtenContact);
+
             const newChat = {
               _id: generateNewUUID(),
               members: [writtenContact._id],
@@ -113,8 +118,7 @@ const GenerateQRCodeView = () => {
           setLoading(false);
         });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, scannedData]);
+  }, [navigation, profile, scannedData, walletRead, walletReady, walletWrite]);
 
   const renderCameraOrError = () => {
     return (
@@ -221,4 +225,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default GenerateQRCodeView;
+export default ScanQrCodeView;
