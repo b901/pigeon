@@ -63,7 +63,7 @@ const useGetNewAcceptedConnections = () => {
               isMarkedAsUnread: false,
             };
 
-            const nc = walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
+            walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
           }
         }
       }
