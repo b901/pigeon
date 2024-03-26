@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Vibration, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Vibration } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -27,7 +27,6 @@ import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { useAuth } from '~providers/AuthProvider';
 import NotificationField from '~components/NotificationField';
 import Avatar from '~components/Avatar';
-import useProfile from '~hooks/useProfile.ts';
 
 const CELL_COUNT = 6;
 import { useTranslation } from '~providers/LanguageSwitchProvider';
@@ -37,10 +36,10 @@ enum NOTIFICATION_STRINGS {
 
 const LogInView = () => {
   useChangeAndroidNavBarColor();
-  const { profile } = useProfile();
   const { showAuthenticationDialog } = useBiometricsAuth();
   const { getData } = useAsyncStorage();
   const { logIn } = useAuth();
+  const [profile, setProfile] = useState<any>(null);
   const [switchToPin, setSwitchToPin] = useState(false);
   const [biometricsEnabled, setBiometricsEnabled] = useState<any>(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -91,6 +90,9 @@ const LogInView = () => {
         ASYNC_STORAGE_KEYS.BIOMETRICS_ENABLED,
       );
 
+      const profileData = await getData(ASYNC_STORAGE_KEYS.PROFILE);
+      setProfile(profileData);
+
       if (biometricsEnabledDuringSetUp) {
         setBiometricsEnabled(true);
       }
@@ -130,10 +132,6 @@ const LogInView = () => {
 
   const handleCloseModal = () => {
     setModalVisible(false);
-  };
-
-  const handleOpenModal = () => {
-    setModalVisible(true);
   };
 
   const renderWarningText = () => (

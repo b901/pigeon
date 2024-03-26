@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import WalletProvider from '~providers/WalletProvider';
 import BootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
@@ -29,7 +29,6 @@ import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
-import LoadingView from '~containers/loading/views/Loading.view';
 import {
   WelcomeHeader,
   PinCodeHeader,
@@ -51,11 +50,9 @@ import { SetUpStackParamList } from '~types/navigation';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
-import useProfile from '~hooks/useProfile.ts';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
 import PushNotificationsProvider from '~providers/PushNotificationsProvider.tsx';
-import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake.ts';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -255,22 +252,17 @@ const hideBootsplash = async () => {
 const Navigator = () => {
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
-  const { profile, loading } = useProfile();
 
   const renderCorrectNavigator = () => {
-    if (loading) {
-      return <LoadingView />;
-    }
-
     if (!setUpCompleted && !isValidSession) {
       return <SetUpStackNavigator />;
-    } else if (setUpCompleted && profile && !isValidSession) {
+    } else if (setUpCompleted && !isValidSession) {
       return (
         <PushNotificationsProvider>
           <LogInStackNavigator />
         </PushNotificationsProvider>
       );
-    } else if (setUpCompleted && isValidSession && profile) {
+    } else if (setUpCompleted && isValidSession) {
       return (
         <WalletProvider>
           <PushNotificationsProvider>

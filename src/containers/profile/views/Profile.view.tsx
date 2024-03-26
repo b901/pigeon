@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import ProfileListItem from '~components/ProfileListItem';
 import Spacer from '~components/Spacer';
@@ -9,23 +8,17 @@ import {
   QRCode,
   LogOut,
   Bell,
-  ChatFocused,
   Help,
   ChatBlurred,
   Trash,
   Gift,
   InviteFriend,
-  Lock,
   LockProfile,
 } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import SCREENS from '~constants/screens';
-import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { FlashList } from '@shopify/flash-list';
 import ProfileImageSetter from '~components/ProfileImageSetter';
-import useProfile from '~hooks/useProfile.ts';
-import NotificationField from '~components/NotificationField';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 interface IListItem {
@@ -92,7 +85,6 @@ const LIST_ITEMS = [
 const ProfileView = () => {
   // useChangeAndroidNavBarColor();
   // const navigation = useNavigation<any>();
-  const { profile } = useProfile();
   const { t } = useTranslation();
 
   const renderItem = ({ item, index }: { item: IListItem; index: number }) => {

@@ -116,9 +116,7 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
       tokenRefreshUnsubscribe();
       onMessageUnsubscribe();
     };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [handleUpdatePushToken]);
 
   return (
     <PushNotificationsContext.Provider value={{ setDidForServer }}>

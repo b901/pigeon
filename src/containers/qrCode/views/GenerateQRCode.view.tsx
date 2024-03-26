@@ -8,27 +8,39 @@ import { BlueWarning, ReloadQRCode } from '~assets/icons';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import useProfile from '~hooks/useProfile.ts';
 import {
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
-import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
+import {
+  ASYNC_STORAGE_KEYS,
+  REALM_SCHEMA_NAMES,
+  SERVER_PATHS,
+} from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
 import { useWallet } from '~providers/WalletProvider';
 import IconButton from '~components/IconButton';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { useAsyncStorage } from '~hooks/useAsyncStorage.ts';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
-  const { profile } = useProfile();
+  const { getData } = useAsyncStorage();
+  const [profile, setProfile] = useState<any>(null);
   const { walletWrite, walletRead, walletReady } = useWallet();
   const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { t } = useTranslation();
+
+  useEffect(() => {
+    getData(ASYNC_STORAGE_KEYS.PROFILE).then(profileData => {
+      setProfile(profileData);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const generateQrCode = useCallback(() => {
     setIdToRenderAsQRCode('');

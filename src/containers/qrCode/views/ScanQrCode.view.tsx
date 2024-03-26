@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -16,26 +16,53 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import useProfile from '~hooks/useProfile.ts';
 import {
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
-import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
+import {
+  ASYNC_STORAGE_KEYS,
+  REALM_SCHEMA_NAMES,
+  SERVER_PATHS,
+} from '~constants/keys';
 import { useWallet } from '~providers/WalletProvider';
 import { postData } from '~utils/comm/rest';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { useAsyncStorage } from '~hooks/useAsyncStorage.ts';
 
 const ScanQrCodeView = () => {
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
   const { walletRead, walletWrite, walletReady } = useWallet();
-  const { profile } = useProfile();
+  const { getData } = useAsyncStorage();
+  const [profile, setProfile] = useState<any>(null);
   const navigation = useNavigation<any>();
   const [scannedData, setScannedData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const { t } = useTranslation();
+
+  useEffect(() => {
+    getData(ASYNC_STORAGE_KEYS.PROFILE).then(profileData => {
+      setProfile(profileData);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleNavigation = useCallback(() => {
+    navigation.jumpTo(SCREENS.GENERATE_QR_CODE);
+  }, [navigation]);
+
+  const handleReadCode = useCallback((event: NativeSyntheticEvent<any>) => {
+    event.persist();
+    if (event.nativeEvent.codeStringValue) {
+      Vibration.vibrate([500, 500, 500]);
+      setLoading(true);
+      setTimeout(() => {
+        setScannedData(event.nativeEvent.codeStringValue);
+      }, 2000);
+    }
+  }, []);
 
   useEffect(() => {
     if (scannedData && walletReady) {
@@ -56,6 +83,8 @@ const ScanQrCodeView = () => {
         publicKey: encodeUInt8ArrayToBase64String(publicKey),
         ...profile,
       };
+
+      console.log('profile', profile);
 
       postData(SERVER_PATHS.CONNECTION_ACCEPTANCE, connectionAcceptanceMessage)
         .then(res => {
@@ -101,6 +130,8 @@ const ScanQrCodeView = () => {
               isMarkedAsUnread: false,
             };
 
+            console.log('newChat', newChat);
+
             walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
 
             setLoading(false);
@@ -129,16 +160,7 @@ const ScanQrCodeView = () => {
                 style={styles.camera}
                 cameraType={CameraType.Back}
                 scanBarcode={!loading}
-                onReadCode={(event: NativeSyntheticEvent<any>) => {
-                  event.persist();
-                  if (event.nativeEvent.codeStringValue) {
-                    Vibration.vibrate([500, 500, 500]);
-                    setLoading(true);
-                    setTimeout(() => {
-                      setScannedData(event.nativeEvent.codeStringValue);
-                    }, 2000);
-                  }
-                }}
+                onReadCode={handleReadCode}
               />
             ) : null}
           </View>
@@ -178,7 +200,7 @@ const ScanQrCodeView = () => {
           color={colors.darkGray}
           textAlign={'center'}
         />
-        <Pressable onPress={() => navigation.jumpTo(SCREENS.GENERATE_QR_CODE)}>
+        <Pressable onPress={handleNavigation}>
           <CustomText
             variant={'h4'}
             text={t('scanQrCode.generateYourQr')}

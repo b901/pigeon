@@ -9,7 +9,6 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { useAuth } from '~providers/AuthProvider';
-import useProfile from '~hooks/useProfile.ts';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { distances } from '~constants/distances';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
@@ -21,7 +20,6 @@ const TERMS_AND_CONDITIONS =
 const TermsAndConditionsView = ({ route }: { route: any }) => {
   const { pin, biometricsEnabled, displayName, avatar } = route?.params;
   const [loading, setLoading] = useState(false);
-  const { createProfile } = useProfile();
   const { setData } = useAsyncStorage();
   const { setUp } = useAuth();
   const [isAgreedToTC, setIsAgreedToTC] = useState(false);
@@ -31,7 +29,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
   const handleFinish = async () => {
     setLoading(true);
     await setData(ASYNC_STORAGE_KEYS.BIOMETRICS_ENABLED, biometricsEnabled);
-    await createProfile({
+    await setData(ASYNC_STORAGE_KEYS.PROFILE, {
       displayName,
       avatar,
     });

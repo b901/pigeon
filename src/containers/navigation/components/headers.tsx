@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Header from '~components/Header';
 import { LogoWithText, Phone, ChevronLeft, Search } from '~assets/icons';
 import IconButton from '~components/IconButton';
@@ -6,7 +6,8 @@ import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import useProfile from '~hooks/useProfile.ts';
+import { useAsyncStorage } from '~hooks/useAsyncStorage.ts';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys.ts';
 
 const PinCodeTitle = () => (
   <CustomText
@@ -85,7 +86,17 @@ const TermsAndConditionsSubtitle = () => (
 );
 
 const HomeTitle = () => {
-  const { profile } = useProfile();
+  const [profile, setProfile] = useState({
+    displayName: '',
+    avatar: '',
+  });
+  const { getData } = useAsyncStorage();
+
+  useEffect(() => {
+    getData(ASYNC_STORAGE_KEYS.PROFILE).then(p => {
+      setProfile(p);
+    });
+  }, [getData]);
 
   return (
     <CustomText
