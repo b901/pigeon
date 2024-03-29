@@ -11,12 +11,11 @@ import {
   REALM_SCHEMA_NAMES,
   SERVER_PATHS,
 } from '~constants/keys';
-import { useAsyncStorage } from '~hooks/useAsyncStorage.ts';
 import { usePushNotifications } from '~providers/PushNotificationsProvider.tsx';
+import { setData } from '~utils/asyncStorage.ts';
 
 const useInitializeServerHandshake = () => {
   const { setDidForServer } = usePushNotifications();
-  const { setData } = useAsyncStorage();
   const { walletRead, walletWrite, walletReady } = useWallet();
   const [loading, setLoading] = useState(false);
 

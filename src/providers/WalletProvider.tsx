@@ -2,7 +2,6 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import Realm from 'realm';
 import Keychain from 'react-native-keychain';
 import { useError } from '~providers/ErrorProvider';
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
 import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
 import {
@@ -17,6 +16,7 @@ import {
   DidCommMessage,
   DidData,
 } from '~constants/schemas';
+import { secureSetData, secureGetData } from '~utils/asyncStorage.ts';
 
 const keystoreOptions = {
   accessControl: Keychain.ACCESS_CONTROL.USER_PRESENCE,
@@ -30,7 +30,6 @@ const WalletProvider: React.FC<any> = ({ children }) => {
   const [wallet, setWallet] = useState<any>(null);
   const [walletReady, setWalletReady] = useState<any>(false);
   const { setError } = useError();
-  const { secureSetData, secureGetData } = useAsyncStorage();
 
   const writeMasterKey = async () => {
     try {

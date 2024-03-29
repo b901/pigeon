@@ -6,8 +6,8 @@ import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import { useAsyncStorage } from '~hooks/useAsyncStorage.ts';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys.ts';
+import { getData } from '~utils/asyncStorage.ts';
 
 const PinCodeTitle = () => (
   <CustomText
@@ -90,13 +90,12 @@ const HomeTitle = () => {
     displayName: '',
     avatar: '',
   });
-  const { getData } = useAsyncStorage();
 
   useEffect(() => {
     getData(ASYNC_STORAGE_KEYS.PROFILE).then(p => {
       setProfile(p);
     });
-  }, [getData]);
+  }, []);
 
   return (
     <CustomText

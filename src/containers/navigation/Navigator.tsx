@@ -257,11 +257,7 @@ const Navigator = () => {
     if (!setUpCompleted && !isValidSession) {
       return <SetUpStackNavigator />;
     } else if (setUpCompleted && !isValidSession) {
-      return (
-        <PushNotificationsProvider>
-          <LogInStackNavigator />
-        </PushNotificationsProvider>
-      );
+      return <LogInStackNavigator />;
     } else if (setUpCompleted && isValidSession) {
       return (
         <WalletProvider>

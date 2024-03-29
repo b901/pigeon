@@ -29,13 +29,12 @@ import {
 import { useWallet } from '~providers/WalletProvider';
 import { postData } from '~utils/comm/rest';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
-import { useAsyncStorage } from '~hooks/useAsyncStorage.ts';
+import { getData } from '~utils/asyncStorage.ts';
 
 const ScanQrCodeView = () => {
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
   const { walletRead, walletWrite, walletReady } = useWallet();
-  const { getData } = useAsyncStorage();
   const [profile, setProfile] = useState<any>(null);
   const navigation = useNavigation<any>();
   const [scannedData, setScannedData] = useState<any>(null);
@@ -46,7 +45,6 @@ const ScanQrCodeView = () => {
     getData(ASYNC_STORAGE_KEYS.PROFILE).then(profileData => {
       setProfile(profileData);
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleNavigation = useCallback(() => {

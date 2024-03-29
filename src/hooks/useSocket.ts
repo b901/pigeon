@@ -24,7 +24,7 @@ const useSocket = (connectionQuery = {}) => {
   };
 
   const connectSocket = () => {
-    const sock = io('http://192.168.1.196:8000', connectionQuery);
+    const sock = io('http://192.168.0.21:8000', connectionQuery);
 
     sock.on(SOCKET_MESSAGE_TYPES.CONNECT, () => {
       setSocket(sock);

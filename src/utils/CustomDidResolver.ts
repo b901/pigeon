@@ -65,7 +65,7 @@ class CustomDidResolver implements DIDResolver {
           id: `${effectiveDid}#didcomm-1`,
           kind: {
             DIDCommMessaging: {
-              service_endpoint: 'http://192.168.1.196:3000', // TODO: See spec for this
+              service_endpoint: 'http://192.168.0.21:3000', // TODO: See spec for this
               accept: ['didcomm/v2'],
               routing_keys: routingKeys,
             },

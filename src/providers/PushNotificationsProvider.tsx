@@ -8,21 +8,16 @@ import React, {
 import { AppState } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import usePermissions from '~hooks/usePermissions';
-import {
-  ASYNC_STORAGE_KEYS,
-  PUSH_NOTIFICATIONS_MESSAGE_TYPES,
-  SERVER_PATHS,
-} from '~constants/keys';
+import { ASYNC_STORAGE_KEYS, SERVER_PATHS } from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens';
 import { postData } from '~utils/comm/rest';
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
+import { getData, removeData } from '~utils/asyncStorage.ts';
 
 const PushNotificationsContext = createContext<any>(null);
 
 const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   usePermissions();
-  const { removeData, getData } = useAsyncStorage();
   const navigation = useNavigation<any>();
   const [didForServer, setDidForServer] = useState('');
 
@@ -48,20 +43,9 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
         setDidForServer(did);
       }
     });
-  }, [getData]);
+  }, []);
 
   useEffect(() => {
-    messaging()
-      .getInitialNotification()
-      .then(async initialNotification => {
-        if (
-          initialNotification?.data?.messageType ===
-          PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_CONNECTION
-        ) {
-          // TODO: handle new connection push notification (quit mode)
-        }
-      });
-
     const handleAppStateChange = (nextAppState: string) => {
       if (nextAppState === 'active') {
         getData(ASYNC_STORAGE_KEYS.PENDING_NAVIGATION_PARAMS).then(
@@ -92,12 +76,6 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
         await handleUpdatePushToken(pushNotificationsToken);
       });
 
-    // If you are using other push notification providers (ie Amazon SNS, etc)
-    // you might need to get APN tokens for iOS like this:
-    // if(Platform.OS == 'ios') { messaging().getAPNSToken().then(token => { return saveTokenToDatabase(token); }); }
-  }, [handleUpdatePushToken]);
-
-  useEffect(() => {
     const tokenRefreshUnsubscribe = messaging().onTokenRefresh(
       async pushNotificationsToken => {
         await handleUpdatePushToken(pushNotificationsToken);
@@ -109,6 +87,8 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
         const title = remoteMessage.notification.title;
         const body = remoteMessage.notification.body;
         const messageType = remoteMessage.data.messageType;
+
+        // TODO: Handle local push notifications
       },
     );
 
@@ -116,6 +96,10 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
       tokenRefreshUnsubscribe();
       onMessageUnsubscribe();
     };
+
+    // If you are using other push notification providers (ie Amazon SNS, etc)
+    // you might need to get APN tokens for iOS like this:
+    // if(Platform.OS == 'ios') { messaging().getAPNSToken().then(token => { return saveTokenToDatabase(token); }); }
   }, [handleUpdatePushToken]);
 
   return (

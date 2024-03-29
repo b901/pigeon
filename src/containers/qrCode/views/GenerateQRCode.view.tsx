@@ -22,12 +22,11 @@ import { useIsFocused } from '@react-navigation/native';
 import { useWallet } from '~providers/WalletProvider';
 import IconButton from '~components/IconButton';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
-import { useAsyncStorage } from '~hooks/useAsyncStorage.ts';
+import { getData } from '~utils/asyncStorage.ts';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
-  const { getData } = useAsyncStorage();
   const [profile, setProfile] = useState<any>(null);
   const { walletWrite, walletRead, walletReady } = useWallet();
   const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
@@ -39,7 +38,6 @@ const GenerateQRCodeView = () => {
     getData(ASYNC_STORAGE_KEYS.PROFILE).then(profileData => {
       setProfile(profileData);
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const generateQrCode = useCallback(() => {

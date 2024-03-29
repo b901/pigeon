@@ -67,10 +67,10 @@ const useGetNewAcceptedConnections = () => {
           }
         }
       }
-      setLoading(false);
     } catch (e) {
       console.log(e);
-      throw e;
+    } finally {
+      setLoading(false);
     }
   };
 
