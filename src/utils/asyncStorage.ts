@@ -63,8 +63,6 @@ export const secureGetData = async (key: string, service: string) => {
         return credentials.password;
       }
     }
-
-    return null;
   } catch (error) {
     console.error(error);
   }

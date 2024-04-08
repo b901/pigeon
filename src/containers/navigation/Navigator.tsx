@@ -1,5 +1,4 @@
-import React from 'react';
-import WalletProvider from '~providers/WalletProvider';
+import React, { useEffect, useState } from 'react';
 import BootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -53,6 +52,57 @@ import { useAuth } from '~providers/AuthProvider';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
 import PushNotificationsProvider from '~providers/PushNotificationsProvider.tsx';
+import { generateRandomBytes } from '~utils/cryptographyHelpers.ts';
+import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys.ts';
+import { secureGetData, secureSetData } from '~utils/asyncStorage.ts';
+import Keychain from 'react-native-keychain';
+import {
+  Attachment,
+  AttachmentData,
+  Body,
+  Chat,
+  Contact,
+  DidCommMessage,
+  DidData,
+  Group,
+  Message,
+  Profile,
+} from '~constants/schemas.ts';
+import { RealmProvider } from '@realm/react';
+import LoadingOverlay from '~containers/navigation/components/LoadingOverlay.tsx';
+
+const keystoreOptions = {
+  accessControl: Keychain.ACCESS_CONTROL.USER_PRESENCE,
+  accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  securityLevel: Keychain.SECURITY_LEVEL.SECURE_HARDWARE,
+};
+
+const writeMasterKey = async () => {
+  try {
+    const mKey = generateRandomBytes(64);
+    const options = {
+      ...keystoreOptions,
+      service: KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
+    };
+
+    await secureSetData(ASYNC_STORAGE_KEYS.MASTER_KEY, mKey, options);
+
+    return mKey;
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+const getMasterKey = async () => {
+  try {
+    return (await secureGetData(
+      ASYNC_STORAGE_KEYS.MASTER_KEY,
+      KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
+    )) as Uint8Array;
+  } catch (e) {
+    console.log(e);
+  }
+};
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -250,17 +300,48 @@ const hideBootsplash = async () => {
 };
 
 const Navigator = () => {
+  const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
+
+  useEffect(() => {
+    const fetchMasterKey = async () => {
+      if (isValidSession) {
+        let key = await getMasterKey();
+        if (!key) {
+          key = await writeMasterKey();
+        }
+        setMasterKey(key);
+      }
+    };
+
+    fetchMasterKey();
+  }, [isValidSession]);
 
   const renderCorrectNavigator = () => {
     if (!setUpCompleted && !isValidSession) {
       return <SetUpStackNavigator />;
     } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
-    } else if (setUpCompleted && isValidSession) {
+    } else if (setUpCompleted && isValidSession && masterKey) {
+      const realmConfig = {
+        schema: [
+          Message,
+          Chat,
+          Group,
+          Contact,
+          Profile,
+          Attachment,
+          Body,
+          DidCommMessage,
+          AttachmentData,
+          DidData,
+        ],
+        encryptionKey: masterKey,
+      };
+
       return (
-        <WalletProvider>
+        <RealmProvider {...realmConfig}>
           <PushNotificationsProvider>
             <ContactsProvider>
               <ChatsAndGroupsProvider>
@@ -270,8 +351,10 @@ const Navigator = () => {
               </ChatsAndGroupsProvider>
             </ContactsProvider>
           </PushNotificationsProvider>
-        </WalletProvider>
+        </RealmProvider>
       );
+    } else {
+      return <LoadingOverlay />;
     }
   };
 

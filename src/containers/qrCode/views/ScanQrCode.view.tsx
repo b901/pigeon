@@ -26,15 +26,16 @@ import {
   REALM_SCHEMA_NAMES,
   SERVER_PATHS,
 } from '~constants/keys';
-import { useWallet } from '~providers/WalletProvider';
 import { postData } from '~utils/comm/rest';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { getData } from '~utils/asyncStorage.ts';
+import { useQuery, useRealm } from '@realm/react';
+import { Contact } from '~constants/schemas.ts';
 
 const ScanQrCodeView = () => {
   useChangeAndroidNavBarColor();
+  const realm = useRealm();
   const isFocused = useIsFocused();
-  const { walletRead, walletWrite, walletReady } = useWallet();
   const [profile, setProfile] = useState<any>(null);
   const navigation = useNavigation<any>();
   const [scannedData, setScannedData] = useState<any>(null);
@@ -46,6 +47,10 @@ const ScanQrCodeView = () => {
       setProfile(profileData);
     });
   }, []);
+
+  const server = useQuery(Contact, contacts => {
+    return contacts.filtered('isServer == true');
+  })[0];
 
   const handleNavigation = useCallback(() => {
     navigation.jumpTo(SCREENS.GENERATE_QR_CODE);
@@ -63,15 +68,10 @@ const ScanQrCodeView = () => {
   }, []);
 
   useEffect(() => {
-    if (scannedData && walletReady) {
+    if (scannedData) {
       const { did, publicKey, privateKey } = generatePeerDid();
 
       const connectionAcceptanceId = generateNewUUID();
-
-      const server = walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: 'isServer == true',
-      })[0];
 
       const connectionAcceptanceMessage = {
         connectionAcceptanceId,
@@ -81,8 +81,6 @@ const ScanQrCodeView = () => {
         publicKey: encodeUInt8ArrayToBase64String(publicKey),
         ...profile,
       };
-
-      console.log('profile', profile);
 
       postData(SERVER_PATHS.CONNECTION_ACCEPTANCE, connectionAcceptanceMessage)
         .then(res => {
@@ -110,17 +108,20 @@ const ScanQrCodeView = () => {
               publicKey: res.publicKey,
             };
 
-            walletWrite(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
-            walletWrite(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
+            });
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
+            });
 
-            const writtenContact = walletWrite(
-              REALM_SCHEMA_NAMES.CONTACT,
-              connectionAcceptance,
-            );
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.CONTACT, connectionAcceptance);
+            });
 
             const newChat = {
               _id: generateNewUUID(),
-              members: [writtenContact._id],
+              members: [connectionAcceptance._id],
               isNew: true,
               isMuted: false,
               isHidden: false,
@@ -128,9 +129,9 @@ const ScanQrCodeView = () => {
               isMarkedAsUnread: false,
             };
 
-            console.log('newChat', newChat);
-
-            walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
+            });
 
             setLoading(false);
 
@@ -142,7 +143,7 @@ const ScanQrCodeView = () => {
           setLoading(false);
         });
     }
-  }, [navigation, profile, scannedData, walletRead, walletReady, walletWrite]);
+  }, [navigation, profile, realm, scannedData, server.myDid, server.theirDid]);
 
   const renderCameraOrError = () => {
     return (

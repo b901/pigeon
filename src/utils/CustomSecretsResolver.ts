@@ -5,24 +5,22 @@ import {
 import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
 
 class CustomSecretsResolver implements SecretsResolver {
-  private readonly walletRead: any;
+  private readonly realm: any;
 
-  public constructor(walletRead: any) {
-    this.walletRead = walletRead;
+  public constructor(realm: any) {
+    this.realm = realm;
   }
 
   public async get_secret(secretId: string): Promise<Secret | null> {
     const didFromSecretId = secretId.split('#')[0];
 
-    const contact = this.walletRead({
-      schema: REALM_SCHEMA_NAMES.CONTACT,
-      filtered: `myDid == "${didFromSecretId}"`,
-    })[0];
+    const contact = this.realm
+      .objects(REALM_SCHEMA_NAMES.CONTACT)
+      .filtered(`myDid == "${didFromSecretId}"`)[0];
 
-    const didData = this.walletRead({
-      schema: REALM_SCHEMA_NAMES.DID_DATA,
-      filtered: `_id == "${didFromSecretId}"`,
-    })[0];
+    const didData = this.realm
+      .objects(REALM_SCHEMA_NAMES.DID_DATA)
+      .filtered(`_id == "${didFromSecretId}"`)[0];
 
     if (contact) {
       const privateJWK = this.convertPrivateKeyToJWK(
@@ -42,15 +40,13 @@ class CustomSecretsResolver implements SecretsResolver {
     for (const secretId of secretIds) {
       const didFromSecretId = secretId.split('#')[0];
 
-      const contact = this.walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: `myDid == "${didFromSecretId}"`,
-      })[0];
+      const contact = this.realm
+        .objects(REALM_SCHEMA_NAMES.CONTACT)
+        .filtered(`myDid == "${didFromSecretId}"`)[0];
 
-      const didData = this.walletRead({
-        schema: REALM_SCHEMA_NAMES.DID_DATA,
-        filtered: `_id == "${didFromSecretId}"`,
-      })[0];
+      const didData = this.realm
+        .objects(REALM_SCHEMA_NAMES.DID_DATA)
+        .filtered(`_id == "${didFromSecretId}"`)[0];
 
       if (contact) {
         const privateJWK = this.convertPrivateKeyToJWK(

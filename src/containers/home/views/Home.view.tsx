@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatCard from '~components/ChatCard';
@@ -15,8 +15,6 @@ import { getData, removeData } from '~utils/asyncStorage.ts';
 const HomeView = ({ route }: { route: any }) => {
   useInitializeServerHandshake();
   useChangeAndroidNavBarColor();
-  const [triggerGetNewConnections, setTriggerGetNewConnections] =
-    useState(false);
   const isFocused = useIsFocused();
   const { chats } = useChatsAndGroups();
   const { loading, getNewAcceptedConnections } = useGetNewAcceptedConnections();
@@ -28,31 +26,27 @@ const HomeView = ({ route }: { route: any }) => {
     return <ChatCard data={item} isLast={isLast} index={index} />;
   };
 
-  // useEffect(() => {
-  //   getData(ASYNC_STORAGE_KEYS.TRIGGER_GET_NEW_CONNECTIONS).then(value => {
-  //     if (value?.triggerGetNewAcceptedConnections) {
-  //       setTriggerGetNewConnections(true);
-  //     }
-  //   });
-  // }, []);
-
   useEffect(() => {
     const checkForNewConnections = async () => {
       const value = await getData(
         ASYNC_STORAGE_KEYS.TRIGGER_GET_NEW_CONNECTIONS,
       );
+
       if (
         value?.triggerGetNewAcceptedConnections ||
         params?.triggerGetNewAcceptedConnections
       ) {
-        console.log('here');
         await getNewAcceptedConnections();
         await removeData(ASYNC_STORAGE_KEYS.TRIGGER_GET_NEW_CONNECTIONS);
       }
     };
 
     checkForNewConnections();
-  }, [params?.triggerGetNewAcceptedConnections, isFocused]);
+  }, [
+    params?.triggerGetNewAcceptedConnections,
+    isFocused,
+    getNewAcceptedConnections,
+  ]);
 
   return (
     <View style={styles.container}>

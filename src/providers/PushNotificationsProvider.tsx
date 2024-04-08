@@ -10,7 +10,6 @@ import messaging from '@react-native-firebase/messaging';
 import usePermissions from '~hooks/usePermissions';
 import { ASYNC_STORAGE_KEYS, SERVER_PATHS } from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
-import SCREENS from '~constants/screens';
 import { postData } from '~utils/comm/rest';
 import { getData, removeData } from '~utils/asyncStorage.ts';
 

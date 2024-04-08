@@ -9,7 +9,6 @@ import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { useWallet } from '~providers/WalletProvider';
 import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
 import {
   useIsFocused,
@@ -21,11 +20,12 @@ import normalizeSize from '~utils/normalizeSize.ts';
 import { sendMessage, receiveMessage } from '~utils/cryptographyHelpers.ts';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
 import { ChatHeader } from '~containers/navigation/components/headers.tsx';
+import { useRealm } from '@realm/react';
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
+  const realm = useRealm();
   const navigation = useNavigation();
-  const { walletRead, walletWrite, walletReady } = useWallet();
   const { socket } = useSocket();
   const { params } = useRoute<any>();
   const {
@@ -66,12 +66,11 @@ const ChatView = () => {
   }, [isFocused]);
 
   useEffect(() => {
-    if (socket && walletReady) {
+    if (socket) {
       socket.on(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, async (message: any) => {
         const decryptedMessage = await receiveMessage(
           message,
-          walletRead,
-          walletWrite,
+          realm,
           socket,
           params?.chatId,
         );
@@ -81,41 +80,32 @@ const ChatView = () => {
         socket.off(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE);
       };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, walletReady]);
+  }, [params?.chatId, realm, socket]);
 
   useEffect(() => {
-    if (walletReady) {
-      const messages = walletRead({
-        schema: REALM_SCHEMA_NAMES.MESSAGE,
-        filtered: `chatId == "${params?.chatId}"`,
-      });
+    const messages = realm
+      .objects(REALM_SCHEMA_NAMES.MESSAGE)
+      .filtered(`chatId == "${params?.chatId}"`);
 
-      const reversedMessages = messages.slice(-20).reverse();
-      initializeChatMessages([...reversedMessages]);
-    }
+    const reversedMessages = messages.slice(20);
+    initializeChatMessages([...reversedMessages]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, params?.chatId]);
+  }, [params?.chatId, realm]);
 
   useEffect(() => {
-    if (walletReady) {
-      const member = walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: `_id == "${chatData?.members[0]}"`,
-      })[0];
+    const member = realm
+      .objects(REALM_SCHEMA_NAMES.CONTACT)
+      .filtered(`_id == "${chatData?.members[0]}"`)[0];
 
-      setChatMember(member);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, chatData]);
+    setChatMember(member);
+  }, [chatData, realm]);
 
   const handleSendMessage = async () => {
     const myDid = chatMember.myDid;
     const theirDid = chatMember.theirDid;
 
     await sendMessage(
-      walletRead,
-      walletWrite,
+      realm,
       socket,
       myDid,
       theirDid,
