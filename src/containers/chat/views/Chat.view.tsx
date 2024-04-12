@@ -87,9 +87,11 @@ const ChatView = () => {
       .objects(REALM_SCHEMA_NAMES.MESSAGE)
       .filtered(`chatId == "${params?.chatId}"`);
 
-    const reversedMessages = messages.slice(20);
-    initializeChatMessages([...reversedMessages]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const totalMessages = messages.length;
+    const startIndex = Math.max(totalMessages - 20, 0); // Calculate start index for the last 20 messages
+    const latestMessages = messages.slice(startIndex, totalMessages).reverse(); // Reverse the slice to maintain descending order
+
+    initializeChatMessages([...latestMessages]); // These should now be from 23 to 4, in that order
   }, [params?.chatId, realm]);
 
   useEffect(() => {

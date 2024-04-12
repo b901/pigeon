@@ -41,20 +41,23 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
     }
 
     setIsFetching(true);
-
-    const offset = currentPage * 20;
-
-    const newMessages = realm
+    const messages = realm
       .objects(REALM_SCHEMA_NAMES.MESSAGE)
-      .filtered(`chatId == "${chatId}"`)
-      .slice(offset, offset + 20);
+      .filtered(`chatId == "${chatId}"`);
+
+    const totalLoaded = chatMessages.length;
+    const endIndex = Math.max(messages.length - totalLoaded, 0); // Where the current messages start
+    const startIndex = Math.max(endIndex - 20, 0); // Fetch the next older 20 messages
+
+    const newMessages = messages.slice(startIndex, endIndex).reverse(); // Reverse to maintain correct order in a reversed FlatList
 
     if (newMessages.length === 0) {
       setHasMoreMessages(false);
     } else {
-      // const reversedMessages = newMessages.reverse();
-      setChatMessages(currentMessages => [...currentMessages, ...newMessages]);
-      setCurrentPage(currentPage + 1);
+      setChatMessages(currentMessages => [
+        ...currentMessages,
+        ...newMessages, // Append at the end (because FlatList is reversed, this is visually "prepending")
+      ]);
     }
 
     setIsFetching(false);
