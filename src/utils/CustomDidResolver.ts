@@ -2,27 +2,24 @@ import { DIDDoc, DIDResolver } from '@sicpa_open_source/didcomm-react-native';
 import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
 
 class CustomDidResolver implements DIDResolver {
-  private readonly walletRead: any;
+  private readonly realm: any;
 
-  public constructor(walletRead: any) {
-    this.walletRead = walletRead;
+  public constructor(realm: any) {
+    this.realm = realm;
   }
 
   public async resolve(did: string): Promise<DIDDoc | null> {
-    const server = this.walletRead({
-      schema: REALM_SCHEMA_NAMES.CONTACT,
-      filtered: 'isServer == true',
-    })[0];
+    const server = this.realm
+      .objects(REALM_SCHEMA_NAMES.CONTACT)
+      .filtered('isServer == true')[0];
 
-    const contact = this.walletRead({
-      schema: REALM_SCHEMA_NAMES.CONTACT,
-      filtered: `myDid == "${did}" OR theirDid == "${did}"`,
-    })[0];
+    const contact = this.realm
+      .objects(REALM_SCHEMA_NAMES.CONTACT)
+      .filtered(`myDid == "${did}" OR theirDid == "${did}"`)[0];
 
-    const didData = this.walletRead({
-      schema: REALM_SCHEMA_NAMES.DID_DATA,
-      filtered: `_id == "${did}"`,
-    })[0];
+    const didData = this.realm
+      .objects(REALM_SCHEMA_NAMES.DID_DATA)
+      .filtered(`_id == "${did}"`)[0];
 
     if (contact) {
       const publicJWK = this.convertPublicKeyToJWK(didData.publicKey);

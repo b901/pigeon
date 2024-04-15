@@ -1,37 +1,62 @@
-import React, { createContext, useContext, useEffect } from 'react';
-import notifee, { EventType } from '@notifee/react-native';
-import { AppState, Platform } from 'react-native';
+import React, {
+  useCallback,
+  useEffect,
+  useState,
+  createContext,
+  useContext,
+} from 'react';
+import { AppState } from 'react-native';
+import notifee, { EventType, AndroidImportance } from '@notifee/react-native';
 import messaging from '@react-native-firebase/messaging';
 import usePermissions from '~hooks/usePermissions';
-import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import {
   ASYNC_STORAGE_KEYS,
   PUSH_NOTIFICATIONS_MESSAGE_TYPES,
   SERVER_PATHS,
 } from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
-import SCREENS from '~constants/screens';
-import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections';
 import { postData } from '~utils/comm/rest';
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
+import { getData, removeData } from '~utils/asyncStorage.ts';
+import SCREENS from '~constants/screens.ts';
 
-const initialState = {
-  loading: false,
-  getNewAcceptedConnections: () => new Promise<void>((_resolve, _reject) => {}),
-};
-
-const PushNotificationsContext = createContext(initialState);
+const PushNotificationsContext = createContext<any>(null);
 
 const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   usePermissions();
-  const { removeData, getData } = useAsyncStorage();
-  const { clientDidForServer } = useInitializeServerHandshake();
-  const { loading, getNewAcceptedConnections } = useGetNewAcceptedConnections();
   const navigation = useNavigation<any>();
+  const [didForServer, setDidForServer] = useState('');
+
+  const handleForegroundNotification = () => {
+    navigation.navigate(SCREENS.HOME, {
+      triggerGetNewAcceptedConnections: true,
+    });
+  };
+
+  const handleUpdatePushToken = useCallback(
+    async (pushNotificationsToken: string) => {
+      const data = {
+        did: didForServer,
+        pushNotificationsToken,
+      };
+
+      if (didForServer) {
+        postData(SERVER_PATHS.PUSH_NOTIFICATIONS_TOKEN, data).catch(e => {
+          console.log(e);
+        });
+      }
+    },
+    [didForServer],
+  );
 
   useEffect(() => {
-    // Kada se aplikacija pojavi iz pozadine u fokus, proveriti da li postoji pending navigation u async storage.
-    // Ovo nam je mehanizam za android, posto je listener u index.js, van bilo kakvog state-a.
+    getData(ASYNC_STORAGE_KEYS.DID_FOR_SERVER).then(did => {
+      if (did) {
+        setDidForServer(did);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
     const handleAppStateChange = (nextAppState: string) => {
       if (nextAppState === 'active') {
         getData(ASYNC_STORAGE_KEYS.PENDING_NAVIGATION_PARAMS).then(
@@ -46,49 +71,27 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
       }
     };
 
-    const subscription = AppState.addEventListener(
+    const appStateEventSubscription = AppState.addEventListener(
       'change',
       handleAppStateChange,
     );
 
     return () => {
-      subscription.remove();
+      appStateEventSubscription.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (clientDidForServer) {
-      messaging()
-        .getToken()
-        .then(pushNotificationsToken => {
-          const data = {
-            did: clientDidForServer,
-            pushNotificationsToken,
-          };
+    messaging()
+      .getToken()
+      .then(async pushNotificationsToken => {
+        await handleUpdatePushToken(pushNotificationsToken);
+      });
 
-          postData(SERVER_PATHS.PUSH_NOTIFICATIONS_TOKEN, data).catch(e => {
-            console.log(e);
-          });
-        });
-
-      // Ako se koriste drugi push notification provajderi (ie Amazon SNS, etc)
-      // moguce da je potrebno dobaviti APN tokene za iOS na ovaj nacin:
-      // if(Platform.OS == 'ios') { messaging().getAPNSToken().then(token => { return saveTokenToDatabase(token); }); }
-    }
-  }, [clientDidForServer]);
-
-  useEffect(() => {
     const tokenRefreshUnsubscribe = messaging().onTokenRefresh(
-      pushNotificationsToken => {
-        const data = {
-          did: clientDidForServer,
-          pushNotificationsToken,
-        };
-
-        postData(SERVER_PATHS.PUSH_NOTIFICATIONS_TOKEN, data).catch(e => {
-          console.log(e);
-        });
+      async pushNotificationsToken => {
+        await handleUpdatePushToken(pushNotificationsToken);
       },
     );
 
@@ -101,37 +104,34 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
         const channelId = await notifee.createChannel({
           id: 'default',
           name: 'Default Channel',
+          importance: AndroidImportance.HIGH,
         });
 
         await notifee.displayNotification({
           title,
           body,
-          data: { messageType },
-          android:
-            Platform.OS === 'android'
-              ? {
-                  channelId,
-                  pressAction: {
-                    id: 'default',
-                  },
-                }
-              : undefined,
+          data: {
+            messageType,
+          },
+          android: {
+            channelId,
+            pressAction: {
+              id: 'default',
+            },
+          },
         });
       },
     );
 
-    const onForegroundEventUnsubscribe = notifee.onForegroundEvent(
+    const notifeeForegroundEventSubscription = notifee.onForegroundEvent(
       ({ type, detail }) => {
-        // Hendluje kada se klikom na notifikaciju u pozadini otvara aplikacija na iOS-u.
         switch (type) {
           case EventType.PRESS:
             if (
               detail.notification?.data?.messageType ===
               PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_CONNECTION
             ) {
-              navigation.navigate(SCREENS.HOME, {
-                triggerGetNewAcceptedConnections: true,
-              });
+              handleForegroundNotification();
             }
             break;
         }
@@ -141,17 +141,17 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
     return () => {
       tokenRefreshUnsubscribe();
       onMessageUnsubscribe();
-      onForegroundEventUnsubscribe();
+      notifeeForegroundEventSubscription();
     };
+
+    // If you are using other push notification providers (ie Amazon SNS, etc.)
+    // you might need to get APN tokens for iOS like this:
+    // if(Platform.OS == 'ios') { messaging().getAPNSToken().then(token => { return saveTokenToDatabase(token); }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [handleUpdatePushToken]);
 
   return (
-    <PushNotificationsContext.Provider
-      value={{
-        loading,
-        getNewAcceptedConnections,
-      }}>
+    <PushNotificationsContext.Provider value={{ setDidForServer }}>
       {children}
     </PushNotificationsContext.Provider>
   );

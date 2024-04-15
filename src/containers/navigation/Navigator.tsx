@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import BootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -20,7 +20,7 @@ import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import CustomTopTabBar from '~containers/navigation/components/CustomTopTabBar';
 import ChatView from '~containers/chat/views/Chat.view';
 import GroupChatView from '~containers/groupChat/views/GroupChat.view';
-import ScanQRCodeView from '~containers/qrCode/views/ScanQRCode.view';
+import ScanQrCodeView from '~containers/qrCode/views/ScanQrCode.view.tsx';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import SCREENS from '~constants/screens';
 import BackupsView from '~containers/profile/views/Backups.view';
@@ -49,11 +49,60 @@ import { SetUpStackParamList } from '~types/navigation';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
-import { useProfile } from '~providers/ProfileProvider';
-import ConnectionEstablished from '~containers/connection/connectionEstablished/views/ConnectionEstablished.view';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
 import PushNotificationsProvider from '~providers/PushNotificationsProvider.tsx';
+import { generateRandomBytes } from '~utils/cryptographyHelpers.ts';
+import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys.ts';
+import { secureGetData, secureSetData } from '~utils/asyncStorage.ts';
+import Keychain from 'react-native-keychain';
+import {
+  Attachment,
+  AttachmentData,
+  Body,
+  Chat,
+  Contact,
+  DidCommMessage,
+  DidData,
+  Group,
+  Message,
+  Profile,
+} from '~constants/schemas.ts';
+import { RealmProvider } from '@realm/react';
+import LoadingOverlay from '~containers/navigation/components/LoadingOverlay.tsx';
+
+const keystoreOptions = {
+  accessControl: Keychain.ACCESS_CONTROL.USER_PRESENCE,
+  accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  securityLevel: Keychain.SECURITY_LEVEL.SECURE_HARDWARE,
+};
+
+const writeMasterKey = async () => {
+  try {
+    const mKey = generateRandomBytes(64);
+    const options = {
+      ...keystoreOptions,
+      service: KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
+    };
+
+    await secureSetData(ASYNC_STORAGE_KEYS.MASTER_KEY, mKey, options);
+
+    return mKey;
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+const getMasterKey = async () => {
+  try {
+    return (await secureGetData(
+      ASYNC_STORAGE_KEYS.MASTER_KEY,
+      KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
+    )) as Uint8Array;
+  } catch (e) {
+    console.log(e);
+  }
+};
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -62,10 +111,12 @@ const ProfileStack = createNativeStackNavigator<any>();
 const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
 
+const TopTabBar = (props: any) => <CustomTopTabBar {...props} />;
+
 const ContactsTopTabNavigator = () => {
   return (
     <ContactsTopTab.Navigator
-      tabBar={props => <CustomTopTabBar {...props} />}
+      tabBar={TopTabBar}
       screenOptions={{
         lazy: true,
       }}>
@@ -77,7 +128,7 @@ const ContactsTopTabNavigator = () => {
       />
       <ContactsTopTab.Screen
         name={SCREENS.SCAN_QR_CODE}
-        component={ScanQRCodeView}
+        component={ScanQrCodeView}
         options={{ title: 'Scan code' }}
       />
     </ContactsTopTab.Navigator>
@@ -168,11 +219,13 @@ const SetUpStackNavigator = () => {
   );
 };
 
+const TabBar = (props: any) => <CustomTabBar {...props} />;
+
 const TabNavigator = () => {
   const { onTabStateChange } = useTabStateChangeListener();
 
   return (
-    <Tab.Navigator tabBar={(props: any) => <CustomTabBar {...props} />}>
+    <Tab.Navigator tabBar={TabBar}>
       <Tab.Screen
         name={SCREENS.HOME}
         component={HomeView}
@@ -238,48 +291,75 @@ const MainStackNavigator = () => {
           header: SearchHeader,
         }}
       />
-      <MainStack.Screen
-        name={SCREENS.CONNECTION_ESTABLISHED}
-        component={ConnectionEstablished}
-        options={{
-          headerShown: false,
-        }}
-      />
     </MainStack.Navigator>
   );
 };
 
+const hideBootsplash = async () => {
+  await BootSplash.hide({ fade: true });
+};
+
 const Navigator = () => {
+  const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
-  const { profile } = useProfile();
+
+  useEffect(() => {
+    const fetchMasterKey = async () => {
+      if (isValidSession) {
+        let key = await getMasterKey();
+        if (!key) {
+          key = await writeMasterKey();
+        }
+        setMasterKey(key);
+      }
+    };
+
+    fetchMasterKey();
+  }, [isValidSession]);
 
   const renderCorrectNavigator = () => {
     if (!setUpCompleted && !isValidSession) {
       return <SetUpStackNavigator />;
-    } else if (setUpCompleted && profile && !isValidSession) {
+    } else if (setUpCompleted && !isValidSession) {
+      return <LogInStackNavigator />;
+    } else if (setUpCompleted && isValidSession && masterKey) {
+      const realmConfig = {
+        schema: [
+          Message,
+          Chat,
+          Group,
+          Contact,
+          Profile,
+          Attachment,
+          Body,
+          DidCommMessage,
+          AttachmentData,
+          DidData,
+        ],
+        encryptionKey: masterKey,
+      };
+
       return (
-        <PushNotificationsProvider>
-          <LogInStackNavigator />
-        </PushNotificationsProvider>
+        <RealmProvider {...realmConfig}>
+          <PushNotificationsProvider>
+            <ContactsProvider>
+              <ChatsAndGroupsProvider>
+                <MenuProvider>
+                  <MainStackNavigator />
+                </MenuProvider>
+              </ChatsAndGroupsProvider>
+            </ContactsProvider>
+          </PushNotificationsProvider>
+        </RealmProvider>
       );
-    } else if (setUpCompleted && isValidSession && profile) {
-      return (
-        <PushNotificationsProvider>
-          <ContactsProvider>
-            <ChatsAndGroupsProvider>
-              <MenuProvider>
-                <MainStackNavigator />
-              </MenuProvider>
-            </ChatsAndGroupsProvider>
-          </ContactsProvider>
-        </PushNotificationsProvider>
-      );
+    } else {
+      return <LoadingOverlay />;
     }
   };
 
   return (
-    <NavigationContainer onReady={() => BootSplash.hide({ fade: true })}>
+    <NavigationContainer onReady={hideBootsplash}>
       <TabNavigatorHistoryProvider>
         {renderCorrectNavigator()}
       </TabNavigatorHistoryProvider>

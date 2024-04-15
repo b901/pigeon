@@ -1,28 +1,26 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useWallet } from '~providers/WalletProvider';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { useRealm } from '@realm/react';
 
 const initialState = {
   chats: [],
   groups: [],
   selectChatById: (_chatId: string) => {},
   chatMessages: [],
-  fetchPaginatedMessages: (_chatId: string, _currentPage: number) => {},
+  fetchPaginatedMessages: (_chatId: string) => {},
   reset: () => {},
 };
 
 const ChatsAndGroupsContext = createContext<any>(initialState);
 
 const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
-  const { wallet, walletReady, walletRead } = useWallet();
+  const realm = useRealm();
   const [chats, setChats] = useState<any[]>([]);
   const [chatMessages, setChatMessages] = useState<any[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
   const [isFetching, setIsFetching] = useState(false);
   const [hasMoreMessages, setHasMoreMessages] = useState(true);
 
   const reset = () => {
-    setCurrentPage(1);
     setHasMoreMessages(true);
     setIsFetching(false);
   };
@@ -36,28 +34,29 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   };
 
   const fetchPaginatedMessages = (chatId: string) => {
-    if (!walletReady || isFetching || !hasMoreMessages) {
+    if (isFetching || !hasMoreMessages) {
       return;
     }
 
     setIsFetching(true);
 
-    const newMessages = walletRead({
-      schema: REALM_SCHEMA_NAMES.MESSAGE,
-      filtered: `chatId == "${chatId}"`,
-      currentPage,
-      pageSize: 20,
-    });
+    const messages = realm
+      .objects(REALM_SCHEMA_NAMES.MESSAGE)
+      .filtered(`chatId == "${chatId}"`);
+
+    const totalLoaded = chatMessages.length;
+    const endIndex = Math.max(messages.length - totalLoaded, 0); // Where the current messages start
+    const startIndex = Math.max(endIndex - 20, 0); // Fetch the next older 20 messages
+
+    const newMessages = messages.slice(startIndex, endIndex).reverse(); // Reverse to maintain correct order in a reversed FlatList
 
     if (newMessages.length === 0) {
       setHasMoreMessages(false);
     } else {
-      const reversedMessages = newMessages.reverse();
       setChatMessages(currentMessages => [
         ...currentMessages,
-        ...reversedMessages,
+        ...newMessages, // Append at the end (because FlatList is reversed, this is visually "prepending")
       ]);
-      setCurrentPage(currentPage + 1);
     }
 
     setIsFetching(false);
@@ -84,28 +83,23 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   };
 
   useEffect(() => {
-    if (walletReady) {
-      const chatWalletObjects = wallet.objects(REALM_SCHEMA_NAMES.CHAT);
-      const chatMessagesWalletObjects = wallet.objects(
-        REALM_SCHEMA_NAMES.MESSAGE,
+    const chatWalletObjects = realm.objects(REALM_SCHEMA_NAMES.CHAT);
+    const chatMessagesWalletObjects = realm.objects(REALM_SCHEMA_NAMES.MESSAGE);
+
+    try {
+      chatWalletObjects.addListener(onChatsChange);
+      chatMessagesWalletObjects.addListener(onChatMessagesChange);
+    } catch (error) {
+      console.log(
+        `An exception was thrown within the wallet onChange listener: ${error}`,
       );
-
-      try {
-        chatWalletObjects.addListener(onChatsChange);
-        chatMessagesWalletObjects.addListener(onChatMessagesChange);
-      } catch (error) {
-        console.log(
-          `An exception was thrown within the wallet onChange listener: ${error}`,
-        );
-      }
-
-      return () => {
-        chatWalletObjects.removeListener(onChatsChange);
-        chatMessagesWalletObjects.removeListener(onChatMessagesChange);
-      };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady]);
+
+    return () => {
+      chatWalletObjects.removeListener(onChatsChange);
+      chatMessagesWalletObjects.removeListener(onChatMessagesChange);
+    };
+  }, [realm]);
 
   return (
     <ChatsAndGroupsContext.Provider

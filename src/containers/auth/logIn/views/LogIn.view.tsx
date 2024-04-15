@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Vibration, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Vibration } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -22,25 +22,30 @@ import { RoundFingerprint, RedWarning } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
-import { ASYNC_STORAGE_KEYS } from '~constants/keys';
+import {
+  ASYNC_STORAGE_KEYS,
+  PUSH_NOTIFICATIONS_MESSAGE_TYPES,
+} from '~constants/keys';
 import { useAuth } from '~providers/AuthProvider';
 import NotificationField from '~components/NotificationField';
 import Avatar from '~components/Avatar';
-import { useProfile } from '~providers/ProfileProvider';
+import { getData, setData } from '~utils/asyncStorage.ts';
 
-const CELL_COUNT = 6;
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import messaging from '@react-native-firebase/messaging';
+import SCREENS from '~constants/screens.ts';
+
 enum NOTIFICATION_STRINGS {
   INVALID_PIN = 'The pin you entered is invalid. Please try again.',
 }
 
+const CELL_COUNT = 6;
+
 const LogInView = () => {
   useChangeAndroidNavBarColor();
-  const { profile } = useProfile();
   const { showAuthenticationDialog } = useBiometricsAuth();
-  const { getData } = useAsyncStorage();
   const { logIn } = useAuth();
+  const [profile, setProfile] = useState<any>(null);
   const [switchToPin, setSwitchToPin] = useState(false);
   const [biometricsEnabled, setBiometricsEnabled] = useState<any>(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -86,10 +91,28 @@ const LogInView = () => {
   };
 
   useEffect(() => {
+    messaging()
+      .getInitialNotification()
+      .then(async initialNotification => {
+        if (
+          initialNotification?.data?.messageType ===
+          PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_CONNECTION
+        ) {
+          await setData(ASYNC_STORAGE_KEYS.TRIGGER_GET_NEW_CONNECTIONS, {
+            triggerGetNewAcceptedConnections: true,
+          });
+        }
+      });
+  }, []);
+
+  useEffect(() => {
     const checkIfBiometricsEnabled = async () => {
       const biometricsEnabledDuringSetUp = await getData(
         ASYNC_STORAGE_KEYS.BIOMETRICS_ENABLED,
       );
+
+      const profileData = await getData(ASYNC_STORAGE_KEYS.PROFILE);
+      setProfile(profileData);
 
       if (biometricsEnabledDuringSetUp) {
         setBiometricsEnabled(true);
@@ -97,7 +120,6 @@ const LogInView = () => {
     };
 
     checkIfBiometricsEnabled();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -130,10 +152,6 @@ const LogInView = () => {
 
   const handleCloseModal = () => {
     setModalVisible(false);
-  };
-
-  const handleOpenModal = () => {
-    setModalVisible(true);
   };
 
   const renderWarningText = () => (

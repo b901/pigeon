@@ -1,21 +1,24 @@
-import { useState } from 'react';
-import { useWallet } from '~providers/WalletProvider';
+import { useCallback, useState } from 'react';
 import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
 import { generateNewUUID } from '~utils/cryptographyHelpers';
 import { postData } from '~utils/comm/rest';
+import { useQuery, useRealm } from '@realm/react';
+import Realm from 'realm';
 
 const useGetNewAcceptedConnections = () => {
-  const { walletWrite, walletRead } = useWallet();
+  const realm = useRealm();
   const [loading, setLoading] = useState(false);
 
-  const getNewAcceptedConnections = async () => {
+  const pendingConnectionOffers = useQuery(
+    REALM_SCHEMA_NAMES.CONTACT,
+    contacts => {
+      return contacts.filtered('isServer == false && status == "pending"');
+    },
+  );
+
+  const getNewAcceptedConnections = useCallback(async () => {
     try {
       setLoading(true);
-
-      const pendingConnectionOffers = walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: 'isServer == false && status == "pending"',
-      });
 
       if (pendingConnectionOffers?.length > 0) {
         const connectionOfferIds = pendingConnectionOffers.map(
@@ -44,18 +47,23 @@ const useGetNewAcceptedConnections = () => {
               publicKey: acceptedConnectionOffer.publicKey,
             };
 
-            const writtenContact = walletWrite(
-              REALM_SCHEMA_NAMES.CONTACT,
-              contactToUpdate,
-            );
+            realm.write(() => {
+              realm.create(
+                REALM_SCHEMA_NAMES.CONTACT,
+                contactToUpdate,
+                Realm.UpdateMode.Modified,
+              );
+            });
 
-            walletWrite(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
+            });
 
             const newChatId = generateNewUUID();
 
             const newChat = {
               _id: newChatId,
-              members: [writtenContact._id],
+              members: [contactToUpdate._id],
               isNew: true,
               isMuted: false,
               isHidden: false,
@@ -63,15 +71,18 @@ const useGetNewAcceptedConnections = () => {
               isMarkedAsUnread: false,
             };
 
-            walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
+            });
           }
         }
       }
-      setLoading(false);
     } catch (e) {
-      throw e;
+      console.log(e);
+    } finally {
+      setLoading(false);
     }
-  };
+  }, [pendingConnectionOffers, realm]);
 
   return { loading, getNewAcceptedConnections, setLoading };
 };

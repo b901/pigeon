@@ -1,103 +1,96 @@
 import { useEffect, useState } from 'react';
-import { useWallet } from '~providers/WalletProvider';
 import { postData } from '~/utils/comm/rest';
 import {
   generatePeerDid,
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
 } from '~utils/cryptographyHelpers';
-import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
+import {
+  ASYNC_STORAGE_KEYS,
+  REALM_SCHEMA_NAMES,
+  SERVER_PATHS,
+} from '~constants/keys';
+import { usePushNotifications } from '~providers/PushNotificationsProvider.tsx';
+import { setData } from '~utils/asyncStorage.ts';
+import { useQuery, useRealm } from '@realm/react';
+import { Contact } from '~constants/schemas.ts';
 
 const useInitializeServerHandshake = () => {
-  const { walletRead, walletWrite, walletReady } = useWallet();
+  const realm = useRealm();
+  const { setDidForServer } = usePushNotifications();
   const [loading, setLoading] = useState(false);
-  const [clientDidForServer, setClientDidForServer] = useState('');
+
+  const serverConnection = useQuery(Contact, contacts => {
+    return contacts.filtered('isServer == true');
+  })[0];
 
   useEffect(() => {
-    if (walletReady) {
-      setLoading(true);
-      const serverConnection = walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: 'isServer == true',
-      })[0];
+    setLoading(true);
 
-      if (!serverConnection) {
-        const { did, privateKey, publicKey } = generatePeerDid();
+    if (!serverConnection) {
+      const { did, privateKey, publicKey } = generatePeerDid();
 
-        const handshakeMessage: any = {
-          did,
-          publicKey: encodeUInt8ArrayToBase64String(publicKey),
-        };
+      const handshakeMessage: any = {
+        did,
+        publicKey: encodeUInt8ArrayToBase64String(publicKey),
+      };
 
-        const initHandshake = async () => {
-          const serverContactData = await postData(
-            SERVER_PATHS.CLIENT_SERVER_HANDSHAKE,
-            handshakeMessage,
-          );
+      const initHandshake = async () => {
+        const serverContactData = await postData(
+          SERVER_PATHS.CLIENT_SERVER_HANDSHAKE,
+          handshakeMessage,
+        );
 
-          if (serverContactData?.did) {
-            const serverContact = {
-              _id: generateNewUUID(),
-              myDid: did,
-              theirDid: serverContactData.did,
-              routingKeys: [],
-              isServer: true,
-              status: 'completed',
-            };
+        if (serverContactData?.did) {
+          const serverContact = {
+            _id: generateNewUUID(),
+            myDid: did,
+            theirDid: serverContactData.did,
+            routingKeys: [],
+            isServer: true,
+            status: 'completed',
+          };
 
-            const myServerDidData = {
-              _id: did,
-              publicKey: handshakeMessage.publicKey,
-              privateKey: encodeUInt8ArrayToBase64String(privateKey),
-            };
+          const myServerDidData = {
+            _id: did,
+            publicKey: handshakeMessage.publicKey,
+            privateKey: encodeUInt8ArrayToBase64String(privateKey),
+          };
 
-            const theirServerDidData = {
-              _id: serverContactData.did,
-              publicKey: serverContactData.publicKey,
-            };
+          const theirServerDidData = {
+            _id: serverContactData.did,
+            publicKey: serverContactData.publicKey,
+          };
 
-            const writtenContact = walletWrite(
-              REALM_SCHEMA_NAMES.CONTACT,
-              serverContact,
-            );
-
-            const writtenMyServerDidData = walletWrite(
-              REALM_SCHEMA_NAMES.DID_DATA,
-              myServerDidData,
-            );
-
-            const writtenTheirServerDidData = walletWrite(
-              REALM_SCHEMA_NAMES.DID_DATA,
-              theirServerDidData,
-            );
-
-            if (
-              writtenContact &&
-              writtenMyServerDidData &&
-              writtenTheirServerDidData
-            ) {
-              setClientDidForServer(did);
-            }
-          }
-        };
-
-        initHandshake()
-          .then(() => {
-            setLoading(false);
-          })
-          .catch(e => {
-            console.log(e);
+          realm.write(() => {
+            realm.create(REALM_SCHEMA_NAMES.CONTACT, serverContact);
           });
-      } else {
-        setClientDidForServer(serverConnection.myDid);
-        setLoading(false);
-      }
+
+          realm.write(() => {
+            realm.create(REALM_SCHEMA_NAMES.DID_DATA, myServerDidData);
+          });
+
+          realm.write(() => {
+            realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirServerDidData);
+          });
+
+          await setData(ASYNC_STORAGE_KEYS.DID_FOR_SERVER, did);
+
+          setDidForServer(did);
+        }
+      };
+
+      initHandshake()
+        .catch(e => {
+          console.log(e);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady]);
+  }, [realm, serverConnection, setDidForServer]);
 
   return {
-    clientDidForServer,
     loading,
   };
 };

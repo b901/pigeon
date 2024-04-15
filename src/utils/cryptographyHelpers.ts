@@ -78,13 +78,13 @@ const packMessage = async (
   message: any,
   myDid: string,
   theirDid: string,
-  walletRead: any,
+  realm: Realm,
 ) => {
   try {
     const newMessageObject = new Message(message);
 
-    const didResolver = new CustomDidResolver(walletRead);
-    const secretsResolver = new CustomSecretsResolver(walletRead);
+    const didResolver = new CustomDidResolver(realm);
+    const secretsResolver = new CustomSecretsResolver(realm);
 
     const [encryptedMsg] = await newMessageObject.pack_encrypted(
       theirDid, // To
@@ -103,19 +103,10 @@ const packMessage = async (
   }
 };
 
-export const unpackMessage = async (
-  encryptedMessage: string,
-  walletRead: ({
-    schema,
-    filtered,
-  }: {
-    schema: string;
-    filtered: string;
-  }) => any,
-) => {
+export const unpackMessage = async (encryptedMessage: string, realm: Realm) => {
   try {
-    const didResolver = new CustomDidResolver(walletRead);
-    const secretsResolver = new CustomSecretsResolver(walletRead);
+    const didResolver = new CustomDidResolver(realm);
+    const secretsResolver = new CustomSecretsResolver(realm);
 
     const [decryptedMessage] = await Message.unpack(
       encryptedMessage,
@@ -131,16 +122,7 @@ export const unpackMessage = async (
 };
 
 export const sendMessage = async (
-  walletRead: ({
-    schema,
-    filtered,
-    sorted,
-  }: {
-    schema: string;
-    filtered: string;
-    sorted?: string;
-  }) => any,
-  walletWrite: (schema: string, data: any) => any,
+  realm: Realm,
   socket: Socket,
   myDid: string,
   theirDid: string,
@@ -177,15 +159,19 @@ export const sendMessage = async (
     isPinned: false,
   };
 
-  const message = walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+  const message = realm.write(() => {
+    return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+  });
 
   if (message) {
     const packedMessage = await packMessage(
       didCommMessage,
       myDid,
       theirDid,
-      walletRead,
+      realm,
     );
+
+    console.log('packedMessage', packedMessage);
 
     const messageToSend = {
       packedMessage,
@@ -193,27 +179,20 @@ export const sendMessage = async (
     };
 
     if (packedMessage) {
-      socket.emit(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, messageToSend);
+      // socket.emit(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, messageToSend);
     }
   }
 };
 
 export const receiveMessage = async (
   message: any,
-  walletRead: ({
-    schema,
-    filtered,
-  }: {
-    schema: string;
-    filtered: string;
-  }) => any,
-  walletWrite: (schema: string, data: any) => any,
+  realm: Realm,
   socket: Socket,
   chatId: string,
 ) => {
   const { senderMessageId, packedMessage } = message;
 
-  const didCommMessage = await unpackMessage(packedMessage, walletRead);
+  const didCommMessage = await unpackMessage(packedMessage, realm);
 
   // Here, we are emitting a message received event to the sender of the message,
   // to update the status of the message in their wallet (checkmarks).
@@ -229,5 +208,7 @@ export const receiveMessage = async (
     isPinned: false,
   };
 
-  return walletWrite(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+  return realm.write(() => {
+    return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+  });
 };

@@ -7,12 +7,11 @@ import Button from '~components/Button';
 import CustomCheckBox from '~components/CustomCheckBox';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { useAuth } from '~providers/AuthProvider';
-import { useProfile } from '~providers/ProfileProvider';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { distances } from '~constants/distances';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { setData } from '~utils/asyncStorage.ts';
 
 const TERMS_AND_CONDITIONS =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
@@ -21,17 +20,15 @@ const TERMS_AND_CONDITIONS =
 const TermsAndConditionsView = ({ route }: { route: any }) => {
   const { pin, biometricsEnabled, displayName, avatar } = route?.params;
   const [loading, setLoading] = useState(false);
-  const { createProfile } = useProfile();
-  const { setData } = useAsyncStorage();
   const { setUp } = useAuth();
   const [isAgreedToTC, setIsAgreedToTC] = useState(false);
-   
+
   const { t } = useTranslation();
 
   const handleFinish = async () => {
     setLoading(true);
     await setData(ASYNC_STORAGE_KEYS.BIOMETRICS_ENABLED, biometricsEnabled);
-    await createProfile({
+    await setData(ASYNC_STORAGE_KEYS.PROFILE, {
       displayName,
       avatar,
     });

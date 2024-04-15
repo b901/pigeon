@@ -69,7 +69,6 @@ const tabBarOptions = ({ route }: { route: { name: string } }) => {
 
 const CustomTabBar: React.FC<ICustomTabBarProps> = ({
   state,
-  descriptors,
   navigation,
 }: ICustomTabBarProps) => {
   const [onScanQRCodeScreen, setOnScanQRCodeScreen] = useState(false);
@@ -103,7 +102,6 @@ const CustomTabBar: React.FC<ICustomTabBarProps> = ({
   return (
     <View style={styles().container}>
       {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
         const isFocused = state.index === index;
 
         const onPress = () => {

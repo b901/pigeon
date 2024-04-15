@@ -6,8 +6,8 @@ import React, {
   ReactNode,
 } from 'react';
 import i18next, { InitOptions } from 'i18next';
+import { setData, getData } from '~utils/asyncStorage.ts';
 
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
 // Import your translation files
 import enTranslation from '../i18n/en.json';
 import esTranslation from '../i18n/es.json';
@@ -45,15 +45,11 @@ export const TranslationProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [selectedLanguage, setSelectedLanguage] = useState<string | null>(null);
-   const { setData, getData } = useAsyncStorage();
   useEffect(() => {
     // Load language from AsyncStorage
     const loadLanguage = async () => {
       try {
-        const storedLanguage = await getData(
-          ASYNC_STORAGE_KEYS.LANGUAGE_KEY,
-          
-        );
+        const storedLanguage = await getData(ASYNC_STORAGE_KEYS.LANGUAGE_KEY);
         if (storedLanguage) {
           changeLanguage(storedLanguage);
         }

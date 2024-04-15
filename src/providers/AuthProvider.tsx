@@ -1,8 +1,13 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import Keychain from 'react-native-keychain';
-import { useAsyncStorage } from '~hooks/useAsyncStorage';
 import { hashValue } from '~utils/cryptographyHelpers';
 import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
+import {
+  getData,
+  setData,
+  secureSetData,
+  secureGetData,
+} from '~utils/asyncStorage.ts';
 
 interface AuthContextData {
   authenticated: boolean;
@@ -37,7 +42,6 @@ const AuthContext = createContext<AuthContextData>(initialAuthData);
 const AuthProvider: React.FC<any> = ({ children }) => {
   const [authenticated, setAuthenticated] = useState(false);
   const [setUpCompleted, setSetUpCompleted] = useState(false);
-  const { getData, setData, secureSetData, secureGetData } = useAsyncStorage();
 
   const checkTotalFailedLoginAttempts = async () => {
     let totalLoginAttempts = await getData(
@@ -115,7 +119,6 @@ const AuthProvider: React.FC<any> = ({ children }) => {
     };
 
     checkSetUpCompleted();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

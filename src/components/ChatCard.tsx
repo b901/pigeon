@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
@@ -9,9 +9,9 @@ import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
 import LongPressPopUp from '~components/LongPressPopUp';
 import { withMenuContext } from 'react-native-popup-menu';
-import { useWallet } from '~providers/WalletProvider';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { useRealm } from '@realm/react';
+import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
 interface ChatCardProps {
   isLast?: boolean;
   data?: any;
@@ -25,27 +25,25 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
   ctx,
   index,
 }) => {
+  const realm = useRealm();
   const navigation = useNavigation<any>();
-  const { walletRead, walletReady } = useWallet();
-  const [chatData, setChatData] = useState<any>(null);
   const { t } = useTranslation();
+  const [chatData, setChatData] = React.useState<any>(null);
 
   useEffect(() => {
-    if (walletReady && data) {
+    if (data) {
       const chatMemberId = data.members?.[0];
 
-      const contacts = walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: `_id == "${chatMemberId}"`,
-      });
+      const contacts = realm
+        .objects(REALM_SCHEMA_NAMES.CONTACT)
+        .filtered(`_id == "${chatMemberId}"`);
 
       setChatData({
         ...data,
         members: contacts,
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, walletReady]);
+  }, [data, realm]);
 
   const handleLongPress = () => {
     ctx.menuActions.openMenu(`menu_${index}`);

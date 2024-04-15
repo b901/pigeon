@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -9,43 +9,69 @@ import {
   NativeSyntheticEvent,
 } from 'react-native';
 import { Camera, CameraType } from 'react-native-camera-kit';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { useProfile } from '~providers/ProfileProvider';
 import {
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
-import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
-import { useWallet } from '~providers/WalletProvider';
+import {
+  ASYNC_STORAGE_KEYS,
+  REALM_SCHEMA_NAMES,
+  SERVER_PATHS,
+} from '~constants/keys';
 import { postData } from '~utils/comm/rest';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { getData } from '~utils/asyncStorage.ts';
+import { useQuery, useRealm } from '@realm/react';
+import { Contact } from '~constants/schemas.ts';
 
-const GenerateQRCodeView = () => {
+const ScanQrCodeView = () => {
   useChangeAndroidNavBarColor();
-  const { walletRead, walletWrite, walletReady } = useWallet();
-  const { profile } = useProfile();
+  const realm = useRealm();
+  const isFocused = useIsFocused();
+  const [profile, setProfile] = useState<any>(null);
   const navigation = useNavigation<any>();
   const [scannedData, setScannedData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const { t } = useTranslation();
 
   useEffect(() => {
-    if (scannedData && walletReady) {
+    getData(ASYNC_STORAGE_KEYS.PROFILE).then(profileData => {
+      setProfile(profileData);
+    });
+  }, []);
+
+  const server = useQuery(Contact, contacts => {
+    return contacts.filtered('isServer == true');
+  })[0];
+
+  const handleNavigation = useCallback(() => {
+    navigation.jumpTo(SCREENS.GENERATE_QR_CODE);
+  }, [navigation]);
+
+  const handleReadCode = useCallback((event: NativeSyntheticEvent<any>) => {
+    event.persist();
+    if (event.nativeEvent.codeStringValue) {
+      Vibration.vibrate([500, 500, 500]);
+      setLoading(true);
+      setTimeout(() => {
+        setScannedData(event.nativeEvent.codeStringValue);
+      }, 2000);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (scannedData) {
       const { did, publicKey, privateKey } = generatePeerDid();
 
       const connectionAcceptanceId = generateNewUUID();
-
-      const server = walletRead({
-        schema: REALM_SCHEMA_NAMES.CONTACT,
-        filtered: 'isServer == true',
-      })[0];
 
       const connectionAcceptanceMessage = {
         connectionAcceptanceId,
@@ -82,17 +108,20 @@ const GenerateQRCodeView = () => {
               publicKey: res.publicKey,
             };
 
-            walletWrite(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
-            walletWrite(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
+            });
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
+            });
 
-            const writtenContact = walletWrite(
-              REALM_SCHEMA_NAMES.CONTACT,
-              connectionAcceptance,
-            );
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.CONTACT, connectionAcceptance);
+            });
 
             const newChat = {
               _id: generateNewUUID(),
-              members: [writtenContact._id],
+              members: [connectionAcceptance._id],
               isNew: true,
               isMuted: false,
               isHidden: false,
@@ -100,7 +129,9 @@ const GenerateQRCodeView = () => {
               isMarkedAsUnread: false,
             };
 
-            walletWrite(REALM_SCHEMA_NAMES.CHAT, newChat);
+            realm.write(() => {
+              realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
+            });
 
             setLoading(false);
 
@@ -112,8 +143,7 @@ const GenerateQRCodeView = () => {
           setLoading(false);
         });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, scannedData]);
+  }, [navigation, profile, realm, scannedData, server.myDid, server.theirDid]);
 
   const renderCameraOrError = () => {
     return (
@@ -124,21 +154,14 @@ const GenerateQRCodeView = () => {
           <ActivityIndicator size={'large'} color={colors.primaryBlue} />
         ) : (
           <View style={styles.cameraContainer}>
-            <Camera
-              style={styles.camera}
-              cameraType={CameraType.Back}
-              scanBarcode={!loading}
-              onReadCode={(event: NativeSyntheticEvent<any>) => {
-                event.persist();
-                if (event.nativeEvent.codeStringValue) {
-                  Vibration.vibrate([500, 500, 500]);
-                  setLoading(true);
-                  setTimeout(() => {
-                    setScannedData(event.nativeEvent.codeStringValue);
-                  }, 2000);
-                }
-              }}
-            />
+            {isFocused ? (
+              <Camera
+                style={styles.camera}
+                cameraType={CameraType.Back}
+                scanBarcode={!loading}
+                onReadCode={handleReadCode}
+              />
+            ) : null}
           </View>
         )}
       </ImageBackground>
@@ -176,7 +199,7 @@ const GenerateQRCodeView = () => {
           color={colors.darkGray}
           textAlign={'center'}
         />
-        <Pressable onPress={() => navigation.jumpTo(SCREENS.GENERATE_QR_CODE)}>
+        <Pressable onPress={handleNavigation}>
           <CustomText
             variant={'h4'}
             text={t('scanQrCode.generateYourQr')}
@@ -218,4 +241,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default GenerateQRCodeView;
+export default ScanQrCodeView;

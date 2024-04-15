@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
@@ -8,28 +8,44 @@ import { BlueWarning, ReloadQRCode } from '~assets/icons';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import { useProfile } from '~providers/ProfileProvider';
 import {
   encodeUInt8ArrayToBase64String,
   generateNewUUID,
   generatePeerDid,
 } from '~utils/cryptographyHelpers';
-import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
+import {
+  ASYNC_STORAGE_KEYS,
+  REALM_SCHEMA_NAMES,
+  SERVER_PATHS,
+} from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
-import { useWallet } from '~providers/WalletProvider';
 import IconButton from '~components/IconButton';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { getData } from '~utils/asyncStorage.ts';
+import { useQuery, useRealm } from '@realm/react';
+import { Contact } from '~constants/schemas.ts';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
+  const realm = useRealm();
   const isFocused = useIsFocused();
-  const { profile } = useProfile();
-  const { walletWrite, walletRead, walletReady } = useWallet();
+  const [profile, setProfile] = useState<any>(null);
   const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { t } = useTranslation();
-  const generateQrCode = () => {
+
+  useEffect(() => {
+    getData(ASYNC_STORAGE_KEYS.PROFILE).then(profileData => {
+      setProfile(profileData);
+    });
+  }, []);
+
+  const server = useQuery(Contact, contacts => {
+    return contacts.filtered('isServer == true');
+  })[0];
+
+  const generateQrCode = useCallback(() => {
     setIdToRenderAsQRCode('');
     setError('');
     setLoading(true);
@@ -38,53 +54,54 @@ const GenerateQRCodeView = () => {
 
     const connectionOfferId = generateNewUUID();
 
-    const server = walletRead({
-      schema: REALM_SCHEMA_NAMES.CONTACT,
-      filtered: 'isServer == true',
-    })[0];
+    if (server && profile) {
+      const connectionOffer = {
+        _id: connectionOfferId, // Used to update the pending contact (connection offer) status.
+        myDid: did,
+        theirDid: '',
+        routingKeys: [`${server.theirDid}#key-1`],
+        status: 'pending',
+        isServer: false,
+        ttl: 10,
+      };
 
-    const connectionOffer = {
-      _id: connectionOfferId, // Used to update the pending contact (connection offer) status.
-      myDid: did,
-      theirDid: '',
-      routingKeys: [`${server?.theirDid}#key-1`],
-      status: 'pending',
-      isServer: false,
-      ttl: 10,
-    };
+      const myDidData = {
+        _id: did,
+        publicKey: encodeUInt8ArrayToBase64String(publicKey),
+        privateKey: encodeUInt8ArrayToBase64String(privateKey),
+      };
 
-    const myDidData = {
-      _id: did,
-      publicKey: encodeUInt8ArrayToBase64String(publicKey),
-      privateKey: encodeUInt8ArrayToBase64String(privateKey),
-    };
+      const connectionOfferMessage = {
+        _id: connectionOfferId,
+        connectionOfferId, // Used to update the pending contact (connection offer) status.
+        did,
+        didForServer: server.myDid,
+        publicKey: encodeUInt8ArrayToBase64String(publicKey),
+        displayName: profile.displayName,
+        avatar: profile.avatar,
+      };
 
-    const connectionOfferMessage = {
-      _id: connectionOfferId,
-      connectionOfferId, // Used to update the pending contact (connection offer) status.
-      did,
-      didForServer: server?.myDid,
-      publicKey: encodeUInt8ArrayToBase64String(publicKey),
-      displayName: profile.displayName,
-      avatar: profile.avatar,
-    };
-
-    postData(SERVER_PATHS.CONNECTION_OFFER, connectionOfferMessage)
-      .then(id => {
-        walletWrite(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
-        walletWrite(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
-        setLoading(false);
-        setIdToRenderAsQRCode(id);
-      })
-      .catch(e => {
-        console.log(e);
-        setError(e.message);
-        setLoading(false);
-      });
-  };
+      postData(SERVER_PATHS.CONNECTION_OFFER, connectionOfferMessage)
+        .then(id => {
+          realm.write(() => {
+            realm.create(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
+          });
+          realm.write(() => {
+            realm.create(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
+          });
+          setLoading(false);
+          setIdToRenderAsQRCode(id);
+        })
+        .catch(e => {
+          console.log(e);
+          setError(e.message);
+          setLoading(false);
+        });
+    }
+  }, [profile, realm, server]);
 
   useEffect(() => {
-    if (walletReady && isFocused && !error) {
+    if (isFocused && !error) {
       generateQrCode();
     }
 
@@ -92,8 +109,7 @@ const GenerateQRCodeView = () => {
       setError('');
       setIdToRenderAsQRCode('');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady, isFocused, error]);
+  }, [isFocused, error, generateQrCode]);
 
   const renderLoadingOrQRCode = () => {
     if (error) {

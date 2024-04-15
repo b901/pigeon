@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useWallet } from '~providers/WalletProvider';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { useRealm } from '@realm/react';
 
 const initialState = {
   contacts: [],
@@ -9,7 +9,7 @@ const initialState = {
 const ContactsContext = createContext<any>(initialState);
 
 const ContactsProvider: React.FC<any> = ({ children }) => {
-  const { wallet, walletReady } = useWallet();
+  const realm = useRealm();
   const [contacts, setContacts] = useState([]);
 
   const onWalletContactsChange = (objects: any, _changes: any) => {
@@ -22,21 +22,18 @@ const ContactsProvider: React.FC<any> = ({ children }) => {
   };
 
   useEffect(() => {
-    if (walletReady) {
-      const contactWalletObjects = wallet.objects(REALM_SCHEMA_NAMES.CONTACT);
+    const contactWalletObjects = realm.objects(REALM_SCHEMA_NAMES.CONTACT);
 
-      try {
-        contactWalletObjects.addListener(onWalletContactsChange);
-      } catch (error) {
-        console.log(
-          `An exception was thrown within the wallet onChange listener: ${error}`,
-        );
-      }
-
-      return () => contactWalletObjects.removeListener(onWalletContactsChange);
+    try {
+      contactWalletObjects.addListener(onWalletContactsChange);
+    } catch (error) {
+      console.log(
+        `An exception was thrown within the wallet onChange listener: ${error}`,
+      );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [walletReady]);
+
+    return () => contactWalletObjects.removeListener(onWalletContactsChange);
+  }, [realm]);
 
   return (
     <ContactsContext.Provider value={{ contacts }}>

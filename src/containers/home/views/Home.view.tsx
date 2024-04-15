@@ -6,14 +6,18 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
-import { usePushNotifications } from '~providers/PushNotificationsProvider.tsx';
 import { useIsFocused } from '@react-navigation/native';
+import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections.ts';
+import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake.ts';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys.ts';
+import { getData, removeData } from '~utils/asyncStorage.ts';
 
 const HomeView = ({ route }: { route: any }) => {
+  useInitializeServerHandshake();
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
   const { chats } = useChatsAndGroups();
-  const { loading, getNewAcceptedConnections } = usePushNotifications();
+  const { loading, getNewAcceptedConnections } = useGetNewAcceptedConnections();
 
   const { params } = route;
 
@@ -22,16 +26,22 @@ const HomeView = ({ route }: { route: any }) => {
     return <ChatCard data={item} isLast={isLast} index={index} />;
   };
 
-  const handleGetNewAcceptedConnections = () => {
-    getNewAcceptedConnections().catch(e => {
-      console.log(e);
-    });
-  };
-
   useEffect(() => {
-    if (params?.triggerGetNewAcceptedConnections && isFocused) {
-      handleGetNewAcceptedConnections();
-    }
+    const checkForNewConnections = async () => {
+      const value = await getData(
+        ASYNC_STORAGE_KEYS.TRIGGER_GET_NEW_CONNECTIONS,
+      );
+
+      if (
+        value?.triggerGetNewAcceptedConnections ||
+        params?.triggerGetNewAcceptedConnections
+      ) {
+        await getNewAcceptedConnections();
+        await removeData(ASYNC_STORAGE_KEYS.TRIGGER_GET_NEW_CONNECTIONS);
+      }
+    };
+
+    checkForNewConnections();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.triggerGetNewAcceptedConnections, isFocused]);
 
@@ -39,7 +49,7 @@ const HomeView = ({ route }: { route: any }) => {
     <View style={styles.container}>
       <FlashList
         refreshing={loading}
-        onRefresh={handleGetNewAcceptedConnections}
+        onRefresh={getNewAcceptedConnections}
         numColumns={1}
         keyExtractor={item => item._id}
         estimatedItemSize={normalizeSize(119)}
