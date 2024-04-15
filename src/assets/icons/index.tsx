@@ -573,6 +573,26 @@ const Close = (props?: any) => {
   );
 };
 
+const CloseNotification = (props?: any) => {
+  return (
+    <Svg
+      width={11}
+      height={11}
+      viewBox="0 0 11 11"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M10 1l-9 9M1 1l9 9"
+        stroke="#D4DFF4"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 const Cancel = (props?: any) => {
   return (
     <Svg
@@ -970,8 +990,6 @@ const Help = (props?: any) => {
   );
 };
 
-
-
 const PinMessage = (props?: any) => {
   return (
     <Svg
@@ -1012,10 +1030,6 @@ const DeleteItem = (props?: any) => {
   );
 };
 
-
-
-
-
 const Gift = (props?: any) => {
   return (
     <Svg
@@ -1035,7 +1049,6 @@ const Gift = (props?: any) => {
     </Svg>
   );
 };
-
 
 const ReloadQRCode = (props?: any) => {
   return (
@@ -1124,6 +1137,6 @@ export {
   Help,
   Trash,
   Gift,
-  LockProfile
-
+  LockProfile,
+  CloseNotification,
 };

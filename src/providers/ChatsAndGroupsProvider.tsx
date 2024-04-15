@@ -7,7 +7,7 @@ const initialState = {
   groups: [],
   selectChatById: (_chatId: string) => {},
   chatMessages: [],
-  fetchPaginatedMessages: (_chatId: string, _currentPage: number) => {},
+  fetchPaginatedMessages: (_chatId: string) => {},
   reset: () => {},
 };
 
@@ -17,12 +17,10 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   const realm = useRealm();
   const [chats, setChats] = useState<any[]>([]);
   const [chatMessages, setChatMessages] = useState<any[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
   const [isFetching, setIsFetching] = useState(false);
   const [hasMoreMessages, setHasMoreMessages] = useState(true);
 
   const reset = () => {
-    setCurrentPage(1);
     setHasMoreMessages(true);
     setIsFetching(false);
   };
@@ -41,6 +39,7 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
     }
 
     setIsFetching(true);
+
     const messages = realm
       .objects(REALM_SCHEMA_NAMES.MESSAGE)
       .filtered(`chatId == "${chatId}"`);

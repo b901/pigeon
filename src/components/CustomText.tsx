@@ -86,7 +86,7 @@ const styles = (
 ) =>
   StyleSheet.create({
     h0: {
-      fontSize: fontSizes.h1, // TODO: Dodati h0, za sad koristiti h1
+      fontSize: fontSizes.h1, // TODO: Add h0 font size
       fontFamily: weight,
       color,
       textAlign,

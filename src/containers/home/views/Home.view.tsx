@@ -42,11 +42,8 @@ const HomeView = ({ route }: { route: any }) => {
     };
 
     checkForNewConnections();
-  }, [
-    params?.triggerGetNewAcceptedConnections,
-    isFocused,
-    getNewAcceptedConnections,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params?.triggerGetNewAcceptedConnections, isFocused]);
 
   return (
     <View style={styles.container}>

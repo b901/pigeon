@@ -6,12 +6,18 @@ import React, {
   useContext,
 } from 'react';
 import { AppState } from 'react-native';
+import notifee, { EventType, AndroidImportance } from '@notifee/react-native';
 import messaging from '@react-native-firebase/messaging';
 import usePermissions from '~hooks/usePermissions';
-import { ASYNC_STORAGE_KEYS, SERVER_PATHS } from '~constants/keys';
+import {
+  ASYNC_STORAGE_KEYS,
+  PUSH_NOTIFICATIONS_MESSAGE_TYPES,
+  SERVER_PATHS,
+} from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
 import { postData } from '~utils/comm/rest';
 import { getData, removeData } from '~utils/asyncStorage.ts';
+import SCREENS from '~constants/screens.ts';
 
 const PushNotificationsContext = createContext<any>(null);
 
@@ -19,6 +25,12 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   usePermissions();
   const navigation = useNavigation<any>();
   const [didForServer, setDidForServer] = useState('');
+
+  const handleForegroundNotification = () => {
+    navigation.navigate(SCREENS.HOME, {
+      triggerGetNewAcceptedConnections: true,
+    });
+  };
 
   const handleUpdatePushToken = useCallback(
     async (pushNotificationsToken: string) => {
@@ -59,12 +71,14 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
       }
     };
 
-    const subscription = AppState.addEventListener(
+    const appStateEventSubscription = AppState.addEventListener(
       'change',
       handleAppStateChange,
     );
 
-    return () => subscription.remove();
+    return () => {
+      appStateEventSubscription.remove();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -87,18 +101,53 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
         const body = remoteMessage.notification.body;
         const messageType = remoteMessage.data.messageType;
 
-        // TODO: Handle local push notifications
+        const channelId = await notifee.createChannel({
+          id: 'default',
+          name: 'Default Channel',
+          importance: AndroidImportance.HIGH,
+        });
+
+        await notifee.displayNotification({
+          title,
+          body,
+          data: {
+            messageType,
+          },
+          android: {
+            channelId,
+            pressAction: {
+              id: 'default',
+            },
+          },
+        });
+      },
+    );
+
+    const notifeeForegroundEventSubscription = notifee.onForegroundEvent(
+      ({ type, detail }) => {
+        switch (type) {
+          case EventType.PRESS:
+            if (
+              detail.notification?.data?.messageType ===
+              PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_CONNECTION
+            ) {
+              handleForegroundNotification();
+            }
+            break;
+        }
       },
     );
 
     return () => {
       tokenRefreshUnsubscribe();
       onMessageUnsubscribe();
+      notifeeForegroundEventSubscription();
     };
 
-    // If you are using other push notification providers (ie Amazon SNS, etc)
+    // If you are using other push notification providers (ie Amazon SNS, etc.)
     // you might need to get APN tokens for iOS like this:
     // if(Platform.OS == 'ios') { messaging().getAPNSToken().then(token => { return saveTokenToDatabase(token); }); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handleUpdatePushToken]);
 
   return (

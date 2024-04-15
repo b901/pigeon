@@ -92,6 +92,7 @@ const ChatView = () => {
     const latestMessages = messages.slice(startIndex, totalMessages).reverse(); // Reverse the slice to maintain descending order
 
     initializeChatMessages([...latestMessages]); // These should now be from 23 to 4, in that order
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.chatId, realm]);
 
   useEffect(() => {
