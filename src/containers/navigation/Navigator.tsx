@@ -41,7 +41,6 @@ import {
   GroupChatHeader,
   BackupsHeader,
   CreateBackupHeader,
-  LogInHeader,
   NewChatHeader,
   SearchHeader,
 } from './components/headers';
@@ -142,7 +141,7 @@ const LogInStackNavigator = () => {
         name={SCREENS.LOG_IN}
         component={LogInView}
         options={{
-          header: LogInHeader,
+          headerShown: false,
         }}
       />
     </LogInStack.Navigator>

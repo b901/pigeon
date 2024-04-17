@@ -31,7 +31,6 @@ interface Props {
   displayName?: string;
   variant: AvatarVariants;
   customStyle?: any;
-  placeholder?: boolean;
 }
 
 const AVATAR_SIZES = {
@@ -75,11 +74,27 @@ const Avatar: React.FC<Props> = ({
   displayName,
   variant,
   customStyle,
-  placeholder,
 }) => {
   const style = styles(variant);
 
-  if (placeholder) {
+  if (avatar) {
+    return (
+      <View style={[style.container, customStyle]}>
+        <Image source={{ uri: avatar }} style={style.image} />
+      </View>
+    );
+  } else if (displayName) {
+    return (
+      <View style={[style.container, style.placeholder, customStyle]}>
+        <CustomText
+          variant={TEXT_VARIANTS[variant]}
+          color={colors.white}
+          text={`${displayName?.[0]}`}
+          weight={'regular'}
+        />
+      </View>
+    );
+  } else {
     return (
       <View style={[style.container, customStyle]}>
         <Image
@@ -88,31 +103,7 @@ const Avatar: React.FC<Props> = ({
         />
       </View>
     );
-  } else if (avatar) {
-    if (typeof avatar === 'string') {
-      return (
-        <View style={[style.container, customStyle]}>
-          <Image source={{ uri: avatar }} style={style.image} />
-        </View>
-      );
-    }
-    return (
-      <View style={[style.container, customStyle]}>
-        <Image source={avatar} style={style.image} />
-      </View>
-    );
   }
-
-  return (
-    <View style={[style.container, style.placeholder, customStyle]}>
-      <CustomText
-        variant={TEXT_VARIANTS[variant]}
-        color={colors.white}
-        text={`${displayName?.[0]}`}
-        weight={'regular'}
-      />
-    </View>
-  );
 };
 
 const styles = (variant: AvatarVariants) => {
