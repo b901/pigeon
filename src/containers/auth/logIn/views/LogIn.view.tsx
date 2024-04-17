@@ -33,7 +33,6 @@ import { getData, setData } from '~utils/asyncStorage.ts';
 
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import messaging from '@react-native-firebase/messaging';
-import SCREENS from '~constants/screens.ts';
 
 enum NOTIFICATION_STRINGS {
   INVALID_PIN = 'The pin you entered is invalid. Please try again.',
@@ -286,7 +285,8 @@ const LogInView = () => {
 
   return (
     <View style={styles.container}>
-      <Avatar avatar={{ uri: avatar }} variant={'h2'} />
+      <Spacer distance={'h1'} vertical />
+      <Avatar avatar={avatar} variant={'h2'} />
       <Spacer distance={'h6'} vertical />
       <CustomText
         text={t('login.hello, ') + displayName}

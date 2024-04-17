@@ -17,7 +17,7 @@ const ProfileImageSetter: React.FC<ProfileImageSetterProps> = ({
 }) => {
   return (
     <View>
-      <Avatar avatar={{ uri: avatar }} variant={'h1'} placeholder={!avatar} />
+      <Avatar avatar={avatar} variant={'h1'} />
       <View style={styles.buttonContainer}>
         <RoundButton
           onPress={handleSetAvatarImage}

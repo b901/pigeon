@@ -265,10 +265,6 @@ const ProfileHeader = () => {
   return <Header />;
 };
 
-const LogInHeader = () => {
-  return <Header />;
-};
-
 const BackupsHeader = () => (
   <Header title={BackupsTitle} leftButton={BackButton} titleCenter />
 );
@@ -306,7 +302,6 @@ export {
   GroupChatHeader,
   BackupsHeader,
   CreateBackupHeader,
-  LogInHeader,
   NewChatHeader,
   SearchHeader,
 };
