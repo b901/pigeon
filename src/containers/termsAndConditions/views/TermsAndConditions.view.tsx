@@ -79,7 +79,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
           primary
           disabled={!isAgreedToTC}
         />
-        <Spacer distance={'h5'} vertical />
+        <Spacer distance={'h4'} vertical />
       </View>
     </View>
   );

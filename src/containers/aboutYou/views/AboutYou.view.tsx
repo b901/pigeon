@@ -1,11 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import {
-  launchCamera,
-  launchImageLibrary,
-  MediaType,
-} from 'react-native-image-picker';
-import { KeyboardAvoidingScrollView } from 'react-native-keyboard-avoiding-scroll-view';
+import { StyleSheet, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { launchImageLibrary, MediaType } from 'react-native-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import CustomTextInput from '~components/CustomTextInput';
@@ -14,8 +9,8 @@ import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import { SetUpStackNavigationProp } from '~types/navigation';
 import { distances } from '~constants/distances';
+import normalizeSize from '~utils/normalizeSize.ts';
 
 const imageOptions = {
   mediaType: 'photo' as MediaType,
@@ -67,31 +62,25 @@ const AboutYouView = ({ route }: { route: any }) => {
     });
   };
 
-  const renderCorrectButton = () => {
-    return (
-      <Button
-        label={'Continue'}
-        onPress={handleSubmit(handleNext)}
-        primary
-        disabled={!enableContinueButton}
-      />
-    );
-  };
-
   const renderButton = () => {
     return (
       <View style={styles.buttonContainer}>
-        {renderCorrectButton()}
-        <Spacer distance={'h5'} vertical />
+        <Button
+          label={'Continue'}
+          onPress={handleSubmit(handleNext)}
+          primary
+          disabled={!enableContinueButton}
+        />
+        <Spacer distance={'h4'} vertical />
       </View>
     );
   };
 
   return (
-    <KeyboardAvoidingScrollView
+    <KeyboardAvoidingView
       style={styles.container}
-      keyboardDismissMode={'none'}
-      stickyFooter={renderButton()}>
+      behavior={Platform.select({ ios: 'padding', android: 'height' })}
+      keyboardVerticalOffset={normalizeSize(200)}>
       <View>
         <Spacer distance={'h5'} vertical />
         <View style={styles.avatarContainer}>
@@ -116,7 +105,8 @@ const AboutYouView = ({ route }: { route: any }) => {
           name="displayName"
         />
       </View>
-    </KeyboardAvoidingScrollView>
+      {renderButton()}
+    </KeyboardAvoidingView>
   );
 };
 
@@ -125,12 +115,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.white,
     paddingHorizontal: distances.h4,
+    justifyContent: 'space-between',
   },
   buttonContainer: {
     width: '100%',
-    paddingTop: distances.h5,
     alignItems: 'center',
-    backgroundColor: colors.white,
   },
   avatarContainer: {
     width: '100%',
