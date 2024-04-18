@@ -142,7 +142,9 @@ const LogInView = () => {
 
   const handleBiometricsDialogue = async () => {
     const biometricsAuthenticated = await showAuthenticationDialog();
-    await logIn({ authByBiometrics: biometricsAuthenticated });
+    if (biometricsAuthenticated) {
+      await logIn({ authByBiometrics: biometricsAuthenticated });
+    }
   };
 
   const handleSwitchToPin = () => {
@@ -208,6 +210,27 @@ const LogInView = () => {
     }
   };
 
+  const renderCell = ({ index, symbol, isFocused }: any) => (
+    <Animated.View
+      key={index}
+      style={[
+        styles.cell,
+        shakeAnimationStyle,
+        isFocused && styles.focusCell,
+        isInvalid && styles.invalidCell,
+      ]}
+      onLayout={getCellOnLayoutHandler(index)}>
+      <View style={styles.textContainer}>
+        <CustomText
+          text={renderSymbol(symbol)}
+          variant={'h6'}
+          weight={'regular'}
+          color={colors.primaryBlue}
+        />
+      </View>
+    </Animated.View>
+  );
+
   const renderPinUI = () => {
     return (
       <>
@@ -235,26 +258,7 @@ const LogInView = () => {
             cellCount={CELL_COUNT}
             keyboardType="number-pad"
             textContentType="oneTimeCode"
-            renderCell={({ index, symbol, isFocused }) => (
-              <Animated.View
-                key={index}
-                style={[
-                  styles.cell,
-                  shakeAnimationStyle,
-                  isFocused && styles.focusCell,
-                  isInvalid && styles.invalidCell,
-                ]}
-                onLayout={getCellOnLayoutHandler(index)}>
-                <View style={styles.textContainer}>
-                  <CustomText
-                    text={renderSymbol(symbol)}
-                    variant={'h6'}
-                    weight={'regular'}
-                    color={colors.primaryBlue}
-                  />
-                </View>
-              </Animated.View>
-            )}
+            renderCell={renderCell}
           />
         </View>
         <Spacer vertical distance={'h4'} />
@@ -287,9 +291,9 @@ const LogInView = () => {
     <View style={styles.container}>
       <Spacer distance={'h1'} vertical />
       <Avatar avatar={avatar} variant={'h2'} />
-      <Spacer distance={'h6'} vertical />
+      <Spacer distance={'h5'} vertical />
       <CustomText
-        text={t('login.hello, ') + displayName}
+        text={`${t('login.hello')} ${displayName}`}
         variant={'h2'}
         color={colors.black}
         weight={'semiBold'}

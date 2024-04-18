@@ -268,7 +268,7 @@ const PinCodeSetUpView = () => {
           loading={loading}
           disabled={!buttonDisabled}
         />
-        <Spacer distance={'h5'} vertical />
+        <Spacer distance={'h4'} vertical />
       </View>
     );
   };

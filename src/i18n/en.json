@@ -4,42 +4,30 @@
     "connectWithFriends": "Connect with your friends quickly and securely.",
     "setUp": "Set Up"
   },
-
   "termsAndConditionsScreen": {
     "termsAndConditions": "I agree to the Terms and Conditions",
     "finish": "Finish"
   },
-
   "search":{
     "chats": "Chats",
     "messages": "Messages",
     "recent": "Recent"
-  }, 
-
- 
-
+  },
   "scanQrCode":{
     "scanQrToConnect": "Scan QR code to connect",
     "placeQrCode": "Place the QR code inside the area and scanning will start automatically",
     "letPeopleConnect": "Let people connect to you?",
     "generateYourQr": "Generate your QR code here."
   },
-
-
   "generateQr":{
        "shareThisCode":"Share this code with person you are trying to connect.",
        "singleCode":"This is a single use code for your use only. Get a new code each time you want to connect with people."
-
   },
-
   "profile":{
     "displayName": "display name",
     "yourPigeon": "Your Pigeon profile"
   },
-  
-  
-  "Backups": "Backups",
-  
+  "backups": "Backups",
   "privacy":{
     "screenSecurity": "Screen security",
     "lockSession": "Lock session",
@@ -61,16 +49,15 @@
   "startChatting": "Start chatting",
   "maybeLater": "Maybe later",
   "allow": "Allow",
-  "startChatNow":"Start chatting now!",
-  "congrats":"Congrats!",
+  "startChatNow": "Start chatting now!",
+  "congrats": "Congrats!",
   "login": {
-    "touchFingerPrint.": "Touch the fingerprint sensor bellow to verify your fingerprint.",
+    "touchFingerPrint": "Touch the fingerprint sensor bellow to verify your fingerprint.",
     "usePin": "Use PIN instead",
-    "enterPin.": "Enter your PIN to log in.",
-    "incorrectPasscode.": "You've entered incorrect passcode 3 times in a very short time, your profile is locked. Try again in 15 minutes. \n\n Any further incorrect passcode entry will lock your account for a longer period of time.",
-    "hello,": "Hello,"
+    "enterPin": "Enter your PIN to log in.",
+    "incorrectPasscode": "You've entered incorrect passcode 3 times in a very short time, your profile is locked. Try again in 15 minutes. \n\n Any further incorrect passcode entry will lock your account for a longer period of time.",
+    "hello": "Hello,"
   },
-
   "NEW": "NEW",
   "encryptedMessageText": " Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.",
   "iUndrestand": "I understand"

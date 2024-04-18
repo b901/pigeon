@@ -13,14 +13,12 @@ const BiometricsView: React.FC<any> = ({ route }) => {
   const { pin } = route.params;
   const navigation = useNavigation<any>();
   const [loading, setLoading] = useState(false);
-  const [isBioEnabled, setIsBioEnabled] = useState<any>(false);
   const { showAuthenticationDialog } = useBiometricsAuth();
   const { t } = useTranslation();
 
   const handleBiometricsDialog = async () => {
     setLoading(true);
     const biometricsEnabled = await showAuthenticationDialog();
-    setIsBioEnabled(biometricsEnabled);
     setLoading(false);
     if (biometricsEnabled) {
       navigation.navigate(SCREENS.ABOUT_YOU, { pin, biometricsEnabled });
@@ -30,7 +28,7 @@ const BiometricsView: React.FC<any> = ({ route }) => {
   const handleMaybeLater = async () => {
     navigation.navigate(SCREENS.ABOUT_YOU, {
       pin,
-      biometricsEnabled: isBioEnabled,
+      biometricsEnabled: false,
     });
   };
 
@@ -48,7 +46,7 @@ const BiometricsView: React.FC<any> = ({ route }) => {
         />
         <Spacer distance={'h5'} vertical />
         <Button label={t('maybeLater')} onPress={handleMaybeLater} secondary />
-        <Spacer distance={'h5'} vertical />
+        <Spacer distance={'h4'} vertical />
       </View>
     </View>
   );
