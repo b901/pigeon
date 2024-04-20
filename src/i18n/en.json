@@ -51,6 +51,7 @@
   "allow": "Allow",
   "startChatNow": "Start chatting now!",
   "congrats": "Congrats!",
+  "goToSettings": "Go to settings",
   "login": {
     "touchFingerPrint": "Touch the fingerprint sensor bellow to verify your fingerprint.",
     "usePin": "Use PIN instead",

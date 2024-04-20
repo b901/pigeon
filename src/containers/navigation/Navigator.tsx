@@ -37,7 +37,6 @@ import {
   HomeHeader,
   ChatsHeader,
   GroupsHeader,
-  ProfileHeader,
   GroupChatHeader,
   BackupsHeader,
   CreateBackupHeader,
@@ -159,7 +158,7 @@ const ProfileStackNavigator = () => {
         name={SCREENS.PROFILE}
         component={ProfileView}
         options={{
-          header: ProfileHeader,
+          headerShown: false,
         }}
       />
       <ProfileStack.Screen
