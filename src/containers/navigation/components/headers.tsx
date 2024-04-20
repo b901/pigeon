@@ -21,7 +21,7 @@ const PinCodeTitle = () => (
 const PinCodeSubtitle = () => (
   <CustomText
     text={
-      'This pin code will be used every time you want to log in into your Pigeon account.'
+      'This pin code will be used every time you want to unlock your Pigeon app.'
     }
     variant={'h6'}
     weight={'light'}
@@ -261,10 +261,6 @@ const GroupsHeader = () => {
   );
 };
 
-const ProfileHeader = () => {
-  return <Header />;
-};
-
 const BackupsHeader = () => (
   <Header title={BackupsTitle} leftButton={BackButton} titleCenter />
 );
@@ -297,7 +293,6 @@ export {
   HomeHeader,
   ChatsHeader,
   GroupsHeader,
-  ProfileHeader,
   ChatHeader,
   GroupChatHeader,
   BackupsHeader,

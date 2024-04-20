@@ -29,6 +29,7 @@ import normalizeSize from '~utils/normalizeSize';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import { distances } from '~constants/distances';
+import { useBiometricsAuth } from '~hooks/useBiometricsAuth.ts';
 
 const CELL_COUNT = 6;
 
@@ -49,6 +50,7 @@ const PinCodeSetUpView = () => {
   const [isInvalid, setIsInvalid] = useState(false);
   const offsetX = useSharedValue(0);
   const refPin = useRef(null);
+  const { hasHardware } = useBiometricsAuth();
 
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: pin,
@@ -87,9 +89,8 @@ const PinCodeSetUpView = () => {
   };
 
   useEffect(() => {
-    // This is a workaround for the issue with the focus on iOS. On iOS, there is a known issue of screen
-    // stuttering when navigating to it and focusing on the input field. This is a workaround to fix that issue, until
-    // the issue is resolved in the library.
+    // On iOS, there is a known issue of screen stuttering when navigating to it and focusing on the input field.
+    // This is a workaround to fix that issue, until the issue is resolved in the library.
     if (Platform.OS === 'ios') {
       const unsubscribe = navigation.addListener('transitionEnd', _e => {
         // @ts-ignore
@@ -127,6 +128,7 @@ const PinCodeSetUpView = () => {
     if (notification === NOTIFICATION_STRINGS.PIN_CONFIRMED) {
       setNotification('');
     }
+    // TODO: Inspect why adding savedPin and notification to the dependencies array causes an infinite loop of re-renders.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [confirmationPin]);
 
@@ -154,8 +156,16 @@ const PinCodeSetUpView = () => {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      // @ts-ignore
-      navigation.navigate(SCREENS.BIOMETRICS, { pin: confirmationPin });
+      if (hasHardware) {
+        // @ts-ignore
+        navigation.navigate(SCREENS.BIOMETRICS, { pin: confirmationPin });
+      } else {
+        // @ts-ignore
+        navigation.navigate(SCREENS.ABOUT_YOU, {
+          pin: confirmationPin,
+          biometricsEnabled: false,
+        });
+      }
     }, 500);
   };
 

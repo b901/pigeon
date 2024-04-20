@@ -44,10 +44,7 @@ const ChatView = () => {
 
   const memoizedHeader = useCallback(
     () => (
-      <ChatHeader
-        avatar={chatMember?.avatar}
-        title={`${chatMember?.displayName}`}
-      />
+      <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
     ),
     [chatMember],
   );

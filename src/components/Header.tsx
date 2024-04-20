@@ -9,6 +9,8 @@ import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider'
 import SearchInput from '~components/SearchInput';
 import SCREENS from '~constants/screens';
 import Avatar from '~components/Avatar';
+import { LinearGradient } from 'react-native-linear-gradient';
+import { distances } from '~constants/distances.ts';
 
 type HeaderProps = {
   rightButton?: React.FC<any>;
@@ -25,6 +27,16 @@ type HeaderProps = {
   onRightButtonPress?: () => void;
   displayName?: string;
 };
+
+const NO_BOTTOM_BORDER_ON_HEADER_SCREENS = [
+  SCREENS.WELCOME,
+  SCREENS.PIN_CODE_SET_UP,
+  SCREENS.BIOMETRICS,
+  SCREENS.ABOUT_YOU,
+  SCREENS.TERMS_AND_CONDITIONS,
+  SCREENS.CONTACTS_TAB_NAVIGATOR,
+  SCREENS.SEARCH,
+];
 
 const Header: React.FC<HeaderProps> = ({
   rightButton: RightButton,
@@ -44,6 +56,10 @@ const Header: React.FC<HeaderProps> = ({
   const [lastTabRouteName] = useTabNavigationHistory();
 
   const isOnNewChatScreen = route.name === SCREENS.CONTACTS_TAB_NAVIGATOR;
+
+  const hasBottomBorder = !NO_BOTTOM_BORDER_ON_HEADER_SCREENS.includes(
+    route.name,
+  );
 
   const handleRightButtonPress = () => {
     if (isOnNewChatScreen) {
@@ -72,6 +88,7 @@ const Header: React.FC<HeaderProps> = ({
           !avatar &&
           !displayName &&
           styles.titleWithSubtitle,
+        hasBottomBorder && styles.bottomBorder,
       ]}>
       <View style={styles.innerContainer}>
         <View style={styles.left}>
@@ -114,16 +131,39 @@ const Header: React.FC<HeaderProps> = ({
           />
         )}
       </View>
-      {(avatar || displayName) && <View style={styles.bottomBorder} />}
+      {/*{hasBottomBorder && <View style={styles.bottomBorder} />}*/}
     </View>
   );
 };
 
+// <LinearGradient
+//   colors={[
+//     '#FFF4E6',
+//     '#FFE3F1',
+//     '#F8E1FF',
+//     '#DBEBFF',
+//     '#E6FEF3',
+//     '#E4FFEB',
+//   ]}
+//   start={{ x: 0.0, y: 0.0 }}
+//   end={{ x: 1.0, y: 1.0 }}
+//   locations={[0, 0.165, 0.345, 0.59, 0.825, 1]}
+//   style={styles.gradientContainer}>
+// </LinearGradient>
+
 const styles = StyleSheet.create({
   container: {
     height: headerHeight,
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: distances.h4,
     backgroundColor: colors.white,
+  },
+  bottomBorder: {
+    borderBottomColor: colors.bluishWhiteDark,
+    borderBottomWidth: 1,
+  },
+  gradientContainer: {
+    flex: 1,
+    paddingHorizontal: distances.h4,
   },
   innerContainer: {
     flex: 1,
@@ -152,12 +192,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatar: { width: normalizeSize(45), height: normalizeSize(45) },
-  bottomBorder: {
-    height: 1,
-    backgroundColor: colors.bluishWhiteDark,
-    width: '85%',
-    alignSelf: 'center',
-  },
   rightCenter: {
     width: normalizeSize(30),
   },

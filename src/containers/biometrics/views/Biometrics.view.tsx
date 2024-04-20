@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, Image } from 'react-native';
+import { StyleSheet, View, Image, Linking } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
@@ -8,20 +8,28 @@ import SCREENS from '~constants/screens';
 import { useBiometricsAuth } from '~hooks/useBiometricsAuth';
 import { distances } from '~constants/distances';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { BlueWarning } from '~assets/icons';
+import CustomText from '~components/CustomText.tsx';
+import normalizeSize from '~utils/normalizeSize.ts';
 
 const BiometricsView: React.FC<any> = ({ route }) => {
   const { pin } = route.params;
   const navigation = useNavigation<any>();
   const [loading, setLoading] = useState(false);
-  const { showAuthenticationDialog } = useBiometricsAuth();
+  const { showAuthenticationDialog, isEnrolled } = useBiometricsAuth();
   const { t } = useTranslation();
 
   const handleBiometricsDialog = async () => {
     setLoading(true);
-    const biometricsEnabled = await showAuthenticationDialog();
-    setLoading(false);
-    if (biometricsEnabled) {
-      navigation.navigate(SCREENS.ABOUT_YOU, { pin, biometricsEnabled });
+    if (isEnrolled) {
+      const biometricsEnabled = await showAuthenticationDialog();
+      setLoading(false);
+      if (biometricsEnabled) {
+        navigation.navigate(SCREENS.ABOUT_YOU, { pin, biometricsEnabled });
+      }
+    } else {
+      await Linking.openSettings();
+      setLoading(false);
     }
   };
 
@@ -32,14 +40,40 @@ const BiometricsView: React.FC<any> = ({ route }) => {
     });
   };
 
+  const renderWarning = () => {
+    if (!isEnrolled) {
+      return (
+        <View style={styles.warningContainer}>
+          <BlueWarning />
+          <Spacer distance={'h5.5'} vertical />
+          <CustomText
+            color={colors.shadowBlue}
+            variant={'h6'}
+            weight={'medium'}
+            text={
+              'Biometric features are not yet enabled on your device. Please set up biometric authentication in your device settings.'
+            }
+            textAlign={'center'}
+          />
+          <Spacer distance={'h4'} vertical />
+        </View>
+      );
+    }
+  };
+
   return (
     <View style={styles.contentContainer}>
       <View style={styles.imageContainer}>
-        <Image source={require('~assets/images/faceId.png')} />
+        <Image
+          style={styles.image}
+          resizeMode={'contain'}
+          source={require('~assets/images/chooseBiometrics.png')}
+        />
+        {renderWarning()}
       </View>
       <View style={styles.buttonContainer}>
         <Button
-          label={t('allow')}
+          label={isEnrolled ? t('allow') : t('goToSettings')}
           loading={loading}
           onPress={handleBiometricsDialog}
           primary
@@ -53,15 +87,17 @@ const BiometricsView: React.FC<any> = ({ route }) => {
 };
 
 const styles = StyleSheet.create({
+  contentContainer: {
+    flex: 1,
+    backgroundColor: colors.white,
+  },
   imageContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  contentContainer: {
-    flex: 1,
-    justifyContent: 'space-between',
-    backgroundColor: colors.white,
+  image: {
+    width: '50%',
   },
   textContainer: {
     paddingHorizontal: distances.h4,
@@ -69,6 +105,12 @@ const styles = StyleSheet.create({
   buttonContainer: {
     width: '100%',
     alignItems: 'center',
+  },
+  warningContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    paddingHorizontal: normalizeSize(60),
   },
 });
 

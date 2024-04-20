@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import Spacer from '~components/Spacer';
 import CustomText from '~components/CustomText';
 import Button from '~components/Button';
@@ -51,13 +50,6 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
               color={colors.charcoalBlack}
             />
           </ScrollView>
-          <LinearGradient
-            pointerEvents={'none'}
-            colors={['rgba(255, 255, 255, 0)', colors.bluishWhiteLight]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 0.75 }}
-            style={styles.gradient}
-          />
         </View>
       </View>
       <View style={styles.checkboxContainer}>
