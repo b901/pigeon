@@ -7,9 +7,16 @@ import { footerHeight, headerHeight } from '~constants/sizes';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
+import { useNavigation } from '@react-navigation/native';
+import SCREENS from '~constants/screens.ts';
 
 const ChatListEmptyComponent = () => {
+  const navigation = useNavigation<any>();
   const { height } = useWindowDimensions();
+
+  const handleStartChatting = () => {
+    navigation.navigate(SCREENS.CONTACTS_TAB_NAVIGATOR);
+  };
 
   return (
     <View style={styles(height).container}>
@@ -18,7 +25,7 @@ const ChatListEmptyComponent = () => {
       <View style={styles(height).textContainer}>
         <CustomText
           variant={'h4'}
-          text={'You currently have no active conversations'}
+          text={'You currently have no active conversations.'}
           weight={'medium'}
           color={colors.black}
           textAlign={'center'}
@@ -33,7 +40,7 @@ const ChatListEmptyComponent = () => {
         />
       </View>
       <Spacer distance={'h2'} vertical />
-      <Button onPress={() => {}} ternary label={'Start chatting'} />
+      <Button onPress={handleStartChatting} ternary label={'Start chatting'} />
     </View>
   );
 };

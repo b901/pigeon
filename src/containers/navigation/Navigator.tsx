@@ -180,8 +180,9 @@ const ProfileStackNavigator = () => {
 };
 
 const SetUpStackNavigator = () => {
+  // TODO: Prevent back button on Android as well.
   return (
-    <SetUpStack.Navigator>
+    <SetUpStack.Navigator screenOptions={{ gestureEnabled: false }}>
       <SetUpStack.Screen
         name={SCREENS.WELCOME}
         component={Welcome}

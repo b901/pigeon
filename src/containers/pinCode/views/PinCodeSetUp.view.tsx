@@ -89,16 +89,28 @@ const PinCodeSetUpView = () => {
   };
 
   useEffect(() => {
+    const beforeRemoveListener = navigation.addListener('beforeRemove', e => {
+      // Prevents going back by clicking back on Android.
+      e.preventDefault();
+    });
+
+    return () => beforeRemoveListener();
+  }, [navigation]);
+
+  useEffect(() => {
     // On iOS, there is a known issue of screen stuttering when navigating to it and focusing on the input field.
     // This is a workaround to fix that issue, until the issue is resolved in the library.
     if (Platform.OS === 'ios') {
-      const unsubscribe = navigation.addListener('transitionEnd', _e => {
-        // @ts-ignore
-        refPin?.current?.focus();
-        setScreenLoading(false);
-      });
+      const transitionEndListener = navigation.addListener(
+        'transitionEnd',
+        _e => {
+          // @ts-ignore
+          refPin?.current?.focus();
+          setScreenLoading(false);
+        },
+      );
 
-      return () => unsubscribe();
+      return () => transitionEndListener();
     }
   }, [navigation]);
 

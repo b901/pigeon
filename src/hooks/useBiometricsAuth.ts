@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   hasHardwareAsync,
   isEnrolledAsync,
   authenticateAsync,
 } from 'expo-local-authentication';
+import { AppState } from 'react-native';
 
 export const useBiometricsAuth = () => {
+  const appState = useRef(AppState.currentState);
   const [hasHardware, setHasHardware] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
 
@@ -18,7 +20,7 @@ export const useBiometricsAuth = () => {
     }
   };
 
-  const checkForBiometrics = async () => {
+  const checkIfBiometricsIsEnrolled = async () => {
     try {
       const biometricRecords = await isEnrolledAsync();
       setIsEnrolled(biometricRecords);
@@ -38,7 +40,25 @@ export const useBiometricsAuth = () => {
 
   useEffect(() => {
     checkDeviceForHardware();
-    checkForBiometrics();
+    checkIfBiometricsIsEnrolled();
+  }, []);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
+        // When we go from app to settings to enable biometrics, we need to check again when we come back to the app.
+        checkIfBiometricsIsEnrolled();
+      }
+
+      appState.current = nextAppState;
+    });
+
+    return () => {
+      subscription.remove();
+    };
   }, []);
 
   return {

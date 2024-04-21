@@ -6,26 +6,26 @@ import ChatCard from '~components/ChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import PROFILE from '~mocks';
+import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
 
 const ChatsView = () => {
   useChangeAndroidNavBarColor();
+  const { chats } = useChatsAndGroups();
 
-  const chats = PROFILE.chats;
-
-  const renderItem = ({ item, index }: { item: any; index: number }) => (
-    <ChatCard data={item} isLast={index === chats.length - 1} />
-  );
+  const renderItem = ({ item, index }: { item: any; index: number }) => {
+    const isLast = index === chats?.length - 1;
+    return <ChatCard data={item} isLast={isLast} index={index} />;
+  };
 
   return (
     <View style={styles.container}>
       <FlashList
         ListEmptyComponent={ChatListEmptyComponent}
         numColumns={1}
-        estimatedItemSize={normalizeSize(110)}
+        estimatedItemSize={normalizeSize(119)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
-        data={[...chats]}
+        data={chats}
         renderItem={renderItem}
       />
     </View>
