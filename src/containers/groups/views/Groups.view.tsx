@@ -1,30 +1,32 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import GroupChatCard from '~components/GroupChatCard';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
-import PROFILE from '~mocks';
+import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
+import ChatCard from '~components/ChatCard.tsx';
 
 const GroupsView = () => {
   useChangeAndroidNavBarColor();
+  const { chats } = useChatsAndGroups(); // TODO: Swap chat for group later on.
 
-  const groups = PROFILE.groups;
+  const renderItem = ({ item, index }: { item: any; index: number }) => {
+    const isLast = index === chats?.length - 1;
+    return <ChatCard data={item} isLast={isLast} index={index} />;
+  };
 
   return (
     <View style={styles.container}>
       <FlashList
         ListEmptyComponent={ChatListEmptyComponent}
         numColumns={1}
-        estimatedItemSize={normalizeSize(110)}
+        estimatedItemSize={normalizeSize(119)}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
-        data={[...groups]}
-        renderItem={({ item, index }) => (
-          <GroupChatCard data={item} isLast={index === groups.length - 1} />
-        )}
+        data={chats}
+        renderItem={renderItem}
       />
     </View>
   );

@@ -44,6 +44,18 @@ const AboutYouView = ({ route }: { route: any }) => {
     }
   }, [watchedDisplayName]);
 
+  useEffect(() => {
+    const beforeRemoveListener = navigation.addListener(
+      'beforeRemove',
+      (e: any) => {
+        // Prevents going back by clicking back on Android.
+        e.preventDefault();
+      },
+    );
+
+    return () => beforeRemoveListener();
+  }, [navigation]);
+
   const handleSetAvatarImage = async () => {
     const result = await launchImageLibrary(imageOptions);
     if (result.assets) {

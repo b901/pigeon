@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Image, Linking } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Spacer from '~components/Spacer';
@@ -18,6 +18,18 @@ const BiometricsView: React.FC<any> = ({ route }) => {
   const [loading, setLoading] = useState(false);
   const { showAuthenticationDialog, isEnrolled } = useBiometricsAuth();
   const { t } = useTranslation();
+
+  useEffect(() => {
+    const beforeRemoveListener = navigation.addListener(
+      'beforeRemove',
+      (e: any) => {
+        // Prevents going back by clicking back on Android.
+        e.preventDefault();
+      },
+    );
+
+    return () => beforeRemoveListener();
+  }, [navigation]);
 
   const handleBiometricsDialog = async () => {
     setLoading(true);
@@ -41,24 +53,22 @@ const BiometricsView: React.FC<any> = ({ route }) => {
   };
 
   const renderWarning = () => {
-    if (!isEnrolled) {
-      return (
-        <View style={styles.warningContainer}>
-          <BlueWarning />
-          <Spacer distance={'h5.5'} vertical />
-          <CustomText
-            color={colors.shadowBlue}
-            variant={'h6'}
-            weight={'medium'}
-            text={
-              'Biometric features are not yet enabled on your device. Please set up biometric authentication in your device settings.'
-            }
-            textAlign={'center'}
-          />
-          <Spacer distance={'h4'} vertical />
-        </View>
-      );
-    }
+    return (
+      <View style={styles.warningContainer}>
+        <BlueWarning />
+        <Spacer distance={'h5.5'} vertical />
+        <CustomText
+          color={colors.shadowBlue}
+          variant={'h6'}
+          weight={'medium'}
+          text={
+            'Biometric features are not yet enabled on your device. Please set up biometric authentication in your device settings.'
+          }
+          textAlign={'center'}
+        />
+        <Spacer distance={'h4'} vertical />
+      </View>
+    );
   };
 
   return (
@@ -69,7 +79,7 @@ const BiometricsView: React.FC<any> = ({ route }) => {
           resizeMode={'contain'}
           source={require('~assets/images/chooseBiometrics.png')}
         />
-        {renderWarning()}
+        {!isEnrolled && renderWarning()}
       </View>
       <View style={styles.buttonContainer}>
         <Button

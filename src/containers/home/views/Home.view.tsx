@@ -11,6 +11,7 @@ import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections.ts
 import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake.ts';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys.ts';
 import { getData, removeData } from '~utils/asyncStorage.ts';
+import ChatListEmptyComponent from '~components/ChatListEmptyComponent.tsx';
 
 const HomeView = ({ route }: { route: any }) => {
   useInitializeServerHandshake();
@@ -57,6 +58,7 @@ const HomeView = ({ route }: { route: any }) => {
         showsVerticalScrollIndicator={false}
         data={chats}
         renderItem={renderItem}
+        ListEmptyComponent={ChatListEmptyComponent}
       />
     </View>
   );
