@@ -12,10 +12,6 @@ const MessagesList: React.FC<any> = ({
   onEndReached,
   isFetching,
 }) => {
-  const renderContactDetails = () => {
-    return <ChatHeaderComponent />;
-  };
-
   const renderBalloon = ({ item }: any) => {
     if (chatMember.myDid === item.didCommMessage.from) {
       return (
@@ -35,7 +31,7 @@ const MessagesList: React.FC<any> = ({
 
   return (
     <FlashList
-      ListFooterComponent={renderContactDetails()}
+      ListFooterComponent={ChatHeaderComponent}
       inverted
       refreshing={isFetching}
       onEndReachedThreshold={0.01}

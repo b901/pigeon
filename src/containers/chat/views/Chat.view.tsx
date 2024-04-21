@@ -21,6 +21,7 @@ import { sendMessage, receiveMessage } from '~utils/cryptographyHelpers.ts';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
 import { ChatHeader } from '~containers/navigation/components/headers.tsx';
 import { useRealm } from '@realm/react';
+import { launchImageLibrary } from 'react-native-image-picker';
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
@@ -36,11 +37,37 @@ const ChatView = () => {
     isFetching,
     reset,
   } = useChatsAndGroups();
+  const [base64Image, setBase64Image] = React.useState<string | undefined>();
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
   const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
+
+  const handleOpenImagePicker = async () => {
+    const result = await launchImageLibrary({
+      mediaType: 'photo',
+      includeBase64: true,
+    });
+
+    if (result.didCancel) {
+      return;
+    }
+
+    if (result.errorCode) {
+      console.log('Error uploading image', result.errorMessage);
+      return;
+    }
+
+    // TODO: Add compression for images.
+    // TODO: Add video support. Video needs to be well thought out. Since didcomm library only supports base64,
+    //       video needs to be converted to base64 first. This can be very heavy on the app. We need to think of a
+    //       solution for this. One idea is to build our own didcomm version of S3.
+
+    setBase64Image(
+      `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
+    );
+  };
 
   const memoizedHeader = useCallback(
     () => (
@@ -85,10 +112,10 @@ const ChatView = () => {
       .filtered(`chatId == "${params?.chatId}"`);
 
     const totalMessages = messages.length;
-    const startIndex = Math.max(totalMessages - 20, 0); // Calculate start index for the last 20 messages
-    const latestMessages = messages.slice(startIndex, totalMessages).reverse(); // Reverse the slice to maintain descending order
+    const startIndex = Math.max(totalMessages - 20, 0);
+    const latestMessages = messages.slice(startIndex, totalMessages).reverse();
 
-    initializeChatMessages([...latestMessages]); // These should now be from 23 to 4, in that order
+    initializeChatMessages([...latestMessages]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.chatId, realm]);
 
@@ -111,6 +138,7 @@ const ChatView = () => {
       theirDid,
       params?.chatId,
       newMessageText,
+      base64Image,
     );
 
     setNewMessageText('');
@@ -131,6 +159,7 @@ const ChatView = () => {
         setChatText={setNewMessageText}
         chatText={newMessageText}
         handleSendMessage={handleSendMessage}
+        handleOpenImagePicker={handleOpenImagePicker}
       />
     </KeyboardAvoidingView>
   );

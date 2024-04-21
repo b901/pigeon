@@ -170,7 +170,7 @@ const GroupChatTitle = () => (
   />
 );
 
-const CustomChatTitle = ({ title }: { title: string }) => {
+const CustomChatTitle = (title: any) => {
   return (
     <CustomText
       text={title}
@@ -282,7 +282,19 @@ const ChatHeader = React.memo(({ avatar, title }: any) => {
   );
 });
 
-const GroupChatHeader = () => <Header title={GroupChatTitle} />;
+const GroupChatHeader = () =>
+  React.memo(({ avatar, title }: any) => {
+    return (
+      <Header
+        leftButton={BackButton}
+        rightButton={PhoneButton}
+        title={() => CustomChatTitle(title)}
+        subtitle={ChatSubtitle}
+        avatar={avatar}
+        displayName={title}
+      />
+    );
+  });
 
 export {
   WelcomeHeader,

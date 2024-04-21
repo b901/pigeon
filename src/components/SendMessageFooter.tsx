@@ -13,12 +13,14 @@ interface ISendMessageFooterProps {
   chatText: string;
   setChatText: (text: string) => void;
   handleSendMessage: () => void;
+  handleOpenImagePicker: () => void;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   chatText,
   setChatText,
   handleSendMessage,
+  handleOpenImagePicker,
 }) => {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -32,7 +34,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     <>
       {/*<ReplyBox />*/}
       <View style={styles.container}>
-        <IconButton icon={PaperClip} />
+        <IconButton icon={PaperClip} onPress={handleOpenImagePicker} />
         <View style={styles.verticalSeparator} />
         <TextInput
           value={chatText}

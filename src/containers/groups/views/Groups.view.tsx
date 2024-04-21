@@ -10,7 +10,7 @@ import ChatCard from '~components/ChatCard.tsx';
 
 const GroupsView = () => {
   useChangeAndroidNavBarColor();
-  const { chats } = useChatsAndGroups(); // TODO: Swap chat for group later on.
+  const { chats } = useChatsAndGroups(); // TODO: Swap chats for groups later on.
 
   const renderItem = ({ item, index }: { item: any; index: number }) => {
     const isLast = index === chats?.length - 1;

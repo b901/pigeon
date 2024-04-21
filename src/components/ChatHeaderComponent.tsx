@@ -7,7 +7,6 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 const ChatHeaderComponent: React.FC<any> = () => {
-
   const { t } = useTranslation();
 
   return (
