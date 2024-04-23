@@ -27,6 +27,7 @@ const changeColor = async (newColor: string) => {
 };
 
 const useChangeAndroidNavBarColor = (color?: string) => {
+  // TODO: Refactor this to be a provider.
   const route = useRoute();
 
   useFocusEffect(() => {

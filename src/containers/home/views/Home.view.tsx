@@ -24,7 +24,7 @@ const HomeView = ({ route }: { route: any }) => {
 
   const renderItem = ({ item, index }: { item: any; index: number }) => {
     const isLast = index === chats?.length - 1;
-    return <ChatCard data={item} isLast={isLast} index={index} />;
+    return <ChatCard data={item} isLast={isLast} />;
   };
 
   useEffect(() => {
@@ -70,8 +70,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   contentContainer: {
-    paddingBottom:
-      Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
+    paddingTop: normalizeSize(20),
+    paddingBottom: Platform.select({
+      ios: normalizeSize(80),
+      android: normalizeSize(60),
+    }),
   },
 });
 

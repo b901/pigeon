@@ -7,28 +7,24 @@ import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
-import LongPressPopUp from '~components/LongPressPopUp';
-import { withMenuContext } from 'react-native-popup-menu';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
-interface ChatCardProps {
+
+type ChatCardProps = {
   isLast?: boolean;
   data?: any;
-  ctx: any;
-  index: number;
-}
+};
 
-export const ChatCardBase: React.FC<ChatCardProps> = ({
-  isLast,
-  data,
-  ctx,
-  index,
-}) => {
+export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   const realm = useRealm();
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
   const [chatData, setChatData] = React.useState<any>(null);
+
+  const handleNavigateToChat = () => {
+    navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id });
+  };
 
   useEffect(() => {
     if (data) {
@@ -44,10 +40,6 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
       });
     }
   }, [data, realm]);
-
-  const handleLongPress = () => {
-    ctx.menuActions.openMenu(`menu_${index}`);
-  };
 
   const renderNewLabelOrDate = () => {
     if (chatData?.isNew) {
@@ -84,13 +76,7 @@ export const ChatCardBase: React.FC<ChatCardProps> = ({
   };
 
   return (
-    <Pressable
-      style={styles.pressableContainer}
-      onLongPress={handleLongPress}
-      onPress={() =>
-        navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id })
-      }>
-      <LongPressPopUp type={'chat'} index={index} />
+    <Pressable style={styles.pressableContainer} onPress={handleNavigateToChat}>
       <View style={styles.containerNewChat}>
         <View style={styles.imageContainer}>
           <Avatar
@@ -171,7 +157,5 @@ const styles = StyleSheet.create({
     borderRadius: 100,
   },
 });
-
-const ChatCard = withMenuContext(ChatCardBase);
 
 export default ChatCard;

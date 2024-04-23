@@ -21,7 +21,7 @@ import { sendMessage, receiveMessage } from '~utils/cryptographyHelpers.ts';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
 import { ChatHeader } from '~containers/navigation/components/headers.tsx';
 import { useRealm } from '@realm/react';
-import { launchImageLibrary } from 'react-native-image-picker';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
@@ -37,14 +37,22 @@ const ChatView = () => {
     isFetching,
     reset,
   } = useChatsAndGroups();
-  const [base64Image, setBase64Image] = React.useState<string | undefined>();
+  const [base64Image, setBase64Image] = React.useState<string | null>(null);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
   const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
 
-  const handleOpenImagePicker = async () => {
+  const removeBase64Image = () => {
+    setBase64Image(null);
+  };
+
+  const handleFetchPaginatedMessages = () => {
+    fetchPaginatedMessages(params?.chatId);
+  };
+
+  const handleOpenImagePicker = useCallback(async () => {
     const result = await launchImageLibrary({
       mediaType: 'photo',
       includeBase64: true,
@@ -67,7 +75,27 @@ const ChatView = () => {
     setBase64Image(
       `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
     );
-  };
+  }, []);
+
+  const handleOpenCamera = useCallback(async () => {
+    const result = await launchCamera({
+      mediaType: 'photo',
+      includeBase64: true,
+    });
+
+    if (result.didCancel) {
+      return;
+    }
+
+    if (result.errorCode) {
+      console.log('Error uploading image', result.errorMessage);
+      return;
+    }
+
+    setBase64Image(
+      `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
+    );
+  }, []);
 
   const memoizedHeader = useCallback(
     () => (
@@ -148,18 +176,21 @@ const ChatView = () => {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
-      keyboardVerticalOffset={normalizeSize(150)}>
+      keyboardVerticalOffset={normalizeSize(140)}>
       <MessagesList
         messages={chatMessages}
         chatMember={chatMember}
-        onEndReached={() => fetchPaginatedMessages(params?.chatId)}
+        onEndReached={handleFetchPaginatedMessages}
         isFetching={isFetching}
       />
       <SendMessageFooter
         setChatText={setNewMessageText}
         chatText={newMessageText}
+        imageAttachment={base64Image}
         handleSendMessage={handleSendMessage}
         handleOpenImagePicker={handleOpenImagePicker}
+        handleOpenCamera={handleOpenCamera}
+        handleRemoveAttachment={removeBase64Image}
       />
     </KeyboardAvoidingView>
   );

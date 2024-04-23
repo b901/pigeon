@@ -2,46 +2,77 @@ import React from 'react';
 import { View, StyleSheet, TextInput, Platform } from 'react-native';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
-import { PaperClip, PaperPlane } from '~assets/icons';
+import { BluePaperClip, PaperClip, PaperPlane } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
 import { Inter_400Regular, useFonts } from '@expo-google-fonts/inter';
 import ReplyBox from '~components/ReplyBox';
+import AttachmentSelector from '~components/AttachmentSelector.tsx';
+import AttachmentPreview from '~components/AttachmentPreview.tsx';
 
 interface ISendMessageFooterProps {
   chatText: string;
   setChatText: (text: string) => void;
+  imageAttachment?: string | null;
   handleSendMessage: () => void;
   handleOpenImagePicker: () => void;
+  handleOpenCamera: () => void;
+  handleRemoveAttachment: () => void;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   chatText,
   setChatText,
+  imageAttachment,
   handleSendMessage,
   handleOpenImagePicker,
+  handleOpenCamera,
+  handleRemoveAttachment,
 }) => {
+  const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
   });
+
+  const toggleAttachmentBox = () => {
+    setAttachmentBoxVisible(!attachmentBoxVisible);
+  };
 
   if (!fontsLoaded) {
     return null;
   }
 
+  const shouldRenderTopBorder = attachmentBoxVisible || !!imageAttachment;
+
   return (
     <>
       {/*<ReplyBox />*/}
+      {!!imageAttachment && (
+        <AttachmentPreview
+          attachment={imageAttachment}
+          handleRemoveAttachment={handleRemoveAttachment}
+        />
+      )}
+      {attachmentBoxVisible && (
+        <AttachmentSelector
+          handleOpenImagePicker={handleOpenImagePicker}
+          handleOpenCamera={handleOpenCamera}
+        />
+      )}
       <View style={styles.container}>
-        <IconButton icon={PaperClip} onPress={handleOpenImagePicker} />
+        {shouldRenderTopBorder && <View style={styles.topBorder} />}
+        <IconButton
+          icon={attachmentBoxVisible ? BluePaperClip : PaperClip}
+          onPress={toggleAttachmentBox}
+        />
         <View style={styles.verticalSeparator} />
         <TextInput
           value={chatText}
           onChangeText={setChatText}
           style={styles.textInput}
           placeholderTextColor={colors.darkBlueGray}
-          placeholder={'Type something...'}
+          placeholder={imageAttachment ? 'Add caption...' : 'Type something...'}
           multiline
           scrollEnabled
         />
@@ -49,6 +80,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           icon={PaperPlane}
           backgroundColor={colors.primaryBlue}
           onPress={handleSendMessage}
+          customIconStyle={styles.paperPlaneIcon}
         />
       </View>
     </>
@@ -59,12 +91,21 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.darkestBlue,
     flexDirection: 'row',
-    paddingHorizontal: normalizeSize(30),
     alignItems: 'center',
-    minHeight: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
-    maxHeight: Platform.OS === 'ios' ? normalizeSize(130) : normalizeSize(125),
-    paddingVertical:
-      Platform.OS === 'ios' ? normalizeSize(10) : normalizeSize(0),
+    justifyContent: 'center',
+    paddingHorizontal: normalizeSize(30),
+    minHeight: Platform.select({
+      ios: normalizeSize(80),
+      android: normalizeSize(60),
+    }),
+    maxHeight: Platform.select({
+      ios: normalizeSize(110),
+      android: normalizeSize(115),
+    }),
+    paddingBottom: Platform.select({
+      ios: normalizeSize(10),
+      android: normalizeSize(0),
+    }),
   },
   verticalSeparator: {
     width: 1,
@@ -78,6 +119,21 @@ const styles = StyleSheet.create({
     fontSize: fontSizes['h5.5'],
     color: colors.darkBlueGray,
     paddingHorizontal: normalizeSize(10),
+  },
+  paperPlaneIcon: {
+    marginRight: 3,
+    marginTop: 3,
+  },
+  topBorder: {
+    position: 'absolute',
+    width: '100%',
+    height: 1,
+    backgroundColor: colors.darkBlueGray,
+    top: 0,
+    zIndex: 1,
+  },
+  attachmentSelectorContainer: {
+    width: '100%',
   },
 });
 

@@ -11,6 +11,8 @@ interface RoundButtonProps {
   onPress?: () => void;
   borderColor?: string;
   radius?: number;
+  customStyle?: any;
+  customIconStyle?: any;
 }
 
 const RoundButton: React.FC<RoundButtonProps> = ({
@@ -21,15 +23,19 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   onPress,
   borderColor,
   radius,
+  customStyle,
+  customIconStyle,
 }) => {
   return (
     <Pressable onPress={onPress}>
       <View
-        style={
+        style={[
           styles({ backgroundColor, border, borderColor, customRadius: radius })
-            .container
-        }>
-        {Icon && <Icon />}
+            .container,
+          customStyle,
+        ]}>
+        {/*TODO: Fix this lint error*/}
+        {Icon && <Icon style={customIconStyle} />}
         {dot && <View style={styles({}).dot} />}
       </View>
     </Pressable>
@@ -42,7 +48,7 @@ const styles = ({
   borderColor,
   customRadius,
 }: any) => {
-  const radius = normalizeSize(customRadius) || normalizeSize(26);
+  const radius = normalizeSize(customRadius) || normalizeSize(19);
   const dotRadius = normalizeSize(4);
   const angle = Math.PI / 4; // 45 degrees
 

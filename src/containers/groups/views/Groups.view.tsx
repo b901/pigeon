@@ -14,7 +14,7 @@ const GroupsView = () => {
 
   const renderItem = ({ item, index }: { item: any; index: number }) => {
     const isLast = index === chats?.length - 1;
-    return <ChatCard data={item} isLast={isLast} index={index} />;
+    return <ChatCard data={item} isLast={isLast} />;
   };
 
   return (
