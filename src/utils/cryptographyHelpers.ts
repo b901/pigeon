@@ -128,7 +128,7 @@ export const sendMessage = async (
   theirDid: string,
   chatId: string,
   text: string,
-  image?: string | null,
+  attachments: [] = [],
 ) => {
   const didCommMessage = {
     id: generateNewUUID(),
@@ -138,17 +138,7 @@ export const sendMessage = async (
     to: [theirDid],
     created_time: new Date().getTime(),
     body: { textMessage: text },
-    attachments: image
-      ? [
-          {
-            id: generateNewUUID(),
-            description: 'Base64 encoded image',
-            data: {
-              base64: image,
-            },
-          },
-        ]
-      : [],
+    attachments,
   };
 
   const messageForWallet = {

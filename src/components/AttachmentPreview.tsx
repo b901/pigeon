@@ -4,47 +4,53 @@ import { colors } from '~constants/colors.ts';
 import normalizeSize from '~utils/normalizeSize';
 import { RemoveAttachment } from '~assets/icons';
 import RoundButton from '~components/RoundButton.tsx';
+import { isBase64Image } from '~utils/strings.ts';
+
+type Attachment = {
+  id: string;
+  description: string;
+  data: {
+    base64: string;
+  };
+};
 
 type AttachmentSelectorProps = {
-  attachment: any;
-  handleRemoveAttachment: () => void;
+  attachment: Attachment;
+  handleRemoveAttachment: (id: string) => void;
 };
 
 const AttachmentPreview = ({
   attachment,
   handleRemoveAttachment,
 }: AttachmentSelectorProps) => {
-  return (
-    <View style={styles.container}>
+  const removeAttachment = () => {
+    handleRemoveAttachment(attachment.id);
+  };
+
+  if (isBase64Image(attachment.data.base64)) {
+    return (
       <View style={styles.imageContainer}>
-        <Image source={{ uri: attachment }} style={styles.image} />
+        <Image source={{ uri: attachment.data.base64 }} style={styles.image} />
         <RoundButton
           icon={RemoveAttachment}
           backgroundColor={colors.primaryBlue}
-          onPress={handleRemoveAttachment}
+          onPress={removeAttachment}
           customStyle={styles.closeButton}
         />
       </View>
-    </View>
-  );
+    );
+  }
 };
 
 const IMAGE_SIZE = normalizeSize(54);
 const CLOSE_BUTTON_SIZE = normalizeSize(20);
 
 const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    height: normalizeSize(86),
-    backgroundColor: colors.darkestBlue,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: normalizeSize(30),
-  },
   imageContainer: {
     width: IMAGE_SIZE,
     height: IMAGE_SIZE,
     borderRadius: normalizeSize(10),
+    marginRight: normalizeSize(13),
   },
   image: {
     width: '100%',

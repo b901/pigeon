@@ -17,7 +17,11 @@ import {
 } from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
-import { sendMessage, receiveMessage } from '~utils/cryptographyHelpers.ts';
+import {
+  sendMessage,
+  receiveMessage,
+  generateNewUUID,
+} from '~utils/cryptographyHelpers.ts';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
 import { ChatHeader } from '~containers/navigation/components/headers.tsx';
 import { useRealm } from '@realm/react';
@@ -37,15 +41,19 @@ const ChatView = () => {
     isFetching,
     reset,
   } = useChatsAndGroups();
-  const [base64Image, setBase64Image] = React.useState<string | null>(null);
+  const [attachments, setAttachments] = React.useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
   const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
 
-  const removeBase64Image = () => {
-    setBase64Image(null);
+  const removeAttachment = (id: string) => {
+    const newAttachments = attachments.filter(
+      (attachment: any) => attachment.id !== id,
+    );
+
+    setAttachments(newAttachments);
   };
 
   const handleFetchPaginatedMessages = () => {
@@ -72,10 +80,16 @@ const ChatView = () => {
     //       video needs to be converted to base64 first. This can be very heavy on the app. We need to think of a
     //       solution for this. One idea is to build our own didcomm version of S3.
 
-    setBase64Image(
-      `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
-    );
-  }, []);
+    const imageAttachment = {
+      id: generateNewUUID(),
+      description: 'Base64 encoded image',
+      data: {
+        base64: `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
+      },
+    };
+
+    setAttachments([...attachments, imageAttachment]);
+  }, [attachments]);
 
   const handleOpenCamera = useCallback(async () => {
     const result = await launchCamera({
@@ -92,10 +106,16 @@ const ChatView = () => {
       return;
     }
 
-    setBase64Image(
-      `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
-    );
-  }, []);
+    const imageAttachment = {
+      id: generateNewUUID(),
+      description: 'Base64 encoded image',
+      data: {
+        base64: `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
+      },
+    };
+
+    setAttachments([...attachments, imageAttachment]);
+  }, [attachments]);
 
   const memoizedHeader = useCallback(
     () => (
@@ -166,7 +186,7 @@ const ChatView = () => {
       theirDid,
       params?.chatId,
       newMessageText,
-      base64Image,
+      attachments,
     );
 
     setNewMessageText('');
@@ -186,11 +206,11 @@ const ChatView = () => {
       <SendMessageFooter
         setChatText={setNewMessageText}
         chatText={newMessageText}
-        imageAttachment={base64Image}
+        attachments={attachments}
         handleSendMessage={handleSendMessage}
         handleOpenImagePicker={handleOpenImagePicker}
         handleOpenCamera={handleOpenCamera}
-        handleRemoveAttachment={removeBase64Image}
+        handleRemoveAttachment={removeAttachment}
       />
     </KeyboardAvoidingView>
   );

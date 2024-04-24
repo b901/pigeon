@@ -4,7 +4,7 @@ import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 
 interface RoundButtonProps {
-  icon: React.FC;
+  icon: React.FC<any>;
   backgroundColor: string;
   border?: boolean;
   dot?: boolean;

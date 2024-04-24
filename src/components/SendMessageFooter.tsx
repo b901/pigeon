@@ -9,22 +9,22 @@ import { fontSizes } from '~constants/fonts';
 import { Inter_400Regular, useFonts } from '@expo-google-fonts/inter';
 import ReplyBox from '~components/ReplyBox';
 import AttachmentSelector from '~components/AttachmentSelector.tsx';
-import AttachmentPreview from '~components/AttachmentPreview.tsx';
+import AttachmentsList from '~components/AttachmentsList.tsx';
 
 interface ISendMessageFooterProps {
   chatText: string;
   setChatText: (text: string) => void;
-  imageAttachment?: string | null;
+  attachments: [];
   handleSendMessage: () => void;
   handleOpenImagePicker: () => void;
   handleOpenCamera: () => void;
-  handleRemoveAttachment: () => void;
+  handleRemoveAttachment: (id: string) => void;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   chatText,
   setChatText,
-  imageAttachment,
+  attachments,
   handleSendMessage,
   handleOpenImagePicker,
   handleOpenCamera,
@@ -43,14 +43,16 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     return null;
   }
 
-  const shouldRenderTopBorder = attachmentBoxVisible || !!imageAttachment;
+  const attachmentsPresent = attachments?.length > 0;
+
+  const shouldRenderTopBorder = attachmentBoxVisible || attachmentsPresent;
 
   return (
     <>
       {/*<ReplyBox />*/}
-      {!!imageAttachment && (
-        <AttachmentPreview
-          attachment={imageAttachment}
+      {attachmentsPresent && (
+        <AttachmentsList
+          attachments={attachments}
           handleRemoveAttachment={handleRemoveAttachment}
         />
       )}
@@ -72,7 +74,9 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           onChangeText={setChatText}
           style={styles.textInput}
           placeholderTextColor={colors.darkBlueGray}
-          placeholder={imageAttachment ? 'Add caption...' : 'Type something...'}
+          placeholder={
+            attachmentsPresent ? 'Add caption...' : 'Type something...'
+          }
           multiline
           scrollEnabled
         />
