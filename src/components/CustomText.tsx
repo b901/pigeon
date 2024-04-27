@@ -36,6 +36,7 @@ interface TextProps {
   textAlign?: TextAlign;
   underline?: boolean;
   icon?: React.ReactNode;
+  ellipsizeMode?: 'head' | 'middle' | 'tail' | 'clip';
   customStyle?: any;
 }
 
@@ -48,6 +49,7 @@ const CustomText: React.FC<TextProps> = ({
   textAlign,
   underline,
   icon: Icon,
+  ellipsizeMode,
   customStyle,
 }) => {
   let [fontsLoaded] = useFonts({
@@ -71,7 +73,10 @@ const CustomText: React.FC<TextProps> = ({
   const style = styles(weights[weight], color, textAlign, underline)[variant];
 
   return (
-    <Text style={[style, customStyle]} numberOfLines={numberOfLines}>
+    <Text
+      style={[style, customStyle]}
+      numberOfLines={numberOfLines}
+      ellipsizeMode={ellipsizeMode}>
       {Icon}
       {text}
     </Text>

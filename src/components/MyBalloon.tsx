@@ -8,6 +8,7 @@ import dayjs from 'dayjs';
 interface MyBalloonProps {
   message: string;
   messageTime: string;
+  attachments: any;
   read?: number;
 }
 
@@ -15,7 +16,18 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
   message,
   messageTime,
   read,
+  attachments,
 }) => {
+  const mappedAttachments = attachments.map((attachment: any) => {
+    return {
+      id: attachment.id,
+      data: attachment.data,
+      attachmentMetadata: JSON.parse(attachment.description),
+    };
+  });
+
+  console.log(mappedAttachments);
+
   return (
     <View style={styles.container}>
       <View style={styles.dateContainer}>

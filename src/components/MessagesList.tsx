@@ -18,6 +18,7 @@ const MessagesList: React.FC<any> = ({
         <MyBalloon
           message={item.didCommMessage.body.textMessage}
           messageTime={item.didCommMessage.created_time}
+          attachments={item.didCommMessage.attachments}
         />
       );
     }
@@ -25,6 +26,7 @@ const MessagesList: React.FC<any> = ({
       <TheirBalloon
         message={item.didCommMessage.body.textMessage}
         messageTime={item.didCommMessage.created_time}
+        attachments={item.didCommMessage.attachments}
       />
     );
   };

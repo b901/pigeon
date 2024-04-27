@@ -26,6 +26,8 @@ import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
 import { ChatHeader } from '~containers/navigation/components/headers.tsx';
 import { useRealm } from '@realm/react';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system';
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
@@ -60,7 +62,7 @@ const ChatView = () => {
     fetchPaginatedMessages(params?.chatId);
   };
 
-  const handleOpenImagePicker = useCallback(async () => {
+  const handleOpenImagePicker = async () => {
     const result = await launchImageLibrary({
       mediaType: 'photo',
       includeBase64: true,
@@ -80,18 +82,26 @@ const ChatView = () => {
     //       video needs to be converted to base64 first. This can be very heavy on the app. We need to think of a
     //       solution for this. One idea is to build our own didcomm version of S3.
 
+    const imageMetadata = JSON.stringify({
+      fileSize: result.assets?.[0].fileSize,
+      fileName: result.assets?.[0].fileName,
+      type: result.assets?.[0].type,
+      height: result.assets?.[0].height,
+      width: result.assets?.[0].width,
+    });
+
     const imageAttachment = {
       id: generateNewUUID(),
-      description: 'Base64 encoded image',
+      description: imageMetadata,
       data: {
         base64: `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
       },
     };
 
     setAttachments([...attachments, imageAttachment]);
-  }, [attachments]);
+  };
 
-  const handleOpenCamera = useCallback(async () => {
+  const handleOpenCamera = async () => {
     const result = await launchCamera({
       mediaType: 'photo',
       includeBase64: true,
@@ -106,16 +116,58 @@ const ChatView = () => {
       return;
     }
 
+    const imageMetadata = JSON.stringify({
+      fileSize: result.assets?.[0].fileSize,
+      fileName: result.assets?.[0].fileName,
+      type: result.assets?.[0].type,
+      height: result.assets?.[0].height,
+      width: result.assets?.[0].width,
+    });
+
     const imageAttachment = {
       id: generateNewUUID(),
-      description: 'Base64 encoded image',
+      description: imageMetadata,
       data: {
         base64: `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
       },
     };
 
     setAttachments([...attachments, imageAttachment]);
-  }, [attachments]);
+  };
+
+  const handleOpenDocumentPicker = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: '*/*', // TODO: Add support for specific file types.
+    });
+
+    if (result.canceled) {
+      return;
+    }
+
+    try {
+      const base64 = await FileSystem.readAsStringAsync(result.assets[0].uri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      const fileMetadata = JSON.stringify({
+        fileSize: result.assets[0].size,
+        fileName: result.assets[0].name,
+        type: result.assets[0].mimeType,
+      });
+
+      const fileAttachment = {
+        id: generateNewUUID(),
+        description: fileMetadata,
+        data: {
+          base64: `data:${result.assets[0].mimeType};base64,${base64}`,
+        },
+      };
+
+      setAttachments([...attachments, fileAttachment]);
+    } catch (e) {
+      console.error('Error reading file:', e);
+    }
+  };
 
   const memoizedHeader = useCallback(
     () => (
@@ -190,6 +242,7 @@ const ChatView = () => {
     );
 
     setNewMessageText('');
+    setAttachments([]);
   };
 
   return (
@@ -211,6 +264,7 @@ const ChatView = () => {
         handleOpenImagePicker={handleOpenImagePicker}
         handleOpenCamera={handleOpenCamera}
         handleRemoveAttachment={removeAttachment}
+        handleOpenDocumentPicker={handleOpenDocumentPicker}
       />
     </KeyboardAvoidingView>
   );

@@ -8,16 +8,18 @@ import IconButton from '~components/IconButton.tsx';
 type AttachmentSelectorProps = {
   handleOpenImagePicker: () => void;
   handleOpenCamera: () => void;
+  handleOpenDocumentPicker: () => void;
 };
 
 const AttachmentSelector = ({
   handleOpenImagePicker,
   handleOpenCamera,
+  handleOpenDocumentPicker,
 }: AttachmentSelectorProps) => {
   return (
     <View style={styles.container}>
       <IconButton icon={Image} onPress={handleOpenImagePicker} />
-      <IconButton icon={File} onPress={() => {}} />
+      <IconButton icon={File} onPress={handleOpenDocumentPicker} />
       <IconButton icon={Camera} onPress={handleOpenCamera} />
       <IconButton icon={Contacts} onPress={() => {}} />
       <IconButton icon={Location} onPress={() => {}} />

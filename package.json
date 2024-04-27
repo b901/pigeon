@@ -32,6 +32,8 @@
     "crypto-js": "^4.2.0",
     "dayjs": "^1.11.10",
     "expo": "50.0.17",
+    "expo-document-picker": "~11.10.1",
+    "expo-file-system": "~16.0.9",
     "expo-local-authentication": "~13.8.0",
     "expo-navigation-bar": "^2.8.1",
     "i18next": "^23.11.2",
