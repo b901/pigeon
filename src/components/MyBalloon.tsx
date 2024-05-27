@@ -55,7 +55,11 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
 
   const renderPagination = (total: number, currentIndex: number) => {
     return (
-      <View style={styles().paginationContainer}>
+      <View
+        style={[
+          styles().paginationContainer,
+          message ? styles().paginationContainerWithCaption : null,
+        ]}>
         {Array.from({ length: total }, (_, index) => (
           <View
             key={index}
@@ -222,13 +226,13 @@ const styles = (imageSize?: { width: number; height: number }) =>
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'flex-start',
-      width: 260,
+      width: normalizeSize(260),
     },
     attachmentCell: {
-      width: 120,
-      height: 120,
-      marginBottom: 10,
-      marginRight: 10,
+      width: normalizeSize(120),
+      height: normalizeSize(120),
+      marginBottom: normalizeSize(10),
+      marginRight: normalizeSize(10),
     },
     attachmentCellMarginBottomZero: {
       marginBottom: 0,
@@ -237,14 +241,17 @@ const styles = (imageSize?: { width: number; height: number }) =>
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
-      paddingVertical: 10,
+      marginTop: normalizeSize(10),
       alignSelf: 'center',
     },
+    paginationContainerWithCaption: {
+      marginBottom: -normalizeSize(15),
+    },
     paginationDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-      marginHorizontal: 4,
+      width: normalizeSize(8),
+      height: normalizeSize(8),
+      borderRadius: normalizeSize(4),
+      marginHorizontal: normalizeSize(4),
     },
     activePaginationDot: {
       backgroundColor: colors.white,
@@ -254,12 +261,12 @@ const styles = (imageSize?: { width: number; height: number }) =>
       borderWidth: 1,
     },
     carousel: {
-      borderRadius: 15,
+      borderRadius: normalizeSize(15),
     },
     imageAttachment: {
       width: imageSize?.width,
       height: imageSize?.height,
-      borderRadius: 15,
+      borderRadius: normalizeSize(15),
       backgroundColor: 'grey',
       justifyContent: 'center',
       alignItems: 'center',
@@ -267,7 +274,7 @@ const styles = (imageSize?: { width: number; height: number }) =>
     fileAttachment: {
       width: imageSize?.width,
       height: imageSize?.height,
-      borderRadius: 15,
+      borderRadius: normalizeSize(15),
       backgroundColor: 'lightgrey',
       justifyContent: 'center',
       alignItems: 'center',
