@@ -1,17 +1,36 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, Image } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import dayjs from 'dayjs';
 import Carousel from 'react-native-reanimated-carousel';
 
-interface MyBalloonProps {
+type Attachment = {
+  id: string;
+  description: string;
+  data: {
+    base64: string;
+  };
+};
+
+type AttachmentWithMetadata = {
+  id: string;
+  data: {
+    base64: string;
+  };
+  attachmentMetadata: {
+    type: string;
+    fileName: string;
+  };
+};
+
+type MyBalloonProps = {
   message: string;
   messageTime: string;
-  attachments: Array<any>;
+  attachments: Array<Attachment>;
   read?: number;
-}
+};
 
 const MyBalloon: React.FC<MyBalloonProps> = ({
   message,
@@ -19,6 +38,7 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
   read,
   attachments = [],
 }) => {
+  const [activeSlide, setActiveSlide] = useState(0);
   const attachmentsWithMetadata = attachments.map((attachment: any) => {
     return {
       id: attachment.id,
@@ -29,45 +49,49 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
 
   const attachmentsPresent = attachments.length > 0;
 
-  const isImage = type => {
+  const isImage = (type: string) => {
     return type.includes('image');
   };
 
-  const renderAttachment = (attachment, size) => {
-    const { attachmentMetadata } = attachment;
-    const imageSize = size || { width: 250, height: 250 }; // Default size for a single attachment
+  const renderPagination = (total: number, currentIndex: number) => {
+    return (
+      <View style={styles().paginationContainer}>
+        {Array.from({ length: total }, (_, index) => (
+          <View
+            key={index}
+            style={[
+              styles().paginationDot,
+              currentIndex === index
+                ? styles().activePaginationDot
+                : styles().inactivePaginationDot,
+            ]}
+          />
+        ))}
+      </View>
+    );
+  };
+
+  const onSnapToItem = (idx: number) => {
+    setActiveSlide(idx);
+  };
+
+  const renderAttachment = (
+    attachment: AttachmentWithMetadata,
+    size?: { width: number; height: number },
+  ) => {
+    const { attachmentMetadata, data } = attachment;
+    const imageSize = size || { width: 250, height: 250 };
 
     if (isImage(attachmentMetadata.type)) {
       return (
-        <View
-          style={{
-            width: imageSize.width,
-            height: imageSize.height,
-            borderRadius: 15,
-            backgroundColor: 'grey', // Placeholder for image background
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
-          {/* Placeholder or actual Image component */}
-          <CustomText
-            text="Image Placeholder"
-            color={colors.shadowBlue}
-            variant={'h4'}
-            weight={'regular'}
-          />
-        </View>
+        <Image
+          source={{ uri: data.base64 }}
+          style={styles(imageSize).imageAttachment}
+        />
       );
     } else {
       return (
-        <View
-          style={{
-            width: imageSize.width,
-            height: imageSize.height,
-            borderRadius: 15,
-            backgroundColor: 'lightgrey', // Placeholder color for files
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
+        <View style={styles(imageSize).fileAttachment}>
           <CustomText
             text={attachmentMetadata.fileName}
             color={colors.shadowBlue}
@@ -87,10 +111,16 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
     }
 
     // Render function for each group (each slide in the carousel)
-    const renderGroup = group => (
-      <View style={styles.attachmentGrid}>
-        {group.map(attachment => (
-          <View key={attachment.id} style={styles.attachmentCell}>
+    const renderGroup = (group: Array<AttachmentWithMetadata>) => (
+      <View style={styles().attachmentGrid}>
+        {group.map((attachment: AttachmentWithMetadata, index: number) => (
+          <View
+            key={attachment.id}
+            style={[
+              styles().attachmentCell,
+              (index >= 2 || attachments.length === 2) &&
+                styles().attachmentCellMarginBottomZero,
+            ]}>
             {renderAttachment(attachment, { width: 120, height: 120 })}
           </View>
         ))}
@@ -107,9 +137,11 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
       return (
         <Carousel
           loop
-          width={250} // Adjust based on your layout needs
-          height={260} // Adjust to fit two rows of attachments
-          autoPlay={false}
+          pagingEnabled
+          style={styles().carousel}
+          onSnapToItem={onSnapToItem}
+          width={260}
+          height={260}
           data={groups}
           renderItem={({ item }) => renderGroup(item)}
         />
@@ -118,8 +150,8 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.dateContainer}>
+    <View style={styles().container}>
+      <View style={styles().dateContainer}>
         <CustomText
           variant={'h5'}
           text={dayjs(messageTime).format('h:mm A')}
@@ -129,66 +161,117 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
       </View>
       <View
         style={[
-          styles.balloon,
-          attachmentsPresent && styles.balloonWithAttachments,
+          styles().balloon,
+          attachmentsPresent && styles().balloonWithAttachments,
         ]}>
         {renderAttachments()}
-        <CustomText
-          variant={'h6'}
-          text={message}
-          weight={'regular'}
-          color={colors.shadowBlue}
-          customStyle={attachmentsPresent && styles.text}
-        />
+        {attachments.length > 4 &&
+          renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
+        <View
+          style={
+            attachmentsPresent && message ? styles().captionContainer : null
+          }>
+          <CustomText
+            variant={'h6'}
+            text={message}
+            weight={'regular'}
+            color={colors.shadowBlue}
+          />
+        </View>
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    backgroundColor: colors.white,
-    flexDirection: 'row',
-    marginTop: normalizeSize(20),
-  },
-  balloonWithAttachments: {
-    paddingHorizontal: normalizeSize(10),
-    paddingTop: normalizeSize(10),
-    alignItems: 'flex-start',
-  },
-  balloon: {
-    maxWidth: normalizeSize(270),
-    minHeight: normalizeSize(47),
-    borderTopRightRadius: normalizeSize(47 / 2),
-    borderTopLeftRadius: normalizeSize(47 / 2),
-    borderBottomLeftRadius: normalizeSize(47 / 2),
-    backgroundColor: colors.tertiaryBlue,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: normalizeSize(15),
-    paddingHorizontal: normalizeSize(25),
-  },
-  dateContainer: {
-    flex: 1,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  text: {
-    marginLeft: normalizeSize(15),
-  },
-  attachmentGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-start',
-    width: 260, // Width of carousel, ensure it matches the carousel width
-  },
-  attachmentCell: {
-    width: 120, // Width of each attachment cell
-    height: 120, // Height of each attachment cell
-    marginBottom: 10, // Space between rows
-    marginRight: 10, // Space between columns
-  },
-});
+const styles = (imageSize?: { width: number; height: number }) =>
+  StyleSheet.create({
+    container: {
+      width: '100%',
+      backgroundColor: colors.white,
+      flexDirection: 'row',
+      marginTop: normalizeSize(20),
+    },
+    balloonWithAttachments: {
+      paddingHorizontal: normalizeSize(10),
+      paddingTop: normalizeSize(10),
+      paddingBottom: 0,
+      alignItems: 'flex-start',
+    },
+    balloon: {
+      maxWidth: normalizeSize(270),
+      minHeight: normalizeSize(47),
+      borderTopRightRadius: normalizeSize(47 / 2),
+      borderTopLeftRadius: normalizeSize(47 / 2),
+      borderBottomLeftRadius: normalizeSize(47 / 2),
+      backgroundColor: colors.tertiaryBlue,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: normalizeSize(15),
+      paddingHorizontal: normalizeSize(25),
+    },
+    dateContainer: {
+      flex: 1,
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+    },
+    captionContainer: {
+      marginLeft: normalizeSize(15),
+      paddingVertical: normalizeSize(15),
+    },
+    attachmentGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'flex-start',
+      width: 260,
+    },
+    attachmentCell: {
+      width: 120,
+      height: 120,
+      marginBottom: 10,
+      marginRight: 10,
+    },
+    attachmentCellMarginBottomZero: {
+      marginBottom: 0,
+    },
+    paginationContainer: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingVertical: 10,
+      alignSelf: 'center',
+    },
+    paginationDot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      marginHorizontal: 4,
+    },
+    activePaginationDot: {
+      backgroundColor: colors.white,
+    },
+    inactivePaginationDot: {
+      borderColor: colors.white,
+      borderWidth: 1,
+    },
+    carousel: {
+      borderRadius: 15,
+    },
+    imageAttachment: {
+      width: imageSize?.width,
+      height: imageSize?.height,
+      borderRadius: 15,
+      backgroundColor: 'grey',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    fileAttachment: {
+      width: imageSize?.width,
+      height: imageSize?.height,
+      borderRadius: 15,
+      backgroundColor: 'lightgrey',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+  });
 
 export default MyBalloon;
