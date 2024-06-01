@@ -60,45 +60,52 @@ const AttachmentPreview = ({
 
   if (isAttachmentImage) {
     return (
-      <View style={styles.imageContainer}>
-        <Image source={{ uri: attachment.data.base64 }} style={styles.image} />
+      <>
+        <View style={styles.imageContainer}>
+          <Image
+            source={{ uri: attachment.data.base64 }}
+            style={styles.image}
+          />
+        </View>
         <RoundButton
           icon={RemoveAttachment}
           backgroundColor={colors.primaryBlue}
           onPress={removeAttachment}
           customStyle={styles.imageCloseButton}
         />
-      </View>
+      </>
     );
   } else if (isAttachmentFile) {
     return (
-      <View style={styles.fileContainer}>
+      <>
+        <View style={styles.fileContainer}>
+          {renderAttachmentFileIcon()}
+          <Spacer distance={'h6'} />
+          <View style={styles.fileTextContainer}>
+            <CustomText
+              variant={'h6'}
+              text={attachmentMetadata.fileName}
+              weight={'regular'}
+              color={colors.white}
+              numberOfLines={1}
+              ellipsizeMode={'middle'}
+            />
+            <Spacer distance={'h7'} vertical />
+            <CustomText
+              variant={'h8'}
+              text={convertToKiloBytes(attachmentMetadata.fileSize)}
+              weight={'light'}
+              color={colors.darkBlueGray}
+            />
+          </View>
+        </View>
         <RoundButton
           icon={RemoveAttachment}
           backgroundColor={colors.primaryBlue}
           onPress={removeAttachment}
           customStyle={styles.fileCloseButton}
         />
-        {renderAttachmentFileIcon()}
-        <Spacer distance={'h6'} />
-        <View style={styles.fileTextContainer}>
-          <CustomText
-            variant={'h6'}
-            text={attachmentMetadata.fileName}
-            weight={'regular'}
-            color={colors.white}
-            numberOfLines={1}
-            ellipsizeMode={'middle'}
-          />
-          <Spacer distance={'h7'} vertical />
-          <CustomText
-            variant={'h8'}
-            text={convertToKiloBytes(attachmentMetadata.fileSize)}
-            weight={'light'}
-            color={colors.darkBlueGray}
-          />
-        </View>
-      </View>
+      </>
     );
   }
 };
@@ -139,8 +146,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: CLOSE_BUTTON_SIZE,
     height: CLOSE_BUTTON_SIZE,
-    right: -CLOSE_BUTTON_SIZE / 2,
-    top: -IMAGE_SIZE - CLOSE_BUTTON_SIZE / 2,
+    right: 3,
+    top: -10,
     zIndex: 1,
     backgroundColor: colors.darkBlueGray,
   },
@@ -148,8 +155,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: CLOSE_BUTTON_SIZE,
     height: CLOSE_BUTTON_SIZE,
-    right: -FILE_CONTAINER_WIDTH - CLOSE_BUTTON_SIZE / 2,
-    top: -FILE_CONTAINER_HEIGHT + CLOSE_BUTTON_SIZE - 3,
+    right: 3,
+    top: -10,
     zIndex: 1,
     backgroundColor: colors.darkBlueGray,
   },

@@ -4,7 +4,12 @@ import React, {
   useLayoutEffect,
   useState,
 } from 'react';
-import { StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
+import {
+  StyleSheet,
+  Platform,
+  KeyboardAvoidingView,
+  Linking,
+} from 'react-native';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
@@ -28,6 +33,7 @@ import { useRealm } from '@realm/react';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
+import { selectContact } from 'react-native-select-contact';
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
@@ -43,6 +49,7 @@ const ChatView = () => {
     isFetching,
     reset,
   } = useChatsAndGroups();
+  const [contact, setContact] = useState<any>(null);
   const [attachments, setAttachments] = React.useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
@@ -99,6 +106,38 @@ const ChatView = () => {
     };
 
     setAttachments([...attachments, imageAttachment]);
+  };
+
+  const handleOpenGoogleMaps = () => {
+    const googleMapsUrl = 'geo:';
+
+    Linking.canOpenURL(googleMapsUrl)
+      .then(supported => {
+        if (supported) {
+          Linking.openURL(googleMapsUrl).catch(err =>
+            console.error('An error occurred', err),
+          );
+        }
+      })
+      .catch(err => console.error('An error occurred', err));
+  };
+
+  const handleOpenContacts = async () => {
+    const selectedContact = await selectContact();
+
+    const contactTextMessage = `${selectedContact?.name} \n ${selectedContact?.phones[0]?.number}`;
+
+    if (selectedContact) {
+      await sendMessage(
+        realm,
+        socket,
+        chatMember.myDid,
+        chatMember.theirDid,
+        params?.chatId,
+        contactTextMessage,
+        attachments,
+      );
+    }
   };
 
   const handleOpenCamera = async () => {
@@ -228,14 +267,11 @@ const ChatView = () => {
   }, [chatData, realm]);
 
   const handleSendMessage = async () => {
-    const myDid = chatMember.myDid;
-    const theirDid = chatMember.theirDid;
-
     await sendMessage(
       realm,
       socket,
-      myDid,
-      theirDid,
+      chatMember.myDid,
+      chatMember.theirDid,
       params?.chatId,
       newMessageText,
       attachments,
@@ -265,6 +301,8 @@ const ChatView = () => {
         handleOpenCamera={handleOpenCamera}
         handleRemoveAttachment={removeAttachment}
         handleOpenDocumentPicker={handleOpenDocumentPicker}
+        handleOpenContacts={handleOpenContacts}
+        handleOpenGoogleMaps={handleOpenGoogleMaps}
       />
     </KeyboardAvoidingView>
   );

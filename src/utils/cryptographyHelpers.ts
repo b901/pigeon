@@ -161,8 +161,6 @@ export const sendMessage = async (
       realm,
     );
 
-    console.log('packedMessage', packedMessage);
-
     const messageToSend = {
       packedMessage,
       senderMessageId: messageForWallet._id, // Used to update message status when the receiver receives the message.

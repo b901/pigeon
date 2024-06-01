@@ -20,6 +20,8 @@ interface ISendMessageFooterProps {
   handleOpenCamera: () => void;
   handleRemoveAttachment: (id: string) => void;
   handleOpenDocumentPicker: () => void;
+  handleOpenContacts: () => void;
+  handleOpenGoogleMaps: () => void;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
@@ -31,6 +33,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   handleOpenCamera,
   handleRemoveAttachment,
   handleOpenDocumentPicker,
+  handleOpenContacts,
+  handleOpenGoogleMaps,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
@@ -63,6 +67,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           handleOpenImagePicker={handleOpenImagePicker}
           handleOpenCamera={handleOpenCamera}
           handleOpenDocumentPicker={handleOpenDocumentPicker}
+          handleOpenContacts={handleOpenContacts}
+          handleOpenGoogleMaps={handleOpenGoogleMaps}
         />
       )}
       <View style={styles.container}>

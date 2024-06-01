@@ -5,6 +5,14 @@ import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import dayjs from 'dayjs';
 import Carousel from 'react-native-reanimated-carousel';
+import { checkFileType } from '~utils/strings.ts';
+import {
+  ArchiveAttachment,
+  AudioAttachment,
+  DocumentAttachment,
+  VideoAttachment,
+} from '~assets/icons';
+import Spacer from '~components/Spacer.tsx';
 
 type Attachment = {
   id: string;
@@ -29,14 +37,16 @@ type MyBalloonProps = {
   message: string;
   messageTime: string;
   attachments: Array<Attachment>;
+  isMyBalloon: boolean;
   read?: number;
 };
 
-const MyBalloon: React.FC<MyBalloonProps> = ({
+const Balloon: React.FC<MyBalloonProps> = ({
   message,
   messageTime,
   read,
   attachments = [],
+  isMyBalloon,
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
   const attachmentsWithMetadata = attachments.map((attachment: any) => {
@@ -48,10 +58,6 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
   });
 
   const attachmentsPresent = attachments.length > 0;
-
-  const isImage = (type: string) => {
-    return type.includes('image');
-  };
 
   const renderPagination = (total: number, currentIndex: number) => {
     return (
@@ -79,28 +85,70 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
     setActiveSlide(idx);
   };
 
+  const renderAttachmentFileIcon = (
+    attachmentType: string,
+    lengthIsOne?: boolean,
+  ) => {
+    if (attachmentType === 'document') {
+      return (
+        <DocumentAttachment
+          width={lengthIsOne ? 57 : 37.6}
+          height={lengthIsOne ? 70 : 47}
+        />
+      );
+    } else if (attachmentType === 'video') {
+      return (
+        <VideoAttachment
+          width={lengthIsOne ? 57 : 37.6}
+          height={lengthIsOne ? 70 : 47}
+        />
+      );
+    } else if (attachmentType === 'audio') {
+      return (
+        <AudioAttachment
+          width={lengthIsOne ? 57 : 37.6}
+          height={lengthIsOne ? 70 : 47}
+        />
+      );
+    } else if (attachmentType === 'archive') {
+      return (
+        <ArchiveAttachment
+          width={lengthIsOne ? 57 : 37.6}
+          height={lengthIsOne ? 70 : 47}
+        />
+      );
+    }
+  };
+
   const renderAttachment = (
     attachment: AttachmentWithMetadata,
     size?: { width: number; height: number },
+    lengthIsOne?: boolean,
   ) => {
     const { attachmentMetadata, data } = attachment;
-    const imageSize = size || { width: 250, height: 250 };
+    const attachmentDimensions = size || { width: 250, height: 250 };
 
-    if (isImage(attachmentMetadata.type)) {
+    const fileType = checkFileType(attachmentMetadata.type);
+
+    if (fileType === 'image') {
       return (
         <Image
           source={{ uri: data.base64 }}
-          style={styles(imageSize).imageAttachment}
+          style={styles(attachmentDimensions).imageAttachment}
         />
       );
     } else {
       return (
-        <View style={styles(imageSize).fileAttachment}>
+        <View style={styles(attachmentDimensions).fileAttachment}>
+          {renderAttachmentFileIcon(fileType, lengthIsOne)}
+          <Spacer distance={'h7'} vertical />
           <CustomText
             text={attachmentMetadata.fileName}
-            color={colors.shadowBlue}
-            variant={'h4'}
+            color={colors.white}
+            variant={'h7'}
             weight={'regular'}
+            ellipsizeMode={'middle'}
+            numberOfLines={1}
           />
         </View>
       );
@@ -134,7 +182,7 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
     if (!attachmentsPresent) {
       return null;
     } else if (attachments.length === 1) {
-      return renderAttachment(attachmentsWithMetadata[0]);
+      return renderAttachment(attachmentsWithMetadata[0], undefined, true);
     } else if (attachments.length <= 4) {
       return renderGroup(attachmentsWithMetadata);
     } else {
@@ -155,18 +203,21 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
 
   return (
     <View style={styles().container}>
-      <View style={styles().dateContainer}>
-        <CustomText
-          variant={'h5'}
-          text={dayjs(messageTime).format('h:mm A')}
-          weight={'medium'}
-          color={colors.shadowBlue}
-        />
-      </View>
+      {isMyBalloon && (
+        <View style={styles().dateContainer}>
+          <CustomText
+            variant={'h5'}
+            text={dayjs(messageTime).format('h:mm A')}
+            weight={'medium'}
+            color={colors.shadowBlue}
+          />
+        </View>
+      )}
       <View
         style={[
           styles().balloon,
           attachmentsPresent && styles().balloonWithAttachments,
+          isMyBalloon ? null : styles().theirBalloon,
         ]}>
         {renderAttachments()}
         {attachments.length > 4 &&
@@ -179,10 +230,20 @@ const MyBalloon: React.FC<MyBalloonProps> = ({
             variant={'h6'}
             text={message}
             weight={'regular'}
-            color={colors.shadowBlue}
+            color={isMyBalloon ? colors.white : colors.shadowBlue}
           />
         </View>
       </View>
+      {!isMyBalloon && (
+        <View style={styles().dateContainer}>
+          <CustomText
+            variant={'h5'}
+            text={dayjs(messageTime).format('h:mm A')}
+            weight={'medium'}
+            color={colors.shadowBlue}
+          />
+        </View>
+      )}
     </View>
   );
 };
@@ -194,6 +255,7 @@ const styles = (imageSize?: { width: number; height: number }) =>
       backgroundColor: colors.white,
       flexDirection: 'row',
       marginTop: normalizeSize(20),
+      justifyContent: 'space-between',
     },
     balloonWithAttachments: {
       paddingHorizontal: normalizeSize(10),
@@ -207,15 +269,18 @@ const styles = (imageSize?: { width: number; height: number }) =>
       borderTopRightRadius: normalizeSize(47 / 2),
       borderTopLeftRadius: normalizeSize(47 / 2),
       borderBottomLeftRadius: normalizeSize(47 / 2),
-      backgroundColor: colors.tertiaryBlue,
+      backgroundColor: colors.primaryBlue,
       alignItems: 'center',
       justifyContent: 'center',
       paddingVertical: normalizeSize(15),
       paddingHorizontal: normalizeSize(25),
     },
+    theirBalloon: {
+      borderTopLeftRadius: 0,
+      borderBottomRightRadius: normalizeSize(47 / 2),
+      backgroundColor: colors.tertiaryBlue,
+    },
     dateContainer: {
-      flex: 1,
-      alignItems: 'flex-start',
       justifyContent: 'center',
     },
     captionContainer: {
@@ -275,10 +340,11 @@ const styles = (imageSize?: { width: number; height: number }) =>
       width: imageSize?.width,
       height: imageSize?.height,
       borderRadius: normalizeSize(15),
-      backgroundColor: 'lightgrey',
       justifyContent: 'center',
       alignItems: 'center',
+      backgroundColor: colors.pigeonBlueOpacity60,
+      paddingHorizontal: normalizeSize(24),
     },
   });
 
-export default MyBalloon;
+export default Balloon;

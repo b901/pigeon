@@ -5,6 +5,7 @@ export const colors = {
   shadowBlue: '#4E5C76',
   darkBlueGray: '#546B82',
   pigeonBlue: '#6F8097',
+  pigeonBlueOpacity60: 'rgba(87, 101, 128, 0.60)',
   lightBlueGray: '#ABB8C9',
   primaryBlueDark: '#204CAA',
   primaryBlue: '#2E63C8',

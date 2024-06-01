@@ -2,8 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
-import MyBalloon from '~components/MyBalloon';
-import TheirBalloon from '~components/TheirBalloon';
+import Balloon from '~components/Balloon.tsx';
 import normalizeSize from '~utils/normalizeSize';
 
 const MessagesList: React.FC<any> = ({
@@ -13,19 +12,12 @@ const MessagesList: React.FC<any> = ({
   isFetching,
 }) => {
   const renderBalloon = ({ item }: any) => {
-    if (chatMember.myDid === item.didCommMessage.from) {
-      return (
-        <MyBalloon
-          message={item.didCommMessage.body.textMessage}
-          messageTime={item.didCommMessage.created_time}
-          attachments={item.didCommMessage.attachments}
-        />
-      );
-    }
     return (
-      <TheirBalloon
+      <Balloon
         message={item.didCommMessage.body.textMessage}
         messageTime={item.didCommMessage.created_time}
+        attachments={item.didCommMessage.attachments}
+        isMyBalloon={chatMember.myDid === item.didCommMessage.from}
       />
     );
   };

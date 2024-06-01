@@ -9,20 +9,24 @@ type AttachmentSelectorProps = {
   handleOpenImagePicker: () => void;
   handleOpenCamera: () => void;
   handleOpenDocumentPicker: () => void;
+  handleOpenContacts: () => void;
+  handleOpenGoogleMaps: () => void;
 };
 
 const AttachmentSelector = ({
   handleOpenImagePicker,
   handleOpenCamera,
   handleOpenDocumentPicker,
+  handleOpenContacts,
+  handleOpenGoogleMaps,
 }: AttachmentSelectorProps) => {
   return (
     <View style={styles.container}>
       <IconButton icon={Image} onPress={handleOpenImagePicker} />
       <IconButton icon={File} onPress={handleOpenDocumentPicker} />
       <IconButton icon={Camera} onPress={handleOpenCamera} />
-      <IconButton icon={Contacts} onPress={() => {}} />
-      <IconButton icon={Location} onPress={() => {}} />
+      <IconButton icon={Contacts} onPress={handleOpenContacts} />
+      <IconButton icon={Location} onPress={handleOpenGoogleMaps} />
     </View>
   );
 };
