@@ -1,7 +1,11 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
-import { request, PERMISSIONS } from 'react-native-permissions';
+import {
+  request,
+  requestMultiple,
+  PERMISSIONS,
+} from 'react-native-permissions';
 
 const usePermissions = () => {
   const requestPermissions = async () => {
@@ -10,9 +14,12 @@ const usePermissions = () => {
         await messaging().requestPermission();
         await request(PERMISSIONS.IOS.CAMERA);
       } else {
-        await request(PERMISSIONS.ANDROID.CAMERA);
-        await request(PERMISSIONS.ANDROID.POST_NOTIFICATIONS);
-        await request(PERMISSIONS.ANDROID.READ_CONTACTS);
+        await requestMultiple([
+          PERMISSIONS.ANDROID.CAMERA,
+          PERMISSIONS.ANDROID.POST_NOTIFICATIONS,
+          PERMISSIONS.ANDROID.READ_CONTACTS,
+          PERMISSIONS.ANDROID.RECORD_AUDIO,
+        ]);
       }
     } catch (error) {
       console.log(error);
