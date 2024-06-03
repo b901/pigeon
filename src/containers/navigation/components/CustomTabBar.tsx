@@ -79,7 +79,7 @@ const CustomTabBar: React.FC<ICustomTabBarProps> = ({
       navigation.navigate(lastTabRouteName);
       return true;
     }
-    return false; // this allows the default back button behavior in other cases
+    return false;
   };
 
   useGoBackHandler(handleBackButton, []);
@@ -158,7 +158,18 @@ const styles = (isChats = false, isGroups = false) =>
     container: {
       flexDirection: 'row',
       backgroundColor: colors.darkestBlue,
-      height: Platform.OS === 'ios' ? normalizeSize(100) : normalizeSize(80),
+      height: Platform.select({
+        ios: normalizeSize(80),
+        android: normalizeSize(60),
+      }),
+      paddingTop: Platform.select({
+        ios: normalizeSize(0),
+        android: normalizeSize(10),
+      }),
+      paddingBottom: Platform.select({
+        ios: normalizeSize(10),
+        android: normalizeSize(0),
+      }),
       alignItems: 'center',
     },
     buttonInnerContainer: {

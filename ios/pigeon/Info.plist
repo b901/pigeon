@@ -31,14 +31,18 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSContactsUsageDescription</key>
+    <string>Allow $(PRODUCT_NAME) to access Contacts.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Allow $(PRODUCT_NAME) to use Microphone.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Allow $(PRODUCT_NAME) to use Camera</string>
+	<string>Allow $(PRODUCT_NAME) to use Camera.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Allow $(PRODUCT_NAME) to use FaceID</string>
+	<string>Allow $(PRODUCT_NAME) to use FaceID.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Allow $(PRODUCT_NAME) to access Photos</string>
+	<string>Allow $(PRODUCT_NAME) to access Photos.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

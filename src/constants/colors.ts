@@ -1,9 +1,11 @@
 export const colors = {
   darkestBlue: '#131517',
+  darkMidnightBlue: 'rgba(87, 101, 128, 0.27)',
   midnightBlue: '#283D59',
   shadowBlue: '#4E5C76',
   darkBlueGray: '#546B82',
   pigeonBlue: '#6F8097',
+  pigeonBlueOpacity60: 'rgba(87, 101, 128, 0.60)',
   lightBlueGray: '#ABB8C9',
   primaryBlueDark: '#204CAA',
   primaryBlue: '#2E63C8',

@@ -38,18 +38,20 @@ export const RoundTabNavigationButton: React.FC<RoundButtonProps> = ({
   );
 };
 
+const BUTTON_DIAMETER = 70;
+
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
     backgroundColor: colors.primaryBlue,
-    width: normalizeSize(84),
-    height: normalizeSize(84),
-    borderRadius: normalizeSize(84 / 2),
+    width: normalizeSize(BUTTON_DIAMETER),
+    height: normalizeSize(BUTTON_DIAMETER),
+    borderRadius: normalizeSize(BUTTON_DIAMETER / 2),
     bottom:
       Platform.OS === 'ios'
-        ? normalizeSize(100 - 84 / 2)
-        : normalizeSize(80 - 84 / 2),
-    left: (Dimensions.get('window').width - normalizeSize(84)) / 2,
+        ? normalizeSize(80 - BUTTON_DIAMETER / 2)
+        : normalizeSize(60 - BUTTON_DIAMETER / 2),
+    left: (Dimensions.get('window').width - normalizeSize(BUTTON_DIAMETER)) / 2,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,

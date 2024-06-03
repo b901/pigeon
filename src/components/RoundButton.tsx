@@ -1,16 +1,20 @@
 import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 
 interface RoundButtonProps {
-  icon: React.FC;
+  icon: React.FC<any>;
   backgroundColor: string;
   border?: boolean;
   dot?: boolean;
   onPress?: () => void;
   borderColor?: string;
   radius?: number;
+  customStyle?: any;
+  customIconStyle?: any;
+  disabled?: boolean;
+  loading?: boolean;
 }
 
 const RoundButton: React.FC<RoundButtonProps> = ({
@@ -21,15 +25,28 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   onPress,
   borderColor,
   radius,
+  customStyle,
+  customIconStyle,
+  disabled,
+  loading,
 }) => {
+  const renderIconOrLoading = () => {
+    if (loading) {
+      return <ActivityIndicator size={'small'} color={colors.white} />;
+    } else if (Icon) {
+      return <Icon style={customIconStyle} />;
+    }
+  };
+
   return (
-    <Pressable onPress={onPress}>
+    <Pressable onPress={onPress} disabled={disabled}>
       <View
-        style={
+        style={[
           styles({ backgroundColor, border, borderColor, customRadius: radius })
-            .container
-        }>
-        {Icon && <Icon />}
+            .container,
+          customStyle,
+        ]}>
+        {renderIconOrLoading()}
         {dot && <View style={styles({}).dot} />}
       </View>
     </Pressable>
@@ -42,7 +59,7 @@ const styles = ({
   borderColor,
   customRadius,
 }: any) => {
-  const radius = normalizeSize(customRadius) || normalizeSize(26);
+  const radius = normalizeSize(customRadius) || normalizeSize(19);
   const dotRadius = normalizeSize(4);
   const angle = Math.PI / 4; // 45 degrees
 

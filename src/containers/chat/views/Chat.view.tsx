@@ -4,7 +4,12 @@ import React, {
   useLayoutEffect,
   useState,
 } from 'react';
-import { StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
+import {
+  StyleSheet,
+  Platform,
+  KeyboardAvoidingView,
+  Linking,
+} from 'react-native';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
@@ -17,10 +22,19 @@ import {
 } from '@react-navigation/native';
 import useSocket from '~hooks/useSocket.ts';
 import normalizeSize from '~utils/normalizeSize.ts';
-import { sendMessage, receiveMessage } from '~utils/cryptographyHelpers.ts';
+import {
+  sendMessage,
+  receiveMessage,
+  generateNewUUID,
+} from '~utils/cryptographyHelpers.ts';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
 import { ChatHeader } from '~containers/navigation/components/headers.tsx';
 import { useRealm } from '@realm/react';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system';
+import { selectContact } from 'react-native-select-contact';
+import { Image, Video, Audio } from 'react-native-compressor';
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
@@ -36,11 +50,180 @@ const ChatView = () => {
     isFetching,
     reset,
   } = useChatsAndGroups();
+  const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
+  const [messageSendingLoading, setMessageSendingLoading] = useState(false);
+  const [attachments, setAttachments] = React.useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
   const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
+
+  const removeAttachment = (id: string) => {
+    const newAttachments = attachments.filter(
+      (attachment: any) => attachment.id !== id,
+    );
+
+    setAttachments(newAttachments);
+  };
+
+  const handleFetchPaginatedMessages = () => {
+    fetchPaginatedMessages(params?.chatId);
+  };
+
+  const handleImage = async (imagePickerResponse: any) => {
+    if (imagePickerResponse.didCancel) {
+      return;
+    }
+
+    if (imagePickerResponse.errorCode) {
+      console.log('Error uploading image', imagePickerResponse.errorMessage);
+      return;
+    }
+
+    const imageMetadata = JSON.stringify({
+      fileSize: imagePickerResponse.assets?.[0].fileSize,
+      fileName: imagePickerResponse.assets?.[0].fileName,
+      type: imagePickerResponse.assets?.[0].type,
+      height: imagePickerResponse.assets?.[0].height,
+      width: imagePickerResponse.assets?.[0].width,
+    });
+
+    const imageUri = imagePickerResponse.assets?.[0].uri;
+
+    try {
+      if (imageUri) {
+        setAttachmentAddingLoading(true);
+        const compressedImage = await Image.compress(imageUri, {
+          returnableOutputType: 'base64',
+        });
+
+        const imageAttachment = {
+          id: generateNewUUID(),
+          description: imageMetadata,
+          data: {
+            base64: `data:${imagePickerResponse.assets?.[0].type};base64,${compressedImage}`,
+          },
+        };
+
+        setAttachments([...attachments, imageAttachment]);
+      }
+    } catch (compressionError) {
+      console.error('Error compressing image', compressionError);
+    } finally {
+      setAttachmentAddingLoading(false);
+    }
+  };
+
+  const handleOpenCamera = async () => {
+    try {
+      const imagePickerResponse = await launchCamera({
+        mediaType: 'photo',
+        includeBase64: true,
+      });
+
+      await handleImage(imagePickerResponse);
+    } catch (error) {
+      console.error('Error launching camera', error);
+    }
+  };
+
+  const handleOpenImagePicker = async () => {
+    try {
+      const imagePickerResponse = await launchImageLibrary({
+        mediaType: 'photo',
+      });
+
+      await handleImage(imagePickerResponse);
+    } catch (error) {
+      console.error('Error picking image', error);
+    }
+  };
+
+  const handleOpenGoogleMaps = () => {
+    const googleMapsUrl = 'geo:';
+
+    Linking.canOpenURL(googleMapsUrl)
+      .then(supported => {
+        if (supported) {
+          Linking.openURL(googleMapsUrl).catch(err =>
+            console.error('An error occurred', err),
+          );
+        }
+      })
+      .catch(err => console.error('An error occurred', err));
+  };
+
+  const handleOpenContacts = async () => {
+    const selectedContact = await selectContact();
+
+    const contactTextMessage = `${selectedContact?.name} \n ${selectedContact?.phones[0]?.number}`;
+
+    if (selectedContact) {
+      await sendMessage(
+        realm,
+        socket,
+        chatMember.myDid,
+        chatMember.theirDid,
+        params?.chatId,
+        contactTextMessage,
+        attachments,
+      );
+    }
+  };
+
+  const handleOpenDocumentPicker = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: '*/*', // TODO: Add support for specific file types.
+    });
+
+    if (result.canceled) {
+      return;
+    }
+
+    try {
+      const fileUri = result.assets[0].uri;
+      const fileMimeType = result.assets[0].mimeType;
+
+      setAttachmentAddingLoading(true);
+      let compressedVideoOrImageOrAudioUri = null;
+      if (fileMimeType?.includes('video')) {
+        compressedVideoOrImageOrAudioUri = await Video.compress(fileUri);
+      } else if (fileMimeType?.includes('image')) {
+        // Since this picker can also open images, we need the same handler as the image picker.
+        compressedVideoOrImageOrAudioUri = await Image.compress(fileUri);
+      } else if (fileMimeType?.includes('audio')) {
+        compressedVideoOrImageOrAudioUri = await Audio.compress(fileUri);
+      }
+
+      const fileBase64 = await FileSystem.readAsStringAsync(
+        compressedVideoOrImageOrAudioUri || fileUri,
+        {
+          encoding: FileSystem.EncodingType.Base64,
+        },
+      );
+
+      const fileMetadata = JSON.stringify({
+        fileSize: result.assets[0].size,
+        fileName: result.assets[0].name,
+        type: result.assets[0].mimeType,
+      });
+
+      const fileAttachment = {
+        id: generateNewUUID(),
+        description: fileMetadata,
+        data: {
+          base64: `data:${result.assets[0].mimeType};base64,${fileBase64}`,
+        },
+      };
+
+      setAttachments([...attachments, fileAttachment]);
+    } catch (e) {
+      console.error('Error reading file:', e);
+    } finally {
+      setAttachmentAddingLoading(false);
+    }
+  };
 
   const memoizedHeader = useCallback(
     () => (
@@ -85,10 +268,10 @@ const ChatView = () => {
       .filtered(`chatId == "${params?.chatId}"`);
 
     const totalMessages = messages.length;
-    const startIndex = Math.max(totalMessages - 20, 0); // Calculate start index for the last 20 messages
-    const latestMessages = messages.slice(startIndex, totalMessages).reverse(); // Reverse the slice to maintain descending order
+    const startIndex = Math.max(totalMessages - 20, 0);
+    const latestMessages = messages.slice(startIndex, totalMessages).reverse();
 
-    initializeChatMessages([...latestMessages]); // These should now be from 23 to 4, in that order
+    initializeChatMessages([...latestMessages]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.chatId, realm]);
 
@@ -101,36 +284,46 @@ const ChatView = () => {
   }, [chatData, realm]);
 
   const handleSendMessage = async () => {
-    const myDid = chatMember.myDid;
-    const theirDid = chatMember.theirDid;
-
+    setMessageSendingLoading(true);
     await sendMessage(
       realm,
       socket,
-      myDid,
-      theirDid,
+      chatMember.myDid,
+      chatMember.theirDid,
       params?.chatId,
       newMessageText,
+      attachments,
     );
 
     setNewMessageText('');
+    setAttachments([]);
+    setMessageSendingLoading(false);
   };
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
-      keyboardVerticalOffset={normalizeSize(150)}>
+      keyboardVerticalOffset={normalizeSize(140)}>
       <MessagesList
         messages={chatMessages}
         chatMember={chatMember}
-        onEndReached={() => fetchPaginatedMessages(params?.chatId)}
+        onEndReached={handleFetchPaginatedMessages}
         isFetching={isFetching}
       />
       <SendMessageFooter
         setChatText={setNewMessageText}
         chatText={newMessageText}
+        attachments={attachments}
         handleSendMessage={handleSendMessage}
+        handleOpenImagePicker={handleOpenImagePicker}
+        handleOpenCamera={handleOpenCamera}
+        handleRemoveAttachment={removeAttachment}
+        handleOpenDocumentPicker={handleOpenDocumentPicker}
+        handleOpenContacts={handleOpenContacts}
+        handleOpenGoogleMaps={handleOpenGoogleMaps}
+        attachmentAddingLoading={attachmentAddingLoading}
+        messageSendingLoading={messageSendingLoading}
       />
     </KeyboardAvoidingView>
   );
