@@ -53,7 +53,7 @@ const ChatView = () => {
   } = useChatsAndGroups();
   const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
   const [messageSendingLoading, setMessageSendingLoading] = useState(false);
-  const [audioRecording, setAudioRecording] = useState<any>(null);
+  const [audioRecordingTime, setAudioRecordingTime] = useState(0);
   const [attachments, setAttachments] = React.useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
@@ -229,9 +229,30 @@ const ChatView = () => {
     }
   };
 
+  const handleSendMessage = async () => {
+    setMessageSendingLoading(true);
+
+    await sendMessage(
+      realm,
+      socket,
+      chatMember.myDid,
+      chatMember.theirDid,
+      params?.chatId,
+      newMessageText,
+      attachments,
+    );
+
+    setNewMessageText('');
+    setAttachments([]);
+    setMessageSendingLoading(false);
+  };
+
   const handleStartAudioRecording = async () => {
     try {
       await audioRecorderPlayer.startRecorder();
+      audioRecorderPlayer.addRecordBackListener(e => {
+        setAudioRecordingTime(e.currentPosition);
+      });
     } catch (error) {
       console.error('Error starting audio recording', error);
     }
@@ -240,6 +261,12 @@ const ChatView = () => {
   const handleStopAudioRecording = async () => {
     try {
       const audioRecordingUri = await audioRecorderPlayer.stopRecorder();
+      const recordingDuration = audioRecorderPlayer.mmssss(
+        Math.floor(audioRecordingTime),
+      );
+      audioRecorderPlayer.removeRecordBackListener();
+      setAudioRecordingTime(0);
+
       const audioRecordingBase64 = await FileSystem.readAsStringAsync(
         audioRecordingUri,
         {
@@ -252,42 +279,31 @@ const ChatView = () => {
       const audioRecordingMetadata = JSON.stringify({
         type,
         subType: 'audioRecording',
+        recordingDuration,
       });
 
-      const audioRecordingAttachment = {
-        id: generateNewUUID(),
-        description: audioRecordingMetadata,
-        data: {
-          base64: `data:${type};base64,${audioRecordingBase64}`,
+      const audioRecordingAttachment = [
+        {
+          id: generateNewUUID(),
+          description: audioRecordingMetadata,
+          data: {
+            base64: `data:${type};base64,${audioRecordingBase64}`,
+          },
         },
-      };
+      ];
 
-      setAudioRecording(audioRecordingAttachment);
+      await sendMessage(
+        realm,
+        socket,
+        chatMember.myDid,
+        chatMember.theirDid,
+        params?.chatId,
+        newMessageText,
+        audioRecordingAttachment,
+      );
     } catch (error) {
       console.error('Error stopping audio recording', error);
     }
-  };
-
-  const handleSendMessage = async () => {
-    setMessageSendingLoading(true);
-
-    const attachmentsOrAudioRecording = attachments.length
-      ? attachments
-      : [audioRecording];
-
-    await sendMessage(
-      realm,
-      socket,
-      chatMember.myDid,
-      chatMember.theirDid,
-      params?.chatId,
-      newMessageText,
-      attachmentsOrAudioRecording,
-    );
-
-    setNewMessageText('');
-    setAttachments([]);
-    setMessageSendingLoading(false);
   };
 
   const memoizedHeader = useCallback(
@@ -374,6 +390,7 @@ const ChatView = () => {
         handleStopAudioRecording={handleStopAudioRecording}
         attachmentAddingLoading={attachmentAddingLoading}
         messageSendingLoading={messageSendingLoading}
+        audioRecordingTime={audioRecordingTime}
       />
     </KeyboardAvoidingView>
   );

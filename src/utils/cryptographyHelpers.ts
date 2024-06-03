@@ -128,7 +128,7 @@ export const sendMessage = async (
   theirDid: string,
   chatId: string,
   text: string,
-  attachments: [] = [],
+  attachments: any = [],
 ) => {
   const didCommMessage = {
     id: generateNewUUID(),

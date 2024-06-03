@@ -10,6 +10,7 @@ import {
   ArchiveAttachment,
   AudioAttachment,
   DocumentAttachment,
+  PlayAudioRecording,
   VideoAttachment,
 } from '~assets/icons';
 import Spacer from '~components/Spacer.tsx';
@@ -59,6 +60,10 @@ const Balloon: React.FC<MyBalloonProps> = ({
   });
 
   const attachmentsPresent = attachments.length > 0;
+
+  const attachmentIsAudioRecording =
+    attachmentsWithMetadata?.[0]?.attachmentMetadata?.subType ===
+    'audioRecording';
 
   const renderPagination = (total: number, currentIndex: number) => {
     return (
@@ -160,7 +165,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     return (
       <View style={styles().audioRecording}>
         <Pressable>
-          <AudioAttachment />
+          <PlayAudioRecording />
         </Pressable>
         <CustomText
           text={'1:23'}
@@ -173,13 +178,11 @@ const Balloon: React.FC<MyBalloonProps> = ({
   };
 
   const renderAttachments = () => {
-    // Divide attachments into groups of four for the 2x2 grid
     const groups = [];
     for (let i = 0; i < attachmentsWithMetadata.length; i += 4) {
       groups.push(attachmentsWithMetadata.slice(i, i + 4));
     }
 
-    // Render function for each group (each slide in the carousel)
     const renderGroup = (group: Array<AttachmentWithMetadata>) => (
       <View style={styles().attachmentGrid}>
         {group.map((attachment: AttachmentWithMetadata, index: number) => (
@@ -198,13 +201,11 @@ const Balloon: React.FC<MyBalloonProps> = ({
 
     if (!attachmentsPresent) {
       return null;
-    } else if (
-      attachmentsWithMetadata[0].attachmentMetadata.subType === 'audioRecording'
-    ) {
+    } else if (attachmentIsAudioRecording) {
       return renderAudioRecording(attachmentsWithMetadata[0]);
-    } else if (attachments.length === 1) {
+    } else if (attachments.length === 1 && !attachmentIsAudioRecording) {
       return renderAttachment(attachmentsWithMetadata[0], undefined, true);
-    } else if (attachments.length <= 4) {
+    } else if (attachments.length <= 4 && !attachmentIsAudioRecording) {
       return renderGroup(attachmentsWithMetadata);
     } else {
       return (
@@ -222,6 +223,13 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
   };
 
+  let additionalBalloonStyles = null;
+  if (attachmentsPresent && !attachmentIsAudioRecording) {
+    additionalBalloonStyles = styles().balloonWithAttachments;
+  } else if (attachmentIsAudioRecording) {
+    additionalBalloonStyles = styles().balloonNoPaddingVertical;
+  }
+
   return (
     <View style={styles().container}>
       {isMyBalloon && (
@@ -237,7 +245,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
       <View
         style={[
           styles().balloon,
-          attachmentsPresent && styles().balloonWithAttachments,
+          additionalBalloonStyles,
           isMyBalloon ? null : styles().theirBalloon,
         ]}>
         {renderAttachments()}
@@ -245,7 +253,9 @@ const Balloon: React.FC<MyBalloonProps> = ({
           renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
         <View
           style={
-            attachmentsPresent && message ? styles().captionContainer : null
+            attachmentsPresent && message && !attachmentIsAudioRecording
+              ? styles().captionContainer
+              : null
           }>
           <CustomText
             variant={'h6'}
@@ -284,21 +294,23 @@ const styles = (imageSize?: { width: number; height: number }) =>
       paddingBottom: 0,
       alignItems: 'flex-start',
     },
+    balloonNoPaddingVertical: {
+      paddingVertical: 0,
+      paddingHorizontal: normalizeSize(20),
+    },
     balloon: {
       maxWidth: normalizeSize(270),
-      minHeight: normalizeSize(47),
-      borderTopRightRadius: normalizeSize(47 / 2),
-      borderTopLeftRadius: normalizeSize(47 / 2),
-      borderBottomLeftRadius: normalizeSize(47 / 2),
+      borderTopRightRadius: normalizeSize(20),
+      borderTopLeftRadius: normalizeSize(20),
+      borderBottomLeftRadius: normalizeSize(20),
       backgroundColor: colors.primaryBlue,
+      paddingVertical: normalizeSize(10),
+      paddingHorizontal: normalizeSize(20),
       alignItems: 'center',
-      justifyContent: 'center',
-      paddingVertical: normalizeSize(15),
-      paddingHorizontal: normalizeSize(25),
     },
     theirBalloon: {
       borderTopLeftRadius: 0,
-      borderBottomRightRadius: normalizeSize(47 / 2),
+      borderBottomRightRadius: normalizeSize(20),
       backgroundColor: colors.tertiaryBlue,
     },
     dateContainer: {
@@ -306,7 +318,7 @@ const styles = (imageSize?: { width: number; height: number }) =>
     },
     captionContainer: {
       marginLeft: normalizeSize(15),
-      paddingVertical: normalizeSize(15),
+      paddingVertical: normalizeSize(10),
     },
     attachmentGrid: {
       flexDirection: 'row',
@@ -331,7 +343,7 @@ const styles = (imageSize?: { width: number; height: number }) =>
       alignSelf: 'center',
     },
     paginationContainerWithCaption: {
-      marginBottom: -normalizeSize(15),
+      marginBottom: -normalizeSize(10),
     },
     paginationDot: {
       width: normalizeSize(8),
@@ -364,10 +376,14 @@ const styles = (imageSize?: { width: number; height: number }) =>
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: colors.pigeonBlueOpacity60,
-      paddingHorizontal: normalizeSize(24),
+      paddingHorizontal: normalizeSize(20),
     },
     audioRecording: {
       flexDirection: 'row',
+      width: '100%',
+      height: '100%',
+      justifyContent: 'space-between', // Center items horizontally
+      alignItems: 'center',
     },
   });
 

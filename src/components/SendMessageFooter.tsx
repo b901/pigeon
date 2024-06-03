@@ -31,6 +31,7 @@ interface ISendMessageFooterProps {
   handleStopAudioRecording: () => void;
   attachmentAddingLoading: boolean;
   messageSendingLoading: boolean;
+  audioRecordingTime: number;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
@@ -48,6 +49,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   messageSendingLoading,
   handleStartAudioRecording,
   handleStopAudioRecording,
+  audioRecordingTime,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
@@ -65,6 +67,14 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   const attachmentsPresent = attachments?.length > 0 || attachmentAddingLoading;
 
   const shouldRenderTopBorder = attachmentBoxVisible || attachmentsPresent;
+
+  const sendMessage = () => {
+    if (audioRecordingTime > 0) {
+      return;
+    } else {
+      handleSendMessage();
+    }
+  };
 
   return (
     <>
@@ -108,7 +118,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         <RoundButton
           icon={chatText || attachmentsPresent ? PaperPlane : Microphone}
           backgroundColor={colors.primaryBlue}
-          onPress={handleSendMessage}
+          onPress={sendMessage}
           onPressIn={handleStartAudioRecording}
           onPressOut={handleStopAudioRecording}
           customIconStyle={
