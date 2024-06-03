@@ -68,11 +68,27 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
 
   const shouldRenderTopBorder = attachmentBoxVisible || attachmentsPresent;
 
-  const sendMessage = () => {
-    if (audioRecordingTime > 0) {
-      return;
+  const renderCorrectRoundButton = () => {
+    if (chatText || attachmentsPresent) {
+      return (
+        <RoundButton
+          icon={PaperPlane}
+          backgroundColor={colors.primaryBlue}
+          onPress={handleSendMessage}
+          customIconStyle={styles.paperPlaneIcon}
+          disabled={attachmentAddingLoading || messageSendingLoading}
+          loading={messageSendingLoading}
+        />
+      );
     } else {
-      handleSendMessage();
+      return (
+        <RoundButton
+          icon={Microphone}
+          backgroundColor={colors.primaryBlue}
+          onPressIn={handleStartAudioRecording}
+          onPressOut={handleStopAudioRecording}
+        />
+      );
     }
   };
 
@@ -115,18 +131,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           multiline
           scrollEnabled
         />
-        <RoundButton
-          icon={chatText || attachmentsPresent ? PaperPlane : Microphone}
-          backgroundColor={colors.primaryBlue}
-          onPress={sendMessage}
-          onPressIn={handleStartAudioRecording}
-          onPressOut={handleStopAudioRecording}
-          customIconStyle={
-            (chatText || attachmentsPresent) && styles.paperPlaneIcon
-          }
-          disabled={attachmentAddingLoading || messageSendingLoading}
-          loading={messageSendingLoading}
-        />
+        {renderCorrectRoundButton()}
       </View>
     </>
   );

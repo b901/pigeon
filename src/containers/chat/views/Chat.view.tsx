@@ -37,6 +37,8 @@ import { selectContact } from 'react-native-select-contact';
 import { Image, Video, Audio } from 'react-native-compressor';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
+const audioRecorderPlayer = new AudioRecorderPlayer();
+
 const ChatView = () => {
   useChangeAndroidNavBarColor();
   const realm = useRealm();
@@ -58,8 +60,6 @@ const ChatView = () => {
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
   const isFocused = useIsFocused();
-
-  const audioRecorderPlayer = new AudioRecorderPlayer();
 
   const chatData = selectChatById(params?.chatId);
 
