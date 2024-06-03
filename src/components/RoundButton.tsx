@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 
@@ -13,6 +13,8 @@ interface RoundButtonProps {
   radius?: number;
   customStyle?: any;
   customIconStyle?: any;
+  disabled?: boolean;
+  loading?: boolean;
 }
 
 const RoundButton: React.FC<RoundButtonProps> = ({
@@ -25,17 +27,26 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   radius,
   customStyle,
   customIconStyle,
+  disabled,
+  loading,
 }) => {
+  const renderIconOrLoading = () => {
+    if (loading) {
+      return <ActivityIndicator size={'small'} color={colors.white} />;
+    } else if (Icon) {
+      return <Icon style={customIconStyle} />;
+    }
+  };
+
   return (
-    <Pressable onPress={onPress}>
+    <Pressable onPress={onPress} disabled={disabled}>
       <View
         style={[
           styles({ backgroundColor, border, borderColor, customRadius: radius })
             .container,
           customStyle,
         ]}>
-        {/*TODO: Fix this lint error*/}
-        {Icon && <Icon style={customIconStyle} />}
+        {renderIconOrLoading()}
         {dot && <View style={styles({}).dot} />}
       </View>
     </Pressable>

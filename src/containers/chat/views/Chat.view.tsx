@@ -34,6 +34,7 @@ import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import { selectContact } from 'react-native-select-contact';
+import { Image, Video, Audio } from 'react-native-compressor';
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
@@ -49,7 +50,8 @@ const ChatView = () => {
     isFetching,
     reset,
   } = useChatsAndGroups();
-  const [contact, setContact] = useState<any>(null);
+  const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
+  const [messageSendingLoading, setMessageSendingLoading] = useState(false);
   const [attachments, setAttachments] = React.useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
@@ -69,43 +71,73 @@ const ChatView = () => {
     fetchPaginatedMessages(params?.chatId);
   };
 
-  const handleOpenImagePicker = async () => {
-    const result = await launchImageLibrary({
-      mediaType: 'photo',
-      includeBase64: true,
-    });
-
-    if (result.didCancel) {
+  const handleImage = async (imagePickerResponse: any) => {
+    if (imagePickerResponse.didCancel) {
       return;
     }
 
-    if (result.errorCode) {
-      console.log('Error uploading image', result.errorMessage);
+    if (imagePickerResponse.errorCode) {
+      console.log('Error uploading image', imagePickerResponse.errorMessage);
       return;
     }
-
-    // TODO: Add compression for images.
-    // TODO: Add video support. Video needs to be well thought out. Since didcomm library only supports base64,
-    //       video needs to be converted to base64 first. This can be very heavy on the app. We need to think of a
-    //       solution for this. One idea is to build our own didcomm version of S3.
 
     const imageMetadata = JSON.stringify({
-      fileSize: result.assets?.[0].fileSize,
-      fileName: result.assets?.[0].fileName,
-      type: result.assets?.[0].type,
-      height: result.assets?.[0].height,
-      width: result.assets?.[0].width,
+      fileSize: imagePickerResponse.assets?.[0].fileSize,
+      fileName: imagePickerResponse.assets?.[0].fileName,
+      type: imagePickerResponse.assets?.[0].type,
+      height: imagePickerResponse.assets?.[0].height,
+      width: imagePickerResponse.assets?.[0].width,
     });
 
-    const imageAttachment = {
-      id: generateNewUUID(),
-      description: imageMetadata,
-      data: {
-        base64: `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
-      },
-    };
+    const imageUri = imagePickerResponse.assets?.[0].uri;
 
-    setAttachments([...attachments, imageAttachment]);
+    try {
+      if (imageUri) {
+        setAttachmentAddingLoading(true);
+        const compressedImage = await Image.compress(imageUri, {
+          returnableOutputType: 'base64',
+        });
+
+        const imageAttachment = {
+          id: generateNewUUID(),
+          description: imageMetadata,
+          data: {
+            base64: `data:${imagePickerResponse.assets?.[0].type};base64,${compressedImage}`,
+          },
+        };
+
+        setAttachments([...attachments, imageAttachment]);
+      }
+    } catch (compressionError) {
+      console.error('Error compressing image', compressionError);
+    } finally {
+      setAttachmentAddingLoading(false);
+    }
+  };
+
+  const handleOpenCamera = async () => {
+    try {
+      const imagePickerResponse = await launchCamera({
+        mediaType: 'photo',
+        includeBase64: true,
+      });
+
+      await handleImage(imagePickerResponse);
+    } catch (error) {
+      console.error('Error launching camera', error);
+    }
+  };
+
+  const handleOpenImagePicker = async () => {
+    try {
+      const imagePickerResponse = await launchImageLibrary({
+        mediaType: 'photo',
+      });
+
+      await handleImage(imagePickerResponse);
+    } catch (error) {
+      console.error('Error picking image', error);
+    }
   };
 
   const handleOpenGoogleMaps = () => {
@@ -140,40 +172,6 @@ const ChatView = () => {
     }
   };
 
-  const handleOpenCamera = async () => {
-    const result = await launchCamera({
-      mediaType: 'photo',
-      includeBase64: true,
-    });
-
-    if (result.didCancel) {
-      return;
-    }
-
-    if (result.errorCode) {
-      console.log('Error uploading image', result.errorMessage);
-      return;
-    }
-
-    const imageMetadata = JSON.stringify({
-      fileSize: result.assets?.[0].fileSize,
-      fileName: result.assets?.[0].fileName,
-      type: result.assets?.[0].type,
-      height: result.assets?.[0].height,
-      width: result.assets?.[0].width,
-    });
-
-    const imageAttachment = {
-      id: generateNewUUID(),
-      description: imageMetadata,
-      data: {
-        base64: `data:${result.assets?.[0].type};base64,${result.assets?.[0].base64}`,
-      },
-    };
-
-    setAttachments([...attachments, imageAttachment]);
-  };
-
   const handleOpenDocumentPicker = async () => {
     const result = await DocumentPicker.getDocumentAsync({
       type: '*/*', // TODO: Add support for specific file types.
@@ -184,9 +182,26 @@ const ChatView = () => {
     }
 
     try {
-      const base64 = await FileSystem.readAsStringAsync(result.assets[0].uri, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
+      const fileUri = result.assets[0].uri;
+      const fileMimeType = result.assets[0].mimeType;
+
+      setAttachmentAddingLoading(true);
+      let compressedVideoOrImageOrAudioUri = null;
+      if (fileMimeType?.includes('video')) {
+        compressedVideoOrImageOrAudioUri = await Video.compress(fileUri);
+      } else if (fileMimeType?.includes('image')) {
+        // Since this picker can also open images, we need the same handler as the image picker.
+        compressedVideoOrImageOrAudioUri = await Image.compress(fileUri);
+      } else if (fileMimeType?.includes('audio')) {
+        compressedVideoOrImageOrAudioUri = await Audio.compress(fileUri);
+      }
+
+      const fileBase64 = await FileSystem.readAsStringAsync(
+        compressedVideoOrImageOrAudioUri || fileUri,
+        {
+          encoding: FileSystem.EncodingType.Base64,
+        },
+      );
 
       const fileMetadata = JSON.stringify({
         fileSize: result.assets[0].size,
@@ -198,13 +213,15 @@ const ChatView = () => {
         id: generateNewUUID(),
         description: fileMetadata,
         data: {
-          base64: `data:${result.assets[0].mimeType};base64,${base64}`,
+          base64: `data:${result.assets[0].mimeType};base64,${fileBase64}`,
         },
       };
 
       setAttachments([...attachments, fileAttachment]);
     } catch (e) {
       console.error('Error reading file:', e);
+    } finally {
+      setAttachmentAddingLoading(false);
     }
   };
 
@@ -267,6 +284,7 @@ const ChatView = () => {
   }, [chatData, realm]);
 
   const handleSendMessage = async () => {
+    setMessageSendingLoading(true);
     await sendMessage(
       realm,
       socket,
@@ -279,6 +297,7 @@ const ChatView = () => {
 
     setNewMessageText('');
     setAttachments([]);
+    setMessageSendingLoading(false);
   };
 
   return (
@@ -303,6 +322,8 @@ const ChatView = () => {
         handleOpenDocumentPicker={handleOpenDocumentPicker}
         handleOpenContacts={handleOpenContacts}
         handleOpenGoogleMaps={handleOpenGoogleMaps}
+        attachmentAddingLoading={attachmentAddingLoading}
+        messageSendingLoading={messageSendingLoading}
       />
     </KeyboardAvoidingView>
   );

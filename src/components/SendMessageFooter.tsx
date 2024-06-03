@@ -22,6 +22,8 @@ interface ISendMessageFooterProps {
   handleOpenDocumentPicker: () => void;
   handleOpenContacts: () => void;
   handleOpenGoogleMaps: () => void;
+  attachmentAddingLoading: boolean;
+  messageSendingLoading: boolean;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
@@ -35,6 +37,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   handleOpenDocumentPicker,
   handleOpenContacts,
   handleOpenGoogleMaps,
+  attachmentAddingLoading,
+  messageSendingLoading,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
@@ -49,7 +53,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     return null;
   }
 
-  const attachmentsPresent = attachments?.length > 0;
+  const attachmentsPresent = attachments?.length > 0 || attachmentAddingLoading;
 
   const shouldRenderTopBorder = attachmentBoxVisible || attachmentsPresent;
 
@@ -60,6 +64,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         <AttachmentsList
           attachments={attachments}
           handleRemoveAttachment={handleRemoveAttachment}
+          attachmentAddingLoading={attachmentAddingLoading}
+          messageSendingLoading={messageSendingLoading}
         />
       )}
       {attachmentBoxVisible && (
@@ -76,6 +82,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         <IconButton
           icon={attachmentBoxVisible ? BluePaperClip : PaperClip}
           onPress={toggleAttachmentBox}
+          disabled={attachmentAddingLoading || messageSendingLoading}
         />
         <View style={styles.verticalSeparator} />
         <TextInput
@@ -94,6 +101,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           backgroundColor={colors.primaryBlue}
           onPress={handleSendMessage}
           customIconStyle={styles.paperPlaneIcon}
+          disabled={attachmentAddingLoading || messageSendingLoading}
+          loading={messageSendingLoading}
         />
       </View>
     </>

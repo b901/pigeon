@@ -25,11 +25,13 @@ type Attachment = {
 type AttachmentSelectorProps = {
   attachment: Attachment;
   handleRemoveAttachment: (id: string) => void;
+  messageSendingLoading: boolean;
 };
 
 const AttachmentPreview = ({
   attachment,
   handleRemoveAttachment,
+  messageSendingLoading,
 }: AttachmentSelectorProps) => {
   const attachmentMetadata = JSON.parse(attachment.description);
   const attachmentType = checkFileType(attachmentMetadata.type);
@@ -72,6 +74,7 @@ const AttachmentPreview = ({
           backgroundColor={colors.primaryBlue}
           onPress={removeAttachment}
           customStyle={styles.imageCloseButton}
+          disabled={messageSendingLoading}
         />
       </>
     );
