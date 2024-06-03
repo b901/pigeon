@@ -2,7 +2,12 @@ import React from 'react';
 import { View, StyleSheet, TextInput, Platform } from 'react-native';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
-import { BluePaperClip, PaperClip, PaperPlane } from '~assets/icons';
+import {
+  BluePaperClip,
+  PaperClip,
+  PaperPlane,
+  Microphone,
+} from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
@@ -22,6 +27,8 @@ interface ISendMessageFooterProps {
   handleOpenDocumentPicker: () => void;
   handleOpenContacts: () => void;
   handleOpenGoogleMaps: () => void;
+  handleStartAudioRecording: () => void;
+  handleStopAudioRecording: () => void;
   attachmentAddingLoading: boolean;
   messageSendingLoading: boolean;
 }
@@ -39,6 +46,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   handleOpenGoogleMaps,
   attachmentAddingLoading,
   messageSendingLoading,
+  handleStartAudioRecording,
+  handleStopAudioRecording,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
@@ -97,10 +106,14 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           scrollEnabled
         />
         <RoundButton
-          icon={PaperPlane}
+          icon={chatText || attachmentsPresent ? PaperPlane : Microphone}
           backgroundColor={colors.primaryBlue}
           onPress={handleSendMessage}
-          customIconStyle={styles.paperPlaneIcon}
+          onPressIn={handleStartAudioRecording}
+          onPressOut={handleStopAudioRecording}
+          customIconStyle={
+            (chatText || attachmentsPresent) && styles.paperPlaneIcon
+          }
           disabled={attachmentAddingLoading || messageSendingLoading}
           loading={messageSendingLoading}
         />

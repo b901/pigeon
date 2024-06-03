@@ -9,6 +9,8 @@ interface RoundButtonProps {
   border?: boolean;
   dot?: boolean;
   onPress?: () => void;
+  onPressIn?: () => void;
+  onPressOut?: () => void;
   borderColor?: string;
   radius?: number;
   customStyle?: any;
@@ -23,6 +25,8 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   border,
   dot,
   onPress,
+  onPressIn,
+  onPressOut,
   borderColor,
   radius,
   customStyle,
@@ -39,7 +43,11 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   };
 
   return (
-    <Pressable onPress={onPress} disabled={disabled}>
+    <Pressable
+      onPress={onPress}
+      onPressIn={onPressIn}
+      disabled={disabled}
+      onPressOut={onPressOut}>
       <View
         style={[
           styles({ backgroundColor, border, borderColor, customRadius: radius })

@@ -446,6 +446,45 @@ const PaperPlane = (props?: any) => {
   );
 };
 
+const Microphone = (props?: any) => {
+  return (
+    <Svg
+      width={13}
+      height={17}
+      viewBox="0 0 13 17"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M11.433 6.77v1.48a5.183 5.183 0 01-5.183 5.183M1.067 6.769V8.25a5.183 5.183 0 005.183 5.183m0 0v2.22m-2.962 0h5.923M6.25 10.472A2.221 2.221 0 014.029 8.25V3.067a2.221 2.221 0 014.442 0V8.25a2.221 2.221 0 01-2.221 2.221z"
+        stroke="#fff"
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const PlayAudioRecording = (props?: any) => {
+  return (
+    <Svg
+      width={14}
+      height={17}
+      viewBox="0 0 14 17"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M3.339.778l.03.02 8.79 5.86c.255.17.49.327.671.473.19.152.412.364.54.673.17.409.17.868 0 1.277-.128.309-.35.52-.54.673a9.73 9.73 0 01-.67.473l-8.821 5.88c-.311.207-.59.394-.828.522-.238.129-.563.276-.944.253a1.666 1.666 0 01-1.23-.658c-.23-.304-.288-.656-.312-.925C0 15.03 0 14.694 0 14.32V2.6v-.036c0-.373 0-.71.025-.978C.049 1.317.108.964.337.66c.294-.39.744-.63 1.23-.659.38-.022.706.125.944.253.237.129.517.315.828.523z"
+        fill="#ADB8D2"
+      />
+    </Svg>
+  );
+};
+
 const MutedBell = (props?: any) => {
   return (
     <Svg
@@ -1322,6 +1361,7 @@ export {
   WhiteClose,
   PaperClip,
   PaperPlane,
+  Microphone,
   MutedBell,
   Bell,
   InviteFriend,
@@ -1363,4 +1403,5 @@ export {
   VideoAttachment,
   ArchiveAttachment,
   AudioAttachment,
+  PlayAudioRecording,
 };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet, Image, Pressable } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
@@ -28,8 +28,9 @@ type AttachmentWithMetadata = {
     base64: string;
   };
   attachmentMetadata: {
-    type: string;
-    fileName: string;
+    type?: string;
+    fileName?: string;
+    subType?: string;
   };
 };
 
@@ -128,7 +129,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     const { attachmentMetadata, data } = attachment;
     const attachmentDimensions = size || { width: 250, height: 250 };
 
-    const fileType = checkFileType(attachmentMetadata.type);
+    const fileType = checkFileType(attachmentMetadata.type || '');
 
     if (fileType === 'image') {
       return (
@@ -143,7 +144,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
           {renderAttachmentFileIcon(fileType, lengthIsOne)}
           <Spacer distance={'h7'} vertical />
           <CustomText
-            text={attachmentMetadata.fileName}
+            text={attachmentMetadata.fileName || ''}
             color={colors.white}
             variant={'h7'}
             weight={'regular'}
@@ -153,6 +154,22 @@ const Balloon: React.FC<MyBalloonProps> = ({
         </View>
       );
     }
+  };
+
+  const renderAudioRecording = (attachment: AttachmentWithMetadata) => {
+    return (
+      <View style={styles().audioRecording}>
+        <Pressable>
+          <AudioAttachment />
+        </Pressable>
+        <CustomText
+          text={'1:23'}
+          color={colors.white}
+          variant={'h7'}
+          weight={'regular'}
+        />
+      </View>
+    );
   };
 
   const renderAttachments = () => {
@@ -181,6 +198,10 @@ const Balloon: React.FC<MyBalloonProps> = ({
 
     if (!attachmentsPresent) {
       return null;
+    } else if (
+      attachmentsWithMetadata[0].attachmentMetadata.subType === 'audioRecording'
+    ) {
+      return renderAudioRecording(attachmentsWithMetadata[0]);
     } else if (attachments.length === 1) {
       return renderAttachment(attachmentsWithMetadata[0], undefined, true);
     } else if (attachments.length <= 4) {
@@ -344,6 +365,9 @@ const styles = (imageSize?: { width: number; height: number }) =>
       alignItems: 'center',
       backgroundColor: colors.pigeonBlueOpacity60,
       paddingHorizontal: normalizeSize(24),
+    },
+    audioRecording: {
+      flexDirection: 'row',
     },
   });
 
