@@ -161,22 +161,6 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
   };
 
-  const renderAudioRecording = (attachment: AttachmentWithMetadata) => {
-    return (
-      <View style={styles().audioRecording}>
-        <Pressable>
-          <PlayAudioRecording />
-        </Pressable>
-        <CustomText
-          text={'1:23'}
-          color={colors.white}
-          variant={'h7'}
-          weight={'regular'}
-        />
-      </View>
-    );
-  };
-
   const renderAttachments = () => {
     const groups = [];
     for (let i = 0; i < attachmentsWithMetadata.length; i += 4) {
@@ -199,10 +183,8 @@ const Balloon: React.FC<MyBalloonProps> = ({
       </View>
     );
 
-    if (!attachmentsPresent) {
+    if (!attachmentsPresent || attachmentIsAudioRecording) {
       return null;
-    } else if (attachmentIsAudioRecording) {
-      return renderAudioRecording(attachmentsWithMetadata[0]);
     } else if (attachments.length === 1 && !attachmentIsAudioRecording) {
       return renderAttachment(attachmentsWithMetadata[0], undefined, true);
     } else if (attachments.length <= 4 && !attachmentIsAudioRecording) {
@@ -223,13 +205,41 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
   };
 
-  let additionalBalloonStyles = null;
-  if (attachmentsPresent && !attachmentIsAudioRecording) {
-    additionalBalloonStyles = styles().balloonWithAttachments;
-  } else if (attachmentIsAudioRecording) {
-    additionalBalloonStyles = styles().balloonNoPaddingVertical;
-  }
+  const renderTextOrAudioRecording = () => {
+    if (attachmentsPresent && attachmentIsAudioRecording) {
+      return (
+        <View style={styles().audioRecording}>
+          <Pressable>
+            <PlayAudioRecording />
+          </Pressable>
+          <CustomText
+            text={'1:23'}
+            color={colors.white}
+            variant={'h7'}
+            weight={'regular'}
+          />
+        </View>
+      );
+    } else if (attachmentsPresent && !attachmentIsAudioRecording && !message) {
+      return null;
+    }
 
+    return (
+      <View
+        style={
+          attachmentsPresent && message && !attachmentIsAudioRecording
+            ? styles().captionContainer
+            : null
+        }>
+        <CustomText
+          variant={'h6'}
+          text={message}
+          weight={'regular'}
+          color={isMyBalloon ? colors.white : colors.shadowBlue}
+        />
+      </View>
+    );
+  };
   return (
     <View style={styles().container}>
       {isMyBalloon && (
@@ -245,25 +255,15 @@ const Balloon: React.FC<MyBalloonProps> = ({
       <View
         style={[
           styles().balloon,
-          additionalBalloonStyles,
+          attachmentsPresent &&
+            !attachmentIsAudioRecording &&
+            styles().balloonWithAttachments,
           isMyBalloon ? null : styles().theirBalloon,
         ]}>
         {renderAttachments()}
         {attachments.length > 4 &&
           renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
-        <View
-          style={
-            attachmentsPresent && message && !attachmentIsAudioRecording
-              ? styles().captionContainer
-              : null
-          }>
-          <CustomText
-            variant={'h6'}
-            text={message}
-            weight={'regular'}
-            color={isMyBalloon ? colors.white : colors.shadowBlue}
-          />
-        </View>
+        {renderTextOrAudioRecording()}
       </View>
       {!isMyBalloon && (
         <View style={styles().dateContainer}>
@@ -290,13 +290,8 @@ const styles = (imageSize?: { width: number; height: number }) =>
     },
     balloonWithAttachments: {
       paddingHorizontal: normalizeSize(10),
-      paddingTop: normalizeSize(10),
-      paddingBottom: 0,
+      paddingVertical: normalizeSize(10),
       alignItems: 'flex-start',
-    },
-    balloonNoPaddingVertical: {
-      paddingVertical: 0,
-      paddingHorizontal: normalizeSize(20),
     },
     balloon: {
       maxWidth: normalizeSize(270),
@@ -306,7 +301,6 @@ const styles = (imageSize?: { width: number; height: number }) =>
       backgroundColor: colors.primaryBlue,
       paddingVertical: normalizeSize(10),
       paddingHorizontal: normalizeSize(20),
-      alignItems: 'center',
     },
     theirBalloon: {
       borderTopLeftRadius: 0,
@@ -339,7 +333,6 @@ const styles = (imageSize?: { width: number; height: number }) =>
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
-      marginTop: normalizeSize(10),
       alignSelf: 'center',
     },
     paginationContainerWithCaption: {
@@ -381,8 +374,7 @@ const styles = (imageSize?: { width: number; height: number }) =>
     audioRecording: {
       flexDirection: 'row',
       width: '100%',
-      height: '100%',
-      justifyContent: 'space-between', // Center items horizontally
+      justifyContent: 'space-between',
       alignItems: 'center',
     },
   });
