@@ -32,6 +32,7 @@ type AttachmentWithMetadata = {
     type?: string;
     fileName?: string;
     subType?: string;
+    recordingDuration?: string;
   };
 };
 
@@ -213,7 +214,9 @@ const Balloon: React.FC<MyBalloonProps> = ({
             <PlayAudioRecording />
           </Pressable>
           <CustomText
-            text={'1:23'}
+            text={
+              attachmentsWithMetadata[0].attachmentMetadata.recordingDuration
+            }
             color={colors.white}
             variant={'h7'}
             weight={'regular'}

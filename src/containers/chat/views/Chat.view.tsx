@@ -261,8 +261,8 @@ const ChatView = () => {
   const handleStopAudioRecording = async () => {
     try {
       const audioRecordingUri = await audioRecorderPlayer.stopRecorder();
-      const recordingDuration = audioRecorderPlayer.mmssss(
-        Math.floor(audioRecordingTime),
+      const recordingDuration = audioRecorderPlayer.mmss(
+        Math.floor(audioRecordingTime / 1000),
       );
       audioRecorderPlayer.removeRecordBackListener();
       setAudioRecordingTime(0);
