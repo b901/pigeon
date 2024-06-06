@@ -31,7 +31,6 @@ interface ISendMessageFooterProps {
   handleStopAudioRecording: () => void;
   attachmentAddingLoading: boolean;
   messageSendingLoading: boolean;
-  audioRecordingTime: number;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
@@ -49,7 +48,6 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   messageSendingLoading,
   handleStartAudioRecording,
   handleStopAudioRecording,
-  audioRecordingTime,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({

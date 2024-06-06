@@ -14,6 +14,7 @@ import {
   VideoAttachment,
 } from '~assets/icons';
 import Spacer from '~components/Spacer.tsx';
+import * as FileSystem from 'expo-file-system';
 
 type Attachment = {
   id: string;
@@ -41,6 +42,7 @@ type MyBalloonProps = {
   messageTime: string;
   attachments: Array<Attachment>;
   isMyBalloon: boolean;
+  audioRecorderPlayer: any;
   read?: number;
 };
 
@@ -50,6 +52,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
   read,
   attachments = [],
   isMyBalloon,
+  audioRecorderPlayer,
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
   const attachmentsWithMetadata = attachments.map((attachment: any) => {
@@ -90,6 +93,24 @@ const Balloon: React.FC<MyBalloonProps> = ({
 
   const onSnapToItem = (idx: number) => {
     setActiveSlide(idx);
+  };
+
+  const handlePlayAudio = async () => {
+    try {
+      const audioBase64 =
+        attachmentsWithMetadata?.[0]?.data.base64.split(',')[1];
+      const audioUri = `${FileSystem.cacheDirectory}audioRecording.mp4`;
+
+      await FileSystem.writeAsStringAsync(audioUri, audioBase64, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      await audioRecorderPlayer.startPlayer(audioUri);
+
+      await FileSystem.deleteAsync(audioUri);
+    } catch (error) {
+      console.error('Error playing audio', error);
+    }
   };
 
   const renderAttachmentFileIcon = (
@@ -210,7 +231,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     if (attachmentsPresent && attachmentIsAudioRecording) {
       return (
         <View style={styles().audioRecording}>
-          <Pressable>
+          <Pressable onPress={handlePlayAudio}>
             <PlayAudioRecording />
           </Pressable>
           <CustomText
@@ -243,6 +264,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
       </View>
     );
   };
+
   return (
     <View style={styles().container}>
       {isMyBalloon && (

@@ -374,6 +374,7 @@ const ChatView = () => {
         chatMember={chatMember}
         onEndReached={handleFetchPaginatedMessages}
         isFetching={isFetching}
+        audioRecorderPlayer={audioRecorderPlayer}
       />
       <SendMessageFooter
         setChatText={setNewMessageText}
@@ -390,7 +391,6 @@ const ChatView = () => {
         handleStopAudioRecording={handleStopAudioRecording}
         attachmentAddingLoading={attachmentAddingLoading}
         messageSendingLoading={messageSendingLoading}
-        audioRecordingTime={audioRecordingTime}
       />
     </KeyboardAvoidingView>
   );

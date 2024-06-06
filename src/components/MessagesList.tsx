@@ -10,6 +10,7 @@ const MessagesList: React.FC<any> = ({
   chatMember,
   onEndReached,
   isFetching,
+  audioRecorderPlayer,
 }) => {
   const renderBalloon = ({ item }: any) => {
     return (
@@ -18,6 +19,7 @@ const MessagesList: React.FC<any> = ({
         messageTime={item.didCommMessage.created_time}
         attachments={item.didCommMessage.attachments}
         isMyBalloon={chatMember.myDid === item.didCommMessage.from}
+        audioRecorderPlayer={audioRecorderPlayer}
       />
     );
   };
