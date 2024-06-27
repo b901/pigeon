@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Image, Pressable } from 'react-native';
+import { View, StyleSheet, Image, Pressable, Text } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
@@ -15,6 +15,7 @@ import {
 } from '~assets/icons';
 import Spacer from '~components/Spacer.tsx';
 import * as FileSystem from 'expo-file-system';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 type Attachment = {
   id: string;
@@ -42,7 +43,7 @@ type MyBalloonProps = {
   messageTime: string;
   attachments: Array<Attachment>;
   isMyBalloon: boolean;
-  audioRecorderPlayer: any;
+  audioRecorderPlayer: AudioRecorderPlayer;
   read?: number;
 };
 
@@ -54,6 +55,10 @@ const Balloon: React.FC<MyBalloonProps> = ({
   isMyBalloon,
   audioRecorderPlayer,
 }) => {
+  const [activeAudioRecording, setActiveAudioRecording] = useState<
+    string | null
+  >(null);
+  const [audioPaused, setAudioPaused] = useState<boolean>(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const attachmentsWithMetadata = attachments.map((attachment: any) => {
     return {
@@ -95,7 +100,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     setActiveSlide(idx);
   };
 
-  const handlePlayAudio = async () => {
+  const startPlayingAudio = async () => {
     try {
       const audioBase64 =
         attachmentsWithMetadata?.[0]?.data.base64.split(',')[1];
@@ -105,11 +110,24 @@ const Balloon: React.FC<MyBalloonProps> = ({
         encoding: FileSystem.EncodingType.Base64,
       });
 
-      await audioRecorderPlayer.startPlayer(audioUri);
+      setActiveAudioRecording(audioUri);
 
-      await FileSystem.deleteAsync(audioUri);
+      await audioRecorderPlayer.startPlayer(audioUri);
     } catch (error) {
       console.error('Error playing audio', error);
+    }
+  };
+
+  const playPauseAudio = async () => {
+    try {
+      if (activeAudioRecording) {
+        setAudioPaused(!audioPaused);
+        await audioRecorderPlayer.pausePlayer();
+      } else {
+        await audioRecorderPlayer.resumePlayer();
+      }
+    } catch (error) {
+      console.error('Error toggling audio', error);
     }
   };
 
@@ -183,6 +201,15 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
   };
 
+  const renderAudioButton = () => {
+    return (
+      <Pressable
+        onPress={activeAudioRecording ? playPauseAudio : startPlayingAudio}>
+        {audioPaused ? <Text>P</Text> : <PlayAudioRecording />}
+      </Pressable>
+    );
+  };
+
   const renderAttachments = () => {
     const groups = [];
     for (let i = 0; i < attachmentsWithMetadata.length; i += 4) {
@@ -231,9 +258,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     if (attachmentsPresent && attachmentIsAudioRecording) {
       return (
         <View style={styles().audioRecording}>
-          <Pressable onPress={handlePlayAudio}>
-            <PlayAudioRecording />
-          </Pressable>
+          {renderAudioButton()}
           <CustomText
             text={
               attachmentsWithMetadata[0].attachmentMetadata.recordingDuration
