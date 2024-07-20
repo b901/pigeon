@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
@@ -12,15 +12,6 @@ const MessagesList: React.FC<any> = ({
   isFetching,
   audioRecorderPlayer,
 }) => {
-  const [activeAudioRecording, setActiveAudioRecording] = useState<
-    string | null
-  >(null);
-  const [audioPaused, setAudioPaused] = useState<boolean | undefined>();
-
-  useEffect(() => {
-    console.log(activeAudioRecording);
-  }, [activeAudioRecording]);
-
   const renderBalloon = useCallback(
     ({ item }: any) => {
       return (
@@ -30,14 +21,10 @@ const MessagesList: React.FC<any> = ({
           attachments={item.didCommMessage.attachments}
           isMyBalloon={chatMember?.myDid === item.didCommMessage.from}
           audioRecorderPlayer={audioRecorderPlayer}
-          activeAudioRecording={activeAudioRecording}
-          setActiveAudioRecording={setActiveAudioRecording}
-          audioPaused={audioPaused}
-          setAudioPaused={setAudioPaused}
         />
       );
     },
-    [activeAudioRecording, audioPaused, audioRecorderPlayer, chatMember?.myDid],
+    [audioRecorderPlayer, chatMember?.myDid],
   );
 
   return (

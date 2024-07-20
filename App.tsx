@@ -9,6 +9,7 @@ import ErrorProvider from '~providers/ErrorProvider';
 import { colors } from '~constants/colors';
 import { DIDCommResolversProxy } from '@sicpa_open_source/didcomm-react-native';
 import { TranslationProvider } from './src/providers/LanguageSwitchProvider';
+import AudioRecordingPlaybackProvider from './src/providers/AudioRecordingPlaybackProvider';
 
 const { DIDCommResolversProxyModule } = NativeModules;
 
@@ -35,7 +36,9 @@ const App = () => {
                 barStyle="dark-content"
               />
               <CustomSafeAreaView>
-                <Navigator />
+                <AudioRecordingPlaybackProvider>
+                  <Navigator />
+                </AudioRecordingPlaybackProvider>
               </CustomSafeAreaView>
             </SessionProvider>
           </AuthProvider>
