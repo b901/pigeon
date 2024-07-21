@@ -107,6 +107,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const startPlayingAudio = useCallback(async () => {
     if (playingAudioId !== audioId) {
       if (playingAudioId) {
+        setCurrentPosition(0);
         await audioRecorderPlayer.stopPlayer();
         audioRecorderPlayer.removePlayBackListener();
       }
@@ -136,6 +137,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
         });
       } catch (error) {
         console.error('Error playing audio:', error);
+        setCurrentPosition(0);
         setAudioPaused(undefined);
         setPlayingAudioId(null);
       }
@@ -329,7 +331,10 @@ const Balloon: React.FC<MyBalloonProps> = ({
           />
           <AudioMessageTimer
             audioRecorderPlayer={audioRecorderPlayer}
-            currentPosition={currentPosition}
+            currentPosition={
+              currentPosition ||
+              attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration
+            }
             totalDuration={totalDuration}
           />
         </View>
