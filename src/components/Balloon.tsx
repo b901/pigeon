@@ -56,14 +56,8 @@ const Balloon: React.FC<MyBalloonProps> = ({
   isMyBalloon,
   audioRecorderPlayer,
 }) => {
-  const {
-    activeAudioRecording,
-    setActiveAudioRecording,
-    audioPaused,
-    setAudioPaused,
-    playingAudioId,
-    setPlayingAudioId,
-  } = useAudioRecordingPlayback();
+  const { audioPaused, setAudioPaused, playingAudioId, setPlayingAudioId } =
+    useAudioRecordingPlayback();
   const [activeSlide, setActiveSlide] = useState(0);
   const attachmentsWithMetadata = attachments.map((attachment: any) => {
     return {
@@ -107,13 +101,12 @@ const Balloon: React.FC<MyBalloonProps> = ({
   };
 
   const startPlayingAudio = useCallback(async () => {
-    if (audioId) {
-      try {
-        setPlayingAudioId(audioId);
-        setActiveAudioRecording(null);
-        setAudioPaused(undefined);
+    if (playingAudioId !== audioId) {
+      if (playingAudioId) {
         await audioRecorderPlayer.stopPlayer();
-
+        audioRecorderPlayer.removePlayBackListener();
+      }
+      try {
         const audioBase64 =
           attachmentsWithMetadata?.[0]?.data.base64.split(',')[1];
         const audioUri = `${FileSystem.cacheDirectory}${attachmentsWithMetadata?.[0]?.id}.mp4`;
@@ -122,52 +115,49 @@ const Balloon: React.FC<MyBalloonProps> = ({
           encoding: FileSystem.EncodingType.Base64,
         });
 
-        setActiveAudioRecording(audioUri);
         setAudioPaused(false);
+        setPlayingAudioId(audioId); // Update the currently playing ID
 
         await audioRecorderPlayer.startPlayer(audioUri);
 
         audioRecorderPlayer.addPlayBackListener(e => {
           if (e.isFinished) {
-            setActiveAudioRecording(null);
             setAudioPaused(undefined);
             setPlayingAudioId(null);
             audioRecorderPlayer.removePlayBackListener();
           }
         });
       } catch (error) {
-        console.log('Error playing audio', error);
-        setActiveAudioRecording(null);
+        console.error('Error playing audio:', error);
         setAudioPaused(undefined);
         setPlayingAudioId(null);
-        audioRecorderPlayer.removePlayBackListener();
       }
     }
   }, [
     audioId,
-    setPlayingAudioId,
-    setActiveAudioRecording,
-    setAudioPaused,
+    playingAudioId,
     audioRecorderPlayer,
     attachmentsWithMetadata,
+    setAudioPaused,
+    setPlayingAudioId,
   ]);
 
   const playPauseAudio = useCallback(async () => {
     if (playingAudioId === audioId) {
-      if (audioPaused === false) {
+      if (!audioPaused) {
         await audioRecorderPlayer.pausePlayer();
         setAudioPaused(true);
-      } else if (audioPaused === true) {
+      } else {
         await audioRecorderPlayer.resumePlayer();
         setAudioPaused(false);
       }
     }
   }, [
     audioId,
-    audioPaused,
-    audioRecorderPlayer,
     playingAudioId,
+    audioPaused,
     setAudioPaused,
+    audioRecorderPlayer,
   ]);
 
   const renderAttachmentFileIcon = (
@@ -248,14 +238,34 @@ const Balloon: React.FC<MyBalloonProps> = ({
   }, [playingAudioId, audioPaused, audioId]);
 
   const renderAudioButton = useCallback(() => {
+    // Checks if the current audio is playing and not paused
+    const isCurrentAudioPlaying = playingAudioId === audioId && !audioPaused;
+    // Checks if the current audio is paused
+    const isCurrentAudioPaused = playingAudioId === audioId && audioPaused;
+
+    const onAudioButtonPress = async () => {
+      if (isCurrentAudioPlaying) {
+        await playPauseAudio(); // Pause currently playing audio
+      } else if (isCurrentAudioPaused) {
+        await playPauseAudio(); // Resume paused audio
+      } else {
+        await startPlayingAudio(); // Start a new audio
+      }
+    };
+
     return (
-      <Pressable
-        hitSlop={normalizeSize(20)}
-        onPress={activeAudioRecording ? playPauseAudio : startPlayingAudio}>
+      <Pressable hitSlop={normalizeSize(20)} onPress={onAudioButtonPress}>
         {renderIcon()}
       </Pressable>
     );
-  }, [activeAudioRecording, playPauseAudio, renderIcon, startPlayingAudio]);
+  }, [
+    playingAudioId,
+    audioId,
+    audioPaused,
+    playPauseAudio,
+    startPlayingAudio,
+    renderIcon,
+  ]);
 
   const renderAttachments = () => {
     const groups = [];
