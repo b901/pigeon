@@ -7,7 +7,10 @@ type ProgressBarProps = {
   totalDuration: number;
 };
 
-const ProgressBar = ({ progress, totalDuration }: ProgressBarProps) => {
+const AudioMessageProgressBar = ({
+  progress,
+  totalDuration,
+}: ProgressBarProps) => {
   const width = (progress / totalDuration) * 100 + '%';
 
   return (
@@ -30,4 +33,4 @@ const styles = {
   },
 };
 
-export default ProgressBar;
+export default AudioMessageProgressBar;

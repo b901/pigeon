@@ -9,7 +9,7 @@ type TimerProps = {
   audioRecorderPlayer: AudioRecorderPlayer;
 };
 
-const Timer = ({
+const AudioMessageTimer = ({
   totalDuration,
   currentPosition,
   audioRecorderPlayer,
@@ -28,4 +28,4 @@ const Timer = ({
   );
 };
 
-export default Timer;
+export default AudioMessageTimer;
