@@ -17,6 +17,8 @@ import Spacer from '~components/Spacer.tsx';
 import * as FileSystem from 'expo-file-system';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider.tsx';
+import AudioMessageProgressBar from '~components/AudioMessageProgressBar.tsx';
+import AudioMessageTimer from '~components/AudioMessageTimer.tsx';
 
 type Attachment = {
   id: string;
@@ -56,6 +58,8 @@ const Balloon: React.FC<MyBalloonProps> = ({
   isMyBalloon,
   audioRecorderPlayer,
 }) => {
+  const [currentPosition, setCurrentPosition] = useState(0);
+  const [totalDuration, setTotalDuration] = useState(0);
   const { audioPaused, setAudioPaused, playingAudioId, setPlayingAudioId } =
     useAudioRecordingPlayback();
   const [activeSlide, setActiveSlide] = useState(0);
@@ -121,7 +125,10 @@ const Balloon: React.FC<MyBalloonProps> = ({
         await audioRecorderPlayer.startPlayer(audioUri);
 
         audioRecorderPlayer.addPlayBackListener(e => {
+          setCurrentPosition(e.currentPosition);
+          setTotalDuration(e.duration);
           if (e.isFinished) {
+            setCurrentPosition(0); // Reset position at the end of playback
             setAudioPaused(undefined);
             setPlayingAudioId(null);
             audioRecorderPlayer.removePlayBackListener();
@@ -316,13 +323,14 @@ const Balloon: React.FC<MyBalloonProps> = ({
       return (
         <View style={styles().audioRecording}>
           {renderAudioButton()}
-          <CustomText
-            text={
-              attachmentsWithMetadata[0].attachmentMetadata.recordingDuration
-            }
-            color={colors.white}
-            variant={'h7'}
-            weight={'regular'}
+          <AudioMessageProgressBar
+            progress={currentPosition}
+            totalDuration={totalDuration}
+          />
+          <AudioMessageTimer
+            audioRecorderPlayer={audioRecorderPlayer}
+            currentPosition={currentPosition}
+            totalDuration={totalDuration}
           />
         </View>
       );
