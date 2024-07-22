@@ -12,6 +12,7 @@ import {
   DocumentAttachment,
   PlayAudioRecording,
   VideoAttachment,
+  PauseAudioRecording,
 } from '~assets/icons';
 import Spacer from '~components/Spacer.tsx';
 import * as FileSystem from 'expo-file-system';
@@ -58,11 +59,6 @@ const Balloon: React.FC<MyBalloonProps> = ({
   isMyBalloon,
   audioRecorderPlayer,
 }) => {
-  const [currentPosition, setCurrentPosition] = useState(0);
-  const [totalDuration, setTotalDuration] = useState(0);
-  const { audioPaused, setAudioPaused, playingAudioId, setPlayingAudioId } =
-    useAudioRecordingPlayback();
-  const [activeSlide, setActiveSlide] = useState(0);
   const attachmentsWithMetadata = attachments.map((attachment: any) => {
     return {
       id: attachment.id,
@@ -70,6 +66,14 @@ const Balloon: React.FC<MyBalloonProps> = ({
       attachmentMetadata: JSON.parse(attachment.description),
     };
   });
+
+  const [currentPosition, setCurrentPosition] = useState(0);
+  const [totalDuration, setTotalDuration] = useState(
+    attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration,
+  );
+  const { audioPaused, setAudioPaused, playingAudioId, setPlayingAudioId } =
+    useAudioRecordingPlayback();
+  const [activeSlide, setActiveSlide] = useState(0);
 
   const attachmentsPresent = attachments.length > 0;
 
@@ -107,7 +111,6 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const startPlayingAudio = useCallback(async () => {
     if (playingAudioId !== audioId) {
       if (playingAudioId) {
-        setCurrentPosition(0);
         await audioRecorderPlayer.stopPlayer();
         audioRecorderPlayer.removePlayBackListener();
       }
@@ -241,7 +244,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
 
   const renderIcon = useCallback(() => {
     if (playingAudioId === audioId && !audioPaused) {
-      return <Text>P</Text>; // Pause icon for the currently active audio
+      return <PauseAudioRecording />; // Pause icon for the currently active audio
     }
     return <PlayAudioRecording />; // Play icon
   }, [playingAudioId, audioPaused, audioId]);
@@ -253,12 +256,10 @@ const Balloon: React.FC<MyBalloonProps> = ({
     const isCurrentAudioPaused = playingAudioId === audioId && audioPaused;
 
     const onAudioButtonPress = async () => {
-      if (isCurrentAudioPlaying) {
-        await playPauseAudio(); // Pause currently playing audio
-      } else if (isCurrentAudioPaused) {
-        await playPauseAudio(); // Resume paused audio
+      if (isCurrentAudioPlaying || isCurrentAudioPaused) {
+        await playPauseAudio();
       } else {
-        await startPlayingAudio(); // Start a new audio
+        await startPlayingAudio();
       }
     };
 
@@ -331,10 +332,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
           />
           <AudioMessageTimer
             audioRecorderPlayer={audioRecorderPlayer}
-            currentPosition={
-              currentPosition ||
-              attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration
-            }
+            currentPosition={currentPosition}
             totalDuration={totalDuration}
           />
         </View>

@@ -38,6 +38,7 @@ import { Image, Video, Audio } from 'react-native-compressor';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 const audioRecorderPlayer = new AudioRecorderPlayer();
+audioRecorderPlayer.setSubscriptionDuration(0.01);
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
@@ -261,9 +262,7 @@ const ChatView = () => {
   const handleStopAudioRecording = async () => {
     try {
       const audioRecordingUri = await audioRecorderPlayer.stopRecorder();
-      const recordingDuration = audioRecorderPlayer.mmss(
-        Math.floor(audioRecordingTime / 1000),
-      );
+      const recordingDuration = audioRecordingTime;
       audioRecorderPlayer.removeRecordBackListener();
       setAudioRecordingTime(0);
 

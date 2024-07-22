@@ -7,6 +7,7 @@ import Svg, {
   Stop,
   ClipPath,
   Circle,
+  Rect,
 } from 'react-native-svg';
 import normalizeSize from '~utils/normalizeSize';
 
@@ -481,6 +482,21 @@ const PlayAudioRecording = (props?: any) => {
         d="M3.339.778l.03.02 8.79 5.86c.255.17.49.327.671.473.19.152.412.364.54.673.17.409.17.868 0 1.277-.128.309-.35.52-.54.673a9.73 9.73 0 01-.67.473l-8.821 5.88c-.311.207-.59.394-.828.522-.238.129-.563.276-.944.253a1.666 1.666 0 01-1.23-.658c-.23-.304-.288-.656-.312-.925C0 15.03 0 14.694 0 14.32V2.6v-.036c0-.373 0-.71.025-.978C.049 1.317.108.964.337.66c.294-.39.744-.63 1.23-.659.38-.022.706.125.944.253.237.129.517.315.828.523z"
         fill="#ADB8D2"
       />
+    </Svg>
+  );
+};
+
+const PauseAudioRecording = (props?: any) => {
+  return (
+    <Svg
+      width={13}
+      height={17}
+      viewBox="0 0 13 17"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Rect width={5} height={17} rx={2.5} fill="#ADB8D2" />
+      <Rect x={8} width={5} height={17} rx={2.5} fill="#ADB8D2" />
     </Svg>
   );
 };
@@ -1404,4 +1420,5 @@ export {
   ArchiveAttachment,
   AudioAttachment,
   PlayAudioRecording,
+  PauseAudioRecording,
 };
