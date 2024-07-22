@@ -35,6 +35,10 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import { selectContact } from 'react-native-select-contact';
 import { Image, Video, Audio } from 'react-native-compressor';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+
+const audioRecorderPlayer = new AudioRecorderPlayer();
+audioRecorderPlayer.setSubscriptionDuration(0.01);
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
@@ -52,6 +56,7 @@ const ChatView = () => {
   } = useChatsAndGroups();
   const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
   const [messageSendingLoading, setMessageSendingLoading] = useState(false);
+  const [audioRecordingTime, setAudioRecordingTime] = useState(0);
   const [attachments, setAttachments] = React.useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
@@ -225,6 +230,81 @@ const ChatView = () => {
     }
   };
 
+  const handleSendMessage = async () => {
+    setMessageSendingLoading(true);
+
+    await sendMessage(
+      realm,
+      socket,
+      chatMember.myDid,
+      chatMember.theirDid,
+      params?.chatId,
+      newMessageText,
+      attachments,
+    );
+
+    setNewMessageText('');
+    setAttachments([]);
+    setMessageSendingLoading(false);
+  };
+
+  const handleStartAudioRecording = async () => {
+    try {
+      await audioRecorderPlayer.startRecorder();
+      audioRecorderPlayer.addRecordBackListener(e => {
+        setAudioRecordingTime(e.currentPosition);
+      });
+    } catch (error) {
+      console.error('Error starting audio recording', error);
+    }
+  };
+
+  const handleStopAudioRecording = async () => {
+    try {
+      const audioRecordingUri = await audioRecorderPlayer.stopRecorder();
+      const recordingDuration = audioRecordingTime;
+      audioRecorderPlayer.removeRecordBackListener();
+      setAudioRecordingTime(0);
+
+      const audioRecordingBase64 = await FileSystem.readAsStringAsync(
+        audioRecordingUri,
+        {
+          encoding: FileSystem.EncodingType.Base64,
+        },
+      );
+
+      const type = Platform.OS === 'android' ? 'audio/mp4' : 'audio/m4a';
+
+      const audioRecordingMetadata = JSON.stringify({
+        type,
+        subType: 'audioRecording',
+        recordingDuration,
+      });
+
+      const audioRecordingAttachment = [
+        {
+          id: generateNewUUID(),
+          description: audioRecordingMetadata,
+          data: {
+            base64: `data:${type};base64,${audioRecordingBase64}`,
+          },
+        },
+      ];
+
+      await sendMessage(
+        realm,
+        socket,
+        chatMember.myDid,
+        chatMember.theirDid,
+        params?.chatId,
+        newMessageText,
+        audioRecordingAttachment,
+      );
+    } catch (error) {
+      console.error('Error stopping audio recording', error);
+    }
+  };
+
   const memoizedHeader = useCallback(
     () => (
       <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
@@ -283,23 +363,6 @@ const ChatView = () => {
     setChatMember(member);
   }, [chatData, realm]);
 
-  const handleSendMessage = async () => {
-    setMessageSendingLoading(true);
-    await sendMessage(
-      realm,
-      socket,
-      chatMember.myDid,
-      chatMember.theirDid,
-      params?.chatId,
-      newMessageText,
-      attachments,
-    );
-
-    setNewMessageText('');
-    setAttachments([]);
-    setMessageSendingLoading(false);
-  };
-
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -310,6 +373,7 @@ const ChatView = () => {
         chatMember={chatMember}
         onEndReached={handleFetchPaginatedMessages}
         isFetching={isFetching}
+        audioRecorderPlayer={audioRecorderPlayer}
       />
       <SendMessageFooter
         setChatText={setNewMessageText}
@@ -322,6 +386,8 @@ const ChatView = () => {
         handleOpenDocumentPicker={handleOpenDocumentPicker}
         handleOpenContacts={handleOpenContacts}
         handleOpenGoogleMaps={handleOpenGoogleMaps}
+        handleStartAudioRecording={handleStartAudioRecording}
+        handleStopAudioRecording={handleStopAudioRecording}
         attachmentAddingLoading={attachmentAddingLoading}
         messageSendingLoading={messageSendingLoading}
       />

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
@@ -10,21 +10,27 @@ const MessagesList: React.FC<any> = ({
   chatMember,
   onEndReached,
   isFetching,
+  audioRecorderPlayer,
 }) => {
-  const renderBalloon = ({ item }: any) => {
-    return (
-      <Balloon
-        message={item.didCommMessage.body.textMessage}
-        messageTime={item.didCommMessage.created_time}
-        attachments={item.didCommMessage.attachments}
-        isMyBalloon={chatMember.myDid === item.didCommMessage.from}
-      />
-    );
-  };
+  const renderBalloon = useCallback(
+    ({ item }: any) => {
+      return (
+        <Balloon
+          message={item.didCommMessage.body.textMessage}
+          messageTime={item.didCommMessage.created_time}
+          attachments={item.didCommMessage.attachments}
+          isMyBalloon={chatMember?.myDid === item.didCommMessage.from}
+          audioRecorderPlayer={audioRecorderPlayer}
+        />
+      );
+    },
+    [audioRecorderPlayer, chatMember?.myDid],
+  );
 
   return (
     <FlashList
       ListFooterComponent={ChatHeaderComponent}
+      keyExtractor={(item: any) => item?.didCommMessage.id}
       inverted
       refreshing={isFetching}
       onEndReachedThreshold={0.01}

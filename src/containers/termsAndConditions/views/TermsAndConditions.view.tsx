@@ -72,6 +72,7 @@ const TermsAndConditionsView = ({ route }: { route: any }) => {
           variant={'h5'}
           weight={'regular'}
           color={colors.charcoalBlack}
+          customStyle={styles.agreementText}
         />
       </View>
       <View style={styles.buttonContainer}>
@@ -117,18 +118,13 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
-  gradient: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '50%',
-  },
   checkboxContainer: {
     width: '100%',
     justifyContent: 'center',
-    alignItems: 'center',
     flexDirection: 'row',
+  },
+  agreementText: {
+    marginTop: 3,
   },
 });
 

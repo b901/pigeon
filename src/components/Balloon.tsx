@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { View, StyleSheet, Image, Pressable, Text } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
@@ -10,9 +10,16 @@ import {
   ArchiveAttachment,
   AudioAttachment,
   DocumentAttachment,
+  PlayAudioRecording,
   VideoAttachment,
+  PauseAudioRecording,
 } from '~assets/icons';
 import Spacer from '~components/Spacer.tsx';
+import * as FileSystem from 'expo-file-system';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider.tsx';
+import AudioMessageProgressBar from '~components/AudioMessageProgressBar.tsx';
+import AudioMessageTimer from '~components/AudioMessageTimer.tsx';
 
 type Attachment = {
   id: string;
@@ -28,8 +35,10 @@ type AttachmentWithMetadata = {
     base64: string;
   };
   attachmentMetadata: {
-    type: string;
-    fileName: string;
+    type?: string;
+    fileName?: string;
+    subType?: string;
+    recordingDuration?: string;
   };
 };
 
@@ -38,6 +47,7 @@ type MyBalloonProps = {
   messageTime: string;
   attachments: Array<Attachment>;
   isMyBalloon: boolean;
+  audioRecorderPlayer: AudioRecorderPlayer;
   read?: number;
 };
 
@@ -47,8 +57,8 @@ const Balloon: React.FC<MyBalloonProps> = ({
   read,
   attachments = [],
   isMyBalloon,
+  audioRecorderPlayer,
 }) => {
-  const [activeSlide, setActiveSlide] = useState(0);
   const attachmentsWithMetadata = attachments.map((attachment: any) => {
     return {
       id: attachment.id,
@@ -57,7 +67,20 @@ const Balloon: React.FC<MyBalloonProps> = ({
     };
   });
 
+  const [currentPosition, setCurrentPosition] = useState(0);
+  const [totalDuration, setTotalDuration] = useState(
+    attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration,
+  );
+  const { audioPaused, setAudioPaused, playingAudioId, setPlayingAudioId } =
+    useAudioRecordingPlayback();
+  const [activeSlide, setActiveSlide] = useState(0);
+
   const attachmentsPresent = attachments.length > 0;
+
+  const attachmentIsAudioRecording =
+    attachmentsWithMetadata?.[0]?.attachmentMetadata?.subType ===
+    'audioRecording';
+  const audioId = attachmentIsAudioRecording ? attachments[0].id : null;
 
   const renderPagination = (total: number, currentIndex: number) => {
     return (
@@ -84,6 +107,70 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const onSnapToItem = (idx: number) => {
     setActiveSlide(idx);
   };
+
+  const startPlayingAudio = useCallback(async () => {
+    if (playingAudioId !== audioId) {
+      if (playingAudioId) {
+        await audioRecorderPlayer.stopPlayer();
+        audioRecorderPlayer.removePlayBackListener();
+      }
+      try {
+        const audioBase64 =
+          attachmentsWithMetadata?.[0]?.data.base64.split(',')[1];
+        const audioUri = `${FileSystem.cacheDirectory}${attachmentsWithMetadata?.[0]?.id}.mp4`;
+
+        await FileSystem.writeAsStringAsync(audioUri, audioBase64, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+
+        setAudioPaused(false);
+        setPlayingAudioId(audioId); // Update the currently playing ID
+
+        await audioRecorderPlayer.startPlayer(audioUri);
+
+        audioRecorderPlayer.addPlayBackListener(e => {
+          setCurrentPosition(e.currentPosition);
+          setTotalDuration(e.duration);
+          if (e.isFinished) {
+            setCurrentPosition(0); // Reset position at the end of playback
+            setAudioPaused(undefined);
+            setPlayingAudioId(null);
+            audioRecorderPlayer.removePlayBackListener();
+          }
+        });
+      } catch (error) {
+        console.error('Error playing audio:', error);
+        setCurrentPosition(0);
+        setAudioPaused(undefined);
+        setPlayingAudioId(null);
+      }
+    }
+  }, [
+    audioId,
+    playingAudioId,
+    audioRecorderPlayer,
+    attachmentsWithMetadata,
+    setAudioPaused,
+    setPlayingAudioId,
+  ]);
+
+  const playPauseAudio = useCallback(async () => {
+    if (playingAudioId === audioId) {
+      if (!audioPaused) {
+        await audioRecorderPlayer.pausePlayer();
+        setAudioPaused(true);
+      } else {
+        await audioRecorderPlayer.resumePlayer();
+        setAudioPaused(false);
+      }
+    }
+  }, [
+    audioId,
+    playingAudioId,
+    audioPaused,
+    setAudioPaused,
+    audioRecorderPlayer,
+  ]);
 
   const renderAttachmentFileIcon = (
     attachmentType: string,
@@ -128,7 +215,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     const { attachmentMetadata, data } = attachment;
     const attachmentDimensions = size || { width: 250, height: 250 };
 
-    const fileType = checkFileType(attachmentMetadata.type);
+    const fileType = checkFileType(attachmentMetadata.type || '');
 
     if (fileType === 'image') {
       return (
@@ -143,7 +230,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
           {renderAttachmentFileIcon(fileType, lengthIsOne)}
           <Spacer distance={'h7'} vertical />
           <CustomText
-            text={attachmentMetadata.fileName}
+            text={attachmentMetadata.fileName || ''}
             color={colors.white}
             variant={'h7'}
             weight={'regular'}
@@ -155,14 +242,47 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
   };
 
+  const renderIcon = useCallback(() => {
+    if (playingAudioId === audioId && !audioPaused) {
+      return <PauseAudioRecording />; // Pause icon for the currently active audio
+    }
+    return <PlayAudioRecording />; // Play icon
+  }, [playingAudioId, audioPaused, audioId]);
+
+  const renderAudioButton = useCallback(() => {
+    // Checks if the current audio is playing and not paused
+    const isCurrentAudioPlaying = playingAudioId === audioId && !audioPaused;
+    // Checks if the current audio is paused
+    const isCurrentAudioPaused = playingAudioId === audioId && audioPaused;
+
+    const onAudioButtonPress = async () => {
+      if (isCurrentAudioPlaying || isCurrentAudioPaused) {
+        await playPauseAudio();
+      } else {
+        await startPlayingAudio();
+      }
+    };
+
+    return (
+      <Pressable hitSlop={normalizeSize(20)} onPress={onAudioButtonPress}>
+        {renderIcon()}
+      </Pressable>
+    );
+  }, [
+    playingAudioId,
+    audioId,
+    audioPaused,
+    playPauseAudio,
+    startPlayingAudio,
+    renderIcon,
+  ]);
+
   const renderAttachments = () => {
-    // Divide attachments into groups of four for the 2x2 grid
     const groups = [];
     for (let i = 0; i < attachmentsWithMetadata.length; i += 4) {
       groups.push(attachmentsWithMetadata.slice(i, i + 4));
     }
 
-    // Render function for each group (each slide in the carousel)
     const renderGroup = (group: Array<AttachmentWithMetadata>) => (
       <View style={styles().attachmentGrid}>
         {group.map((attachment: AttachmentWithMetadata, index: number) => (
@@ -179,11 +299,11 @@ const Balloon: React.FC<MyBalloonProps> = ({
       </View>
     );
 
-    if (!attachmentsPresent) {
+    if (!attachmentsPresent || attachmentIsAudioRecording) {
       return null;
-    } else if (attachments.length === 1) {
+    } else if (attachments.length === 1 && !attachmentIsAudioRecording) {
       return renderAttachment(attachmentsWithMetadata[0], undefined, true);
-    } else if (attachments.length <= 4) {
+    } else if (attachments.length <= 4 && !attachmentIsAudioRecording) {
       return renderGroup(attachmentsWithMetadata);
     } else {
       return (
@@ -201,6 +321,43 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
   };
 
+  const renderTextOrAudioRecording = () => {
+    if (attachmentsPresent && attachmentIsAudioRecording) {
+      return (
+        <View style={styles().audioRecording}>
+          {renderAudioButton()}
+          <AudioMessageProgressBar
+            progress={currentPosition}
+            totalDuration={totalDuration}
+          />
+          <AudioMessageTimer
+            audioRecorderPlayer={audioRecorderPlayer}
+            currentPosition={currentPosition}
+            totalDuration={totalDuration}
+          />
+        </View>
+      );
+    } else if (attachmentsPresent && !attachmentIsAudioRecording && !message) {
+      return null;
+    }
+
+    return (
+      <View
+        style={
+          attachmentsPresent && message && !attachmentIsAudioRecording
+            ? styles().captionContainer
+            : null
+        }>
+        <CustomText
+          variant={'h6'}
+          text={message}
+          weight={'regular'}
+          color={isMyBalloon ? colors.white : colors.shadowBlue}
+        />
+      </View>
+    );
+  };
+
   return (
     <View style={styles().container}>
       {isMyBalloon && (
@@ -216,23 +373,15 @@ const Balloon: React.FC<MyBalloonProps> = ({
       <View
         style={[
           styles().balloon,
-          attachmentsPresent && styles().balloonWithAttachments,
+          attachmentsPresent &&
+            !attachmentIsAudioRecording &&
+            styles().balloonWithAttachments,
           isMyBalloon ? null : styles().theirBalloon,
         ]}>
         {renderAttachments()}
         {attachments.length > 4 &&
           renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
-        <View
-          style={
-            attachmentsPresent && message ? styles().captionContainer : null
-          }>
-          <CustomText
-            variant={'h6'}
-            text={message}
-            weight={'regular'}
-            color={isMyBalloon ? colors.white : colors.shadowBlue}
-          />
-        </View>
+        {renderTextOrAudioRecording()}
       </View>
       {!isMyBalloon && (
         <View style={styles().dateContainer}>
@@ -259,25 +408,21 @@ const styles = (imageSize?: { width: number; height: number }) =>
     },
     balloonWithAttachments: {
       paddingHorizontal: normalizeSize(10),
-      paddingTop: normalizeSize(10),
-      paddingBottom: 0,
+      paddingVertical: normalizeSize(10),
       alignItems: 'flex-start',
     },
     balloon: {
       maxWidth: normalizeSize(270),
-      minHeight: normalizeSize(47),
-      borderTopRightRadius: normalizeSize(47 / 2),
-      borderTopLeftRadius: normalizeSize(47 / 2),
-      borderBottomLeftRadius: normalizeSize(47 / 2),
+      borderTopRightRadius: normalizeSize(20),
+      borderTopLeftRadius: normalizeSize(20),
+      borderBottomLeftRadius: normalizeSize(20),
       backgroundColor: colors.primaryBlue,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingVertical: normalizeSize(15),
-      paddingHorizontal: normalizeSize(25),
+      paddingVertical: normalizeSize(10),
+      paddingHorizontal: normalizeSize(20),
     },
     theirBalloon: {
       borderTopLeftRadius: 0,
-      borderBottomRightRadius: normalizeSize(47 / 2),
+      borderBottomRightRadius: normalizeSize(20),
       backgroundColor: colors.tertiaryBlue,
     },
     dateContainer: {
@@ -285,7 +430,7 @@ const styles = (imageSize?: { width: number; height: number }) =>
     },
     captionContainer: {
       marginLeft: normalizeSize(15),
-      paddingVertical: normalizeSize(15),
+      paddingVertical: normalizeSize(10),
     },
     attachmentGrid: {
       flexDirection: 'row',
@@ -306,11 +451,10 @@ const styles = (imageSize?: { width: number; height: number }) =>
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
-      marginTop: normalizeSize(10),
       alignSelf: 'center',
     },
     paginationContainerWithCaption: {
-      marginBottom: -normalizeSize(15),
+      marginBottom: -normalizeSize(10),
     },
     paginationDot: {
       width: normalizeSize(8),
@@ -343,7 +487,13 @@ const styles = (imageSize?: { width: number; height: number }) =>
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: colors.pigeonBlueOpacity60,
-      paddingHorizontal: normalizeSize(24),
+      paddingHorizontal: normalizeSize(20),
+    },
+    audioRecording: {
+      flexDirection: 'row',
+      width: '100%',
+      justifyContent: 'space-between',
+      alignItems: 'center',
     },
   });
 

@@ -16,7 +16,7 @@ const CustomCheckBox: React.FC<CustomCheckBoxProps> = ({ onPress }) => {
       onPress={onPress}
       iconComponent={<View />}
       fillColor={colors.primaryBlue}
-      unfillColor={colors.bluishWhiteLight}
+      unFillColor={colors.bluishWhiteLight}
     />
   );
 };
@@ -26,15 +26,15 @@ const styles = StyleSheet.create({
     borderRadius: normalizeSize(10),
     borderWidth: 1,
     borderColor: colors.bluishWhiteDark,
-    width: 30,
-    height: 30,
+    width: normalizeSize(30),
+    height: normalizeSize(30),
   },
   innerIcon: {
     borderRadius: normalizeSize(10),
     borderWidth: 1,
     borderColor: colors.bluishWhiteDark,
-    width: 30,
-    height: 30,
+    width: normalizeSize(30),
+    height: normalizeSize(30),
   },
 });
 

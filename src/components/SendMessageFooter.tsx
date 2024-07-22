@@ -2,7 +2,12 @@ import React from 'react';
 import { View, StyleSheet, TextInput, Platform } from 'react-native';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
-import { BluePaperClip, PaperClip, PaperPlane } from '~assets/icons';
+import {
+  BluePaperClip,
+  PaperClip,
+  PaperPlane,
+  Microphone,
+} from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
@@ -22,6 +27,8 @@ interface ISendMessageFooterProps {
   handleOpenDocumentPicker: () => void;
   handleOpenContacts: () => void;
   handleOpenGoogleMaps: () => void;
+  handleStartAudioRecording: () => void;
+  handleStopAudioRecording: () => void;
   attachmentAddingLoading: boolean;
   messageSendingLoading: boolean;
 }
@@ -39,6 +46,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   handleOpenGoogleMaps,
   attachmentAddingLoading,
   messageSendingLoading,
+  handleStartAudioRecording,
+  handleStopAudioRecording,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
@@ -56,6 +65,30 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   const attachmentsPresent = attachments?.length > 0 || attachmentAddingLoading;
 
   const shouldRenderTopBorder = attachmentBoxVisible || attachmentsPresent;
+
+  const renderCorrectRoundButton = () => {
+    if (chatText || attachmentsPresent) {
+      return (
+        <RoundButton
+          icon={PaperPlane}
+          backgroundColor={colors.primaryBlue}
+          onPress={handleSendMessage}
+          customIconStyle={styles.paperPlaneIcon}
+          disabled={attachmentAddingLoading || messageSendingLoading}
+          loading={messageSendingLoading}
+        />
+      );
+    } else {
+      return (
+        <RoundButton
+          icon={Microphone}
+          backgroundColor={colors.primaryBlue}
+          onPressIn={handleStartAudioRecording}
+          onPressOut={handleStopAudioRecording}
+        />
+      );
+    }
+  };
 
   return (
     <>
@@ -96,14 +129,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           multiline
           scrollEnabled
         />
-        <RoundButton
-          icon={PaperPlane}
-          backgroundColor={colors.primaryBlue}
-          onPress={handleSendMessage}
-          customIconStyle={styles.paperPlaneIcon}
-          disabled={attachmentAddingLoading || messageSendingLoading}
-          loading={messageSendingLoading}
-        />
+        {renderCorrectRoundButton()}
       </View>
     </>
   );
