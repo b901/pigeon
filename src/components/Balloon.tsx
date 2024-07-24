@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { View, StyleSheet, Image, Pressable, Text } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, StyleSheet, Image, Pressable } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
@@ -68,9 +68,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
   });
 
   const [currentPosition, setCurrentPosition] = useState(0);
-  const [totalDuration, setTotalDuration] = useState(
-    attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration,
-  );
+
   const { audioPaused, setAudioPaused, playingAudioId, setPlayingAudioId } =
     useAudioRecordingPlayback();
   const [activeSlide, setActiveSlide] = useState(0);
@@ -80,7 +78,10 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const attachmentIsAudioRecording =
     attachmentsWithMetadata?.[0]?.attachmentMetadata?.subType ===
     'audioRecording';
+
   const audioId = attachmentIsAudioRecording ? attachments[0].id : null;
+  const totalDuration =
+    attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration;
 
   const renderPagination = (total: number, currentIndex: number) => {
     return (
@@ -108,11 +109,35 @@ const Balloon: React.FC<MyBalloonProps> = ({
     setActiveSlide(idx);
   };
 
+  useEffect(() => {
+    if (playingAudioId === audioId) {
+      const listener = (e: any) => {
+        setCurrentPosition(e.currentPosition);
+        if (e.isFinished) {
+          setCurrentPosition(0);
+          setAudioPaused(undefined);
+          setPlayingAudioId(null);
+        }
+      };
+
+      audioRecorderPlayer.addPlayBackListener(listener);
+
+      return () => audioRecorderPlayer.removePlayBackListener();
+    } else {
+      setCurrentPosition(0);
+    }
+  }, [
+    playingAudioId,
+    audioId,
+    audioRecorderPlayer,
+    setAudioPaused,
+    setPlayingAudioId,
+  ]);
+
   const startPlayingAudio = useCallback(async () => {
     if (playingAudioId !== audioId) {
       if (playingAudioId) {
         await audioRecorderPlayer.stopPlayer();
-        audioRecorderPlayer.removePlayBackListener();
       }
       try {
         const audioBase64 =
@@ -125,19 +150,9 @@ const Balloon: React.FC<MyBalloonProps> = ({
 
         setAudioPaused(false);
         setPlayingAudioId(audioId); // Update the currently playing ID
+        setCurrentPosition(0);
 
         await audioRecorderPlayer.startPlayer(audioUri);
-
-        audioRecorderPlayer.addPlayBackListener(e => {
-          setCurrentPosition(e.currentPosition);
-          setTotalDuration(e.duration);
-          if (e.isFinished) {
-            setCurrentPosition(0); // Reset position at the end of playback
-            setAudioPaused(undefined);
-            setPlayingAudioId(null);
-            audioRecorderPlayer.removePlayBackListener();
-          }
-        });
       } catch (error) {
         console.error('Error playing audio:', error);
         setCurrentPosition(0);
@@ -244,15 +259,13 @@ const Balloon: React.FC<MyBalloonProps> = ({
 
   const renderIcon = useCallback(() => {
     if (playingAudioId === audioId && !audioPaused) {
-      return <PauseAudioRecording />; // Pause icon for the currently active audio
+      return <PauseAudioRecording />;
     }
-    return <PlayAudioRecording />; // Play icon
+    return <PlayAudioRecording />;
   }, [playingAudioId, audioPaused, audioId]);
 
   const renderAudioButton = useCallback(() => {
-    // Checks if the current audio is playing and not paused
     const isCurrentAudioPlaying = playingAudioId === audioId && !audioPaused;
-    // Checks if the current audio is paused
     const isCurrentAudioPaused = playingAudioId === audioId && audioPaused;
 
     const onAudioButtonPress = async () => {
