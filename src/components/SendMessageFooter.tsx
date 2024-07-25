@@ -85,6 +85,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           backgroundColor={colors.primaryBlue}
           onPressIn={handleStartAudioRecording}
           onPressOut={handleStopAudioRecording}
+          shouldExpand
         />
       );
     }

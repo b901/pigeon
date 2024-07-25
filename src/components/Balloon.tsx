@@ -191,11 +191,9 @@ const Balloon: React.FC<MyBalloonProps> = ({
   ]);
 
   const onSeekComplete = async (value: number) => {
+    setCurrentPosition(value);
     if (playingAudioId === audioId) {
-      setCurrentPosition(value);
       await audioRecorderPlayer.seekToPlayer(value);
-    } else {
-      setCurrentPosition(value);
     }
   };
 
