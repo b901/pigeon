@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, StyleSheet, Image, Pressable } from 'react-native';
+import Slider from '@react-native-community/slider';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
@@ -18,7 +19,6 @@ import Spacer from '~components/Spacer.tsx';
 import * as FileSystem from 'expo-file-system';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider.tsx';
-import AudioMessageProgressBar from '~components/AudioMessageProgressBar.tsx';
 import AudioMessageTimer from '~components/AudioMessageTimer.tsx';
 
 type Attachment = {
@@ -334,14 +334,30 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
   };
 
+  const onSeekComplete = async (value: number) => {
+    if (playingAudioId === audioId) {
+      setCurrentPosition(value);
+      await audioRecorderPlayer.seekToPlayer(value);
+    } else {
+      setCurrentPosition(value);
+    }
+  };
+
   const renderTextOrAudioRecording = () => {
     if (attachmentsPresent && attachmentIsAudioRecording) {
       return (
         <View style={styles().audioRecording}>
           {renderAudioButton()}
-          <AudioMessageProgressBar
-            progress={currentPosition}
-            totalDuration={totalDuration}
+          <Slider
+            style={{ flex: 1 }}
+            minimumValue={0}
+            maximumValue={totalDuration}
+            value={currentPosition}
+            minimumTrackTintColor={colors.primaryBlueDark}
+            maximumTrackTintColor={colors.white}
+            thumbTintColor={colors.primaryBlueDark}
+            onSlidingComplete={onSeekComplete}
+            thumbImage={require('~assets/images/seekThumb.png')}
           />
           <AudioMessageTimer
             audioRecorderPlayer={audioRecorderPlayer}
