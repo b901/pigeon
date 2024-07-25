@@ -161,10 +161,10 @@ export const sendMessage = async (
       realm,
     );
 
-    const messageToSend = {
-      packedMessage,
-      senderMessageId: messageForWallet._id, // Used to update message status when the receiver receives the message.
-    };
+    // const messageToSend = {
+    //   packedMessage,
+    //   senderMessageId: messageForWallet._id, // Used to update message status when the receiver receives the message.
+    // };
 
     if (packedMessage) {
       // socket.emit(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, messageToSend);

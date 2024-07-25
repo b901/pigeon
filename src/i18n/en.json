@@ -2,7 +2,8 @@
   "welcomeScreen": {
     "communicateBetter": "Communicate better.\nWherever.",
     "connectWithFriends": "Connect with your friends quickly and securely.",
-    "setUp": "Set Up"
+    "setUp": "Set Up",
+    "restoreBackup": "Restore Backup"
   },
   "termsAndConditionsScreen": {
     "termsAndConditions": "I agree to the Terms and Conditions",
@@ -61,5 +62,5 @@
   },
   "NEW": "NEW",
   "encryptedMessageText": " Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.",
-  "iUndrestand": "I understand"
+  "iUnderstand": "I understand"
 }

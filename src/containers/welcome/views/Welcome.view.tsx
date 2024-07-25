@@ -33,11 +33,20 @@ const Welcome = () => {
         />
       </View>
       <View style={styles.buttonContainer}>
-        <Button
-          label={t('welcomeScreen.setUp')}
-          onPress={() => navigation.navigate(SCREENS.PIN_CODE_SET_UP)}
-          primary
-        />
+        <View style={styles.btn}>
+          <Button
+            label={t('welcomeScreen.setUp')}
+            onPress={() => navigation.navigate(SCREENS.PIN_CODE_SET_UP)}
+            primary
+          />
+        </View>
+        <View style={styles.btn}>
+          <Button
+            label={t('welcomeScreen.restoreBackup')}
+            onPress={() => navigation.navigate(SCREENS.PIN_CODE_SET_UP)}
+            primary
+          />
+        </View>
         <Spacer distance={'h4'} vertical />
       </View>
     </View>
@@ -56,6 +65,9 @@ const styles = StyleSheet.create({
   buttonContainer: {
     width: '100%',
     alignItems: 'center',
+  },
+  btn: {
+    marginVertical: 7.5,
   },
 });
 
