@@ -1,0 +1,24 @@
+diff --git a/node_modules/realm/binding/android/src/main/java/io/realm/react/RealmReactModule.java b/node_modules/realm/binding/android/src/main/java/io/realm/react/RealmReactModule.java
+index 7700e34..e39dcb4 100644
+--- a/node_modules/realm/binding/android/src/main/java/io/realm/react/RealmReactModule.java
++++ b/node_modules/realm/binding/android/src/main/java/io/realm/react/RealmReactModule.java
+@@ -24,7 +24,6 @@ import com.facebook.react.bridge.JavaScriptContextHolder;
+ import com.facebook.react.bridge.ReactApplicationContext;
+ import com.facebook.react.bridge.ReactContextBaseJavaModule;
+ import com.facebook.react.bridge.ReactMethod;
+-import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+ import com.facebook.react.module.annotations.ReactModule;
+ import com.facebook.react.turbomodule.core.interfaces.CallInvokerHolder;
+ import com.facebook.soloader.SoLoader;
+diff --git a/node_modules/realm/binding/apple/RealmReactModule.mm b/node_modules/realm/binding/apple/RealmReactModule.mm
+index f2fe199..f1a4b77 100644
+--- a/node_modules/realm/binding/apple/RealmReactModule.mm
++++ b/node_modules/realm/binding/apple/RealmReactModule.mm
+@@ -21,7 +21,6 @@
+ #import <React/RCTBridge+Private.h>
+ #import <React/RCTInvalidating.h>
+ #import <ReactCommon/CallInvoker.h>
+-#import <React-featureflags/react/featureflags/ReactNativeFeatureFlags.h>
+ #import <jsi/jsi.h>
+ 
+ #import <arpa/inet.h>

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, StyleSheet, Image, Pressable } from 'react-native';
-import Slider from '@react-native-community/slider';
+import { View, StyleSheet, Image, Pressable, Platform } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
@@ -20,6 +19,7 @@ import * as FileSystem from 'expo-file-system';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider.tsx';
 import AudioMessageTimer from '~components/AudioMessageTimer.tsx';
+import SliderWrapper from '~components/SliderWrapper.tsx';
 
 type Attachment = {
   id: string;
@@ -149,10 +149,12 @@ const Balloon: React.FC<MyBalloonProps> = ({
         });
 
         setAudioPaused(false);
-        setPlayingAudioId(audioId); // Update the currently playing ID
-        setCurrentPosition(0);
+        setPlayingAudioId(audioId);
 
         await audioRecorderPlayer.startPlayer(audioUri);
+        if (currentPosition > 0) {
+          await audioRecorderPlayer.seekToPlayer(currentPosition);
+        }
       } catch (error) {
         console.error('Error playing audio:', error);
         setCurrentPosition(0);
@@ -167,6 +169,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     attachmentsWithMetadata,
     setAudioPaused,
     setPlayingAudioId,
+    currentPosition,
   ]);
 
   const playPauseAudio = useCallback(async () => {
@@ -186,6 +189,15 @@ const Balloon: React.FC<MyBalloonProps> = ({
     setAudioPaused,
     audioRecorderPlayer,
   ]);
+
+  const onSeekComplete = async (value: number) => {
+    if (playingAudioId === audioId) {
+      setCurrentPosition(value);
+      await audioRecorderPlayer.seekToPlayer(value);
+    } else {
+      setCurrentPosition(value);
+    }
+  };
 
   const renderAttachmentFileIcon = (
     attachmentType: string,
@@ -334,30 +346,22 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
   };
 
-  const onSeekComplete = async (value: number) => {
-    if (playingAudioId === audioId) {
-      setCurrentPosition(value);
-      await audioRecorderPlayer.seekToPlayer(value);
-    } else {
-      setCurrentPosition(value);
-    }
-  };
-
   const renderTextOrAudioRecording = () => {
     if (attachmentsPresent && attachmentIsAudioRecording) {
       return (
         <View style={styles().audioRecording}>
           {renderAudioButton()}
-          <Slider
-            style={{ flex: 1 }}
+          <SliderWrapper
+            style={styles().slider}
             minimumValue={0}
             maximumValue={totalDuration}
             value={currentPosition}
-            minimumTrackTintColor={colors.primaryBlueDark}
+            minimumTrackTintColor={colors.darkestBlue}
             maximumTrackTintColor={colors.white}
-            thumbTintColor={colors.primaryBlueDark}
             onSlidingComplete={onSeekComplete}
             thumbImage={require('~assets/images/seekThumb.png')}
+            scaleIOS={0.5}
+            scaleAndroid={1}
           />
           <AudioMessageTimer
             audioRecorderPlayer={audioRecorderPlayer}
@@ -446,7 +450,7 @@ const styles = (imageSize?: { width: number; height: number }) =>
       borderTopLeftRadius: normalizeSize(20),
       borderBottomLeftRadius: normalizeSize(20),
       backgroundColor: colors.primaryBlue,
-      paddingVertical: normalizeSize(10),
+      paddingVertical: Platform.select({ ios: 0, android: normalizeSize(10) }),
       paddingHorizontal: normalizeSize(20),
     },
     theirBalloon: {
@@ -523,6 +527,10 @@ const styles = (imageSize?: { width: number; height: number }) =>
       width: '100%',
       justifyContent: 'space-between',
       alignItems: 'center',
+    },
+    slider: {
+      flex: 1,
+      marginHorizontal: Platform.select({ ios: 10, android: 0 }),
     },
   });
 
