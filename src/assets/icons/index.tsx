@@ -1359,6 +1359,25 @@ const AudioAttachment = (props?: any) => {
   );
 };
 
+const DoubleChevronLeft = (props?: any) => {
+  return (
+    <Svg
+      width={12}
+      height={7}
+      viewBox="0 0 12 7"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M5.167.936L1 3.5l4.167 2.564M11 .936L6.833 3.5 11 6.064"
+        stroke="#546B82"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -1421,4 +1440,5 @@ export {
   AudioAttachment,
   PlayAudioRecording,
   PauseAudioRecording,
+  DoubleChevronLeft,
 };

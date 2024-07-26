@@ -248,12 +248,19 @@ const ChatView = () => {
     setMessageSendingLoading(false);
   };
 
+  useEffect(() => {
+    audioRecorderPlayer.addRecordBackListener(e => {
+      setAudioRecordingTime(e.currentPosition);
+    });
+
+    return () => {
+      audioRecorderPlayer.removeRecordBackListener();
+    };
+  }, []);
+
   const handleStartAudioRecording = async () => {
     try {
       await audioRecorderPlayer.startRecorder();
-      audioRecorderPlayer.addRecordBackListener(e => {
-        setAudioRecordingTime(e.currentPosition);
-      });
     } catch (error) {
       console.error('Error starting audio recording', error);
     }
@@ -263,7 +270,6 @@ const ChatView = () => {
     try {
       const audioRecordingUri = await audioRecorderPlayer.stopRecorder();
       const recordingDuration = audioRecordingTime;
-      audioRecorderPlayer.removeRecordBackListener();
       setAudioRecordingTime(0);
 
       const audioRecordingBase64 = await FileSystem.readAsStringAsync(
@@ -385,6 +391,8 @@ const ChatView = () => {
         handleStopAudioRecording={handleStopAudioRecording}
         attachmentAddingLoading={attachmentAddingLoading}
         messageSendingLoading={messageSendingLoading}
+        isAudioRecordingInProgress={audioRecordingTime > 0}
+        audioRecordingTime={audioRecordingTime}
       />
     </KeyboardAvoidingView>
   );
