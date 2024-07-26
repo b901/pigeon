@@ -7,6 +7,7 @@ import {
   PaperClip,
   PaperPlane,
   Microphone,
+  DoubleChevronLeft,
 } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -15,6 +16,8 @@ import { Inter_400Regular, useFonts } from '@expo-google-fonts/inter';
 import ReplyBox from '~components/ReplyBox';
 import AttachmentSelector from '~components/AttachmentSelector.tsx';
 import AttachmentsList from '~components/AttachmentsList.tsx';
+import CustomText from '~components/CustomText.tsx';
+import Spacer from '~components/Spacer.tsx';
 
 interface ISendMessageFooterProps {
   chatText: string;
@@ -31,6 +34,8 @@ interface ISendMessageFooterProps {
   handleStopAudioRecording: () => void;
   attachmentAddingLoading: boolean;
   messageSendingLoading: boolean;
+  isAudioRecordingInProgress: boolean;
+  audioRecordingTime: number;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
@@ -48,6 +53,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   messageSendingLoading,
   handleStartAudioRecording,
   handleStopAudioRecording,
+  isAudioRecordingInProgress,
+  audioRecordingTime,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
@@ -91,6 +98,58 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     }
   };
 
+  const renderRecordingProgressOrTextInput = () => {
+    if (true) {
+      return (
+        <View style={styles.audioRecordingContainer}>
+          <View style={styles.recordingSliderDotContainer}>
+            <View style={styles.recordingDot} />
+            <Spacer distance={'h6.5'} />
+            <CustomText
+              color={colors.white}
+              variant={'h4'}
+              weight={'regular'}
+              text={audioRecordingTime.toString()}
+            />
+          </View>
+          <View style={styles.recordingSliderTextContainer}>
+            <CustomText
+              color={colors.darkBlueGray}
+              variant={'h4'}
+              weight={'regular'}
+              text={'Slide to cancel'}
+            />
+            <Spacer distance={'h6'} />
+            <DoubleChevronLeft />
+            <Spacer distance={'h4'} />
+          </View>
+        </View>
+      );
+    } else {
+      return (
+        <>
+          <IconButton
+            icon={attachmentBoxVisible ? BluePaperClip : PaperClip}
+            onPress={toggleAttachmentBox}
+            disabled={attachmentAddingLoading || messageSendingLoading}
+          />
+          <View style={styles.verticalSeparator} />
+          <TextInput
+            value={chatText}
+            onChangeText={setChatText}
+            style={styles.textInput}
+            placeholderTextColor={colors.darkBlueGray}
+            placeholder={
+              attachmentsPresent ? 'Add caption...' : 'Type something...'
+            }
+            multiline
+            scrollEnabled
+          />
+        </>
+      );
+    }
+  };
+
   return (
     <>
       {/*<ReplyBox />*/}
@@ -113,23 +172,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       )}
       <View style={styles.container}>
         {shouldRenderTopBorder && <View style={styles.topBorder} />}
-        <IconButton
-          icon={attachmentBoxVisible ? BluePaperClip : PaperClip}
-          onPress={toggleAttachmentBox}
-          disabled={attachmentAddingLoading || messageSendingLoading}
-        />
-        <View style={styles.verticalSeparator} />
-        <TextInput
-          value={chatText}
-          onChangeText={setChatText}
-          style={styles.textInput}
-          placeholderTextColor={colors.darkBlueGray}
-          placeholder={
-            attachmentsPresent ? 'Add caption...' : 'Type something...'
-          }
-          multiline
-          scrollEnabled
-        />
+        {renderRecordingProgressOrTextInput()}
         {renderCorrectRoundButton()}
       </View>
     </>
@@ -183,6 +226,26 @@ const styles = StyleSheet.create({
   },
   attachmentSelectorContainer: {
     width: '100%',
+  },
+  recordingDot: {
+    width: normalizeSize(12),
+    height: normalizeSize(12),
+    borderRadius: normalizeSize(6),
+    backgroundColor: colors.brickRed,
+  },
+  recordingSliderTextContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  recordingSliderDotContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  audioRecordingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flex: 1,
   },
 });
 

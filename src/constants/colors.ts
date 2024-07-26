@@ -26,5 +26,6 @@ export const colors = {
   green: '#67A536',
   orange: '#E48F52',
   red: '#E22B1F',
+  brickRed: '#D34646',
   pink: '#FFBDBD',
 };
