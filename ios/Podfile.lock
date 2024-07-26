@@ -1408,7 +1408,7 @@ PODS:
     - React-utils (= 0.74.3)
   - ReactNativeCameraKit (13.0.0):
     - React-Core
-  - RealmJS (12.12.0):
+  - RealmJS (12.12.1):
     - React
   - RNAudioRecorderPlayer (3.6.10):
     - React-Core
@@ -1906,7 +1906,7 @@ SPEC CHECKSUMS:
   React-utils: 6f7ac39d9a0de447d4334bb25d144a28c0c5d8c9
   ReactCommon: 4a09c7d8a06e93c1e2e988a3b9f3db3d2449f2fc
   ReactNativeCameraKit: 9d46a5d7dd544ca64aa9c03c150d2348faf437eb
-  RealmJS: 97e6b110b6943bfcb342b5ae9181bd450185c8e7
+  RealmJS: f4f6d27b325b1c1b402eb0aa5ee79e9d5f603293
   RNAudioRecorderPlayer: f3b4f32d5581a44be0f9eb383dc87f98f941b08b
   RNBootSplash: e025d4ee98d942ee6c8b495a6fe66339a6b5f6dd
   RNCAsyncStorage: 826b603ae9c0f88b5ac4e956801f755109fa4d5c
