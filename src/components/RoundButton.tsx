@@ -1,5 +1,11 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  interpolate,
+} from 'react-native-reanimated';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 
@@ -17,6 +23,7 @@ interface RoundButtonProps {
   customIconStyle?: any;
   disabled?: boolean;
   loading?: boolean;
+  shouldExpand?: boolean;
 }
 
 const RoundButton: React.FC<RoundButtonProps> = ({
@@ -33,7 +40,30 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   customIconStyle,
   disabled,
   loading,
+  shouldExpand = false,
 }) => {
+  const animation = useSharedValue(0);
+
+  const handlePressIn = useCallback(() => {
+    animation.value = withSpring(1, { damping: 15 });
+    onPressIn?.();
+  }, [animation, onPressIn]);
+
+  const handlePressOut = useCallback(() => {
+    animation.value = withSpring(0, { damping: 15 });
+    onPressOut?.();
+  }, [animation, onPressOut]);
+
+  const animatedStyle = useAnimatedStyle(() => {
+    const scale = shouldExpand
+      ? interpolate(animation.value, [0, 1], [1, 3])
+      : 1;
+
+    return {
+      transform: [{ scale }],
+    };
+  });
+
   const renderIconOrLoading = () => {
     if (loading) {
       return <ActivityIndicator size={'small'} color={colors.white} />;
@@ -45,18 +75,19 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={onPressIn}
-      disabled={disabled}
-      onPressOut={onPressOut}>
-      <View
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      disabled={disabled}>
+      <Animated.View
         style={[
           styles({ backgroundColor, border, borderColor, customRadius: radius })
             .container,
           customStyle,
+          animatedStyle,
         ]}>
         {renderIconOrLoading()}
         {dot && <View style={styles({}).dot} />}
-      </View>
+      </Animated.View>
     </Pressable>
   );
 };
