@@ -14674,7 +14674,7 @@ __metadata:
     react-native-tab-view: "npm:^3.5.2"
     react-native-uuid: "npm:^2.0.2"
     react-test-renderer: "npm:18.2.0"
-    realm: "npm:^12.12.0"
+    realm: "npm:^12.12.1"
     socket.io-client: "npm:^4.7.5"
     text-encoding: "npm:^0.7.0"
     typescript: "npm:5.3.3"
@@ -15787,9 +15787,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"realm@npm:^12.12.0":
-  version: 12.12.0
-  resolution: "realm@npm:12.12.0"
+"realm@npm:^12.12.1":
+  version: 12.12.1
+  resolution: "realm@npm:12.12.1"
   dependencies:
     "@realm/fetch": "npm:^0.1.1"
     bson: "npm:^4.7.2"
@@ -15803,7 +15803,7 @@ __metadata:
   peerDependenciesMeta:
     react-native:
       optional: true
-  checksum: 10c0/0ee8abba0c70893a4da1ccfd8e74eabd935a2ff4892997579874043063accb5360a85faf0c131ededee377f82abb4c8ea678557dc8e6a9f1e143eb72b2b3da73
+  checksum: 10c0/119d977b798401ac91e9ada72f07e9447ee5ae6cafdbc0dbb5b4dd845aedb1f3475374c8ab322e95da0ce96bbabab6c507a08e992b8cabab3e476cda717f58d8
   languageName: node
   linkType: hard
 
