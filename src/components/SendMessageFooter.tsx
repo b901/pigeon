@@ -18,6 +18,7 @@ import AttachmentSelector from '~components/AttachmentSelector.tsx';
 import AttachmentsList from '~components/AttachmentsList.tsx';
 import CustomText from '~components/CustomText.tsx';
 import Spacer from '~components/Spacer.tsx';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 interface ISendMessageFooterProps {
   chatText: string;
@@ -36,6 +37,7 @@ interface ISendMessageFooterProps {
   messageSendingLoading: boolean;
   isAudioRecordingInProgress: boolean;
   audioRecordingTime: number;
+  audioRecorderPlayer: AudioRecorderPlayer;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
@@ -55,6 +57,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   handleStopAudioRecording,
   isAudioRecordingInProgress,
   audioRecordingTime,
+  audioRecorderPlayer,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
@@ -99,7 +102,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   };
 
   const renderRecordingProgressOrTextInput = () => {
-    if (true) {
+    if (isAudioRecordingInProgress) {
       return (
         <View style={styles.audioRecordingContainer}>
           <View style={styles.recordingSliderDotContainer}>
@@ -109,7 +112,9 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
               color={colors.white}
               variant={'h4'}
               weight={'regular'}
-              text={audioRecordingTime.toString()}
+              text={audioRecorderPlayer.mmss(
+                Math.round(audioRecordingTime / 1000),
+              )}
             />
           </View>
           <View style={styles.recordingSliderTextContainer}>
@@ -121,7 +126,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
             />
             <Spacer distance={'h6'} />
             <DoubleChevronLeft />
-            <Spacer distance={'h4'} />
+            <Spacer distance={'h1.5'} />
           </View>
         </View>
       );

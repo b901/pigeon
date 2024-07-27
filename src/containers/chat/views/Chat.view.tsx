@@ -393,6 +393,7 @@ const ChatView = () => {
         messageSendingLoading={messageSendingLoading}
         isAudioRecordingInProgress={audioRecordingTime > 0}
         audioRecordingTime={audioRecordingTime}
+        audioRecorderPlayer={audioRecorderPlayer}
       />
     </KeyboardAvoidingView>
   );
