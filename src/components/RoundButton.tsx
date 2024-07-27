@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { View, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -24,10 +24,8 @@ interface RoundButtonProps {
   customChangedIconStyle?: any;
   disabled?: boolean;
   loading?: boolean;
-  shouldExpand?: boolean;
   changedIcon?: React.FC<any>;
-  shouldReset?: boolean;
-  reset?: () => void;
+  startAnimation?: boolean;
 }
 
 const RoundButton: React.FC<RoundButtonProps> = ({
@@ -44,24 +42,12 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   disabled,
   loading,
   changedIcon: IconChanged,
-  shouldReset,
-  reset,
-  shouldExpand = false,
+  startAnimation,
 }) => {
-  const [shouldChangeIcon, setShouldChangeIcon] = useState(false);
-
   const pulseAnimation = useSharedValue(1);
 
   useEffect(() => {
-    if (shouldReset) {
-      pulseAnimation.value = 1;
-      setShouldChangeIcon(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shouldReset]);
-
-  useEffect(() => {
-    if (shouldChangeIcon) {
+    if (startAnimation) {
       pulseAnimation.value = withRepeat(
         withSequence(
           withTiming(1.2, {
@@ -88,7 +74,7 @@ const RoundButton: React.FC<RoundButtonProps> = ({
       pulseAnimation.value = 1;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shouldChangeIcon]);
+  }, [startAnimation]);
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
@@ -96,19 +82,11 @@ const RoundButton: React.FC<RoundButtonProps> = ({
     };
   });
 
-  const handleOnPress = () => {
-    if (shouldExpand) {
-      reset && reset();
-      setShouldChangeIcon(!shouldChangeIcon);
-    }
-    onPress && onPress();
-  };
-
   const renderIconOrLoading = () => {
     if (loading) {
       return <ActivityIndicator size={'small'} color={colors.white} />;
     } else if (Icon) {
-      if (shouldChangeIcon && IconChanged) {
+      if (startAnimation && IconChanged) {
         return <IconChanged style={customChangedIconStyle} />;
       }
       return <Icon style={customIconStyle} />;
@@ -116,7 +94,7 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   };
 
   return (
-    <Pressable onPress={handleOnPress} disabled={disabled}>
+    <Pressable onPress={onPress} disabled={disabled}>
       <Animated.View
         style={[
           styles({
