@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TextInput, Platform } from 'react-native';
+import { View, StyleSheet, TextInput, Platform, Pressable } from 'react-native';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import {
@@ -33,6 +33,7 @@ interface ISendMessageFooterProps {
   handleOpenGoogleMaps: () => void;
   handleStartAudioRecording: () => void;
   handleStopAudioRecording: () => void;
+  handleCancelAudioRecording: () => void;
   attachmentAddingLoading: boolean;
   messageSendingLoading: boolean;
   isAudioRecordingInProgress: boolean;
@@ -55,10 +56,13 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   messageSendingLoading,
   handleStartAudioRecording,
   handleStopAudioRecording,
+  handleCancelAudioRecording,
   isAudioRecordingInProgress,
   audioRecordingTime,
   audioRecorderPlayer,
 }) => {
+  const [audioRecordingCanceled, setAudioRecordingCanceled] =
+    React.useState(false);
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -76,6 +80,14 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
 
   const shouldRenderTopBorder = attachmentBoxVisible || attachmentsPresent;
 
+  const cancelAudioRecording = () => {
+    setAudioRecordingCanceled(true);
+    handleCancelAudioRecording();
+  };
+
+  const handleSetAudioRecordingCanceled = () =>
+    setAudioRecordingCanceled(false);
+
   const renderCorrectRoundButton = () => {
     if (chatText || attachmentsPresent) {
       return (
@@ -92,10 +104,19 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       return (
         <RoundButton
           icon={Microphone}
+          changedIcon={PaperPlane}
+          customChangedIconStyle={styles.paperPlaneIcon}
           backgroundColor={colors.primaryBlue}
-          onPressIn={handleStartAudioRecording}
-          onPressOut={handleStopAudioRecording}
+          onPress={
+            isAudioRecordingInProgress
+              ? handleStopAudioRecording
+              : handleStartAudioRecording
+          }
           shouldExpand
+          disabled={messageSendingLoading}
+          loading={messageSendingLoading}
+          shouldReset={audioRecordingCanceled}
+          reset={handleSetAudioRecordingCanceled}
         />
       );
     }
@@ -117,17 +138,17 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
               )}
             />
           </View>
-          <View style={styles.recordingSliderTextContainer}>
-            <CustomText
-              color={colors.darkBlueGray}
-              variant={'h4'}
-              weight={'regular'}
-              text={'Slide to cancel'}
-            />
-            <Spacer distance={'h6'} />
-            <DoubleChevronLeft />
-            <Spacer distance={'h1.5'} />
-          </View>
+          <Pressable onPress={cancelAudioRecording} hitSlop={15}>
+            <View style={styles.recordingSliderTextContainer}>
+              <CustomText
+                color={colors.darkBlueGray}
+                variant={'h4'}
+                weight={'regular'}
+                text={'Cancel'}
+                customStyle={styles.cancelButton}
+              />
+            </View>
+          </Pressable>
         </View>
       );
     } else {
@@ -251,6 +272,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     flex: 1,
+  },
+  cancelButton: {
+    marginRight: 130,
   },
 });
 

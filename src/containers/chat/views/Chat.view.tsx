@@ -266,6 +266,15 @@ const ChatView = () => {
     }
   };
 
+  const handleCancelAudioRecording = async () => {
+    try {
+      await audioRecorderPlayer.stopRecorder();
+      setAudioRecordingTime(0);
+    } catch (error) {
+      console.error('Error stopping audio recording', error);
+    }
+  };
+
   const handleStopAudioRecording = async () => {
     try {
       const audioRecordingUri = await audioRecorderPlayer.stopRecorder();
@@ -394,6 +403,7 @@ const ChatView = () => {
         isAudioRecordingInProgress={audioRecordingTime > 0}
         audioRecordingTime={audioRecordingTime}
         audioRecorderPlayer={audioRecorderPlayer}
+        handleCancelAudioRecording={handleCancelAudioRecording}
       />
     </KeyboardAvoidingView>
   );
