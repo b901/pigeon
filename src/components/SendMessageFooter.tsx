@@ -7,7 +7,6 @@ import {
   PaperClip,
   PaperPlane,
   Microphone,
-  DoubleChevronLeft,
 } from '~assets/icons';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -61,8 +60,6 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   audioRecordingTime,
   audioRecorderPlayer,
 }) => {
-  const [audioRecordingCanceled, setAudioRecordingCanceled] =
-    React.useState(false);
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -79,14 +76,6 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   const attachmentsPresent = attachments?.length > 0 || attachmentAddingLoading;
 
   const shouldRenderTopBorder = attachmentBoxVisible || attachmentsPresent;
-
-  const cancelAudioRecording = () => {
-    setAudioRecordingCanceled(true);
-    handleCancelAudioRecording();
-  };
-
-  const handleSetAudioRecordingCanceled = () =>
-    setAudioRecordingCanceled(false);
 
   const renderCorrectRoundButton = () => {
     if (chatText || attachmentsPresent) {
@@ -112,11 +101,9 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
               ? handleStopAudioRecording
               : handleStartAudioRecording
           }
-          shouldExpand
           disabled={messageSendingLoading}
           loading={messageSendingLoading}
-          shouldReset={audioRecordingCanceled}
-          reset={handleSetAudioRecordingCanceled}
+          startAnimation={isAudioRecordingInProgress}
         />
       );
     }
@@ -138,7 +125,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
               )}
             />
           </View>
-          <Pressable onPress={cancelAudioRecording} hitSlop={15}>
+          <Pressable onPress={handleCancelAudioRecording} hitSlop={15}>
             <View style={styles.recordingSliderTextContainer}>
               <CustomText
                 color={colors.darkBlueGray}
