@@ -1447,7 +1447,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNGestureHandler (2.16.0):
+  - RNGestureHandler (2.17.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1914,7 +1914,7 @@ SPEC CHECKSUMS:
   RNFBApp: 9acbe359ef3559d6f8ca5c350db471f2b352f98a
   RNFBMessaging: b82ef70d252500d3ad104284c0c7f8e1cd22b51e
   RNFlashList: 06ac066ee3c7adcecc5725c6be7cee41b3696347
-  RNGestureHandler: 72574cf7d3910bdbdf8136c1caf70cd45ede9d9f
+  RNGestureHandler: 5538c370587d7e757667b9283ca867dd7635f154
   RNKeychain: bfe3d12bf4620fe488771c414530bf16e88f3678
   RNNotifee: 8e2d3df3f0e9ce8f5d1fe4c967431138190b6175
   RNPermissions: 8e5f8de95db3a4345df798a41c3633dc93143207
