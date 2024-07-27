@@ -10,6 +10,7 @@ import { colors } from '~constants/colors';
 import { DIDCommResolversProxy } from '@sicpa_open_source/didcomm-react-native';
 import { TranslationProvider } from './src/providers/LanguageSwitchProvider';
 import AudioRecordingPlaybackProvider from './src/providers/AudioRecordingPlaybackProvider';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const { DIDCommResolversProxyModule } = NativeModules;
 
@@ -26,25 +27,27 @@ const App = () => {
   }, []);
 
   return (
-    <ErrorProvider>
-      <LoadingProvider>
-        <TranslationProvider>
-          <AuthProvider>
-            <SessionProvider>
-              <StatusBar
-                backgroundColor={colors.white}
-                barStyle="dark-content"
-              />
-              <CustomSafeAreaView>
-                <AudioRecordingPlaybackProvider>
-                  <Navigator />
-                </AudioRecordingPlaybackProvider>
-              </CustomSafeAreaView>
-            </SessionProvider>
-          </AuthProvider>
-        </TranslationProvider>
-      </LoadingProvider>
-    </ErrorProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ErrorProvider>
+        <LoadingProvider>
+          <TranslationProvider>
+            <AuthProvider>
+              <SessionProvider>
+                <StatusBar
+                  backgroundColor={colors.white}
+                  barStyle="dark-content"
+                />
+                <CustomSafeAreaView>
+                  <AudioRecordingPlaybackProvider>
+                    <Navigator />
+                  </AudioRecordingPlaybackProvider>
+                </CustomSafeAreaView>
+              </SessionProvider>
+            </AuthProvider>
+          </TranslationProvider>
+        </LoadingProvider>
+      </ErrorProvider>
+    </GestureHandlerRootView>
   );
 };
 
