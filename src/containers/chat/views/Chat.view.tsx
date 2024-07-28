@@ -36,6 +36,8 @@ import * as FileSystem from 'expo-file-system';
 import { selectContact } from 'react-native-select-contact';
 import { Image, Video, Audio } from 'react-native-compressor';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import IconButton from '~components/IconButton.tsx';
+import { HeaderDelete } from '~containers/navigation/components/headers.tsx';
 
 const audioRecorderPlayer = new AudioRecorderPlayer();
 audioRecorderPlayer.setSubscriptionDuration(0.01);
@@ -63,6 +65,15 @@ const ChatView = () => {
   const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
+
+  const optionsHeaderButtons = [
+    <IconButton
+      key="delete"
+      icon={}
+      onPress={handleOpenCamera}
+      size={normalizeSize(24)}
+    />,
+  ];
 
   const removeAttachment = (id: string) => {
     const newAttachments = attachments.filter(
@@ -320,12 +331,11 @@ const ChatView = () => {
     }
   };
 
-  const memoizedHeader = useCallback(
-    () => (
+  const memoizedHeader = useCallback(() => {
+    return (
       <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
-    ),
-    [chatMember],
-  );
+    );
+  }, [chatMember]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
