@@ -1,6 +1,6 @@
-import React, { useEffect, useState, ReactNode } from 'react';
+import React, { useEffect, useState } from 'react';
 import Header from '~components/Header';
-import { LogoWithText, Phone, ChevronLeft, Search, Close } from '~assets/icons';
+import { LogoWithText, Phone, ChevronLeft, Search } from '~assets/icons';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
@@ -296,10 +296,6 @@ const GroupChatHeader = () =>
     );
   });
 
-const OptionsHeader = (buttonsArray: ReactNode[]) => {
-  return <Header buttonsArray={buttonsArray} rightButton={Close} />;
-};
-
 export {
   WelcomeHeader,
   PinCodeHeader,
@@ -315,5 +311,4 @@ export {
   CreateBackupHeader,
   NewChatHeader,
   SearchHeader,
-  OptionsHeader,
 };

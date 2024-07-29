@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 import { View, StyleSheet, ImageSourcePropType } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Spacer from '~components/Spacer';
@@ -25,7 +25,6 @@ type HeaderProps = {
   animatedHeaderStyles?: any;
   onRightButtonPress?: () => void;
   displayName?: string;
-  buttonsArray?: Array<ReactNode>;
 };
 
 const NO_BOTTOM_BORDER_ON_HEADER_SCREENS = [
@@ -50,7 +49,6 @@ const Header: React.FC<HeaderProps> = ({
   onRightButtonPress,
   hasSearch,
   displayName,
-  buttonsArray,
 }) => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -79,36 +77,6 @@ const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const renderLeftSide = () => {
-    if (buttonsArray?.length) {
-      return buttonsArray.map(Button => Button);
-    }
-
-    return (
-      <>
-        {Icon && <Icon />}
-        {LeftButton && <LeftButton onPress={navigation.goBack} />}
-        {LeftButton && <Spacer distance={'h5'} />}
-        {!hasSearch && (
-          <View style={styles.titleAndAvatarContainer}>
-            {(avatar || displayName) && (
-              <Avatar
-                avatar={avatar}
-                displayName={displayName}
-                variant={'h5'}
-              />
-            )}
-            {(avatar || displayName) && <Spacer distance={'h5.5'} />}
-            <View>
-              {!titleCenter && Title && <Title />}
-              {!titleCenter && Subtitle && <Subtitle />}
-            </View>
-          </View>
-        )}
-      </>
-    );
-  };
-
   return (
     <View
       style={[
@@ -122,7 +90,27 @@ const Header: React.FC<HeaderProps> = ({
         hasBottomBorder && styles.bottomBorder,
       ]}>
       <View style={styles.innerContainer}>
-        <View style={styles.left}>{renderLeftSide()}</View>
+        <View style={styles.left}>
+          {Icon && <Icon />}
+          {LeftButton && <LeftButton onPress={navigation.goBack} />}
+          {LeftButton && <Spacer distance={'h5'} />}
+          {!hasSearch && (
+            <View style={styles.titleAndAvatarContainer}>
+              {(avatar || displayName) && (
+                <Avatar
+                  avatar={avatar}
+                  displayName={displayName}
+                  variant={'h5'}
+                />
+              )}
+              {(avatar || displayName) && <Spacer distance={'h5.5'} />}
+              <View>
+                {!titleCenter && Title && <Title />}
+                {!titleCenter && Subtitle && <Subtitle />}
+              </View>
+            </View>
+          )}
+        </View>
         {titleCenter && <View style={styles.center}>{Title && <Title />}</View>}
         {!hasSearch && (
           <View style={styles.right}>

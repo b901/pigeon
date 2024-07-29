@@ -1,14 +1,15 @@
 import React, {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useState,
+  useCallback,
 } from 'react';
 import {
   StyleSheet,
   Platform,
   KeyboardAvoidingView,
   Linking,
+  View,
 } from 'react-native';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
@@ -37,7 +38,15 @@ import { selectContact } from 'react-native-select-contact';
 import { Image, Video, Audio } from 'react-native-compressor';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import IconButton from '~components/IconButton.tsx';
-import { HeaderDelete } from '~containers/navigation/components/headers.tsx';
+
+const OptionsHeader = ({ chatMember }: any) => {
+  return (
+    <>
+      <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
+      <View style={styles.optionsContainer} />
+    </>
+  );
+};
 
 const audioRecorderPlayer = new AudioRecorderPlayer();
 audioRecorderPlayer.setSubscriptionDuration(0.01);
@@ -65,15 +74,6 @@ const ChatView = () => {
   const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
-
-  const optionsHeaderButtons = [
-    <IconButton
-      key="delete"
-      icon={}
-      onPress={handleOpenCamera}
-      size={normalizeSize(24)}
-    />,
-  ];
 
   const removeAttachment = (id: string) => {
     const newAttachments = attachments.filter(
@@ -332,9 +332,7 @@ const ChatView = () => {
   };
 
   const memoizedHeader = useCallback(() => {
-    return (
-      <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
-    );
+    return <OptionsHeader chatMember={chatMember} />;
   }, [chatMember]);
 
   useLayoutEffect(() => {
@@ -428,6 +426,11 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: colors.white,
+  },
+  optionsContainer: {
+    height: 50,
+    width: '100%',
+    backgroundColor: colors.gray,
   },
 });
 

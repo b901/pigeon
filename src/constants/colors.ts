@@ -19,6 +19,7 @@ export const colors = {
   bluishWhiteLight: '#FAFBFF',
   paleGray: '#F6F6F6',
   lightGray: '#F2F2F2',
+  gray: '#EBEBEB',
   midGray: '#99A4BB',
   darkGray: '#8D8D8D',
   charcoalBlack: '#070707',
