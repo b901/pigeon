@@ -9,7 +9,7 @@ import Spacer from '~components/Spacer';
 import SCREENS from '~constants/screens';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { FlashList } from '@shopify/flash-list';
-import { useTranslation } from '~providers/LanguageSwitchProvider';
+// import { useTranslation } from '~providers/LanguageSwitchProvider';
 
 interface IItem {
   text: string;

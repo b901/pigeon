@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { atob, btoa } from 'react-native-quick-base64';
 import Keychain from 'react-native-keychain';
-import { ASYNC_STORAGE_KEYS } from '~constants/keys.ts';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 
 export const getData = async (key: string) => {
   try {

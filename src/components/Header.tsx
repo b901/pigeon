@@ -9,8 +9,8 @@ import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider'
 import SearchInput from '~components/SearchInput';
 import SCREENS from '~constants/screens';
 import Avatar from '~components/Avatar';
-import { LinearGradient } from 'react-native-linear-gradient';
-import { distances } from '~constants/distances.ts';
+// import { LinearGradient } from 'react-native-linear-gradient';
+import { distances } from '~constants/distances';
 
 type HeaderProps = {
   rightButton?: React.FC<any>;
@@ -108,7 +108,11 @@ const Header: React.FC<HeaderProps> = ({
               <View>
                 {/*{!avatar && Subtitle && <Spacer distance={'h4'} vertical />}*/}
                 {!titleCenter && Title && <Title />}
-                {!titleCenter && Subtitle && <Subtitle />}
+                {!titleCenter && Subtitle && (
+                  <View style={styles.subtitleContainer}>
+                    <Subtitle />
+                  </View>
+                )}
               </View>
             </View>
           )}
@@ -197,6 +201,9 @@ const styles = StyleSheet.create({
   },
   titleWithSubtitle: {
     height: headerHeight + normalizeSize(30),
+  },
+  subtitleContainer: {
+    marginTop: normalizeSize(10),
   },
 });
 
