@@ -38,12 +38,19 @@ import { selectContact } from 'react-native-select-contact';
 import { Image, Video, Audio } from 'react-native-compressor';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import IconButton from '~components/IconButton.tsx';
+import { HeaderReply } from 'assets/icons';
 
 const OptionsHeader = ({ chatMember }: any) => {
   return (
     <>
       <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
-      <View style={styles.optionsContainer} />
+      <View style={styles.optionsContainer}>
+        <IconButton
+          icon={HeaderReply}
+          onPress={() => console.log('Reply')}
+          style={styles.iconButton}
+        />
+      </View>
     </>
   );
 };
@@ -428,9 +435,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   optionsContainer: {
-    height: 50,
+    height: normalizeSize(50),
     width: '100%',
     backgroundColor: colors.gray,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });
 
