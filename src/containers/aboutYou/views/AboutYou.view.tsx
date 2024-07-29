@@ -10,7 +10,7 @@ import Button from '~components/Button';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { distances } from '~constants/distances';
-import normalizeSize from '~utils/normalizeSize.ts';
+import normalizeSize from '~utils/normalizeSize';
 
 const imageOptions = {
   mediaType: 'photo' as MediaType,
@@ -26,7 +26,7 @@ const AboutYouView = ({ route }: { route: any }) => {
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    // formState: { errors },
     watch,
   } = useForm({
     defaultValues: {

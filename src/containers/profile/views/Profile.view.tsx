@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import ProfileListItem from '~components/ProfileListItem';
 import Spacer from '~components/Spacer';
@@ -20,12 +21,14 @@ import normalizeSize from '~utils/normalizeSize';
 import { FlashList } from '@shopify/flash-list';
 import ProfileImageSetter from '~components/ProfileImageSetter';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import SCREENS from '~constants/screens';
 
 interface IListItem {
   itemName: string;
   icon: React.FC;
   text: string;
   isLast?: boolean;
+  routeName?: string;
 }
 
 const LIST_ITEMS = [
@@ -33,71 +36,73 @@ const LIST_ITEMS = [
     itemName: 'backups',
     icon: Cloud,
     text: 'Backups',
+    routeName: SCREENS.BACKUPS,
   },
   {
     itemName: 'generateqrcode',
     icon: QRCode,
     text: 'Generate QR Code',
+    routeName: SCREENS.GENERATE_QR_CODE,
   },
   {
     itemName: 'privacy',
     icon: LockProfile,
     text: 'Privacy',
+    routeName: '',
   },
   {
     itemName: 'notifications',
     icon: Bell,
     text: 'Notifications',
+    routeName: '',
   },
   {
     itemName: 'conversations',
     icon: ChatBlurred,
     text: 'Conversations',
+    routeName: '',
   },
   {
     itemName: 'inviteafriend',
     icon: InviteFriend,
     text: 'Invite a friend',
+    routeName: '',
   },
   {
     itemName: 'help',
     icon: Help,
     text: 'Help',
+    routeName: '',
   },
   {
     itemName: 'deletedata',
     icon: Trash,
     text: 'Delete data',
+    routeName: '',
   },
   {
     itemName: 'gift',
     icon: Gift,
     text: 'Donate',
+    routeName: '',
   },
   {
     itemName: 'logout',
     icon: LogOut,
     text: 'Logout',
     isLast: true,
+    routeName: '',
   },
 ];
 
 const ProfileView = () => {
   // useChangeAndroidNavBarColor();
-  // const navigation = useNavigation<any>();
+  const navigation = useNavigation<any>();
   const { t } = useTranslation();
 
   const renderItem = ({ item, index }: { item: IListItem; index: number }) => {
-    let onPress = () => {};
-
-    // if (item.itemName === 'backups') {
-    //   onPress = () => navigation.navigate(SCREENS.BACKUPS);
-    // } else if (item.itemName === 'deleteAccount') {
-    //   onPress = () => {}; // TODO: Implementiraj ovo kasnije
-    // } else if (item.itemName === 'logout') {
-    //   onPress = () => {}; // TODO: Implementiraj ovo kasnije
-    // }
-
+    const onPress = () =>
+      item.routeName ? navigation.navigate(item.routeName) : {};
     return (
       <ProfileListItem
         key={index}

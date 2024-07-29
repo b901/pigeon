@@ -1,14 +1,16 @@
 import Crypto from 'react-native-quick-crypto';
+import CryptoJS from 'crypto-js';
 import { x25519 } from '@noble/curves/ed25519';
 import Realm from 'realm';
+import * as bip39 from 'bip39';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
 import { btoa, atob } from 'react-native-quick-base64';
 import { Message } from '@sicpa_open_source/didcomm-react-native';
-import CustomDidResolver from '~utils/CustomDidResolver.ts';
-import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
+import CustomDidResolver from '~utils/CustomDidResolver';
+import CustomSecretsResolver from '~utils/CustomSecretsResolver';
 import { Socket } from 'socket.io-client';
-import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys.ts';
+import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
 
 type GeneratePeerDid = {
   did: string;
@@ -200,3 +202,15 @@ export const receiveMessage = async (
     return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
   });
 };
+
+export function generateMnemonic(): string {
+  return bip39.generateMnemonic(128);
+}
+
+export function deriveKey(mnemonic: string): CryptoJS.lib.WordArray {
+  const seed = bip39.mnemonicToSeedSync(mnemonic);
+  const hash = Crypto.createHash('sha256').update(seed).digest();
+  const hashArray = Array.from(new Uint8Array(hash));
+
+  return CryptoJS.lib.WordArray.create(hashArray);
+}
