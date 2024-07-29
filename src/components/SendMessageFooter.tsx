@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TextInput, Platform } from 'react-native';
+import { View, StyleSheet, TextInput, Platform, Pressable } from 'react-native';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import {
@@ -15,6 +15,9 @@ import { Inter_400Regular, useFonts } from '@expo-google-fonts/inter';
 import ReplyBox from '~components/ReplyBox';
 import AttachmentSelector from '~components/AttachmentSelector.tsx';
 import AttachmentsList from '~components/AttachmentsList.tsx';
+import CustomText from '~components/CustomText.tsx';
+import Spacer from '~components/Spacer.tsx';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 interface ISendMessageFooterProps {
   chatText: string;
@@ -29,8 +32,12 @@ interface ISendMessageFooterProps {
   handleOpenGoogleMaps: () => void;
   handleStartAudioRecording: () => void;
   handleStopAudioRecording: () => void;
+  handleCancelAudioRecording: () => void;
   attachmentAddingLoading: boolean;
   messageSendingLoading: boolean;
+  isAudioRecordingInProgress: boolean;
+  audioRecordingTime: number;
+  audioRecorderPlayer: AudioRecorderPlayer;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
@@ -48,6 +55,10 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   messageSendingLoading,
   handleStartAudioRecording,
   handleStopAudioRecording,
+  handleCancelAudioRecording,
+  isAudioRecordingInProgress,
+  audioRecordingTime,
+  audioRecorderPlayer,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
   const [fontsLoaded] = useFonts({
@@ -82,11 +93,72 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       return (
         <RoundButton
           icon={Microphone}
+          changedIcon={PaperPlane}
+          customChangedIconStyle={styles.paperPlaneIcon}
           backgroundColor={colors.primaryBlue}
-          onPressIn={handleStartAudioRecording}
-          onPressOut={handleStopAudioRecording}
-          shouldExpand
+          onPress={
+            isAudioRecordingInProgress
+              ? handleStopAudioRecording
+              : handleStartAudioRecording
+          }
+          disabled={messageSendingLoading}
+          loading={messageSendingLoading}
+          startAnimation={isAudioRecordingInProgress}
         />
+      );
+    }
+  };
+
+  const renderRecordingProgressOrTextInput = () => {
+    if (isAudioRecordingInProgress) {
+      return (
+        <View style={styles.audioRecordingContainer}>
+          <View style={styles.recordingSliderDotContainer}>
+            <View style={styles.recordingDot} />
+            <Spacer distance={'h6.5'} />
+            <CustomText
+              color={colors.white}
+              variant={'h4'}
+              weight={'regular'}
+              text={audioRecorderPlayer.mmss(
+                Math.round(audioRecordingTime / 1000),
+              )}
+            />
+          </View>
+          <Pressable onPress={handleCancelAudioRecording} hitSlop={15}>
+            <View style={styles.recordingSliderTextContainer}>
+              <CustomText
+                color={colors.darkBlueGray}
+                variant={'h4'}
+                weight={'regular'}
+                text={'Cancel'}
+                customStyle={styles.cancelButton}
+              />
+            </View>
+          </Pressable>
+        </View>
+      );
+    } else {
+      return (
+        <>
+          <IconButton
+            icon={attachmentBoxVisible ? BluePaperClip : PaperClip}
+            onPress={toggleAttachmentBox}
+            disabled={attachmentAddingLoading || messageSendingLoading}
+          />
+          <View style={styles.verticalSeparator} />
+          <TextInput
+            value={chatText}
+            onChangeText={setChatText}
+            style={styles.textInput}
+            placeholderTextColor={colors.darkBlueGray}
+            placeholder={
+              attachmentsPresent ? 'Add caption...' : 'Type something...'
+            }
+            multiline
+            scrollEnabled
+          />
+        </>
       );
     }
   };
@@ -113,23 +185,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       )}
       <View style={styles.container}>
         {shouldRenderTopBorder && <View style={styles.topBorder} />}
-        <IconButton
-          icon={attachmentBoxVisible ? BluePaperClip : PaperClip}
-          onPress={toggleAttachmentBox}
-          disabled={attachmentAddingLoading || messageSendingLoading}
-        />
-        <View style={styles.verticalSeparator} />
-        <TextInput
-          value={chatText}
-          onChangeText={setChatText}
-          style={styles.textInput}
-          placeholderTextColor={colors.darkBlueGray}
-          placeholder={
-            attachmentsPresent ? 'Add caption...' : 'Type something...'
-          }
-          multiline
-          scrollEnabled
-        />
+        {renderRecordingProgressOrTextInput()}
         {renderCorrectRoundButton()}
       </View>
     </>
@@ -183,6 +239,29 @@ const styles = StyleSheet.create({
   },
   attachmentSelectorContainer: {
     width: '100%',
+  },
+  recordingDot: {
+    width: normalizeSize(12),
+    height: normalizeSize(12),
+    borderRadius: normalizeSize(6),
+    backgroundColor: colors.brickRed,
+  },
+  recordingSliderTextContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  recordingSliderDotContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  audioRecordingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flex: 1,
+  },
+  cancelButton: {
+    marginRight: 130,
   },
 });
 
