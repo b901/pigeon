@@ -11,20 +11,27 @@ const MessagesList: React.FC<any> = ({
   onEndReached,
   isFetching,
   audioRecorderPlayer,
+  selectMessages,
+  selectedMessagesLength,
 }) => {
   const renderBalloon = useCallback(
     ({ item }: any) => {
       return (
         <Balloon
-          message={item.didCommMessage.body.textMessage}
-          messageTime={item.didCommMessage.created_time}
-          attachments={item.didCommMessage.attachments}
+          message={item}
           isMyBalloon={chatMember?.myDid === item.didCommMessage.from}
           audioRecorderPlayer={audioRecorderPlayer}
+          selectMessages={selectMessages}
+          selectedMessagesLength={selectedMessagesLength}
         />
       );
     },
-    [audioRecorderPlayer, chatMember?.myDid],
+    [
+      audioRecorderPlayer,
+      chatMember?.myDid,
+      selectedMessagesLength,
+      selectMessages,
+    ],
   );
 
   return (
@@ -40,6 +47,7 @@ const MessagesList: React.FC<any> = ({
       contentContainerStyle={styles.contentContainer}
       data={messages}
       renderItem={renderBalloon}
+      extraData={selectedMessagesLength}
     />
   );
 };

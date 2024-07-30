@@ -38,18 +38,69 @@ import { selectContact } from 'react-native-select-contact';
 import { Image, Video, Audio } from 'react-native-compressor';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import IconButton from '~components/IconButton.tsx';
-import { HeaderReply } from 'assets/icons';
+import {
+  HeaderReply,
+  HeaderCopy,
+  HeaderForward,
+  HeaderEdit,
+  HeaderPin,
+  HeaderDelete,
+  Close,
+} from '~assets/icons';
 
-const OptionsHeader = ({ chatMember }: any) => {
+type OptionsHeaderProps = {
+  chatMember: {
+    avatar: string;
+    displayName: string;
+  } | null;
+  handleReplyToMessage: () => void;
+  handleCopyMessageContent: () => void;
+  handleForwardMessage: () => void;
+  handleEditMessage: () => void;
+  handlePinMessage: () => void;
+  handleDeleteMessage: () => void;
+  handleCloseOptions: () => void;
+  canBePinned: boolean;
+  canBeEdited: boolean;
+  canBeCopied: boolean;
+  canBeRepliedTo: boolean;
+};
+
+const OptionsHeader = ({
+  chatMember,
+  handleReplyToMessage,
+  handleCopyMessageContent,
+  handleForwardMessage,
+  handleEditMessage,
+  handlePinMessage,
+  handleDeleteMessage,
+  handleCloseOptions,
+  canBeRepliedTo,
+  canBePinned,
+  canBeEdited,
+  canBeCopied,
+}: OptionsHeaderProps) => {
   return (
     <>
       <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
       <View style={styles.optionsContainer}>
-        <IconButton
-          icon={HeaderReply}
-          onPress={() => console.log('Reply')}
-          style={styles.iconButton}
-        />
+        <View style={styles.optionsActionButtonsContainer}>
+          {canBeRepliedTo && (
+            <IconButton icon={HeaderReply} onPress={handleReplyToMessage} />
+          )}
+          {canBeCopied && (
+            <IconButton icon={HeaderCopy} onPress={handleCopyMessageContent} />
+          )}
+          <IconButton icon={HeaderForward} onPress={handleForwardMessage} />
+          {canBeEdited && (
+            <IconButton icon={HeaderEdit} onPress={handleEditMessage} />
+          )}
+          {canBePinned && (
+            <IconButton icon={HeaderPin} onPress={handlePinMessage} />
+          )}
+          <IconButton icon={HeaderDelete} onPress={handleDeleteMessage} />
+        </View>
+        <IconButton icon={Close} onPress={handleCloseOptions} />
       </View>
     </>
   );
@@ -78,7 +129,10 @@ const ChatView = () => {
   const [attachments, setAttachments] = React.useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
+  const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
   const isFocused = useIsFocused();
+
+  console.log('selectedMessages', selectedMessages);
 
   const chatData = selectChatById(params?.chatId);
 
@@ -93,6 +147,19 @@ const ChatView = () => {
   const handleFetchPaginatedMessages = () => {
     fetchPaginatedMessages(params?.chatId);
   };
+
+  const selectMessages = useCallback((newMessage: any) => {
+    setSelectedMessages(prevMessages => {
+      const index = prevMessages.findIndex(msg => msg._id === newMessage._id);
+      if (index > -1) {
+        // Message is already selected, remove it
+        return prevMessages.filter(msg => msg._id !== newMessage._id);
+      } else {
+        // Message is not selected, add it
+        return [...prevMessages, newMessage];
+      }
+    });
+  }, []);
 
   const handleImage = async (imagePickerResponse: any) => {
     if (imagePickerResponse.didCancel) {
@@ -338,9 +405,38 @@ const ChatView = () => {
     }
   };
 
+  const handleReplyToMessage = () => {};
+
+  const handleCopyMessageContent = () => {};
+
+  const handleForwardMessage = () => {};
+
+  const handleEditMessage = () => {};
+
+  const handlePinMessage = () => {};
+
+  const handleDeleteMessage = () => {};
+
+  const handleCloseOptions = () => {};
+
   const memoizedHeader = useCallback(() => {
-    return <OptionsHeader chatMember={chatMember} />;
-  }, [chatMember]);
+    return (
+      <OptionsHeader
+        chatMember={chatMember}
+        handleReplyToMessage={handleReplyToMessage}
+        handleCopyMessageContent={handleCopyMessageContent}
+        handleForwardMessage={handleForwardMessage}
+        handleEditMessage={handleEditMessage}
+        handlePinMessage={handlePinMessage}
+        handleDeleteMessage={handleDeleteMessage}
+        handleCloseOptions={handleCloseOptions}
+        canBeCopied={selectedMessages.length === 1}
+        canBeRepliedTo={selectedMessages.length === 1}
+        canBeEdited={selectedMessages.length === 1} // TODO: and isMine
+        canBePinned={selectedMessages.length === 1}
+      />
+    );
+  }, [chatMember, selectedMessages.length]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -397,13 +493,17 @@ const ChatView = () => {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
-      keyboardVerticalOffset={normalizeSize(140)}>
+      keyboardVerticalOffset={normalizeSize(
+        selectedMessages.length > 0 ? 190 : 140,
+      )}>
       <MessagesList
         messages={chatMessages}
         chatMember={chatMember}
         onEndReached={handleFetchPaginatedMessages}
         isFetching={isFetching}
         audioRecorderPlayer={audioRecorderPlayer}
+        selectMessages={selectMessages}
+        selectedMessagesLength={selectedMessages.length}
       />
       <SendMessageFooter
         setChatText={setNewMessageText}
@@ -440,6 +540,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray,
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: normalizeSize(24),
+  },
+  optionsActionButtonsContainer: {
+    height: '100%',
+    width: '70%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
 });
 

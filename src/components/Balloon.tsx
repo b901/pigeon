@@ -21,14 +21,6 @@ import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProv
 import AudioMessageTimer from '~components/AudioMessageTimer.tsx';
 import SliderWrapper from '~components/SliderWrapper.tsx';
 
-type Attachment = {
-  id: string;
-  description: string;
-  data: {
-    base64: string;
-  };
-};
-
 type AttachmentWithMetadata = {
   id: string;
   data: {
@@ -43,29 +35,34 @@ type AttachmentWithMetadata = {
 };
 
 type MyBalloonProps = {
-  message: string;
-  messageTime: string;
-  attachments: Array<Attachment>;
+  message: any;
   isMyBalloon: boolean;
   audioRecorderPlayer: AudioRecorderPlayer;
+  selectMessages: (messages: any[]) => void;
+  selectedMessagesLength: number;
   read?: number;
 };
 
 const Balloon: React.FC<MyBalloonProps> = ({
   message,
-  messageTime,
-  read,
-  attachments = [],
   isMyBalloon,
   audioRecorderPlayer,
+  selectMessages,
+  selectedMessagesLength,
+  read,
 }) => {
-  const attachmentsWithMetadata = attachments.map((attachment: any) => {
-    return {
-      id: attachment.id,
-      data: attachment.data,
-      attachmentMetadata: JSON.parse(attachment.description),
-    };
-  });
+  const createdTime = message.didCommMessage.created_time;
+  const textMessage = message.didCommMessage.body.textMessage;
+  const attachments = message.didCommMessage.attachments;
+  const attachmentsWithMetadata = message.didCommMessage.attachments.map(
+    (attachment: any) => {
+      return {
+        id: attachment.id,
+        data: attachment.data,
+        attachmentMetadata: JSON.parse(attachment.description),
+      };
+    },
+  );
 
   const [currentPosition, setCurrentPosition] = useState(0);
 
@@ -88,7 +85,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
       <View
         style={[
           styles().paginationContainer,
-          message ? styles().paginationContainerWithCaption : null,
+          textMessage ? styles().paginationContainerWithCaption : null,
         ]}>
         {Array.from({ length: total }, (_, index) => (
           <View
@@ -108,6 +105,11 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const onSnapToItem = (idx: number) => {
     setActiveSlide(idx);
   };
+
+  const switchedToRegularPress = selectedMessagesLength > 0;
+  useEffect(() => {
+    console.log('selectedMessagesLength', selectedMessagesLength);
+  }, [selectedMessagesLength]);
 
   useEffect(() => {
     if (playingAudioId === audioId) {
@@ -368,20 +370,24 @@ const Balloon: React.FC<MyBalloonProps> = ({
           />
         </View>
       );
-    } else if (attachmentsPresent && !attachmentIsAudioRecording && !message) {
+    } else if (
+      attachmentsPresent &&
+      !attachmentIsAudioRecording &&
+      !textMessage
+    ) {
       return null;
     }
 
     return (
       <View
         style={
-          attachmentsPresent && message && !attachmentIsAudioRecording
+          attachmentsPresent && textMessage && !attachmentIsAudioRecording
             ? styles().captionContainer
             : null
         }>
         <CustomText
           variant={'h6'}
-          text={message}
+          text={textMessage}
           weight={'regular'}
           color={isMyBalloon ? colors.white : colors.shadowBlue}
         />
@@ -389,13 +395,20 @@ const Balloon: React.FC<MyBalloonProps> = ({
     );
   };
 
+  const handleSelectMessage = () => {
+    selectMessages({ ...message, canBeEdited: isMyBalloon });
+  };
+
   return (
-    <View style={styles().container}>
+    <Pressable
+      style={styles().container}
+      delayLongPress={switchedToRegularPress ? 0 : 500}
+      onLongPress={handleSelectMessage}>
       {isMyBalloon && (
         <View style={styles().dateContainer}>
           <CustomText
             variant={'h5'}
-            text={dayjs(messageTime).format('h:mm A')}
+            text={dayjs(createdTime).format('h:mm A')}
             weight={'medium'}
             color={colors.shadowBlue}
           />
@@ -418,13 +431,13 @@ const Balloon: React.FC<MyBalloonProps> = ({
         <View style={styles().dateContainer}>
           <CustomText
             variant={'h5'}
-            text={dayjs(messageTime).format('h:mm A')}
+            text={dayjs(createdTime).format('h:mm A')}
             weight={'medium'}
             color={colors.shadowBlue}
           />
         </View>
       )}
-    </View>
+    </Pressable>
   );
 };
 
