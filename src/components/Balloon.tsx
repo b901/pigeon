@@ -107,9 +107,6 @@ const Balloon: React.FC<MyBalloonProps> = ({
   };
 
   const switchedToRegularPress = selectedMessagesLength > 0;
-  useEffect(() => {
-    console.log('selectedMessagesLength', selectedMessagesLength);
-  }, [selectedMessagesLength]);
 
   useEffect(() => {
     if (playingAudioId === audioId) {

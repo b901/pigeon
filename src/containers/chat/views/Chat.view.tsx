@@ -132,8 +132,6 @@ const ChatView = () => {
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
   const isFocused = useIsFocused();
 
-  console.log('selectedMessages', selectedMessages);
-
   const chatData = selectChatById(params?.chatId);
 
   const removeAttachment = (id: string) => {
