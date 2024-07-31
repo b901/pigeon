@@ -39,6 +39,7 @@ type MyBalloonProps = {
   isMyBalloon: boolean;
   audioRecorderPlayer: AudioRecorderPlayer;
   selectMessages: (messages: any[]) => void;
+  selectedMessages: any[];
   selectedMessagesLength: number;
   read?: number;
 };
@@ -48,6 +49,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
   isMyBalloon,
   audioRecorderPlayer,
   selectMessages,
+  selectedMessages,
   selectedMessagesLength,
   read,
 }) => {
@@ -396,9 +398,13 @@ const Balloon: React.FC<MyBalloonProps> = ({
     selectMessages({ ...message, canBeEdited: isMyBalloon });
   };
 
+  const isSelected = selectedMessages.some(
+    (selectedMessage: any) => selectedMessage._id === message._id,
+  );
+
   return (
     <Pressable
-      style={styles().container}
+      style={[styles().container, isSelected && styles().selectedContainer]}
       delayLongPress={switchedToRegularPress ? 0 : 500}
       onLongPress={handleSelectMessage}>
       {isMyBalloon && (
@@ -444,8 +450,13 @@ const styles = (imageSize?: { width: number; height: number }) =>
       width: '100%',
       backgroundColor: colors.white,
       flexDirection: 'row',
-      marginTop: normalizeSize(20),
+      marginTop: normalizeSize(10),
+      paddingHorizontal: normalizeSize(30),
+      paddingVertical: normalizeSize(5),
       justifyContent: 'space-between',
+    },
+    selectedContainer: {
+      backgroundColor: colors.primaryBlueOpacity35,
     },
     balloonWithAttachments: {
       paddingHorizontal: normalizeSize(10),

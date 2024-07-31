@@ -12,6 +12,7 @@ const MessagesList: React.FC<any> = ({
   isFetching,
   audioRecorderPlayer,
   selectMessages,
+  selectedMessages,
   selectedMessagesLength,
 }) => {
   const renderBalloon = useCallback(
@@ -22,6 +23,7 @@ const MessagesList: React.FC<any> = ({
           isMyBalloon={chatMember?.myDid === item.didCommMessage.from}
           audioRecorderPlayer={audioRecorderPlayer}
           selectMessages={selectMessages}
+          selectedMessages={selectedMessages}
           selectedMessagesLength={selectedMessagesLength}
         />
       );
@@ -31,13 +33,14 @@ const MessagesList: React.FC<any> = ({
       chatMember?.myDid,
       selectedMessagesLength,
       selectMessages,
+      selectedMessages,
     ],
   );
 
   return (
     <FlashList
       ListFooterComponent={ChatHeaderComponent}
-      keyExtractor={(item: any) => item?.didCommMessage.id}
+      keyExtractor={(item: any) => item?._id}
       inverted
       refreshing={isFetching}
       onEndReachedThreshold={0.01}
@@ -54,7 +57,6 @@ const MessagesList: React.FC<any> = ({
 
 const styles = StyleSheet.create({
   contentContainer: {
-    paddingHorizontal: normalizeSize(30),
     paddingTop: normalizeSize(30),
     paddingBottom: normalizeSize(30),
   },

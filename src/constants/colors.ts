@@ -9,6 +9,7 @@ export const colors = {
   lightBlueGray: '#ABB8C9',
   primaryBlueDark: '#204CAA',
   primaryBlue: '#2E63C8',
+  primaryBlueOpacity35: 'rgba(88, 145, 252, 0.35)',
   secondaryBlue: '#D9E8FB',
   lightPigeonBlue: '#D3DBED',
   washedBlue: '#CED8EB',

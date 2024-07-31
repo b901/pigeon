@@ -64,6 +64,7 @@ type OptionsHeaderProps = {
   canBeEdited: boolean;
   canBeCopied: boolean;
   canBeRepliedTo: boolean;
+  shouldShowOptions: boolean;
 };
 
 const OptionsHeader = ({
@@ -79,29 +80,56 @@ const OptionsHeader = ({
   canBePinned,
   canBeEdited,
   canBeCopied,
+  shouldShowOptions,
 }: OptionsHeaderProps) => {
   return (
     <>
       <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
-      <View style={styles.optionsContainer}>
-        <View style={styles.optionsActionButtonsContainer}>
-          {canBeRepliedTo && (
-            <IconButton icon={HeaderReply} onPress={handleReplyToMessage} />
-          )}
-          {canBeCopied && (
-            <IconButton icon={HeaderCopy} onPress={handleCopyMessageContent} />
-          )}
-          <IconButton icon={HeaderForward} onPress={handleForwardMessage} />
-          {canBeEdited && (
-            <IconButton icon={HeaderEdit} onPress={handleEditMessage} />
-          )}
-          {canBePinned && (
-            <IconButton icon={HeaderPin} onPress={handlePinMessage} />
-          )}
-          <IconButton icon={HeaderDelete} onPress={handleDeleteMessage} />
+      {shouldShowOptions && (
+        <View style={styles.optionsContainer}>
+          <View style={styles.optionsActionButtonsContainer}>
+            {canBeRepliedTo && (
+              <IconButton
+                style={styles.optionsButton}
+                icon={HeaderReply}
+                onPress={handleReplyToMessage}
+              />
+            )}
+            {canBeCopied && (
+              <IconButton
+                style={styles.optionsButton}
+                icon={HeaderCopy}
+                onPress={handleCopyMessageContent}
+              />
+            )}
+            <IconButton
+              style={styles.optionsButton}
+              icon={HeaderForward}
+              onPress={handleForwardMessage}
+            />
+            {canBeEdited && (
+              <IconButton
+                style={styles.optionsButton}
+                icon={HeaderEdit}
+                onPress={handleEditMessage}
+              />
+            )}
+            {canBePinned && (
+              <IconButton
+                style={styles.optionsButton}
+                icon={HeaderPin}
+                onPress={handlePinMessage}
+              />
+            )}
+            <IconButton
+              style={styles.optionsButton}
+              icon={HeaderDelete}
+              onPress={handleDeleteMessage}
+            />
+          </View>
+          <IconButton icon={Close} onPress={handleCloseOptions} />
         </View>
-        <IconButton icon={Close} onPress={handleCloseOptions} />
-      </View>
+      )}
     </>
   );
 };
@@ -150,10 +178,8 @@ const ChatView = () => {
     setSelectedMessages(prevMessages => {
       const index = prevMessages.findIndex(msg => msg._id === newMessage._id);
       if (index > -1) {
-        // Message is already selected, remove it
         return prevMessages.filter(msg => msg._id !== newMessage._id);
       } else {
-        // Message is not selected, add it
         return [...prevMessages, newMessage];
       }
     });
@@ -430,11 +456,14 @@ const ChatView = () => {
         handleCloseOptions={handleCloseOptions}
         canBeCopied={selectedMessages.length === 1}
         canBeRepliedTo={selectedMessages.length === 1}
-        canBeEdited={selectedMessages.length === 1} // TODO: and isMine
+        canBeEdited={
+          selectedMessages.length === 1 && selectedMessages[0].canBeEdited
+        }
         canBePinned={selectedMessages.length === 1}
+        shouldShowOptions={selectedMessages.length > 0}
       />
     );
-  }, [chatMember, selectedMessages.length]);
+  }, [chatMember, selectedMessages]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -501,6 +530,7 @@ const ChatView = () => {
         isFetching={isFetching}
         audioRecorderPlayer={audioRecorderPlayer}
         selectMessages={selectMessages}
+        selectedMessages={selectedMessages}
         selectedMessagesLength={selectedMessages.length}
       />
       <SendMessageFooter
@@ -538,14 +568,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: normalizeSize(24),
   },
   optionsActionButtonsContainer: {
     height: '100%',
-    width: '70%',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+  },
+  optionsButton: {
+    marginRight: normalizeSize(20),
   },
 });
 
