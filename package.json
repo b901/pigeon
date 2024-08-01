@@ -9,7 +9,14 @@
     "lint": "eslint .",
     "start": "NODE_ENV=development && react-native start --reset-cache",
     "test": "jest",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "clean": "yarn clean:js && yarn clean:ios && yarn clean:android && yarn clean:metro",
+    "clean:js": "rm -rf node_modules && yarn cache clean",
+    "clean:ios": "cd ios && rm -rf build Pods Podfile.lock && pod cache clean --all && cd ..",
+    "clean:android": "cd android && ./gradlew clean && cd .. && rm -rf android/app/build",
+    "clean:metro": "rm -rf $TMPDIR/metro-* && rm -rf $TMPDIR/haste-map-*",
+    "clean:watchman": "watchman watch-del-all",
+    "clean:all": "yarn clean && yarn clean:watchman && rm -rf ~/.rncache"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.2.3",
@@ -105,7 +112,6 @@
   },
   "resolutions": {
     "react-native-permissions": "^3.10.1",
-    "metro": "0.76.7",
-    "**/ws": "6.2.3"
+    "metro": "0.76.7"
   }
 }
