@@ -123,12 +123,12 @@ export const unpackMessage = async (encryptedMessage: string, realm: Realm) => {
 
 export const sendMessage = async (
   realm: Realm,
-  socket: Socket,
+  socketSendMessage: (message: any) => void,
   myDid: string,
   theirDid: string,
   chatId: string,
   text: string,
-  attachments: any = [],
+  attachments: Array<any> = [],
 ) => {
   const didCommMessage = {
     id: generateNewUUID(),
@@ -163,11 +163,21 @@ export const sendMessage = async (
 
     const messageToSend = {
       packedMessage,
-      senderMessageId: messageForWallet._id, // Used to update message status when the receiver receives the message.
+      _id: messageForWallet._id, // Reuse this id on the receiver side, so messages can be easily updated.
     };
 
     if (packedMessage) {
-      // socket.emit(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, messageToSend);
+      socketSendMessage(messageToSend);
+
+      realm.write(() => {
+        const messageToUpdate = realm.objectForPrimaryKey(
+          REALM_SCHEMA_NAMES.MESSAGE,
+          messageForWallet._id,
+        );
+        if (messageToUpdate) {
+          messageToUpdate.status = 'sent';
+        }
+      });
     }
   }
 };
@@ -175,18 +185,11 @@ export const sendMessage = async (
 export const receiveMessage = async (
   message: any,
   realm: Realm,
-  socket: Socket,
   chatId: string,
 ) => {
-  const { senderMessageId, packedMessage } = message;
+  const { _id, packedMessage } = message;
 
   const didCommMessage = await unpackMessage(packedMessage, realm);
-
-  // Here, we are emitting a message received event to the sender of the message,
-  // to update the status of the message in their wallet (checkmarks).
-  socket.emit(SOCKET_MESSAGE_TYPES.MESSAGE_RECEIVED, {
-    senderMessageId,
-  });
 
   const messageForWallet = {
     _id: generateNewUUID(),

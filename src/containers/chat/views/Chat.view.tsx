@@ -141,7 +141,7 @@ const ChatView = () => {
   useChangeAndroidNavBarColor();
   const realm = useRealm();
   const navigation = useNavigation();
-  const { socket } = useSocket();
+  const { on, isConnected, socketSendMessage } = useSocket();
   const { params } = useRoute<any>();
   const {
     selectChatById,
@@ -276,7 +276,7 @@ const ChatView = () => {
     if (selectedContact) {
       await sendMessage(
         realm,
-        socket,
+        socketSendMessage,
         chatMember.myDid,
         chatMember.theirDid,
         params?.chatId,
@@ -304,7 +304,7 @@ const ChatView = () => {
       if (fileMimeType?.includes('video')) {
         compressedVideoOrImageOrAudioUri = await Video.compress(fileUri);
       } else if (fileMimeType?.includes('image')) {
-        // Since this picker can also open images, we need the same handler as the image picker.
+        // TODO: Since this picker can also open images, we need the same handler as the image picker.
         compressedVideoOrImageOrAudioUri = await Image.compress(fileUri);
       } else if (fileMimeType?.includes('audio')) {
         compressedVideoOrImageOrAudioUri = await Audio.compress(fileUri);
@@ -344,7 +344,7 @@ const ChatView = () => {
 
     await sendMessage(
       realm,
-      socket,
+      socketSendMessage,
       chatMember.myDid,
       chatMember.theirDid,
       params?.chatId,
@@ -417,7 +417,7 @@ const ChatView = () => {
 
       await sendMessage(
         realm,
-        socket,
+        socketSendMessage,
         chatMember.myDid,
         chatMember.theirDid,
         params?.chatId,
@@ -479,21 +479,16 @@ const ChatView = () => {
   }, [isFocused]);
 
   useEffect(() => {
-    if (socket) {
-      socket.on(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, async (message: any) => {
+    if (isConnected) {
+      on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: any) => {
         const decryptedMessage = await receiveMessage(
           message,
           realm,
-          socket,
           params?.chatId,
         );
       });
-
-      return () => {
-        socket.off(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE);
-      };
     }
-  }, [params?.chatId, realm, socket]);
+  }, [params?.chatId, realm, isConnected, on]);
 
   useEffect(() => {
     const messages = realm
