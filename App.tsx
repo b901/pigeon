@@ -1,5 +1,12 @@
 import React, { useEffect } from 'react';
 import { StatusBar, NativeModules, NativeEventEmitter } from 'react-native';
+import {
+  useFonts,
+  Inter_300Light,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+} from '@expo-google-fonts/inter';
 import CustomSafeAreaView from '~components/CustomSafeAreaView';
 import SessionProvider from '~providers/SessionProvider';
 import Navigator from '~containers/navigation/Navigator';
@@ -15,6 +22,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 const { DIDCommResolversProxyModule } = NativeModules;
 
 const App = () => {
+  let [fontsLoaded] = useFonts({
+    Inter_300Light,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  });
+
   useEffect(() => {
     // NOTE: Added DIDComm resolvers initialization here (it's a workaround that will be removed later)
     const nativeEventEmitter = new NativeEventEmitter(
@@ -25,6 +39,13 @@ const App = () => {
 
     return () => DIDCommResolversProxy.stop();
   }, []);
+
+  if (!fontsLoaded) {
+    // TODO: Would be better to use "expo-splash-screen" to hide once done loading
+    // but when I tried adding it iOS doesn't even boot up.
+    // Alternatively we can use a loading experience but returning null for now
+    return null;
+  }
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

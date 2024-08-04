@@ -1,6 +1,5 @@
 import React, { ChangeEvent } from 'react';
 import { TextInput, StyleSheet } from 'react-native';
-import { useFonts, Inter_400Regular } from '@expo-google-fonts/inter';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import { fontSizes } from '~constants/fonts';
@@ -20,14 +19,6 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
   value,
   maxLength = 25,
 }) => {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
-
   return (
     <TextInput
       maxLength={maxLength}

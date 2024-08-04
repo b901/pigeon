@@ -11,8 +11,6 @@ import {
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
-import { Inter_400Regular, useFonts } from '@expo-google-fonts/inter';
-import ReplyBox from '~components/ReplyBox';
 import AttachmentSelector from '~components/AttachmentSelector.tsx';
 import AttachmentsList from '~components/AttachmentsList.tsx';
 import CustomText from '~components/CustomText.tsx';
@@ -61,17 +59,10 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   audioRecorderPlayer,
 }) => {
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-  });
 
   const toggleAttachmentBox = () => {
     setAttachmentBoxVisible(!attachmentBoxVisible);
   };
-
-  if (!fontsLoaded) {
-    return null;
-  }
 
   const attachmentsPresent = attachments?.length > 0 || attachmentAddingLoading;
 
