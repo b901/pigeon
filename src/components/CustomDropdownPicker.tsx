@@ -1,12 +1,6 @@
-import React, {
-  ChangeEvent,
-  Dispatch,
-  ReactElement,
-  SetStateAction,
-} from 'react';
+import React, { Dispatch, ReactElement, SetStateAction } from 'react';
 import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import DropDownPicker, { ItemType } from 'react-native-dropdown-picker';
-import { useFonts, Inter_400Regular } from '@expo-google-fonts/inter';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import { fontSizes } from '~constants/fonts';
@@ -38,14 +32,6 @@ const CustomDropdownPicker: React.FC<CustomDropdownPickerProps> = ({
   ArrowDownIconComponent,
   ArrowUpIconComponent,
 }) => {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
-
   return (
     <DropDownPicker
       dropDownContainerStyle={styles.dropDownContainer}
