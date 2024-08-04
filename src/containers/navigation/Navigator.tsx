@@ -24,6 +24,7 @@ import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import SCREENS from '~constants/screens';
 import BackupsView from '~containers/profile/views/Backups.view';
 import CreateBackupView from '~containers/profile/views/CreateBackup.view';
+import OnboardingBack from '~containers/profile/views/OnboardingBack.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
@@ -170,6 +171,16 @@ const ProfileStackNavigator = () => {
       <ProfileStack.Screen
         name={SCREENS.CREATE_BACKUP}
         component={CreateBackupView}
+        options={{
+          header: CreateBackupHeader,
+          headerStyle: {
+            headerShadowVisible: false,
+          },
+        }}
+      />
+      <ProfileStack.Screen
+        name={SCREENS.ONBOARDING_BACKUP}
+        component={OnboardingBack}
         options={{
           header: CreateBackupHeader,
         }}

@@ -44,7 +44,7 @@ const Welcome = () => {
           <Button
             label={t('welcomeScreen.restoreBackup')}
             onPress={() => navigation.navigate(SCREENS.PIN_CODE_SET_UP)}
-            primary
+            secondary
           />
         </View>
         <Spacer distance={'h4'} vertical />

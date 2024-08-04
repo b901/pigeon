@@ -17,6 +17,7 @@ enum SCREENS {
   GENERATE_QR_CODE = 'Generate QR Code',
   BACKUPS = 'Backups',
   CREATE_BACKUP = 'Create Backup',
+  ONBOARDING_BACKUP = 'Onboarding Backup',
   LOG_IN = 'Log In',
   CONTACTS = 'Contacts',
   SEARCH = 'Search',

@@ -36,7 +36,7 @@ const LIST_ITEMS = [
     itemName: 'backups',
     icon: Cloud,
     text: 'Backups',
-    routeName: SCREENS.BACKUPS,
+    routeName: SCREENS.ONBOARDING_BACKUP,
   },
   {
     itemName: 'generateqrcode',
@@ -96,7 +96,6 @@ const LIST_ITEMS = [
 ];
 
 const ProfileView = () => {
-  // useChangeAndroidNavBarColor();
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
 
