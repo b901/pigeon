@@ -105,7 +105,6 @@
   },
   "resolutions": {
     "react-native-permissions": "^3.10.1",
-    "metro": "0.76.7",
-    "**/ws": "6.2.3"
+    "metro": "0.76.7"
   }
 }

@@ -1,12 +1,5 @@
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
-import {
-  useFonts,
-  Inter_300Light,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-} from '@expo-google-fonts/inter';
 import { fontSizes } from '~constants/fonts';
 
 type TextVariants =
@@ -52,17 +45,6 @@ const CustomText: React.FC<TextProps> = ({
   ellipsizeMode,
   customStyle,
 }) => {
-  let [fontsLoaded] = useFonts({
-    Inter_300Light,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
-
   const weights = {
     light: 'Inter_300Light',
     regular: 'Inter_400Regular',
