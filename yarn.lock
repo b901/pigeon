@@ -14641,7 +14641,7 @@ __metadata:
     react-native-screens: "npm:^3.32.0"
     react-native-select-contact: "npm:^1.6.3"
     react-native-svg: "npm:^15.4.0"
-    react-native-svg-transformer: "npm:^1.3.0"
+    react-native-svg-transformer: "npm:^1.5.0"
     react-native-tab-view: "npm:^3.5.2"
     react-native-uuid: "npm:^2.0.2"
     react-test-renderer: "npm:18.2.0"
@@ -15492,9 +15492,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-svg-transformer@npm:^1.3.0":
-  version: 1.3.0
-  resolution: "react-native-svg-transformer@npm:1.3.0"
+"react-native-svg-transformer@npm:^1.5.0":
+  version: 1.5.0
+  resolution: "react-native-svg-transformer@npm:1.5.0"
   dependencies:
     "@svgr/core": "npm:^8.1.0"
     "@svgr/plugin-jsx": "npm:^8.1.0"
@@ -15503,7 +15503,7 @@ __metadata:
   peerDependencies:
     react-native: ">=0.59.0"
     react-native-svg: ">=12.0.0"
-  checksum: 10c0/1143380908ed90cab7187bcecbd7e6237cf37cf9f8262523de9bba1574bf422807605a1728ad7b119c0c6269c1c6692336eb6bfba8d32ff9e91e26367285ce96
+  checksum: 10c0/2131b99d8ea88ff8d7e6f55d4091648b754e79a5c263fec555d310e0984f7283b6c3306d8e8fc8e17901f82d4aaf29c091dad26e51e560af8741d47d4b946309
   languageName: node
   linkType: hard
 
