@@ -7,8 +7,7 @@ import { btoa, atob } from 'react-native-quick-base64';
 import { Message } from '@sicpa_open_source/didcomm-react-native';
 import CustomDidResolver from '~utils/CustomDidResolver.ts';
 import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
-import { Socket } from 'socket.io-client';
-import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys.ts';
+import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
 
 type GeneratePeerDid = {
   did: string;
@@ -185,21 +184,40 @@ export const sendMessage = async (
 export const receiveMessage = async (
   message: any,
   realm: Realm,
+  socketSendMessage: (message: any) => void,
   chatId: string,
 ) => {
   const { _id, packedMessage } = message;
 
-  const didCommMessage = await unpackMessage(packedMessage, realm);
+  const unpackedDidCommMessage = await unpackMessage(packedMessage, realm);
 
   const messageForWallet = {
-    _id: generateNewUUID(),
+    _id,
     chatId,
-    didCommMessage,
+    didCommMessage: unpackedDidCommMessage,
     status: 'received',
     isPinned: false,
   };
 
-  return realm.write(() => {
+  const writtenMessage = realm.write(() => {
     return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
   });
+
+  if (writtenMessage && unpackedDidCommMessage) {
+    // const didCommMessage = {
+    //   id: generateNewUUID(),
+    //   typ: 'application/didcomm-plain+json',
+    //   type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
+    //   from: unpackedDidCommMessage.to,
+    //   to: [unpackedDidCommMessage.from],
+    //   created_time: new Date().getTime(),
+    //   body: { status: 'received' },
+    // };
+    // const packedMessage = await packMessage(
+    //   didCommMessage,
+    //   myDid,
+    //   theirDid,
+    //   realm,
+    // );
+  }
 };

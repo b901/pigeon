@@ -478,17 +478,27 @@ const ChatView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFocused]);
 
+  // TODO: On this screen, when we mount, we need to update the websocket server with the following object:
+  //       theirDid: {
+  //         myDid,
+  //         mySocketRef,
+  //         myPushNotificationToken,
+  //       }
+  //       Websocket server will store this information and use it to re-route messages to the user.
+  //       This will also allow both users to know when the other user is online or offline, by checking the presence of the other user's websocket ref.
+
   useEffect(() => {
     if (isConnected) {
       on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: any) => {
         const decryptedMessage = await receiveMessage(
           message,
           realm,
+          socketSendMessage,
           params?.chatId,
         );
       });
     }
-  }, [params?.chatId, realm, isConnected, on]);
+  }, [params?.chatId, realm, isConnected, on, socketSendMessage]);
 
   useEffect(() => {
     const messages = realm
