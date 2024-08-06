@@ -24,7 +24,8 @@ import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import SCREENS from '~constants/screens';
 import BackupsView from '~containers/profile/views/Backups.view';
 import CreateBackupView from '~containers/profile/views/CreateBackup.view';
-import OnboardingBack from '~containers/profile/views/OnboardingBack.view';
+import OnboardingBackup from '~containers/profile/views/OnboardingBackup.view';
+import BackupPhrase from '~containers/profile/views/BackUpPhrase.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
@@ -42,6 +43,7 @@ import {
   CreateBackupHeader,
   NewChatHeader,
   SearchHeader,
+  OnboardingBackupHeader,
 } from './components/headers';
 import { SetUpStackParamList } from '~types/navigation';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
@@ -173,16 +175,20 @@ const ProfileStackNavigator = () => {
         component={CreateBackupView}
         options={{
           header: CreateBackupHeader,
-          headerStyle: {
-            headerShadowVisible: false,
-          },
         }}
       />
       <ProfileStack.Screen
         name={SCREENS.ONBOARDING_BACKUP}
-        component={OnboardingBack}
+        component={OnboardingBackup}
         options={{
-          header: CreateBackupHeader,
+          header: OnboardingBackupHeader,
+        }}
+      />
+      <ProfileStack.Screen
+        name={SCREENS.BACKUP_PHRASE}
+        component={BackupPhrase}
+        options={{
+          header: OnboardingBackupHeader,
         }}
       />
     </ProfileStack.Navigator>

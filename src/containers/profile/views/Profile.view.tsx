@@ -14,8 +14,8 @@ import {
   Trash,
   Gift,
   InviteFriend,
+  LockProfile,
 } from '~assets/icons';
-import LockProfile from '~assets/svg/lock.svg';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { FlashList } from '@shopify/flash-list';

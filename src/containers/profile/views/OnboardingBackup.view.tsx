@@ -1,35 +1,53 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import CustomText from '~components/CustomText';
-import { LockProfile } from '~assets/icons';
+import { useNavigation } from '@react-navigation/native';
+import { ProfileStackParamListStackNavigationProp } from '~types/navigation/profile';
+import { useTranslation } from '~providers/LanguageSwitchProvider';
+import {
+  LockIcon,
+  ShieldCheckMarkIcon,
+  NoteTextIcon,
+  DevicesIcon,
+} from '~assets/svg/icons';
+import { MobileChatImage } from '~assets/svg/images';
+import ArrowRightIcon from '~assets/svg/icons/arrow-right.svg';
 import { colors } from '~constants/colors';
+import SCREENS from '~constants/screens';
 import normalizeSize from '~utils/normalizeSize';
+import { calculateImageSize } from '~utils/calculateImageSize';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
-import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { useTranslation } from '~providers/LanguageSwitchProvider';
+import CustomText from '~components/CustomText';
 
 const OnboardingBackup = () => {
   useChangeAndroidNavBarColor();
+  const navigation = useNavigation<ProfileStackParamListStackNavigationProp>();
   const { t } = useTranslation();
 
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
+        <View style={styles.imageContainer}>
+          <MobileChatImage
+            width={normalizeSize(calculateImageSize())}
+            height={normalizeSize(calculateImageSize())}
+          />
+        </View>
         <View style={styles.headerText}>
           <CustomText
-            text={'Why Backup?'}
+            text={t('Why Backup?')}
             variant={'h1'}
             color={'black'}
-            weight={'regular'}
+            weight={'semiBold'}
           />
         </View>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
-            <LockProfile />
+            <DevicesIcon width={24} height={24} fill={colors.shadowBlue} />
           </View>
           <CustomText
-            text={'Your messages and data are stored only on your device'}
+            text={t('backup.bulletPoint1')}
             variant={'h5'}
             color={'black'}
             weight={'regular'}
@@ -37,12 +55,10 @@ const OnboardingBackup = () => {
         </View>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
-            <LockProfile />
+            <LockIcon width={24} height={24} fill={colors.shadowBlue} />
           </View>
           <CustomText
-            text={
-              'This backup secures all your conversations, contacts, and attachments'
-            }
+            text={t('backup.bulletPoint2')}
             variant={'h5'}
             color={'black'}
             weight={'regular'}
@@ -50,10 +66,10 @@ const OnboardingBackup = () => {
         </View>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
-            <LockProfile />
+            <NoteTextIcon width={24} height={24} fill={colors.shadowBlue} />
           </View>
           <CustomText
-            text={"You'll receive a unique 12-word recovery phrase"}
+            text={t('backup.bulletPoint3')}
             variant={'h5'}
             color={'black'}
             weight={'regular'}
@@ -61,12 +77,14 @@ const OnboardingBackup = () => {
         </View>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
-            <LockProfile />
+            <ShieldCheckMarkIcon
+              width={24}
+              height={24}
+              fill={colors.shadowBlue}
+            />
           </View>
           <CustomText
-            text={
-              'This phrase is the only way to restore your data if your device is lost or damaged'
-            }
+            text={t('backup.bulletPoint4')}
             variant={'h5'}
             color={'black'}
             weight={'regular'}
@@ -74,7 +92,16 @@ const OnboardingBackup = () => {
         </View>
       </View>
       <View style={styles.buttonContainer}>
-        <Button onPress={() => {}} label={'Ready to Backup'} primary />
+        <Button
+          rightIcon={
+            <ArrowRightIcon width={24} height={24} fill={colors.white} />
+          }
+          onPress={() => {
+            navigation.navigate(SCREENS.BACKUP_PHRASE);
+          }}
+          label={t('backup.letsStart')}
+          primary
+        />
       </View>
       <Spacer distance={'h2'} vertical />
     </View>
@@ -90,13 +117,6 @@ const styles = StyleSheet.create({
   innerContainer: {
     flex: 1,
   },
-  topText: {
-    maxWidth: normalizeSize(250),
-  },
-  bottomText: {
-    maxWidth: normalizeSize(300),
-    alignItems: 'center',
-  },
   buttonContainer: {
     alignItems: 'center',
     width: '100%',
@@ -106,13 +126,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '80%',
     paddingHorizontal: normalizeSize(20),
-    paddingTop: normalizeSize(25),
+    paddingTop: normalizeSize(17.5),
   },
   iconContainer: {
-    marginRight: normalizeSize(10),
+    marginRight: normalizeSize(15),
   },
   headerText: {
     alignItems: 'center',
+  },
+  imageContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: normalizeSize(20),
   },
 });
 

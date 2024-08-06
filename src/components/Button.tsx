@@ -5,6 +5,7 @@ import {
   StyleProp,
   ViewStyle,
   ActivityIndicator,
+  View,
 } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
@@ -20,6 +21,8 @@ interface ButtonProps {
   overlay?: boolean;
   disabled?: boolean;
   loading?: boolean;
+  rightIcon?: React.ReactNode;
+  leftIcon?: React.ReactNode;
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -32,6 +35,8 @@ const Button: React.FC<ButtonProps> = ({
   overlay,
   disabled,
   loading,
+  rightIcon,
+  leftIcon,
 }) => {
   let buttonStyle: StyleProp<ViewStyle> = styles.button;
   let customTextProps: any = null;
@@ -107,7 +112,9 @@ const Button: React.FC<ButtonProps> = ({
       onPress={onPress}
       style={[buttonStyle, style]}
       disabled={disabled || loading}>
+      {leftIcon && <View style={styles.leftIconContainer}>{leftIcon}</View>}
       <CustomText {...customTextProps} />
+      {rightIcon && <View style={styles.rightIconContainer}>{rightIcon}</View>}
     </Pressable>
   );
 };
@@ -116,6 +123,7 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
     width: normalizeSize(320),
     height: normalizeSize(55),
     borderRadius: normalizeSize(20),
@@ -158,6 +166,12 @@ const styles = StyleSheet.create({
   disabled: {
     backgroundColor: colors.lightGray,
     shadowColor: colors.secondaryBlue,
+  },
+  rightIconContainer: {
+    marginLeft: normalizeSize(7.5),
+  },
+  leftIconContainer: {
+    marginRight: normalizeSize(7.5),
   },
 });
 

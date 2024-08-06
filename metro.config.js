@@ -14,6 +14,7 @@ module.exports = (async () => {
 
   return mergeConfig(getDefaultConfig(__dirname), {
     transformer: {
+      babelTransformerPath: require.resolve('react-native-svg-transformer'),
       getTransformOptions: async () => ({
         transform: {
           experimentalImportSupport: false,

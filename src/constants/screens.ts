@@ -18,6 +18,7 @@ enum SCREENS {
   BACKUPS = 'Backups',
   CREATE_BACKUP = 'Create Backup',
   ONBOARDING_BACKUP = 'Onboarding Backup',
+  BACKUP_PHRASE = 'Backup Phrase',
   LOG_IN = 'Log In',
   CONTACTS = 'Contacts',
   SEARCH = 'Search',

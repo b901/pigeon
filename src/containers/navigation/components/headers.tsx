@@ -153,6 +153,15 @@ const CreateBackupTitle = () => (
   />
 );
 
+const OnboardingBackupTitle = () => (
+  <CustomText
+    text={''}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+
 const ChatSubtitle = () => (
   <CustomText
     text={'online'}
@@ -270,6 +279,10 @@ const CreateBackupHeader = () => (
   <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
 );
 
+const OnboardingBackupHeader = () => (
+  <Header title={OnboardingBackupTitle} leftButton={BackButton} titleCenter />
+);
+
 const ChatHeader = React.memo(({ avatar, title }: any) => {
   return (
     <Header
@@ -313,6 +326,7 @@ export {
   GroupChatHeader,
   BackupsHeader,
   CreateBackupHeader,
+  OnboardingBackupHeader,
   NewChatHeader,
   SearchHeader,
 };
