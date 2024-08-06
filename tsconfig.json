@@ -136,8 +136,8 @@
   ],
   "include": [
     "src",
-    "env.d.ts",
-    "svg.d.ts"
+    "./types/env.d.ts",
+    "./types/svg.d.ts"
   ],
   "typeRoots": [
     "src/declarations",
