@@ -25,6 +25,7 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   usePermissions();
   const navigation = useNavigation<any>();
   const [didForServer, setDidForServer] = useState('');
+  const [pushNotificationsToken, setPushNotificationsToken] = useState('');
 
   const handleForegroundNotification = () => {
     navigation.navigate(SCREENS.HOME, {
@@ -33,10 +34,10 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   };
 
   const handleUpdatePushToken = useCallback(
-    async (pushNotificationsToken: string) => {
+    async (pushToken: string) => {
       const data = {
         did: didForServer,
-        pushNotificationsToken,
+        pushNotificationsToken: pushToken,
       };
 
       if (didForServer) {
@@ -85,15 +86,15 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   useEffect(() => {
     messaging()
       .getToken()
-      .then(async pushNotificationsToken => {
-        await handleUpdatePushToken(pushNotificationsToken);
+      .then(async token => {
+        setPushNotificationsToken(token);
+        await handleUpdatePushToken(token);
       });
 
-    const tokenRefreshUnsubscribe = messaging().onTokenRefresh(
-      async pushNotificationsToken => {
-        await handleUpdatePushToken(pushNotificationsToken);
-      },
-    );
+    const tokenRefreshUnsubscribe = messaging().onTokenRefresh(async token => {
+      setPushNotificationsToken(token);
+      await handleUpdatePushToken(token);
+    });
 
     const onMessageUnsubscribe = messaging().onMessage(
       async (remoteMessage: any) => {
@@ -151,7 +152,8 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   }, [handleUpdatePushToken]);
 
   return (
-    <PushNotificationsContext.Provider value={{ setDidForServer }}>
+    <PushNotificationsContext.Provider
+      value={{ setDidForServer, pushNotificationsToken }}>
       {children}
     </PushNotificationsContext.Provider>
   );

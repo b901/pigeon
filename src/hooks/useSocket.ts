@@ -1,5 +1,4 @@
-import { useRef, useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import { useRef, useCallback, useEffect } from 'react';
 import io, { Socket } from 'socket.io-client';
 import { SOCKET_MESSAGE_TYPES } from '~constants/keys';
 
@@ -28,51 +27,34 @@ const useSocket = (connectionQuery: ConnectionQuery = {}) => {
     });
   }, [connectionQuery]);
 
-  const disconnectSocket = useCallback(() => {
+  const disconnectSocket = () => {
     if (socketRef.current) {
       socketRef.current.disconnect();
       socketRef.current = null;
     }
+  };
+
+  useEffect(() => {
+    if (!socketRef.current) {
+      connectSocket();
+    }
+
+    return () => disconnectSocket();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!socketRef.current) {
-        connectSocket();
-      }
+  const socketSendMessage = useCallback((message: string): void => {
+    if (!socketRef.current) {
+      throw new Error('No active socket connection'); // TODO: Handle this outside.
+    }
 
-      return () => {
-        if (socketRef.current) {
-          socketRef.current.off(SOCKET_MESSAGE_TYPES.CONNECT);
-          socketRef.current.off(SOCKET_MESSAGE_TYPES.DISCONNECT);
-          socketRef.current.off(SOCKET_MESSAGE_TYPES.SEND_MESSAGE);
-          socketRef.current.off(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE);
-          socketRef.current.off(SOCKET_MESSAGE_TYPES.CONNECTION_ERROR);
-          disconnectSocket();
-        }
-      };
-    }, [connectSocket, disconnectSocket]),
-  );
-
-  const socketSendMessage = useCallback(
-    async (message: string): Promise<void> => {
-      if (!socketRef.current) {
-        throw new Error('No active socket connection'); // TODO: Handle this outside.
-      }
-
-      try {
-        await socketRef.current.emitWithAck(
-          SOCKET_MESSAGE_TYPES.SEND_MESSAGE,
-          message,
-        );
-        console.log('Message sent successfully');
-      } catch (error) {
-        console.error('Failed to send message:', error);
-        throw error;
-      }
-    },
-    [],
-  );
+    try {
+      // TODO: There is emitWithAck method in socket.io-client, which can be used to get ack from server.
+      socketRef.current.emit(SOCKET_MESSAGE_TYPES.SEND_MESSAGE, message);
+    } catch (error) {
+      throw error;
+    }
+  }, []);
 
   const on = useCallback(
     (event: string, callback: (...args: any[]) => void) => {

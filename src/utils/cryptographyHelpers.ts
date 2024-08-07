@@ -166,17 +166,22 @@ export const sendMessage = async (
     };
 
     if (packedMessage) {
-      socketSendMessage(messageToSend);
+      try {
+        socketSendMessage(messageToSend);
 
-      realm.write(() => {
-        const messageToUpdate = realm.objectForPrimaryKey(
-          REALM_SCHEMA_NAMES.MESSAGE,
-          messageForWallet._id,
-        );
-        if (messageToUpdate) {
-          messageToUpdate.status = 'sent';
-        }
-      });
+        realm.write(() => {
+          const messageToUpdate = realm.objectForPrimaryKey(
+            REALM_SCHEMA_NAMES.MESSAGE,
+            messageForWallet._id,
+          );
+          if (messageToUpdate) {
+            messageToUpdate.status = 'sent';
+          }
+        });
+      } catch (e) {
+        console.error('Failed to send message:', e);
+        // TODO: Handle error - unable to send message status, try again.
+      }
     }
   }
 };

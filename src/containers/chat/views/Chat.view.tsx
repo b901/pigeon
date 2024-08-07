@@ -47,6 +47,7 @@ import {
   HeaderDelete,
   Close,
 } from '~assets/icons';
+import { usePushNotifications } from '~providers/PushNotificationsProvider';
 
 type OptionsHeaderProps = {
   chatMember: {
@@ -141,7 +142,7 @@ const ChatView = () => {
   useChangeAndroidNavBarColor();
   const realm = useRealm();
   const navigation = useNavigation();
-  const { on, isConnected, socketSendMessage } = useSocket();
+  const { pushNotificationsToken } = usePushNotifications();
   const { params } = useRoute<any>();
   const {
     selectChatById,
@@ -159,6 +160,17 @@ const ChatView = () => {
   const [newMessageText, setNewMessageText] = useState('');
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
   const isFocused = useIsFocused();
+
+  const socketConnectionQuery = {
+    query: {
+      theirDid: chatMember?.theirDid,
+      myDid: chatMember?.myDid,
+      pushNotificationsToken,
+    },
+  };
+  const { on, isConnected, socketSendMessage } = useSocket(
+    socketConnectionQuery,
+  );
 
   const chatData = selectChatById(params?.chatId);
 
@@ -479,7 +491,7 @@ const ChatView = () => {
   }, [isFocused]);
 
   // TODO: On this screen, when we mount, we need to update the websocket server with the following object:
-  //       theirDid: {
+  //       _id(theirDid): {
   //         myDid,
   //         mySocketRef,
   //         myPushNotificationToken,
