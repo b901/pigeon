@@ -3,6 +3,8 @@ import Realm from 'realm';
 import CryptoJS from 'crypto-js';
 import { deriveKey } from './cryptographyHelpers';
 
+const BACKUP_VERSION = '1';
+
 export async function encryptDatabase(
   realm: Realm,
   key: CryptoJS.lib.WordArray,
@@ -14,20 +16,32 @@ export async function encryptDatabase(
     mode: CryptoJS.mode.CBC,
     padding: CryptoJS.pad.Pkcs7,
   });
-  return iv.toString() + encrypted.toString();
+  const hash = CryptoJS.SHA256(plaintext);
+  return (
+    BACKUP_VERSION + '|' + iv.toString() + encrypted.toString() + '|' + hash
+  );
 }
 
-export async function backupDatabase(
+export async function backupUserData(
   realm: Realm,
   mnemonic: string,
   path: string,
+  progressCallback: (progress: number) => void,
 ): Promise<void> {
   const key = deriveKey(mnemonic);
   const encryptedData = await encryptDatabase(realm, key);
-  await RNFS.writeFile(path, encryptedData, 'utf8');
+
+  await RNFS.writeFile(path, encryptedData, {
+    encoding: 'utf8',
+    progressDivider: 10,
+    progress: (written: number, total: number) => {
+      const progress = written / total;
+      progressCallback(progress);
+    },
+  });
 }
 
-export async function restoreDatabase(
+export async function restoreUserData(
   mnemonic: string,
   backupPath: string,
   restorePath: string,

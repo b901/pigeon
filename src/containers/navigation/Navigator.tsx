@@ -26,6 +26,7 @@ import BackupsView from '~containers/profile/views/Backups.view';
 import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import OnboardingBackup from '~containers/profile/views/OnboardingBackup.view';
 import BackupPhrase from '~containers/profile/views/BackUpPhrase.view';
+import ConfirmBackupPhrase from '~containers/profile/views/ConfirmBackUpPhrase.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
@@ -187,6 +188,13 @@ const ProfileStackNavigator = () => {
       <ProfileStack.Screen
         name={SCREENS.BACKUP_PHRASE}
         component={BackupPhrase}
+        options={{
+          header: OnboardingBackupHeader,
+        }}
+      />
+      <ProfileStack.Screen
+        name={SCREENS.CONFIRM_BACKUP_PHRASE}
+        component={ConfirmBackupPhrase}
         options={{
           header: OnboardingBackupHeader,
         }}

@@ -112,9 +112,13 @@ const Button: React.FC<ButtonProps> = ({
       onPress={onPress}
       style={[buttonStyle, style]}
       disabled={disabled || loading}>
-      {leftIcon && <View style={styles.leftIconContainer}>{leftIcon}</View>}
+      {leftIcon && !loading && (
+        <View style={styles.leftIconContainer}>{leftIcon}</View>
+      )}
       <CustomText {...customTextProps} />
-      {rightIcon && <View style={styles.rightIconContainer}>{rightIcon}</View>}
+      {rightIcon && !loading && (
+        <View style={styles.rightIconContainer}>{rightIcon}</View>
+      )}
     </Pressable>
   );
 };

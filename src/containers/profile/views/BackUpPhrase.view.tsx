@@ -1,20 +1,31 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet, Text, Dimensions } from 'react-native';
-import ArrowRightIcon from '~assets/svg/icons/arrow-right.svg';
-import { colors } from '~constants/colors';
-import normalizeSize from '~utils/normalizeSize';
-import Spacer from '~components/Spacer';
-import Button from '~components/Button';
+import {
+  View,
+  StyleSheet,
+  Text,
+  Dimensions,
+  TouchableOpacity,
+} from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { useNavigation } from '@react-navigation/native';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { ArrowRightIcon, CopyIcon, WarningIcon } from '~assets/svg/icons';
+import { ProfileStackParamListStackNavigationProp } from '~types/navigation/profile';
+import { colors } from '~constants/colors';
+import SCREENS from '~constants/screens';
+import normalizeSize from '~utils/normalizeSize';
 import { generateMnemonic } from '~utils/cryptographyHelpers';
+import Spacer from '~components/Spacer';
+import Button from '~components/Button';
+import CustomText from '~components/CustomText';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const BUBBLE_MARGIN = normalizeSize(5);
 const BUBBLE_PADDING = normalizeSize(7.5);
 const PHRASE_CONTAINER_PADDING = normalizeSize(10);
 const PHRASE_CONTAINER_WIDTH = SCREEN_WIDTH * 0.9;
-const BUBBLES_PER_ROW = 3;
+const BUBBLES_PER_ROW = 2;
 const BUBBLE_WIDTH =
   (PHRASE_CONTAINER_WIDTH -
     PHRASE_CONTAINER_PADDING * 2 -
@@ -33,8 +44,13 @@ const Bubble: React.FC<{ word: string; index: number }> = ({ word, index }) => {
 
 const BackupPhrase = () => {
   useChangeAndroidNavBarColor();
+  const navigation = useNavigation<ProfileStackParamListStackNavigationProp>();
   const { t } = useTranslation();
   const mnemonicPhrase = useMemo(() => generateMnemonic(), []);
+
+  const handleCopy = async (path: string) => {
+    await Clipboard.setStringAsync(path);
+  };
 
   return (
     <View style={styles.container}>
@@ -44,13 +60,41 @@ const BackupPhrase = () => {
             <Bubble key={`${index}-bubble`} word={word} index={index} />
           ))}
         </View>
+        <TouchableOpacity onPress={() => handleCopy(mnemonicPhrase)}>
+          <View style={styles.copyBtn}>
+            <CustomText
+              variant={'h6'}
+              text={t('createBackup.copyClipboard')}
+              weight={'medium'}
+              color={colors.pigeonBlue}
+            />
+            <View style={styles.iconContainer}>
+              <CopyIcon fill={colors.pigeonBlue} />
+            </View>
+          </View>
+        </TouchableOpacity>
       </View>
       <View style={styles.buttonContainer}>
+        <View style={styles.bottomText}>
+          <WarningIcon fill={colors.pigeonBlue} />
+          <Spacer distance={'h6'} vertical />
+          <CustomText
+            variant={'h6'}
+            text={t('backup.backupWarning')}
+            weight={'regular'}
+            color={colors.darkGray}
+            textAlign={'center'}
+          />
+        </View>
         <Button
           rightIcon={
             <ArrowRightIcon width={24} height={24} fill={colors.white} />
           }
-          onPress={() => {}}
+          onPress={() =>
+            navigation.navigate(SCREENS.CONFIRM_BACKUP_PHRASE, {
+              mnemonicPhrase,
+            })
+          }
           label={t('backup.next')}
           primary
         />
@@ -69,6 +113,7 @@ const styles = StyleSheet.create({
   innerContainer: {
     flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonContainer: {
     alignItems: 'center',
@@ -83,13 +128,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bluishWhiteLight,
     width: PHRASE_CONTAINER_WIDTH,
     padding: PHRASE_CONTAINER_PADDING,
-    borderRadius: 24,
+    borderRadius: 12,
   },
   bubbleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     width: BUBBLE_WIDTH,
+    height: normalizeSize(35),
     backgroundColor: colors.bluishWhiteDark,
     borderRadius: 12,
     padding: BUBBLE_PADDING,
@@ -98,6 +144,25 @@ const styles = StyleSheet.create({
   bubbleText: {
     color: colors.pigeonBlue,
     textAlign: 'center',
+  },
+  copyBtn: {
+    width: normalizeSize(200),
+    height: normalizeSize(40),
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.bluishWhiteDark,
+    backgroundColor: colors.bluishWhiteLight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconContainer: {
+    marginLeft: normalizeSize(15),
+  },
+  bottomText: {
+    maxWidth: normalizeSize(300),
+    alignItems: 'center',
+    marginBottom: normalizeSize(17.5),
   },
 });
 
