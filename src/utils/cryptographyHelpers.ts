@@ -194,19 +194,21 @@ export const receiveMessage = async (
 ) => {
   const { _id, packedMessage } = message;
 
-  const unpackedDidCommMessage = await unpackMessage(packedMessage, realm);
+  const unpackedDidCommMessage = await unpackMessage(message, realm);
 
-  const messageForWallet = {
-    _id,
-    chatId,
-    didCommMessage: unpackedDidCommMessage,
-    status: 'received',
-    isPinned: false,
-  };
+  console.log('unpackedDidCommMessage', unpackedDidCommMessage);
 
-  const writtenMessage = realm.write(() => {
-    return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
-  });
+  // const messageForWallet = {
+  //   _id,
+  //   chatId,
+  //   didCommMessage: unpackedDidCommMessage,
+  //   status: 'received',
+  //   isPinned: false,
+  // };
+
+  // const writtenMessage = realm.write(() => {
+  //   return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+  // });
 
   if (writtenMessage && unpackedDidCommMessage) {
     // const didCommMessage = {

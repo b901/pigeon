@@ -10,21 +10,23 @@ const useSocket = (connectionQuery: ConnectionQuery = {}) => {
   const socketRef = useRef<Socket | null>(null);
 
   const connectSocket = useCallback(() => {
-    const sock = io('http://192.168.1.196:8000', connectionQuery);
+    if (connectionQuery.query.theirDid && connectionQuery.query.myDid) {
+      const sock = io('http://192.168.1.196:8000', connectionQuery);
 
-    sock.on(SOCKET_MESSAGE_TYPES.CONNECT, () => {
-      console.log('Socket connected');
-      socketRef.current = sock;
-    });
+      sock.on(SOCKET_MESSAGE_TYPES.CONNECT, () => {
+        console.log('Socket connected');
+        socketRef.current = sock;
+      });
 
-    sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {
-      console.log('Socket disconnected');
-      socketRef.current = null;
-    });
+      sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {
+        console.log('Socket disconnected');
+        socketRef.current = null;
+      });
 
-    sock.on(SOCKET_MESSAGE_TYPES.CONNECTION_ERROR, error => {
-      console.error('Socket connection error:', error);
-    });
+      sock.on(SOCKET_MESSAGE_TYPES.CONNECTION_ERROR, error => {
+        console.error('Socket connection error:', error);
+      });
+    }
   }, [connectionQuery]);
 
   const disconnectSocket = () => {
@@ -40,8 +42,7 @@ const useSocket = (connectionQuery: ConnectionQuery = {}) => {
     }
 
     return () => disconnectSocket();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [connectSocket]);
 
   const socketSendMessage = useCallback((message: string): void => {
     if (!socketRef.current) {

@@ -3,6 +3,7 @@ import React, {
   useLayoutEffect,
   useState,
   useCallback,
+  useMemo,
 } from 'react';
 import {
   StyleSheet,
@@ -161,18 +162,29 @@ const ChatView = () => {
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
   const isFocused = useIsFocused();
 
-  const socketConnectionQuery = {
-    query: {
-      theirDid: chatMember?.theirDid,
-      myDid: chatMember?.myDid,
-      pushNotificationsToken,
-    },
-  };
+  const chatData = selectChatById(params?.chatId);
+
+  useEffect(() => {
+    const member = realm
+      .objects(REALM_SCHEMA_NAMES.CONTACT)
+      .filtered(`_id == "${chatData?.members[0]}"`)[0];
+
+    setChatMember(member);
+  }, [chatData, realm]);
+
+  const socketConnectionQuery = useMemo(() => {
+    return {
+      query: {
+        theirDid: chatMember?.theirDid,
+        myDid: chatMember?.myDid,
+        pushNotificationsToken,
+      },
+    };
+  }, [chatMember?.theirDid, chatMember?.myDid, pushNotificationsToken]);
+
   const { on, isConnected, socketSendMessage } = useSocket(
     socketConnectionQuery,
   );
-
-  const chatData = selectChatById(params?.chatId);
 
   const removeAttachment = (id: string) => {
     const newAttachments = attachments.filter(
@@ -502,8 +514,9 @@ const ChatView = () => {
   useEffect(() => {
     if (isConnected) {
       on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: any) => {
+        console.log(message.attachments[0].data);
         const decryptedMessage = await receiveMessage(
-          message,
+          message.attachments[0],
           realm,
           socketSendMessage,
           params?.chatId,
@@ -524,14 +537,6 @@ const ChatView = () => {
     initializeChatMessages([...latestMessages]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.chatId, realm]);
-
-  useEffect(() => {
-    const member = realm
-      .objects(REALM_SCHEMA_NAMES.CONTACT)
-      .filtered(`_id == "${chatData?.members[0]}"`)[0];
-
-    setChatMember(member);
-  }, [chatData, realm]);
 
   return (
     <KeyboardAvoidingView
