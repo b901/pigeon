@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -6,27 +6,73 @@ import {
   TextInput,
   Alert,
   Share,
+  TouchableOpacity,
 } from 'react-native';
 import { useNavigation, RouteProp } from '@react-navigation/native';
+import * as Clipboard from 'expo-clipboard';
 import RNFS from 'react-native-fs';
 import { useRealm } from '@realm/react';
-import { GroupChatImage } from '~assets/svg/images';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import normalizeSize from '~utils/normalizeSize';
-import { calculateImageSize } from '~utils/calculateImageSize';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import CustomText from '~components/CustomText';
-import ProgressBar from '~components/ProgressBar';
+// import ProgressBar from '~components/ProgressBar';
 import { ProfileStackParamList } from '~types/navigation/profile';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { backupUserData } from '~utils/backup';
+import { CopyIcon } from '~assets/svg/icons';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const BUBBLE_MARGIN = normalizeSize(5);
+const PHRASE_CONTAINER_PADDING = normalizeSize(10);
 const PHRASE_CONTAINER_WIDTH = SCREEN_WIDTH * 0.9;
+const BUBBLES_PER_ROW = 2;
+const BUBBLE_WIDTH =
+  (PHRASE_CONTAINER_WIDTH -
+    PHRASE_CONTAINER_PADDING * 2 -
+    BUBBLE_MARGIN * 2 * BUBBLES_PER_ROW) /
+  BUBBLES_PER_ROW;
 
+const TextInputBubble: React.FC<{
+  index: number;
+  value: string;
+  onChangeText: (index: number, text: string) => void;
+  onKeyPress: (e: any) => void;
+  inputRef: React.RefObject<TextInput>;
+  isIncorrect: boolean;
+}> = ({ index, value, onChangeText, onKeyPress, inputRef, isIncorrect }) => {
+  const wordNumber = index + 1;
+
+  return (
+    <View
+      style={[styles.bubbleContainer, isIncorrect && styles.incorrectBubble]}
+      accessibilityLabel={`Mnemonic word ${wordNumber}`}>
+      <View style={styles.innerBubbleLabel}>
+        <CustomText
+          text={`${wordNumber}.`}
+          variant={'h5.5'}
+          weight={'medium'}
+          color={colors.shadowBlue}
+        />
+      </View>
+      <View style={styles.innerBubbleContent}>
+        <TextInput
+          ref={inputRef}
+          style={styles.input}
+          value={value}
+          onChangeText={text => onChangeText(index, text)}
+          onKeyPress={onKeyPress}
+          autoCapitalize="none"
+          autoCorrect={false}
+          textAlign="center"
+        />
+      </View>
+    </View>
+  );
+};
 type ConfirmBackupPhraseRouteProps = RouteProp<
   ProfileStackParamList,
   SCREENS.CONFIRM_BACKUP_PHRASE
@@ -45,17 +91,81 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
   //   const navigation = useNavigation();
   const realm = useRealm();
 
-  const [enteredPhrase, setEnteredPhrase] = useState('');
+  const [phraseWords, setPhraseWords] = useState(Array(12).fill(''));
+  const [incorrectWords, setIncorrectWords] = useState(Array(12).fill(false));
   const [phraseErrorMessage, setPhraseErrorMessage] = useState('');
   const [isCreatingBackup, setIsCreatingBackup] = useState(false);
   const [backupProgress, setBackupProgress] = useState(0);
   const [showProgressBar, setShowProgressBar] = useState(false);
 
+  const inputRefs = useRef(
+    Array(12)
+      .fill(null)
+      .map(() => React.createRef<TextInput>()),
+  );
+
   const isPhraseCorrect = useMemo(() => {
     return (
-      enteredPhrase.trim().toLowerCase() === mnemonicPhrase.trim().toLowerCase()
+      phraseWords.join(' ').trim().toLowerCase() ===
+      mnemonicPhrase.trim().toLowerCase()
     );
-  }, [enteredPhrase, mnemonicPhrase]);
+  }, [phraseWords, mnemonicPhrase]);
+
+  const handleWordChange = (index: number, text: string) => {
+    const newPhraseWords = [...phraseWords];
+
+    if (text.includes(' ')) {
+      const pastedWords = text.trim().split(/\s+/);
+      for (let i = 0; i < pastedWords.length && index + i < 12; i++) {
+        newPhraseWords[index + i] = pastedWords[i];
+      }
+
+      const nextEmptyIndex = newPhraseWords.findIndex(
+        (word, idx) => idx > index && word === '',
+      );
+      const focusIndex = nextEmptyIndex !== -1 ? nextEmptyIndex : 11;
+      setTimeout(() => inputRefs.current[focusIndex].current?.focus(), 0);
+    } else {
+      newPhraseWords[index] = text;
+    }
+
+    setPhraseWords(newPhraseWords);
+  };
+
+  const handleKeyPress = (index: number, e: any) => {
+    if (e.nativeEvent.key === ' ' && index < 11) {
+      inputRefs.current[index + 1].current?.focus();
+    } else if (
+      e.nativeEvent.key === 'Backspace' &&
+      phraseWords[index] === '' &&
+      index > 0
+    ) {
+      inputRefs.current[index - 1].current?.focus();
+    }
+  };
+
+  const handlePaste = async () => {
+    try {
+      const clipboardContent = await Clipboard.getStringAsync();
+      const pastedWords = clipboardContent.trim().split(/\s+/);
+
+      const newPhraseWords = Array(12).fill('');
+      for (let i = 0; i < Math.min(pastedWords.length, 12); i++) {
+        newPhraseWords[i] = pastedWords[i];
+      }
+
+      setPhraseWords(newPhraseWords);
+
+      const lastFilledIndex = newPhraseWords.lastIndexOf(
+        newPhraseWords.find(Boolean),
+      );
+      const focusIndex = lastFilledIndex !== -1 ? lastFilledIndex : 11;
+      setTimeout(() => inputRefs.current[focusIndex].current?.focus(), 0);
+    } catch (error) {
+      console.error('Failed to paste from clipboard:', error);
+      Alert.alert('Error', 'Failed to paste from clipboard. Please try again.');
+    }
+  };
 
   const handleCreateAndShareBackup = async () => {
     setIsCreatingBackup(true);
@@ -114,19 +224,22 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
   };
 
   useEffect(() => {
+    const enteredPhrase = phraseWords.join(' ').trim().toLowerCase();
+    const correctWords = mnemonicPhrase.trim().toLowerCase().split(' ');
+    const newIncorrectWords = Array(12).fill(false);
+
     if (enteredPhrase.length > 0) {
-      const enteredWords = enteredPhrase.trim().toLowerCase().split(' ');
-      const correctWords = mnemonicPhrase.trim().toLowerCase().split(' ');
+      const enteredWords = enteredPhrase.split(' ');
 
       for (let i = 0; i < enteredWords.length; i++) {
         if (enteredWords[i] !== correctWords[i]) {
+          newIncorrectWords[i] = true;
           setShowProgressBar(false);
           setPhraseErrorMessage(
             `The ${getOrdinal(
               i + 1,
             )} word doesn't match. Double-check and try again.`,
           );
-          return;
         }
       }
 
@@ -137,24 +250,20 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
         setPhraseErrorMessage(
           `It looks like you've entered too many words. Your phrase should have ${correctWords.length} words.`,
         );
-      } else {
+      } else if (isPhraseCorrect) {
         setShowProgressBar(true);
         setPhraseErrorMessage('');
       }
     } else {
       setPhraseErrorMessage('');
     }
-  }, [enteredPhrase, mnemonicPhrase]);
+
+    setIncorrectWords(newIncorrectWords);
+  }, [phraseWords, mnemonicPhrase, isPhraseCorrect]);
 
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
-        <View style={styles.imageContainer}>
-          <GroupChatImage
-            width={normalizeSize(calculateImageSize())}
-            height={normalizeSize(calculateImageSize())}
-          />
-        </View>
         <View style={styles.infoTextContainer}>
           <CustomText
             text={t('backup.confirmInstructions')}
@@ -164,16 +273,19 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
             textAlign={'center'}
           />
         </View>
-        <TextInput
-          style={styles.phraseTextInputContainer}
-          multiline
-          placeholder={t('backup.enterPhrasePlaceholder')}
-          value={enteredPhrase}
-          onChangeText={setEnteredPhrase}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-
+        <View style={styles.phraseContainer}>
+          {phraseWords.map((word, index) => (
+            <TextInputBubble
+              key={index}
+              index={index}
+              value={word}
+              onChangeText={handleWordChange}
+              onKeyPress={e => handleKeyPress(index, e)}
+              inputRef={inputRefs.current[index]}
+              isIncorrect={incorrectWords[index]}
+            />
+          ))}
+        </View>
         {phraseErrorMessage !== '' && (
           <View style={styles.errorTextContainer}>
             <CustomText
@@ -185,9 +297,21 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
             />
           </View>
         )}
+        <TouchableOpacity onPress={() => handlePaste()}>
+          <View style={styles.copyBtn}>
+            <CustomText
+              variant={'h6'}
+              text={t('backup.pasteThePhrase')}
+              weight={'medium'}
+              color={colors.pigeonBlue}
+            />
+            <View style={styles.iconContainer}>
+              <CopyIcon fill={colors.pigeonBlue} />
+            </View>
+          </View>
+        </TouchableOpacity>
       </View>
       <View style={styles.buttonContainer}>
-        {showProgressBar && <ProgressBar progress={backupProgress} />}
         <Button
           onPress={handleCreateAndShareBackup}
           label={t('backup.createBackup')}
@@ -235,13 +359,72 @@ const styles = StyleSheet.create({
   infoTextContainer: {
     marginBottom: normalizeSize(20),
   },
-  imageContainer: {
+  errorTextContainer: {
+    paddingHorizontal: normalizeSize(20),
+  },
+  bubbleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: BUBBLE_WIDTH,
+    height: normalizeSize(40),
+    backgroundColor: colors.bluishWhiteLight,
+    borderRadius: 12,
+    paddingVertical: normalizeSize(7.5),
+    paddingHorizontal: normalizeSize(15),
+    margin: BUBBLE_MARGIN,
+    borderWidth: 1,
+    borderColor: colors.bluishWhiteDark,
+  },
+  innerBubbleContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
+    flex: 0.8,
+  },
+  innerBubbleLabel: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flex: 0.2,
+  },
+  phraseContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: normalizeSize(20),
+    width: PHRASE_CONTAINER_WIDTH,
+    padding: PHRASE_CONTAINER_PADDING,
+    borderRadius: 12,
   },
-  errorTextContainer: {
-    paddingHorizontal: normalizeSize(20),
+  input: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    padding: 0,
+    fontSize: normalizeSize(15),
+    color: colors.shadowBlue,
+    fontWeight: 'medium',
+  },
+  incorrectBubble: {
+    backgroundColor: '#FFEEEE',
+    borderColor: colors.red,
+  },
+  iconContainer: {
+    marginLeft: normalizeSize(15),
+  },
+  copyBtn: {
+    width: normalizeSize(200),
+    height: normalizeSize(40),
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.bluishWhiteDark,
+    backgroundColor: colors.bluishWhiteLight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

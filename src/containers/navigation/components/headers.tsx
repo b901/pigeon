@@ -155,7 +155,7 @@ const CreateBackupTitle = () => (
 
 const OnboardingBackupTitle = () => (
   <CustomText
-    text={''}
+    text={'Create a backup'}
     variant={'h2.5'}
     color={colors.black}
     weight={'regular'}

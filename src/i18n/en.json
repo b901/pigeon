@@ -54,10 +54,12 @@
     "bulletPoint4": "This phrase is the only way to restore your data if your device is lost or damaged",
     "letsStart": "Let's start",
     "next": "Next",
-    "backupWarning": " Your backup phrase is the only way to recover your account. Store it securely and never share it with anyone. If lost, your data cannot be recovered.",
+    "backupWarning": "Make sure not to lose your backup restore key or you will not be able to regain access to your data!",
     "createBackup": "Create Backup",
-    "confirmInstructions": "Please enter your 12-word backup phrase in the correct order to confirm you've saved it securely. This step is crucial for data recovery.",
-    "enterPhrasePlaceholder": "Enter your 12-word backup phrase here..."
+    "confirmInstructions": "Please enter your 12-word backup phrase in the correct order to confirm you’ve saved it securely. This step is crucial for data recovery.",
+    "enterPhrasePlaceholder": "Enter your 12-word backup phrase here...",
+    "pasteThePhrase": "Paste the phrase",
+    "copyThePhrase": "Copy the phrase"
   },
   "connectedWith": "You are now connected with",
   "startChatting": "Start chatting",

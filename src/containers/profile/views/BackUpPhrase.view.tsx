@@ -1,11 +1,5 @@
 import React, { useMemo } from 'react';
-import {
-  View,
-  StyleSheet,
-  Text,
-  Dimensions,
-  TouchableOpacity,
-} from 'react-native';
+import { View, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useNavigation } from '@react-navigation/native';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
@@ -22,7 +16,6 @@ import CustomText from '~components/CustomText';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const BUBBLE_MARGIN = normalizeSize(5);
-const BUBBLE_PADDING = normalizeSize(7.5);
 const PHRASE_CONTAINER_PADDING = normalizeSize(10);
 const PHRASE_CONTAINER_WIDTH = SCREEN_WIDTH * 0.9;
 const BUBBLES_PER_ROW = 2;
@@ -33,11 +26,27 @@ const BUBBLE_WIDTH =
   BUBBLES_PER_ROW;
 
 const Bubble: React.FC<{ word: string; index: number }> = ({ word, index }) => {
+  const wordNumber = index + 1;
   return (
     <View
       style={styles.bubbleContainer}
-      accessibilityLabel={`Mnemonic word ${index + 1}: ${word}`}>
-      <Text style={styles.bubbleText}>{word}</Text>
+      accessibilityLabel={`Mnemonic word ${wordNumber}: ${word}`}>
+      <View style={styles.innerBubbleLabel}>
+        <CustomText
+          variant={'h5.5'}
+          text={`${wordNumber}.`}
+          weight={'medium'}
+          color={colors.shadowBlue}
+        />
+      </View>
+      <View style={styles.innerBubbleContent}>
+        <CustomText
+          variant={'h5.5'}
+          text={word}
+          weight={'medium'}
+          color={colors.shadowBlue}
+        />
+      </View>
     </View>
   );
 };
@@ -64,7 +73,7 @@ const BackupPhrase = () => {
           <View style={styles.copyBtn}>
             <CustomText
               variant={'h6'}
-              text={t('createBackup.copyClipboard')}
+              text={t('backup.copyThePhrase')}
               weight={'medium'}
               color={colors.pigeonBlue}
             />
@@ -96,7 +105,7 @@ const BackupPhrase = () => {
             })
           }
           label={t('backup.next')}
-          primary
+          ternary
         />
       </View>
       <Spacer distance={'h2'} vertical />
@@ -125,7 +134,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: normalizeSize(20),
-    backgroundColor: colors.bluishWhiteLight,
     width: PHRASE_CONTAINER_WIDTH,
     padding: PHRASE_CONTAINER_PADDING,
     borderRadius: 12,
@@ -135,15 +143,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     width: BUBBLE_WIDTH,
-    height: normalizeSize(35),
-    backgroundColor: colors.bluishWhiteDark,
+    height: normalizeSize(40),
+    backgroundColor: colors.bluishWhiteLight,
     borderRadius: 12,
-    padding: BUBBLE_PADDING,
+    paddingVertical: normalizeSize(7.5),
+    paddingHorizontal: normalizeSize(15),
     margin: BUBBLE_MARGIN,
+    borderWidth: 1,
+    borderColor: colors.bluishWhiteDark,
   },
-  bubbleText: {
-    color: colors.pigeonBlue,
-    textAlign: 'center',
+  innerBubbleContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 0.8,
+  },
+  innerBubbleLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 0.2,
   },
   copyBtn: {
     width: normalizeSize(200),

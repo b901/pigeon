@@ -9,7 +9,7 @@ import {
   NoteTextIcon,
   DevicesIcon,
 } from '~assets/svg/icons';
-import { MobileChatImage } from '~assets/svg/images';
+import { CloudImage } from '~assets/svg/images';
 import ArrowRightIcon from '~assets/svg/icons/arrow-right.svg';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
@@ -29,7 +29,7 @@ const OnboardingBackup = () => {
     <View style={styles.container}>
       <View style={styles.innerContainer}>
         <View style={styles.imageContainer}>
-          <MobileChatImage
+          <CloudImage
             width={normalizeSize(calculateImageSize())}
             height={normalizeSize(calculateImageSize())}
           />
@@ -44,7 +44,7 @@ const OnboardingBackup = () => {
         </View>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
-            <DevicesIcon width={24} height={24} fill={colors.shadowBlue} />
+            <DevicesIcon width={24} height={24} fill={colors.primaryBlue} />
           </View>
           <CustomText
             text={t('backup.bulletPoint1')}
@@ -55,7 +55,7 @@ const OnboardingBackup = () => {
         </View>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
-            <LockIcon width={24} height={24} fill={colors.shadowBlue} />
+            <LockIcon width={24} height={24} fill={colors.primaryBlue} />
           </View>
           <CustomText
             text={t('backup.bulletPoint2')}
@@ -66,7 +66,7 @@ const OnboardingBackup = () => {
         </View>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
-            <NoteTextIcon width={24} height={24} fill={colors.shadowBlue} />
+            <NoteTextIcon width={24} height={24} fill={colors.primaryBlue} />
           </View>
           <CustomText
             text={t('backup.bulletPoint3')}
@@ -80,7 +80,7 @@ const OnboardingBackup = () => {
             <ShieldCheckMarkIcon
               width={24}
               height={24}
-              fill={colors.shadowBlue}
+              fill={colors.primaryBlue}
             />
           </View>
           <CustomText
@@ -100,7 +100,7 @@ const OnboardingBackup = () => {
             navigation.navigate(SCREENS.BACKUP_PHRASE);
           }}
           label={t('backup.letsStart')}
-          primary
+          ternary
         />
       </View>
       <Spacer distance={'h2'} vertical />
