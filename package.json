@@ -49,6 +49,7 @@
     "expo-navigation-bar": "^3.0.7",
     "i18next": "^23.11.5",
     "multihashes": "^4.0.3",
+    "pako": "^2.1.0",
     "patch-package": "^8.0.0",
     "postinstall-postinstall": "^2.1.0",
     "react": "18.2.0",
@@ -87,6 +88,7 @@
     "realm": "^12.12.1",
     "socket.io-client": "^4.7.5",
     "text-encoding": "^0.7.0",
+    "uuid": "^10.0.0",
     "yarn": "^1.22.19"
   },
   "devDependencies": {
@@ -100,9 +102,11 @@
     "@react-native/metro-config": "0.74.85",
     "@react-native/typescript-config": "0.74.85",
     "@types/crypto-js": "^4.2.1",
+    "@types/pako": "^2.0.3",
     "@types/react": "^18.2.6",
     "@types/react-native-get-random-values": "^1",
     "@types/react-test-renderer": "^18.0.7",
+    "@types/uuid": "^10.0.0",
     "babel-jest": "^29.7.0",
     "babel-plugin-module-resolver": "^5.0.0",
     "eslint": "^8.54.0",

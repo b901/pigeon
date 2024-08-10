@@ -75,10 +75,10 @@ const BackupPhrase = () => {
               variant={'h6'}
               text={t('backup.copyThePhrase')}
               weight={'medium'}
-              color={colors.pigeonBlue}
+              color={colors.primaryBlue}
             />
             <View style={styles.iconContainer}>
-              <CopyIcon fill={colors.pigeonBlue} />
+              <CopyIcon width={24} height={24} fill={colors.primaryBlue} />
             </View>
           </View>
         </TouchableOpacity>

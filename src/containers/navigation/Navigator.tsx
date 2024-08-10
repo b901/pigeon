@@ -47,6 +47,7 @@ import {
   OnboardingBackupHeader,
 } from './components/headers';
 import { SetUpStackParamList } from '~types/navigation';
+import { ProfileStackParamList } from '~types/navigation/profile';
 import ContactsView from '~containers/qrCode/views/Contacts.view';
 import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
@@ -111,7 +112,7 @@ const getMasterKey = async () => {
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
-const LogInStack = createNativeStackNavigator<any>();
+const LogInStack = createNativeStackNavigator<ProfileStackParamList>();
 const ProfileStack = createNativeStackNavigator<any>();
 const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
@@ -194,6 +195,7 @@ const ProfileStackNavigator = () => {
       />
       <ProfileStack.Screen
         name={SCREENS.CONFIRM_BACKUP_PHRASE}
+        // @ts-ignore
         component={ConfirmBackupPhrase}
         options={{
           header: OnboardingBackupHeader,

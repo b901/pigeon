@@ -18,8 +18,11 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import CustomText from '~components/CustomText';
-// import ProgressBar from '~components/ProgressBar';
-import { ProfileStackParamList } from '~types/navigation/profile';
+import ProgressBar from '~components/ProgressBar';
+import {
+  ProfileStackParamList,
+  ProfileStackParamListStackNavigationProp,
+} from '~types/navigation/profile';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { backupUserData } from '~utils/backup';
@@ -73,22 +76,23 @@ const TextInputBubble: React.FC<{
     </View>
   );
 };
-type ConfirmBackupPhraseRouteProps = RouteProp<
+
+type ConfirmBackUpPhraseRouteProps = RouteProp<
   ProfileStackParamList,
   SCREENS.CONFIRM_BACKUP_PHRASE
 >;
 
-interface ConfirmBackUpPhraseViewProps {
-  route: ConfirmBackupPhraseRouteProps;
+interface ConfirmBackUpPhraseRoutePropsViewProps {
+  route: ConfirmBackUpPhraseRouteProps;
 }
 
-const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
+const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
   route,
 }) => {
+  const navigation = useNavigation<ProfileStackParamListStackNavigationProp>();
   useChangeAndroidNavBarColor();
   const { mnemonicPhrase } = route.params;
   const { t } = useTranslation();
-  //   const navigation = useNavigation();
   const realm = useRealm();
 
   const [phraseWords, setPhraseWords] = useState(Array(12).fill(''));
@@ -96,7 +100,8 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
   const [phraseErrorMessage, setPhraseErrorMessage] = useState('');
   const [isCreatingBackup, setIsCreatingBackup] = useState(false);
   const [backupProgress, setBackupProgress] = useState(0);
-  const [showProgressBar, setShowProgressBar] = useState(false);
+  const [isBackupSuccessful, setBackupSuccessful] = useState(false);
+  const [_, setBackupStatus] = useState('');
 
   const inputRefs = useRef(
     Array(12)
@@ -170,14 +175,19 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
   const handleCreateAndShareBackup = async () => {
     setIsCreatingBackup(true);
     setBackupProgress(0);
+    setBackupStatus('Preparing backup...');
 
     try {
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const backupFilename = `backup-${timestamp}.enc`;
       const backupPath = `${RNFS.CachesDirectoryPath}/${backupFilename}`;
+
       await backupUserData(realm, mnemonicPhrase, backupPath, progress => {
         setBackupProgress(progress);
+        setBackupStatus('Creating backup...');
       });
+
+      setBackupStatus('Backup created. Preparing to share...');
 
       const result = await Share.share({
         title: 'My App Backup',
@@ -186,18 +196,15 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
       });
 
       if (result.action === Share.sharedAction) {
-        if (result.activityType) {
-          console.log('Shared with activity type:', result.activityType);
-        } else {
-          console.log('Shared');
-        }
+        setBackupStatus('Backup shared successfully.');
+        setBackupSuccessful(true);
         Alert.alert(
           'Success',
           'Your backup has been created and shared successfully.',
         );
-        // navigation.navigate(SCREENS.NEXT_SCREEN);
       } else if (result.action === Share.dismissedAction) {
-        console.log('Share dismissed');
+        setBackupStatus('Backup sharing cancelled.');
+        setBackupSuccessful(false);
         Alert.alert(
           'Cancelled',
           'Backup sharing was cancelled. Please ensure you save your backup securely.',
@@ -207,13 +214,22 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
       await RNFS.unlink(backupPath);
     } catch (error) {
       console.error('Backup creation or sharing failed:', error);
+      setBackupSuccessful(false);
+      setBackupStatus('Error occurred during backup.');
       Alert.alert(
         'Error',
         'An error occurred while creating or sharing the backup. Please try again.',
       );
     } finally {
       setIsCreatingBackup(false);
-      setBackupProgress(0);
+    }
+  };
+
+  const handleNavigation = () => {
+    if (isBackupSuccessful) {
+      navigation.navigate(SCREENS.PROFILE);
+    } else {
+      handleCreateAndShareBackup();
     }
   };
 
@@ -234,7 +250,6 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
       for (let i = 0; i < enteredWords.length; i++) {
         if (enteredWords[i] !== correctWords[i]) {
           newIncorrectWords[i] = true;
-          setShowProgressBar(false);
           setPhraseErrorMessage(
             `The ${getOrdinal(
               i + 1,
@@ -246,12 +261,10 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
       if (enteredWords.length < correctWords.length) {
         setPhraseErrorMessage('');
       } else if (enteredWords.length > correctWords.length) {
-        setShowProgressBar(false);
         setPhraseErrorMessage(
           `It looks like you've entered too many words. Your phrase should have ${correctWords.length} words.`,
         );
       } else if (isPhraseCorrect) {
-        setShowProgressBar(true);
         setPhraseErrorMessage('');
       }
     } else {
@@ -286,6 +299,19 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
             />
           ))}
         </View>
+        <TouchableOpacity onPress={() => handlePaste()}>
+          <View style={styles.copyBtn}>
+            <CustomText
+              variant={'h6'}
+              text={t('backup.pasteThePhrase')}
+              weight={'medium'}
+              color={colors.primaryBlue}
+            />
+            <View style={styles.iconContainer}>
+              <CopyIcon width={24} height={24} fill={colors.primaryBlue} />
+            </View>
+          </View>
+        </TouchableOpacity>
         {phraseErrorMessage !== '' && (
           <View style={styles.errorTextContainer}>
             <CustomText
@@ -297,25 +323,21 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseViewProps> = ({
             />
           </View>
         )}
-        <TouchableOpacity onPress={() => handlePaste()}>
-          <View style={styles.copyBtn}>
-            <CustomText
-              variant={'h6'}
-              text={t('backup.pasteThePhrase')}
-              weight={'medium'}
-              color={colors.pigeonBlue}
-            />
-            <View style={styles.iconContainer}>
-              <CopyIcon fill={colors.pigeonBlue} />
-            </View>
-          </View>
-        </TouchableOpacity>
       </View>
       <View style={styles.buttonContainer}>
+        {backupProgress !== 0 && (
+          <View style={styles.backupProgressContainer}>
+            <ProgressBar progress={backupProgress} />
+          </View>
+        )}
         <Button
-          onPress={handleCreateAndShareBackup}
-          label={t('backup.createBackup')}
-          primary
+          onPress={handleNavigation}
+          label={
+            isBackupSuccessful
+              ? t('backup.returnToProfile')
+              : t('backup.createBackup')
+          }
+          ternary
           disabled={!isPhraseCorrect}
           loading={isCreatingBackup}
         />
@@ -338,6 +360,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalizeSize(20),
   },
   buttonContainer: {
+    flexDirection: 'column',
     alignItems: 'center',
     width: '100%',
   },
@@ -361,6 +384,7 @@ const styles = StyleSheet.create({
   },
   errorTextContainer: {
     paddingHorizontal: normalizeSize(20),
+    marginTop: normalizeSize(10),
   },
   bubbleContainer: {
     flexDirection: 'row',
@@ -425,6 +449,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  backupProgressContainer: {
+    width: '100%',
+    paddingHorizontal: normalizeSize(50),
+    marginBottom: normalizeSize(20),
   },
 });
 
