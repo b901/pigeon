@@ -63,13 +63,15 @@ const ScanQrCodeView = () => {
       setLoading(true);
       setTimeout(() => {
         setScannedData(event.nativeEvent.codeStringValue);
-      }, 2000);
+      }, 1000);
     }
   }, []);
 
   useEffect(() => {
     if (scannedData) {
       const { did, publicKey, privateKey } = generatePeerDid();
+
+      console.log('did', did);
 
       const connectionAcceptanceId = generateNewUUID();
 
@@ -83,7 +85,7 @@ const ScanQrCodeView = () => {
       };
 
       postData(SERVER_PATHS.CONNECTION_ACCEPTANCE, connectionAcceptanceMessage)
-        .then(res => {
+        .then(async res => {
           if (res) {
             const connectionAcceptance = {
               _id: connectionAcceptanceId,

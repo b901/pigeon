@@ -49,6 +49,7 @@ import { useAuth } from '~providers/AuthProvider';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
 import PushNotificationsProvider from '~providers/PushNotificationsProvider.tsx';
+import SocketProvider from '~providers/SocketProvider';
 import { generateRandomBytes } from '~utils/cryptographyHelpers.ts';
 import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys.ts';
 import { secureGetData, secureSetData } from '~utils/asyncStorage.ts';
@@ -345,11 +346,13 @@ const Navigator = () => {
       return (
         <RealmProvider {...realmConfig}>
           <PushNotificationsProvider>
-            <ContactsProvider>
-              <ChatsAndGroupsProvider>
-                <MainStackNavigator />
-              </ChatsAndGroupsProvider>
-            </ContactsProvider>
+            <SocketProvider>
+              <ContactsProvider>
+                <ChatsAndGroupsProvider>
+                  <MainStackNavigator />
+                </ChatsAndGroupsProvider>
+              </ContactsProvider>
+            </SocketProvider>
           </PushNotificationsProvider>
         </RealmProvider>
       );

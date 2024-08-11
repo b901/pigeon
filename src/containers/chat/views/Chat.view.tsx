@@ -22,7 +22,7 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import useSocket from '~hooks/useSocket.ts';
+import { useSocket } from '~providers/SocketProvider';
 import normalizeSize from '~utils/normalizeSize.ts';
 import {
   sendMessage,
@@ -48,7 +48,6 @@ import {
   HeaderDelete,
   Close,
 } from '~assets/icons';
-import { usePushNotifications } from '~providers/PushNotificationsProvider';
 
 type OptionsHeaderProps = {
   chatMember: {
@@ -143,7 +142,6 @@ const ChatView = () => {
   useChangeAndroidNavBarColor();
   const realm = useRealm();
   const navigation = useNavigation();
-  const { pushNotificationsToken } = usePushNotifications();
   const { params } = useRoute<any>();
   const {
     selectChatById,
@@ -172,19 +170,7 @@ const ChatView = () => {
     setChatMember(member);
   }, [chatData, realm]);
 
-  const socketConnectionQuery = useMemo(() => {
-    return {
-      query: {
-        theirDid: chatMember?.theirDid,
-        myDid: chatMember?.myDid,
-        pushNotificationsToken,
-      },
-    };
-  }, [chatMember?.theirDid, chatMember?.myDid, pushNotificationsToken]);
-
-  const { on, isConnected, socketSendMessage } = useSocket(
-    socketConnectionQuery,
-  );
+  const { on, isConnected, socketSendMessage } = useSocket();
 
   const removeAttachment = (id: string) => {
     const newAttachments = attachments.filter(
@@ -502,21 +488,11 @@ const ChatView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFocused]);
 
-  // TODO: On this screen, when we mount, we need to update the websocket server with the following object:
-  //       _id(theirDid): {
-  //         myDid,
-  //         mySocketRef,
-  //         myPushNotificationToken,
-  //       }
-  //       Websocket server will store this information and use it to re-route messages to the user.
-  //       This will also allow both users to know when the other user is online or offline, by checking the presence of the other user's websocket ref.
-
   useEffect(() => {
     if (isConnected) {
-      on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: any) => {
-        console.log(message.attachments[0].data);
+      on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: string) => {
         const decryptedMessage = await receiveMessage(
-          message.attachments[0],
+          message,
           realm,
           socketSendMessage,
           params?.chatId,

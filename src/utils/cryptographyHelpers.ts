@@ -140,6 +140,8 @@ export const sendMessage = async (
     attachments,
   };
 
+  console.log(`Sending message from${myDid} to ${theirDid}`);
+
   const messageForWallet = {
     _id: generateNewUUID(),
     chatId,
@@ -192,7 +194,7 @@ export const receiveMessage = async (
   socketSendMessage: (message: any) => void,
   chatId: string,
 ) => {
-  const { _id, packedMessage } = message;
+  // const { _id, packedMessage } = message;
 
   const unpackedDidCommMessage = await unpackMessage(message, realm);
 
@@ -210,21 +212,21 @@ export const receiveMessage = async (
   //   return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
   // });
 
-  if (writtenMessage && unpackedDidCommMessage) {
-    // const didCommMessage = {
-    //   id: generateNewUUID(),
-    //   typ: 'application/didcomm-plain+json',
-    //   type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
-    //   from: unpackedDidCommMessage.to,
-    //   to: [unpackedDidCommMessage.from],
-    //   created_time: new Date().getTime(),
-    //   body: { status: 'received' },
-    // };
-    // const packedMessage = await packMessage(
-    //   didCommMessage,
-    //   myDid,
-    //   theirDid,
-    //   realm,
-    // );
-  }
+  // if (writtenMessage && unpackedDidCommMessage) {
+  //   const didCommMessage = {
+  //     id: generateNewUUID(),
+  //     typ: 'application/didcomm-plain+json',
+  //     type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
+  //     from: unpackedDidCommMessage.to,
+  //     to: [unpackedDidCommMessage.from],
+  //     created_time: new Date().getTime(),
+  //     body: { status: 'received' },
+  //   };
+  //   const packedMessage = await packMessage(
+  //     didCommMessage,
+  //     myDid,
+  //     theirDid,
+  //     realm,
+  //   );
+  // }
 };

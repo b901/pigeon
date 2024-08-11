@@ -44,4 +44,5 @@ export enum SERVER_PATHS {
   NEW_ACCEPTED_CONNECTIONS = 'new-accepted-connections',
   CONNECTION_OFFER = 'connection-offer',
   CONNECTION_ACCEPTANCE = 'connection-acceptance',
+  ALIASES = 'aliases',
 }
