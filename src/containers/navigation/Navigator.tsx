@@ -346,13 +346,13 @@ const Navigator = () => {
       return (
         <RealmProvider {...realmConfig}>
           <PushNotificationsProvider>
-            <SocketProvider>
-              <ContactsProvider>
+            <ContactsProvider>
+              <SocketProvider>
                 <ChatsAndGroupsProvider>
                   <MainStackNavigator />
                 </ChatsAndGroupsProvider>
-              </ContactsProvider>
-            </SocketProvider>
+              </SocketProvider>
+            </ContactsProvider>
           </PushNotificationsProvider>
         </RealmProvider>
       );

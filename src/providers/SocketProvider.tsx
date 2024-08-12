@@ -8,8 +8,10 @@ import React, {
 } from 'react';
 import io, { Socket } from 'socket.io-client';
 import { usePushNotifications } from '~providers/PushNotificationsProvider';
+import { useContacts } from '~providers/ContactsProvider';
+import { SOCKET_MESSAGE_TYPES } from '~constants/keys';
+import { receiveMessage } from '~utils/cryptographyHelpers.ts';
 import { useRealm } from '@realm/react';
-import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
 
 interface SocketContextType {
   isConnected: boolean;
@@ -34,63 +36,10 @@ interface SocketProviderProps {
 
 const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
   const realm = useRealm();
+  const { contacts } = useContacts();
   const { pushNotificationsToken } = usePushNotifications();
   const socketRef = useRef<Socket | null>(null);
   const [isConnected, setIsConnected] = React.useState(false);
-
-  const connectSocket = useCallback(() => {
-    const contacts = realm
-      .objects(REALM_SCHEMA_NAMES.CONTACT)
-      .filtered('status == "connected"');
-
-    console.log('contacts', contacts);
-
-    return;
-
-    const connectionQuery = {
-      query: {
-        myDids: [],
-        pushNotificationsToken,
-      },
-    };
-
-    if (connectionQuery.query.myDids.length > 0) {
-      const sock = io('http://192.168.1.196:8000', connectionQuery);
-
-      sock.on(SOCKET_MESSAGE_TYPES.CONNECT, () => {
-        console.log('Socket connected');
-        socketRef.current = sock;
-        setIsConnected(true);
-      });
-
-      sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {
-        console.log('Socket disconnected');
-        socketRef.current = null;
-        setIsConnected(false);
-      });
-
-      sock.on(SOCKET_MESSAGE_TYPES.CONNECTION_ERROR, error => {
-        console.error('Socket connection error:', error);
-        setIsConnected(false);
-      });
-    }
-  }, [pushNotificationsToken, realm]);
-
-  const disconnectSocket = useCallback(() => {
-    if (socketRef.current) {
-      socketRef.current.disconnect();
-      socketRef.current = null;
-      setIsConnected(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!socketRef.current) {
-      connectSocket();
-    }
-
-    return () => disconnectSocket();
-  }, [connectSocket, disconnectSocket]);
 
   const socketSendMessage = useCallback((message: string): void => {
     if (!socketRef.current) {
@@ -121,6 +70,62 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     },
     [],
   );
+
+  const connectSocket = useCallback(() => {
+    const myDids = contacts.map((contact: any) => contact.myDid);
+
+    const connectionQuery = {
+      query: {
+        myDids,
+        pushNotificationsToken,
+      },
+    };
+
+    if (connectionQuery.query.myDids.length > 0) {
+      const sock = io('http://192.168.1.196:8000', connectionQuery);
+
+      sock.on(SOCKET_MESSAGE_TYPES.CONNECT, () => {
+        console.log('Socket connected');
+        socketRef.current = sock;
+        setIsConnected(true);
+      });
+
+      on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: string) => {
+        const decryptedMessage = await receiveMessage(
+          message,
+          realm,
+          socketSendMessage,
+        );
+      });
+
+      sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {
+        console.log('Socket disconnected');
+        socketRef.current = null;
+        setIsConnected(false);
+      });
+
+      sock.on(SOCKET_MESSAGE_TYPES.CONNECTION_ERROR, error => {
+        console.error('Socket connection error:', error);
+        setIsConnected(false);
+      });
+    }
+  }, [pushNotificationsToken, contacts, on, realm, socketSendMessage]);
+
+  const disconnectSocket = useCallback(() => {
+    if (socketRef.current) {
+      socketRef.current.disconnect();
+      socketRef.current = null;
+      setIsConnected(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!socketRef.current) {
+      connectSocket();
+    }
+
+    return () => disconnectSocket();
+  }, [connectSocket, disconnectSocket]);
 
   const value = {
     isConnected,
