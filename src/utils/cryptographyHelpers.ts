@@ -179,7 +179,6 @@ export const sendMessage = async (
         });
       } catch (e) {
         console.error('Failed to send message:', e);
-        // TODO: Handle error - unable to send message status, try again.
       }
     }
   }
@@ -192,35 +191,51 @@ export const receiveMessage = async (
 ) => {
   const unpackedDidCommMessage = await unpackMessage(message, realm);
 
+  const repackedDidCommMessage = {
+    id: unpackedDidCommMessage.id,
+    typ: 'application/didcomm-plain+json',
+    type: 'https://pigeonapp.org/protocol/didcomm/1.0/receive-message',
+    from: unpackedDidCommMessage.from,
+    to: unpackedDidCommMessage.to,
+    created_time: unpackedDidCommMessage.createdTime,
+    body: unpackedDidCommMessage.body,
+    attachments: unpackedDidCommMessage.attachments,
+  };
+
   if (unpackedDidCommMessage) {
     const messageForWallet = {
-      _id: unpackedDidCommMessage.payload.id,
-      chatId,
-      didCommMessage: unpackedDidCommMessage,
+      _id: unpackedDidCommMessage.id,
+      chatId: unpackedDidCommMessage.body.chatId,
+      didCommMessage: repackedDidCommMessage,
       status: 'received',
       isPinned: false,
     };
 
-    // const writtenMessage = realm.write(() => {
-    //   return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
-    // });
+    const writtenMessage = realm.write(() => {
+      return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+    });
 
-    // if (writtenMessage && unpackedDidCommMessage) {
-    //   const didCommMessage = {
-    //     id: generateNewUUID(),
-    //     typ: 'application/didcomm-plain+json',
-    //     type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
-    //     from: unpackedDidCommMessage.to,
-    //     to: [unpackedDidCommMessage.from],
-    //     created_time: new Date().getTime(),
-    //     body: { status: 'received' },
-    //   };
-    //   const packedMessage = await packMessage(
-    //     didCommMessage,
-    //     myDid,
-    //     theirDid,
-    //     realm,
-    //   );
-    // }
+    console.log('writtenMessage', writtenMessage);
+
+    if (writtenMessage && unpackedDidCommMessage) {
+      const didCommMessage = {
+        id: unpackedDidCommMessage.id,
+        typ: 'application/didcomm-plain+json',
+        type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
+        from: unpackedDidCommMessage.to,
+        to: [unpackedDidCommMessage.from],
+        created_time: unpackedDidCommMessage.createdTime,
+        body: { status: 'received' },
+      };
+
+      const packedMessage = await packMessage(
+        didCommMessage,
+        unpackedDidCommMessage.to, // myDid
+        unpackedDidCommMessage.from, // theirDid
+        realm,
+      );
+
+      console.log('packedMessage', packedMessage);
+    }
   }
 };
