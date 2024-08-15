@@ -156,8 +156,6 @@ export const sendMessage = async (
     return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
   });
 
-  console.log('sent message', message);
-
   if (Platform.OS === 'ios') {
     // TODO: Because iOS Swift wrapper doesn't currently support snake case keys.
     //       Remove this when it's fixed.
@@ -227,8 +225,6 @@ export const receiveMessage = async (
     const writtenMessage = realm.write(() => {
       return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
     });
-
-    console.log('received message', writtenMessage);
 
     if (writtenMessage && unpackedDidCommMessage) {
       const didCommMessage: DIDCommMessage = {
