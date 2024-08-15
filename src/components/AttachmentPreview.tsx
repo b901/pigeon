@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, Image } from 'react-native';
-import { colors } from '~constants/colors.ts';
+import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import {
   ArchiveAttachment,
@@ -9,10 +9,10 @@ import {
   RemoveAttachment,
   VideoAttachment,
 } from '~assets/icons';
-import RoundButton from '~components/RoundButton.tsx';
-import { checkFileType, convertToKiloBytes } from '~utils/strings.ts';
-import CustomText from '~components/CustomText.tsx';
-import Spacer from '~components/Spacer.tsx';
+import RoundButton from '~components/RoundButton';
+import { checkFileType, convertToKiloBytes } from '~utils/strings';
+import CustomText from '~components/CustomText';
+import Spacer from '~components/Spacer';
 
 type Attachment = {
   id: string;

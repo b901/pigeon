@@ -5,7 +5,7 @@ import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import dayjs from 'dayjs';
 import Carousel from 'react-native-reanimated-carousel';
-import { checkFileType } from '~utils/strings.ts';
+import { checkFileType } from '~utils/strings';
 import {
   ArchiveAttachment,
   AudioAttachment,
@@ -14,12 +14,12 @@ import {
   VideoAttachment,
   PauseAudioRecording,
 } from '~assets/icons';
-import Spacer from '~components/Spacer.tsx';
+import Spacer from '~components/Spacer';
 import * as FileSystem from 'expo-file-system';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
-import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider.tsx';
-import AudioMessageTimer from '~components/AudioMessageTimer.tsx';
-import SliderWrapper from '~components/SliderWrapper.tsx';
+import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider';
+import AudioMessageTimer from '~components/AudioMessageTimer';
+import SliderWrapper from '~components/SliderWrapper';
 
 type AttachmentWithMetadata = {
   id: string;
@@ -402,6 +402,9 @@ const Balloon: React.FC<MyBalloonProps> = ({
     (selectedMessage: any) => selectedMessage._id === message._id,
   );
 
+  const isAttachmentBalloon = attachmentsPresent && !attachmentIsAudioRecording;
+  const isTextBalloon = !attachmentsPresent && textMessage;
+
   return (
     <Pressable
       style={[styles().container, isSelected && styles().selectedContainer]}
@@ -420,9 +423,8 @@ const Balloon: React.FC<MyBalloonProps> = ({
       <View
         style={[
           styles().balloon,
-          attachmentsPresent &&
-            !attachmentIsAudioRecording &&
-            styles().balloonWithAttachments,
+          isAttachmentBalloon && styles().balloonWithAttachments,
+          isTextBalloon && styles().balloonTextContainer,
           isMyBalloon ? null : styles().theirBalloon,
         ]}>
         {renderAttachments()}
@@ -471,6 +473,9 @@ const styles = (imageSize?: { width: number; height: number }) =>
       backgroundColor: colors.primaryBlue,
       paddingVertical: Platform.select({ ios: 0, android: normalizeSize(10) }),
       paddingHorizontal: normalizeSize(20),
+    },
+    balloonTextContainer: {
+      paddingVertical: normalizeSize(10),
     },
     theirBalloon: {
       borderTopLeftRadius: 0,

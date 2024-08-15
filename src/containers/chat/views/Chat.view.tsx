@@ -16,29 +16,27 @@ import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import {
   useIsFocused,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
 import { useSocket } from '~providers/SocketProvider';
-import normalizeSize from '~utils/normalizeSize.ts';
-import {
-  sendMessage,
-  receiveMessage,
-  generateNewUUID,
-} from '~utils/cryptographyHelpers.ts';
-import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
-import { ChatHeader } from '~containers/navigation/components/headers.tsx';
+import normalizeSize from '~utils/normalizeSize';
+import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
+import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
+import { ChatHeader } from '~containers/navigation/components/headers';
 import { useRealm } from '@realm/react';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import { selectContact } from 'react-native-select-contact';
 import { Image, Video, Audio } from 'react-native-compressor';
-import AudioRecorderPlayer from 'react-native-audio-recorder-player';
-import IconButton from '~components/IconButton.tsx';
+import AudioRecorderPlayer, {
+  AVEncodingOption,
+} from 'react-native-audio-recorder-player';
+import IconButton from '~components/IconButton';
 import {
   HeaderReply,
   HeaderCopy,
@@ -154,7 +152,7 @@ const ChatView = () => {
   const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
   const [messageSendingLoading, setMessageSendingLoading] = useState(false);
   const [audioRecordingTime, setAudioRecordingTime] = useState(0);
-  const [attachments, setAttachments] = React.useState<any>([]);
+  const [attachments, setAttachments] = useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
@@ -170,7 +168,7 @@ const ChatView = () => {
     setChatMember(member);
   }, [chatData, realm]);
 
-  const { on, isConnected, socketSendMessage } = useSocket();
+  const { socketSendMessage } = useSocket();
 
   const removeAttachment = (id: string) => {
     const newAttachments = attachments.filter(
@@ -379,7 +377,9 @@ const ChatView = () => {
 
   const handleStartAudioRecording = async () => {
     try {
-      await audioRecorderPlayer.startRecorder();
+      await audioRecorderPlayer.startRecorder(undefined, {
+        AVFormatIDKeyIOS: AVEncodingOption.aac,
+      });
     } catch (error) {
       console.error('Error starting audio recording', error);
     }
@@ -407,7 +407,7 @@ const ChatView = () => {
         },
       );
 
-      const type = Platform.OS === 'android' ? 'audio/mp4' : 'audio/m4a';
+      const type = 'audio/mp4';
 
       const audioRecordingMetadata = JSON.stringify({
         type,
@@ -487,19 +487,6 @@ const ChatView = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFocused]);
-
-  useEffect(() => {
-    if (isConnected) {
-      on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: string) => {
-        const decryptedMessage = await receiveMessage(
-          message,
-          realm,
-          socketSendMessage,
-          params?.chatId,
-        );
-      });
-    }
-  }, [params?.chatId, realm, isConnected, on, socketSendMessage]);
 
   useEffect(() => {
     const messages = realm

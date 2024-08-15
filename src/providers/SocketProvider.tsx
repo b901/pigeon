@@ -10,7 +10,7 @@ import io, { Socket } from 'socket.io-client';
 import { usePushNotifications } from '~providers/PushNotificationsProvider';
 import { useContacts } from '~providers/ContactsProvider';
 import { SOCKET_MESSAGE_TYPES } from '~constants/keys';
-import { receiveMessage } from '~utils/cryptographyHelpers.ts';
+import { receiveMessage } from '~utils/cryptographyHelpers';
 import { useRealm } from '@realm/react';
 
 interface SocketContextType {
@@ -90,12 +90,8 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         setIsConnected(true);
       });
 
-      on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: string) => {
-        const decryptedMessage = await receiveMessage(
-          message,
-          realm,
-          socketSendMessage,
-        );
+      sock.on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: string) => {
+        await receiveMessage(message, realm, socketSendMessage);
       });
 
       sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {

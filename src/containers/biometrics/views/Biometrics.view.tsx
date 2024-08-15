@@ -9,8 +9,8 @@ import { useBiometricsAuth } from '~hooks/useBiometricsAuth';
 import { distances } from '~constants/distances';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { BlueWarning } from '~assets/icons';
-import CustomText from '~components/CustomText.tsx';
-import normalizeSize from '~utils/normalizeSize.ts';
+import CustomText from '~components/CustomText';
+import normalizeSize from '~utils/normalizeSize';
 
 const BiometricsView: React.FC<any> = ({ route }) => {
   const { pin } = route.params;

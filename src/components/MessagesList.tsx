@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
-import Balloon from '~components/Balloon.tsx';
+import Balloon from '~components/Balloon';
 import normalizeSize from '~utils/normalizeSize';
 
 const MessagesList: React.FC<any> = ({

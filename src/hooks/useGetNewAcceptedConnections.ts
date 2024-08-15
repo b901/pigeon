@@ -59,10 +59,8 @@ const useGetNewAcceptedConnections = () => {
               realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
             });
 
-            const newChatId = generateNewUUID();
-
             const newChat = {
-              _id: newChatId,
+              _id: acceptedConnectionOffer.chatId,
               members: [contactToUpdate._id],
               isNew: true,
               isMuted: false,

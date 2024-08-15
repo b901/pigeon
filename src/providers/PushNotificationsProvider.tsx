@@ -16,8 +16,8 @@ import {
 } from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
 import { postData } from '~utils/comm/rest';
-import { getData, removeData } from '~utils/asyncStorage.ts';
-import SCREENS from '~constants/screens.ts';
+import { getData, removeData } from '~utils/asyncStorage';
+import SCREENS from '~constants/screens';
 
 const PushNotificationsContext = createContext<any>(null);
 

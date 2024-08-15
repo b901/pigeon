@@ -1,13 +1,17 @@
+import { Platform } from 'react-native';
 import Crypto from 'react-native-quick-crypto';
 import { x25519 } from '@noble/curves/ed25519';
 import Realm from 'realm';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
 import { btoa, atob } from 'react-native-quick-base64';
-import { Message } from '@sicpa_open_source/didcomm-react-native';
-import CustomDidResolver from '~utils/CustomDidResolver.ts';
-import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
-import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
+import {
+  Message,
+  DIDCommMessage,
+} from '@sicpa_open_source/didcomm-react-native';
+import CustomDidResolver from '~utils/CustomDidResolver';
+import CustomSecretsResolver from '~utils/CustomSecretsResolver';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 type GeneratePeerDid = {
   did: string;
@@ -129,10 +133,10 @@ export const sendMessage = async (
   text: string,
   attachments: Array<any> = [],
 ) => {
-  const didCommMessage = {
+  const didCommMessage: DIDCommMessage = {
     id: generateNewUUID(),
     typ: 'application/didcomm-plain+json',
-    type: 'https://pigeonapp.org/protocol/didcomm/1.0/send-message',
+    type: 'https://pigeonapp.org/protocol/didcomm/1.0/message',
     from: myDid,
     to: [theirDid],
     created_time: new Date().getTime(),
@@ -151,6 +155,15 @@ export const sendMessage = async (
   const message = realm.write(() => {
     return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
   });
+
+  console.log('sent message', message);
+
+  if (Platform.OS === 'ios') {
+    // TODO: Because iOS Swift wrapper doesn't currently support snake case keys.
+    //       Remove this when it's fixed.
+    didCommMessage.createdTime = didCommMessage.created_time;
+    delete didCommMessage.created_time;
+  }
 
   if (message) {
     const packedMessage = await packMessage(
@@ -191,18 +204,18 @@ export const receiveMessage = async (
 ) => {
   const unpackedDidCommMessage = await unpackMessage(message, realm);
 
-  const repackedDidCommMessage = {
-    id: unpackedDidCommMessage.id,
-    typ: 'application/didcomm-plain+json',
-    type: 'https://pigeonapp.org/protocol/didcomm/1.0/receive-message',
-    from: unpackedDidCommMessage.from,
-    to: unpackedDidCommMessage.to,
-    created_time: unpackedDidCommMessage.createdTime,
-    body: unpackedDidCommMessage.body,
-    attachments: unpackedDidCommMessage.attachments,
-  };
-
   if (unpackedDidCommMessage) {
+    const repackedDidCommMessage: DIDCommMessage = {
+      id: unpackedDidCommMessage.id,
+      typ: 'application/didcomm-plain+json',
+      type: 'https://pigeonapp.org/protocol/didcomm/1.0/message',
+      from: unpackedDidCommMessage.from,
+      to: unpackedDidCommMessage.to,
+      created_time: parseInt(unpackedDidCommMessage.createdTime, 10),
+      body: unpackedDidCommMessage.body,
+      attachments: unpackedDidCommMessage.attachments,
+    };
+
     const messageForWallet = {
       _id: unpackedDidCommMessage.id,
       chatId: unpackedDidCommMessage.body.chatId,
@@ -215,27 +228,25 @@ export const receiveMessage = async (
       return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
     });
 
-    console.log('writtenMessage', writtenMessage);
+    console.log('received message', writtenMessage);
 
     if (writtenMessage && unpackedDidCommMessage) {
-      const didCommMessage = {
+      const didCommMessage: DIDCommMessage = {
         id: unpackedDidCommMessage.id,
         typ: 'application/didcomm-plain+json',
         type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
-        from: unpackedDidCommMessage.to,
+        from: unpackedDidCommMessage.to[0],
+        created_time: new Date().getTime(),
         to: [unpackedDidCommMessage.from],
-        created_time: unpackedDidCommMessage.createdTime,
         body: { status: 'received' },
       };
 
       const packedMessage = await packMessage(
         didCommMessage,
-        unpackedDidCommMessage.to, // myDid
+        unpackedDidCommMessage.to[0], // myDid
         unpackedDidCommMessage.from, // theirDid
         realm,
       );
-
-      console.log('packedMessage', packedMessage);
     }
   }
 };

@@ -1,5 +1,5 @@
-import CustomText from '~components/CustomText.tsx';
-import { colors } from '~constants/colors.ts';
+import CustomText from '~components/CustomText';
+import { colors } from '~constants/colors';
 import React from 'react';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
