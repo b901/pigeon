@@ -202,7 +202,20 @@ export const receiveMessage = async (
 ) => {
   const unpackedDidCommMessage = await unpackMessage(message, realm);
 
-  if (unpackedDidCommMessage) {
+  console.log('unpackedDidCommMessage', unpackedDidCommMessage);
+
+  if (unpackedDidCommMessage?.body.status) {
+    realm.write(() => {
+      const messageToUpdate = realm.objectForPrimaryKey(
+        REALM_SCHEMA_NAMES.MESSAGE,
+        unpackedDidCommMessage.id,
+      );
+      if (messageToUpdate) {
+        console.log(messageToUpdate.status);
+        messageToUpdate.status = unpackedDidCommMessage.body.status;
+      }
+    });
+  } else if (unpackedDidCommMessage) {
     const repackedDidCommMessage: DIDCommMessage = {
       id: unpackedDidCommMessage.id,
       typ: 'application/didcomm-plain+json',
@@ -232,7 +245,6 @@ export const receiveMessage = async (
         typ: 'application/didcomm-plain+json',
         type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
         from: unpackedDidCommMessage.to[0],
-        created_time: new Date().getTime(),
         to: [unpackedDidCommMessage.from],
         body: { status: 'received' },
       };
@@ -243,6 +255,14 @@ export const receiveMessage = async (
         unpackedDidCommMessage.from, // theirDid
         realm,
       );
+
+      const messageToSend = {
+        packedMessage,
+      };
+
+      if (packedMessage) {
+        socketSendMessage(messageToSend);
+      }
     }
   }
 };

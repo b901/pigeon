@@ -13,6 +13,8 @@ import {
   PlayAudioRecording,
   VideoAttachment,
   PauseAudioRecording,
+  MessageSentTick,
+  MessageReceivedTicks,
 } from '~assets/icons';
 import Spacer from '~components/Spacer';
 import * as FileSystem from 'expo-file-system';
@@ -54,6 +56,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
   read,
 }) => {
   const createdTime = message.didCommMessage.created_time;
+  const messageStatus = message.status;
   const textMessage = message.didCommMessage.body.textMessage;
   const attachments = message.didCommMessage.attachments;
   const attachmentsWithMetadata = message.didCommMessage.attachments.map(
@@ -398,6 +401,26 @@ const Balloon: React.FC<MyBalloonProps> = ({
     selectMessages({ ...message, canBeEdited: isMyBalloon });
   };
 
+  const renderMessageStatus = () => {
+    if (messageStatus === 'sent') {
+      return (
+        <>
+          <MessageSentTick />
+          <Spacer distance={'h7'} />
+        </>
+      );
+    } else if (messageStatus === 'received') {
+      return (
+        <>
+          <MessageReceivedTicks />
+          <Spacer distance={'h7'} />
+        </>
+      );
+    }
+
+    return null;
+  };
+
   const isSelected = selectedMessages.some(
     (selectedMessage: any) => selectedMessage._id === message._id,
   );
@@ -412,6 +435,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
       onLongPress={handleSelectMessage}>
       {isMyBalloon && (
         <View style={styles().dateContainer}>
+          {renderMessageStatus()}
           <CustomText
             variant={'h5'}
             text={dayjs(createdTime).format('h:mm A')}
@@ -483,7 +507,8 @@ const styles = (imageSize?: { width: number; height: number }) =>
       backgroundColor: colors.tertiaryBlue,
     },
     dateContainer: {
-      justifyContent: 'center',
+      alignItems: 'center',
+      flexDirection: 'row',
     },
     captionContainer: {
       marginLeft: normalizeSize(15),

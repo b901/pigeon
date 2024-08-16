@@ -1464,6 +1464,46 @@ const HeaderReply = (props?: any) => {
   );
 };
 
+const MessageSentTick = (props?: any) => {
+  return (
+    <Svg
+      width={14}
+      height={11}
+      viewBox="0 0 14 11"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M12.636 1.5l-8 8L1 5.864"
+        stroke="#4E5C76"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
+const MessageReceivedTicks = (props?: any) => {
+  return (
+    <Svg
+      width={20}
+      height={11}
+      viewBox="0 0 20 11"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <Path
+        d="M12.636 1.5l-8 8L1 5.864M19.182 1.5l-8 8-1.818-1.818"
+        stroke="#4E5C76"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
+
 export {
   LogoWithText,
   KeyboardDelete,
@@ -1532,4 +1572,6 @@ export {
   HeaderForward,
   HeaderCopy,
   HeaderReply,
+  MessageSentTick,
+  MessageReceivedTicks,
 };
