@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
-import { generateNewUUID } from '~utils/cryptographyHelpers';
 import { postData } from '~utils/comm/rest';
 import { useQuery, useRealm } from '@realm/react';
 import Realm from 'realm';

@@ -230,7 +230,6 @@ export const receiveMessage = async (
       _id: unpackedDidCommMessage.id,
       chatId: unpackedDidCommMessage.body.chatId,
       didCommMessage: repackedDidCommMessage,
-      status: 'received',
       isPinned: false,
     };
 
