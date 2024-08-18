@@ -202,19 +202,18 @@ export const receiveMessage = async (
 ) => {
   const unpackedDidCommMessage = await unpackMessage(message, realm);
 
-  console.log('unpackedDidCommMessage', unpackedDidCommMessage);
-
   if (unpackedDidCommMessage?.body.status) {
-    realm.write(() => {
-      const messageToUpdate = realm.objectForPrimaryKey(
-        REALM_SCHEMA_NAMES.MESSAGE,
-        unpackedDidCommMessage.id,
-      );
-      if (messageToUpdate) {
-        console.log(messageToUpdate.status);
-        messageToUpdate.status = unpackedDidCommMessage.body.status;
-      }
-    });
+    // TODO: This is where we are updating sent message status updates. Paused work for now.
+    //       We need a messaging queue for status updates, similar to messages on the server.
+    // realm.write(() => {
+    //   const messageToUpdate = realm.objectForPrimaryKey(
+    //     REALM_SCHEMA_NAMES.MESSAGE,
+    //     unpackedDidCommMessage.id,
+    //   );
+    //   if (messageToUpdate) {
+    //     messageToUpdate.status = unpackedDidCommMessage.body.status;
+    //   }
+    // });
   } else if (unpackedDidCommMessage) {
     const repackedDidCommMessage: DIDCommMessage = {
       id: unpackedDidCommMessage.id,
@@ -240,29 +239,28 @@ export const receiveMessage = async (
     });
 
     if (writtenMessage && unpackedDidCommMessage) {
-      const didCommMessage: DIDCommMessage = {
-        id: unpackedDidCommMessage.id,
-        typ: 'application/didcomm-plain+json',
-        type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
-        from: unpackedDidCommMessage.to[0],
-        to: [unpackedDidCommMessage.from],
-        body: { status: 'received' },
-      };
-
-      const packedMessage = await packMessage(
-        didCommMessage,
-        unpackedDidCommMessage.to[0], // myDid
-        unpackedDidCommMessage.from, // theirDid
-        realm,
-      );
-
-      const messageToSend = {
-        packedMessage,
-      };
-
-      if (packedMessage) {
-        socketSendMessage(messageToSend);
-      }
+      // TODO: This is where we are sending received status updates. Paused work for now.
+      //       We need a messaging queue for status updates, similar to messages on the server.
+      // const didCommMessage: DIDCommMessage = {
+      //   id: unpackedDidCommMessage.id,
+      //   typ: 'application/didcomm-plain+json',
+      //   type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
+      //   from: unpackedDidCommMessage.to[0],
+      //   to: [unpackedDidCommMessage.from],
+      //   body: { status: 'received' },
+      // };
+      // const packedMessage = await packMessage(
+      //   didCommMessage,
+      //   unpackedDidCommMessage.to[0], // myDid
+      //   unpackedDidCommMessage.from, // theirDid
+      //   realm,
+      // );
+      // const messageToSend = {
+      //   packedMessage,
+      // };
+      // if (packedMessage) {
+      //   socketSendMessage(messageToSend);
+      // }
     }
   }
 };
