@@ -1,7 +1,6 @@
 import React, { ChangeEvent } from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useFonts, Inter_400Regular } from '@expo-google-fonts/inter';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import { fontSizes } from '~constants/fonts';
@@ -22,17 +21,10 @@ const SearchInput: React.FC<ISearchInputProps> = ({
   maxLength = 25,
 }) => {
   const navigation = useNavigation<any>();
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-  });
 
   const handleBackPress = () => {
     navigation.goBack();
   };
-
-  if (!fontsLoaded) {
-    return null;
-  }
 
   return (
     <View style={styles.container}>

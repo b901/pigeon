@@ -135,7 +135,9 @@
     "jest.config.js"
   ],
   "include": [
-    "src"
+    "src",
+    "./types/env.d.ts",
+    "./types/svg.d.ts"
   ],
   "typeRoots": [
     "src/declarations",
