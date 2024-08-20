@@ -1,45 +1,85 @@
-import { useState, useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import io from 'socket.io-client';
+import { useRef, useCallback, useEffect } from 'react';
+import io, { Socket } from 'socket.io-client';
 import { SOCKET_MESSAGE_TYPES } from '~constants/keys';
 
-const useSocket = (connectionQuery = {}) => {
-  const [socket, setSocket] = useState<any>(null);
+interface ConnectionQuery {
+  [key: string]: any;
+}
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!socket) {
-        connectSocket();
-      }
+const useSocket = (connectionQuery: ConnectionQuery = {}) => {
+  const socketRef = useRef<Socket | null>(null);
 
-      return () => disconnectSocket();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [socket]),
-  );
+  const connectSocket = useCallback(() => {
+    if (connectionQuery.query.theirDid && connectionQuery.query.myDid) {
+      const sock = io('http://192.168.1.196:8000', connectionQuery);
+
+      sock.on(SOCKET_MESSAGE_TYPES.CONNECT, () => {
+        console.log('Socket connected');
+        socketRef.current = sock;
+      });
+
+      sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {
+        console.log('Socket disconnected');
+        socketRef.current = null;
+      });
+
+      sock.on(SOCKET_MESSAGE_TYPES.CONNECTION_ERROR, error => {
+        console.error('Socket connection error:', error);
+      });
+    }
+  }, [connectionQuery]);
 
   const disconnectSocket = () => {
-    if (socket) {
-      socket.disconnect();
+    if (socketRef.current) {
+      socketRef.current.disconnect();
+      socketRef.current = null;
     }
   };
 
-  const connectSocket = () => {
-    const sock = io('http://192.168.1.196:8000', connectionQuery);
+  useEffect(() => {
+    if (!socketRef.current) {
+      connectSocket();
+    }
 
-    sock.on(SOCKET_MESSAGE_TYPES.CONNECT, () => {
-      setSocket(sock);
-    });
+    return () => disconnectSocket();
+  }, [connectSocket]);
 
-    sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {
-      sock.off(SOCKET_MESSAGE_TYPES.CONNECT);
-      sock.off(SOCKET_MESSAGE_TYPES.DISCONNECT);
-      sock.off(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE);
-      setSocket(null);
-    });
-  };
+  const socketSendMessage = useCallback((message: string): void => {
+    if (!socketRef.current) {
+      throw new Error('No active socket connection'); // TODO: Handle this outside.
+    }
+
+    try {
+      // TODO: There is emitWithAck method in socket.io-client, which can be used to get ack from server.
+      socketRef.current.emit(SOCKET_MESSAGE_TYPES.SEND_MESSAGE, message);
+    } catch (error) {
+      throw error;
+    }
+  }, []);
+
+  const on = useCallback(
+    (event: string, callback: (...args: any[]) => void) => {
+      if (socketRef.current) {
+        socketRef.current.on(event, callback);
+      }
+    },
+    [],
+  );
+
+  const off = useCallback(
+    (event: string, callback?: (...args: any[]) => void) => {
+      if (socketRef.current) {
+        socketRef.current.off(event, callback);
+      }
+    },
+    [],
+  );
 
   return {
-    socket,
+    isConnected: !!socketRef.current,
+    socketSendMessage,
+    on,
+    off,
   };
 };
 

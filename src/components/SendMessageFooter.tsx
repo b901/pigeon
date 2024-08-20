@@ -11,10 +11,10 @@ import {
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
-import AttachmentSelector from '~components/AttachmentSelector.tsx';
-import AttachmentsList from '~components/AttachmentsList.tsx';
-import CustomText from '~components/CustomText.tsx';
-import Spacer from '~components/Spacer.tsx';
+import AttachmentSelector from '~components/AttachmentSelector';
+import AttachmentsList from '~components/AttachmentsList';
+import CustomText from '~components/CustomText';
+import Spacer from '~components/Spacer';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 interface ISendMessageFooterProps {

@@ -1,41 +1,137 @@
 import React, {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useState,
+  useCallback,
+  useMemo,
 } from 'react';
 import {
   StyleSheet,
   Platform,
   KeyboardAvoidingView,
   Linking,
+  View,
 } from 'react-native';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import {
   useIsFocused,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import useSocket from '~hooks/useSocket.ts';
-import normalizeSize from '~utils/normalizeSize.ts';
-import {
-  sendMessage,
-  receiveMessage,
-  generateNewUUID,
-} from '~utils/cryptographyHelpers.ts';
-import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
-import { ChatHeader } from '~containers/navigation/components/headers.tsx';
+import { useSocket } from '~providers/SocketProvider';
+import normalizeSize from '~utils/normalizeSize';
+import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
+import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
+import { ChatHeader } from '~containers/navigation/components/headers';
 import { useRealm } from '@realm/react';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import { selectContact } from 'react-native-select-contact';
 import { Image, Video, Audio } from 'react-native-compressor';
-import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import AudioRecorderPlayer, {
+  AVEncodingOption,
+} from 'react-native-audio-recorder-player';
+import IconButton from '~components/IconButton';
+import {
+  HeaderReply,
+  HeaderCopy,
+  HeaderForward,
+  HeaderEdit,
+  HeaderPin,
+  HeaderDelete,
+  Close,
+} from '~assets/icons';
+
+type OptionsHeaderProps = {
+  chatMember: {
+    avatar: string;
+    displayName: string;
+  } | null;
+  handleReplyToMessage: () => void;
+  handleCopyMessageContent: () => void;
+  handleForwardMessage: () => void;
+  handleEditMessage: () => void;
+  handlePinMessage: () => void;
+  handleDeleteMessage: () => void;
+  handleCloseOptions: () => void;
+  canBePinned: boolean;
+  canBeEdited: boolean;
+  canBeCopied: boolean;
+  canBeRepliedTo: boolean;
+  shouldShowOptions: boolean;
+};
+
+const OptionsHeader = ({
+  chatMember,
+  handleReplyToMessage,
+  handleCopyMessageContent,
+  handleForwardMessage,
+  handleEditMessage,
+  handlePinMessage,
+  handleDeleteMessage,
+  handleCloseOptions,
+  canBeRepliedTo,
+  canBePinned,
+  canBeEdited,
+  canBeCopied,
+  shouldShowOptions,
+}: OptionsHeaderProps) => {
+  return (
+    <>
+      <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
+      {shouldShowOptions && (
+        <View style={styles.optionsContainer}>
+          <View style={styles.optionsActionButtonsContainer}>
+            {canBeRepliedTo && (
+              <IconButton
+                style={styles.optionsButton}
+                icon={HeaderReply}
+                onPress={handleReplyToMessage}
+              />
+            )}
+            {canBeCopied && (
+              <IconButton
+                style={styles.optionsButton}
+                icon={HeaderCopy}
+                onPress={handleCopyMessageContent}
+              />
+            )}
+            <IconButton
+              style={styles.optionsButton}
+              icon={HeaderForward}
+              onPress={handleForwardMessage}
+            />
+            {canBeEdited && (
+              <IconButton
+                style={styles.optionsButton}
+                icon={HeaderEdit}
+                onPress={handleEditMessage}
+              />
+            )}
+            {canBePinned && (
+              <IconButton
+                style={styles.optionsButton}
+                icon={HeaderPin}
+                onPress={handlePinMessage}
+              />
+            )}
+            <IconButton
+              style={styles.optionsButton}
+              icon={HeaderDelete}
+              onPress={handleDeleteMessage}
+            />
+          </View>
+          <IconButton icon={Close} onPress={handleCloseOptions} />
+        </View>
+      )}
+    </>
+  );
+};
 
 const audioRecorderPlayer = new AudioRecorderPlayer();
 audioRecorderPlayer.setSubscriptionDuration(0.01);
@@ -44,7 +140,6 @@ const ChatView = () => {
   useChangeAndroidNavBarColor();
   const realm = useRealm();
   const navigation = useNavigation();
-  const { socket } = useSocket();
   const { params } = useRoute<any>();
   const {
     selectChatById,
@@ -57,12 +152,23 @@ const ChatView = () => {
   const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
   const [messageSendingLoading, setMessageSendingLoading] = useState(false);
   const [audioRecordingTime, setAudioRecordingTime] = useState(0);
-  const [attachments, setAttachments] = React.useState<any>([]);
+  const [attachments, setAttachments] = useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
   const [newMessageText, setNewMessageText] = useState('');
+  const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
   const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
+
+  useEffect(() => {
+    const member = realm
+      .objects(REALM_SCHEMA_NAMES.CONTACT)
+      .filtered(`_id == "${chatData?.members[0]}"`)[0];
+
+    setChatMember(member);
+  }, [chatData, realm]);
+
+  const { socketSendMessage } = useSocket();
 
   const removeAttachment = (id: string) => {
     const newAttachments = attachments.filter(
@@ -75,6 +181,17 @@ const ChatView = () => {
   const handleFetchPaginatedMessages = () => {
     fetchPaginatedMessages(params?.chatId);
   };
+
+  const selectMessages = useCallback((newMessage: any) => {
+    setSelectedMessages(prevMessages => {
+      const index = prevMessages.findIndex(msg => msg._id === newMessage._id);
+      if (index > -1) {
+        return prevMessages.filter(msg => msg._id !== newMessage._id);
+      } else {
+        return [...prevMessages, newMessage];
+      }
+    });
+  }, []);
 
   const handleImage = async (imagePickerResponse: any) => {
     if (imagePickerResponse.didCancel) {
@@ -167,7 +284,7 @@ const ChatView = () => {
     if (selectedContact) {
       await sendMessage(
         realm,
-        socket,
+        socketSendMessage,
         chatMember.myDid,
         chatMember.theirDid,
         params?.chatId,
@@ -195,7 +312,7 @@ const ChatView = () => {
       if (fileMimeType?.includes('video')) {
         compressedVideoOrImageOrAudioUri = await Video.compress(fileUri);
       } else if (fileMimeType?.includes('image')) {
-        // Since this picker can also open images, we need the same handler as the image picker.
+        // TODO: Since this picker can also open images, we need the same handler as the image picker.
         compressedVideoOrImageOrAudioUri = await Image.compress(fileUri);
       } else if (fileMimeType?.includes('audio')) {
         compressedVideoOrImageOrAudioUri = await Audio.compress(fileUri);
@@ -235,7 +352,7 @@ const ChatView = () => {
 
     await sendMessage(
       realm,
-      socket,
+      socketSendMessage,
       chatMember.myDid,
       chatMember.theirDid,
       params?.chatId,
@@ -260,7 +377,9 @@ const ChatView = () => {
 
   const handleStartAudioRecording = async () => {
     try {
-      await audioRecorderPlayer.startRecorder();
+      await audioRecorderPlayer.startRecorder(undefined, {
+        AVFormatIDKeyIOS: AVEncodingOption.aac,
+      });
     } catch (error) {
       console.error('Error starting audio recording', error);
     }
@@ -288,7 +407,7 @@ const ChatView = () => {
         },
       );
 
-      const type = Platform.OS === 'android' ? 'audio/mp4' : 'audio/m4a';
+      const type = 'audio/mp4';
 
       const audioRecordingMetadata = JSON.stringify({
         type,
@@ -308,7 +427,7 @@ const ChatView = () => {
 
       await sendMessage(
         realm,
-        socket,
+        socketSendMessage,
         chatMember.myDid,
         chatMember.theirDid,
         params?.chatId,
@@ -320,12 +439,41 @@ const ChatView = () => {
     }
   };
 
-  const memoizedHeader = useCallback(
-    () => (
-      <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
-    ),
-    [chatMember],
-  );
+  const handleReplyToMessage = () => {};
+
+  const handleCopyMessageContent = () => {};
+
+  const handleForwardMessage = () => {};
+
+  const handleEditMessage = () => {};
+
+  const handlePinMessage = () => {};
+
+  const handleDeleteMessage = () => {};
+
+  const handleCloseOptions = () => {};
+
+  const memoizedHeader = useCallback(() => {
+    return (
+      <OptionsHeader
+        chatMember={chatMember}
+        handleReplyToMessage={handleReplyToMessage}
+        handleCopyMessageContent={handleCopyMessageContent}
+        handleForwardMessage={handleForwardMessage}
+        handleEditMessage={handleEditMessage}
+        handlePinMessage={handlePinMessage}
+        handleDeleteMessage={handleDeleteMessage}
+        handleCloseOptions={handleCloseOptions}
+        canBeCopied={selectedMessages.length === 1}
+        canBeRepliedTo={selectedMessages.length === 1}
+        canBeEdited={
+          selectedMessages.length === 1 && selectedMessages[0].canBeEdited
+        }
+        canBePinned={selectedMessages.length === 1}
+        shouldShowOptions={selectedMessages.length > 0}
+      />
+    );
+  }, [chatMember, selectedMessages]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -341,23 +489,6 @@ const ChatView = () => {
   }, [isFocused]);
 
   useEffect(() => {
-    if (socket) {
-      socket.on(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, async (message: any) => {
-        const decryptedMessage = await receiveMessage(
-          message,
-          realm,
-          socket,
-          params?.chatId,
-        );
-      });
-
-      return () => {
-        socket.off(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE);
-      };
-    }
-  }, [params?.chatId, realm, socket]);
-
-  useEffect(() => {
     const messages = realm
       .objects(REALM_SCHEMA_NAMES.MESSAGE)
       .filtered(`chatId == "${params?.chatId}"`);
@@ -370,25 +501,22 @@ const ChatView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.chatId, realm]);
 
-  useEffect(() => {
-    const member = realm
-      .objects(REALM_SCHEMA_NAMES.CONTACT)
-      .filtered(`_id == "${chatData?.members[0]}"`)[0];
-
-    setChatMember(member);
-  }, [chatData, realm]);
-
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
-      keyboardVerticalOffset={normalizeSize(140)}>
+      keyboardVerticalOffset={normalizeSize(
+        selectedMessages.length > 0 ? 190 : 140,
+      )}>
       <MessagesList
         messages={chatMessages}
         chatMember={chatMember}
         onEndReached={handleFetchPaginatedMessages}
         isFetching={isFetching}
         audioRecorderPlayer={audioRecorderPlayer}
+        selectMessages={selectMessages}
+        selectedMessages={selectedMessages}
+        selectedMessagesLength={selectedMessages.length}
       />
       <SendMessageFooter
         setChatText={setNewMessageText}
@@ -418,6 +546,23 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: colors.white,
+  },
+  optionsContainer: {
+    height: normalizeSize(50),
+    width: '100%',
+    backgroundColor: colors.gray,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: normalizeSize(24),
+  },
+  optionsActionButtonsContainer: {
+    height: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  optionsButton: {
+    marginRight: normalizeSize(20),
   },
 });
 

@@ -9,7 +9,6 @@ import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider'
 import SearchInput from '~components/SearchInput';
 import SCREENS from '~constants/screens';
 import Avatar from '~components/Avatar';
-import { LinearGradient } from 'react-native-linear-gradient';
 import { distances } from '~constants/distances.ts';
 
 type HeaderProps = {
@@ -106,7 +105,6 @@ const Header: React.FC<HeaderProps> = ({
               )}
               {(avatar || displayName) && <Spacer distance={'h5.5'} />}
               <View>
-                {/*{!avatar && Subtitle && <Spacer distance={'h4'} vertical />}*/}
                 {!titleCenter && Title && <Title />}
                 {!titleCenter && Subtitle && <Subtitle />}
               </View>
@@ -131,25 +129,9 @@ const Header: React.FC<HeaderProps> = ({
           />
         )}
       </View>
-      {/*{hasBottomBorder && <View style={styles.bottomBorder} />}*/}
     </View>
   );
 };
-
-// <LinearGradient
-//   colors={[
-//     '#FFF4E6',
-//     '#FFE3F1',
-//     '#F8E1FF',
-//     '#DBEBFF',
-//     '#E6FEF3',
-//     '#E4FFEB',
-//   ]}
-//   start={{ x: 0.0, y: 0.0 }}
-//   end={{ x: 1.0, y: 1.0 }}
-//   locations={[0, 0.165, 0.345, 0.59, 0.825, 1]}
-//   style={styles.gradientContainer}>
-// </LinearGradient>
 
 const styles = StyleSheet.create({
   container: {

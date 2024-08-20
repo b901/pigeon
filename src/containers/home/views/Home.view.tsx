@@ -7,11 +7,11 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useIsFocused } from '@react-navigation/native';
-import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections.ts';
-import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake.ts';
-import { ASYNC_STORAGE_KEYS } from '~constants/keys.ts';
-import { getData, removeData } from '~utils/asyncStorage.ts';
-import ChatListEmptyComponent from '~components/ChatListEmptyComponent.tsx';
+import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections';
+import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
+import { getData, removeData } from '~utils/asyncStorage';
+import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
 
 const HomeView = ({ route }: { route: any }) => {
   useInitializeServerHandshake();

@@ -29,8 +29,9 @@ export enum ASYNC_STORAGE_KEYS {
 export enum SOCKET_MESSAGE_TYPES {
   CONNECT = 'connect',
   DISCONNECT = 'disconnect',
-  CHAT_MESSAGE = 'chat_message',
-  MESSAGE_RECEIVED = 'message_received',
+  SEND_MESSAGE = 'send-message',
+  RECEIVE_MESSAGE = 'receive-message',
+  CONNECTION_ERROR = 'connect-error',
 }
 
 export enum PUSH_NOTIFICATIONS_MESSAGE_TYPES {
@@ -43,4 +44,5 @@ export enum SERVER_PATHS {
   NEW_ACCEPTED_CONNECTIONS = 'new-accepted-connections',
   CONNECTION_OFFER = 'connection-offer',
   CONNECTION_ACCEPTANCE = 'connection-acceptance',
+  ALIASES = 'aliases',
 }

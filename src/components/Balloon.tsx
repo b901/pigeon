@@ -5,7 +5,7 @@ import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import dayjs from 'dayjs';
 import Carousel from 'react-native-reanimated-carousel';
-import { checkFileType } from '~utils/strings.ts';
+import { checkFileType } from '~utils/strings';
 import {
   ArchiveAttachment,
   AudioAttachment,
@@ -13,21 +13,15 @@ import {
   PlayAudioRecording,
   VideoAttachment,
   PauseAudioRecording,
+  MessageSentTick,
+  MessageReceivedTicks,
 } from '~assets/icons';
-import Spacer from '~components/Spacer.tsx';
+import Spacer from '~components/Spacer';
 import * as FileSystem from 'expo-file-system';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
-import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider.tsx';
-import AudioMessageTimer from '~components/AudioMessageTimer.tsx';
-import SliderWrapper from '~components/SliderWrapper.tsx';
-
-type Attachment = {
-  id: string;
-  description: string;
-  data: {
-    base64: string;
-  };
-};
+import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider';
+import AudioMessageTimer from '~components/AudioMessageTimer';
+import SliderWrapper from '~components/SliderWrapper';
 
 type AttachmentWithMetadata = {
   id: string;
@@ -43,29 +37,37 @@ type AttachmentWithMetadata = {
 };
 
 type MyBalloonProps = {
-  message: string;
-  messageTime: string;
-  attachments: Array<Attachment>;
+  message: any;
   isMyBalloon: boolean;
   audioRecorderPlayer: AudioRecorderPlayer;
+  selectMessages: (messages: any[]) => void;
+  selectedMessages: any[];
+  selectedMessagesLength: number;
   read?: number;
 };
 
 const Balloon: React.FC<MyBalloonProps> = ({
   message,
-  messageTime,
-  read,
-  attachments = [],
   isMyBalloon,
   audioRecorderPlayer,
+  selectMessages,
+  selectedMessages,
+  selectedMessagesLength,
+  read,
 }) => {
-  const attachmentsWithMetadata = attachments.map((attachment: any) => {
-    return {
-      id: attachment.id,
-      data: attachment.data,
-      attachmentMetadata: JSON.parse(attachment.description),
-    };
-  });
+  const createdTime = message.didCommMessage.created_time;
+  const messageStatus = message.status;
+  const textMessage = message.didCommMessage.body.textMessage;
+  const attachments = message.didCommMessage.attachments;
+  const attachmentsWithMetadata = message.didCommMessage.attachments.map(
+    (attachment: any) => {
+      return {
+        id: attachment.id,
+        data: attachment.data,
+        attachmentMetadata: JSON.parse(attachment.description),
+      };
+    },
+  );
 
   const [currentPosition, setCurrentPosition] = useState(0);
 
@@ -88,7 +90,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
       <View
         style={[
           styles().paginationContainer,
-          message ? styles().paginationContainerWithCaption : null,
+          textMessage ? styles().paginationContainerWithCaption : null,
         ]}>
         {Array.from({ length: total }, (_, index) => (
           <View
@@ -108,6 +110,8 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const onSnapToItem = (idx: number) => {
     setActiveSlide(idx);
   };
+
+  const switchedToRegularPress = selectedMessagesLength > 0;
 
   useEffect(() => {
     if (playingAudioId === audioId) {
@@ -368,20 +372,24 @@ const Balloon: React.FC<MyBalloonProps> = ({
           />
         </View>
       );
-    } else if (attachmentsPresent && !attachmentIsAudioRecording && !message) {
+    } else if (
+      attachmentsPresent &&
+      !attachmentIsAudioRecording &&
+      !textMessage
+    ) {
       return null;
     }
 
     return (
       <View
         style={
-          attachmentsPresent && message && !attachmentIsAudioRecording
+          attachmentsPresent && textMessage && !attachmentIsAudioRecording
             ? styles().captionContainer
             : null
         }>
         <CustomText
           variant={'h6'}
-          text={message}
+          text={textMessage}
           weight={'regular'}
           color={isMyBalloon ? colors.white : colors.shadowBlue}
         />
@@ -389,13 +397,48 @@ const Balloon: React.FC<MyBalloonProps> = ({
     );
   };
 
+  const handleSelectMessage = () => {
+    selectMessages({ ...message, canBeEdited: isMyBalloon });
+  };
+
+  const renderMessageStatus = () => {
+    if (messageStatus === 'sent') {
+      return (
+        <>
+          <MessageSentTick />
+          <Spacer distance={'h7'} />
+        </>
+      );
+    } else if (messageStatus === 'received') {
+      return (
+        <>
+          <MessageReceivedTicks />
+          <Spacer distance={'h7'} />
+        </>
+      );
+    }
+
+    return null;
+  };
+
+  const isSelected = selectedMessages.some(
+    (selectedMessage: any) => selectedMessage._id === message._id,
+  );
+
+  const isAttachmentBalloon = attachmentsPresent && !attachmentIsAudioRecording;
+  const isTextBalloon = !attachmentsPresent && textMessage;
+
   return (
-    <View style={styles().container}>
+    <Pressable
+      style={[styles().container, isSelected && styles().selectedContainer]}
+      delayLongPress={switchedToRegularPress ? 0 : 500}
+      onLongPress={handleSelectMessage}>
       {isMyBalloon && (
         <View style={styles().dateContainer}>
+          {renderMessageStatus()}
           <CustomText
             variant={'h5'}
-            text={dayjs(messageTime).format('h:mm A')}
+            text={dayjs(createdTime).format('h:mm A')}
             weight={'medium'}
             color={colors.shadowBlue}
           />
@@ -404,9 +447,8 @@ const Balloon: React.FC<MyBalloonProps> = ({
       <View
         style={[
           styles().balloon,
-          attachmentsPresent &&
-            !attachmentIsAudioRecording &&
-            styles().balloonWithAttachments,
+          isAttachmentBalloon && styles().balloonWithAttachments,
+          isTextBalloon && styles().balloonTextContainer,
           isMyBalloon ? null : styles().theirBalloon,
         ]}>
         {renderAttachments()}
@@ -418,13 +460,13 @@ const Balloon: React.FC<MyBalloonProps> = ({
         <View style={styles().dateContainer}>
           <CustomText
             variant={'h5'}
-            text={dayjs(messageTime).format('h:mm A')}
+            text={dayjs(createdTime).format('h:mm A')}
             weight={'medium'}
             color={colors.shadowBlue}
           />
         </View>
       )}
-    </View>
+    </Pressable>
   );
 };
 
@@ -434,8 +476,13 @@ const styles = (imageSize?: { width: number; height: number }) =>
       width: '100%',
       backgroundColor: colors.white,
       flexDirection: 'row',
-      marginTop: normalizeSize(20),
+      marginTop: normalizeSize(10),
+      paddingHorizontal: normalizeSize(30),
+      paddingVertical: normalizeSize(5),
       justifyContent: 'space-between',
+    },
+    selectedContainer: {
+      backgroundColor: colors.primaryBlueOpacity35,
     },
     balloonWithAttachments: {
       paddingHorizontal: normalizeSize(10),
@@ -451,13 +498,17 @@ const styles = (imageSize?: { width: number; height: number }) =>
       paddingVertical: Platform.select({ ios: 0, android: normalizeSize(10) }),
       paddingHorizontal: normalizeSize(20),
     },
+    balloonTextContainer: {
+      paddingVertical: normalizeSize(10),
+    },
     theirBalloon: {
       borderTopLeftRadius: 0,
       borderBottomRightRadius: normalizeSize(20),
       backgroundColor: colors.tertiaryBlue,
     },
     dateContainer: {
-      justifyContent: 'center',
+      alignItems: 'center',
+      flexDirection: 'row',
     },
     captionContainer: {
       marginLeft: normalizeSize(15),

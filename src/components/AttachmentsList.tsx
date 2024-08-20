@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
 import { View, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
-import { colors } from '~constants/colors.ts';
+import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import AttachmentPreview from '~components/AttachmentPreview.tsx';
+import AttachmentPreview from '~components/AttachmentPreview';
 
 type Attachment = {
   id: string;

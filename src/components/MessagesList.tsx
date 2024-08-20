@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
-import Balloon from '~components/Balloon.tsx';
+import Balloon from '~components/Balloon';
 import normalizeSize from '~utils/normalizeSize';
 
 const MessagesList: React.FC<any> = ({
@@ -11,26 +11,36 @@ const MessagesList: React.FC<any> = ({
   onEndReached,
   isFetching,
   audioRecorderPlayer,
+  selectMessages,
+  selectedMessages,
+  selectedMessagesLength,
 }) => {
   const renderBalloon = useCallback(
     ({ item }: any) => {
       return (
         <Balloon
-          message={item.didCommMessage.body.textMessage}
-          messageTime={item.didCommMessage.created_time}
-          attachments={item.didCommMessage.attachments}
+          message={item}
           isMyBalloon={chatMember?.myDid === item.didCommMessage.from}
           audioRecorderPlayer={audioRecorderPlayer}
+          selectMessages={selectMessages}
+          selectedMessages={selectedMessages}
+          selectedMessagesLength={selectedMessagesLength}
         />
       );
     },
-    [audioRecorderPlayer, chatMember?.myDid],
+    [
+      audioRecorderPlayer,
+      chatMember?.myDid,
+      selectedMessagesLength,
+      selectMessages,
+      selectedMessages,
+    ],
   );
 
   return (
     <FlashList
       ListFooterComponent={ChatHeaderComponent}
-      keyExtractor={(item: any) => item?.didCommMessage.id}
+      keyExtractor={(item: any) => item?._id}
       inverted
       refreshing={isFetching}
       onEndReachedThreshold={0.01}
@@ -40,13 +50,13 @@ const MessagesList: React.FC<any> = ({
       contentContainerStyle={styles.contentContainer}
       data={messages}
       renderItem={renderBalloon}
+      extraData={selectedMessagesLength}
     />
   );
 };
 
 const styles = StyleSheet.create({
   contentContainer: {
-    paddingHorizontal: normalizeSize(30),
     paddingTop: normalizeSize(30),
     paddingBottom: normalizeSize(30),
   },

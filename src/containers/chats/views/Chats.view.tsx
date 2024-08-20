@@ -6,7 +6,7 @@ import ChatCard from '~components/ChatCard';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
+import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 
 const ChatsView = () => {
   useChangeAndroidNavBarColor();

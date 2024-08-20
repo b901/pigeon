@@ -1,14 +1,17 @@
+import { Platform } from 'react-native';
 import Crypto from 'react-native-quick-crypto';
 import { x25519 } from '@noble/curves/ed25519';
 import Realm from 'realm';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
 import { btoa, atob } from 'react-native-quick-base64';
-import { Message } from '@sicpa_open_source/didcomm-react-native';
-import CustomDidResolver from '~utils/CustomDidResolver.ts';
-import CustomSecretsResolver from '~utils/CustomSecretsResolver.ts';
-import { Socket } from 'socket.io-client';
-import { REALM_SCHEMA_NAMES, SOCKET_MESSAGE_TYPES } from '~constants/keys.ts';
+import {
+  Message,
+  DIDCommMessage,
+} from '@sicpa_open_source/didcomm-react-native';
+import CustomDidResolver from '~utils/CustomDidResolver';
+import CustomSecretsResolver from '~utils/CustomSecretsResolver';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 type GeneratePeerDid = {
   did: string;
@@ -115,7 +118,7 @@ export const unpackMessage = async (encryptedMessage: string, realm: Realm) => {
       {},
     );
 
-    return decryptedMessage;
+    return decryptedMessage.as_value();
   } catch (err) {
     console.log(err);
   }
@@ -123,26 +126,26 @@ export const unpackMessage = async (encryptedMessage: string, realm: Realm) => {
 
 export const sendMessage = async (
   realm: Realm,
-  socket: Socket,
+  socketSendMessage: (message: any) => void,
   myDid: string,
   theirDid: string,
   chatId: string,
   text: string,
-  attachments: any = [],
+  attachments: Array<any> = [],
 ) => {
-  const didCommMessage = {
+  const didCommMessage: DIDCommMessage = {
     id: generateNewUUID(),
     typ: 'application/didcomm-plain+json',
-    type: 'https://pigeonapp.org/protocol/didcomm/1.0/send-message',
+    type: 'https://pigeonapp.org/protocol/didcomm/1.0/message',
     from: myDid,
     to: [theirDid],
     created_time: new Date().getTime(),
-    body: { textMessage: text },
+    body: { textMessage: text, chatId },
     attachments,
   };
 
   const messageForWallet = {
-    _id: generateNewUUID(),
+    _id: didCommMessage.id,
     chatId,
     didCommMessage,
     status: 'pending',
@@ -152,6 +155,13 @@ export const sendMessage = async (
   const message = realm.write(() => {
     return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
   });
+
+  if (Platform.OS === 'ios') {
+    // TODO: Because iOS Swift wrapper doesn't currently support snake case keys.
+    //       Remove this when it's fixed.
+    didCommMessage.createdTime = didCommMessage.created_time;
+    delete didCommMessage.created_time;
+  }
 
   if (message) {
     const packedMessage = await packMessage(
@@ -163,11 +173,24 @@ export const sendMessage = async (
 
     const messageToSend = {
       packedMessage,
-      senderMessageId: messageForWallet._id, // Used to update message status when the receiver receives the message.
     };
 
     if (packedMessage) {
-      // socket.emit(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, messageToSend);
+      try {
+        socketSendMessage(messageToSend);
+
+        realm.write(() => {
+          const messageToUpdate = realm.objectForPrimaryKey(
+            REALM_SCHEMA_NAMES.MESSAGE,
+            messageForWallet._id,
+          );
+          if (messageToUpdate) {
+            messageToUpdate.status = 'sent';
+          }
+        });
+      } catch (e) {
+        console.error('Failed to send message:', e);
+      }
     }
   }
 };
@@ -175,28 +198,68 @@ export const sendMessage = async (
 export const receiveMessage = async (
   message: any,
   realm: Realm,
-  socket: Socket,
-  chatId: string,
+  socketSendMessage: (message: any) => void,
 ) => {
-  const { senderMessageId, packedMessage } = message;
+  const unpackedDidCommMessage = await unpackMessage(message, realm);
 
-  const didCommMessage = await unpackMessage(packedMessage, realm);
+  if (unpackedDidCommMessage?.body.status) {
+    // TODO: This is where we are updating sent message status updates. Paused work for now.
+    //       We need a messaging queue for status updates, similar to messages on the server.
+    // realm.write(() => {
+    //   const messageToUpdate = realm.objectForPrimaryKey(
+    //     REALM_SCHEMA_NAMES.MESSAGE,
+    //     unpackedDidCommMessage.id,
+    //   );
+    //   if (messageToUpdate) {
+    //     messageToUpdate.status = unpackedDidCommMessage.body.status;
+    //   }
+    // });
+  } else if (unpackedDidCommMessage) {
+    const repackedDidCommMessage: DIDCommMessage = {
+      id: unpackedDidCommMessage.id,
+      typ: 'application/didcomm-plain+json',
+      type: 'https://pigeonapp.org/protocol/didcomm/1.0/message',
+      from: unpackedDidCommMessage.from,
+      to: unpackedDidCommMessage.to,
+      created_time: parseInt(unpackedDidCommMessage.createdTime, 10),
+      body: unpackedDidCommMessage.body,
+      attachments: unpackedDidCommMessage.attachments,
+    };
 
-  // Here, we are emitting a message received event to the sender of the message,
-  // to update the status of the message in their wallet (checkmarks).
-  socket.emit(SOCKET_MESSAGE_TYPES.MESSAGE_RECEIVED, {
-    senderMessageId,
-  });
+    const messageForWallet = {
+      _id: unpackedDidCommMessage.id,
+      chatId: unpackedDidCommMessage.body.chatId,
+      didCommMessage: repackedDidCommMessage,
+      isPinned: false,
+    };
 
-  const messageForWallet = {
-    _id: generateNewUUID(),
-    chatId,
-    didCommMessage,
-    status: 'received',
-    isPinned: false,
-  };
+    const writtenMessage = realm.write(() => {
+      return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+    });
 
-  return realm.write(() => {
-    return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
-  });
+    if (writtenMessage && unpackedDidCommMessage) {
+      // TODO: This is where we are sending received status updates. Paused work for now.
+      //       We need a messaging queue for status updates, similar to messages on the server.
+      // const didCommMessage: DIDCommMessage = {
+      //   id: unpackedDidCommMessage.id,
+      //   typ: 'application/didcomm-plain+json',
+      //   type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
+      //   from: unpackedDidCommMessage.to[0],
+      //   to: [unpackedDidCommMessage.from],
+      //   body: { status: 'received' },
+      // };
+      // const packedMessage = await packMessage(
+      //   didCommMessage,
+      //   unpackedDidCommMessage.to[0], // myDid
+      //   unpackedDidCommMessage.from, // theirDid
+      //   realm,
+      // );
+      // const messageToSend = {
+      //   packedMessage,
+      // };
+      // if (packedMessage) {
+      //   socketSendMessage(messageToSend);
+      // }
+    }
+  }
 };

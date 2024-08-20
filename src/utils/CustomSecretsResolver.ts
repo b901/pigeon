@@ -2,7 +2,7 @@ import {
   Secret,
   SecretsResolver,
 } from '@sicpa_open_source/didcomm-react-native';
-import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 class CustomSecretsResolver implements SecretsResolver {
   private readonly realm: any;

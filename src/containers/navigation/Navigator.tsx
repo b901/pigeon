@@ -19,7 +19,7 @@ import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import CustomTopTabBar from '~containers/navigation/components/CustomTopTabBar';
 import ChatView from '~containers/chat/views/Chat.view';
 import GroupChatView from '~containers/groupChat/views/GroupChat.view';
-import ScanQrCodeView from '~containers/qrCode/views/ScanQrCode.view.tsx';
+import ScanQrCodeView from '~containers/qrCode/views/ScanQrCode.view';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import SCREENS from '~constants/screens';
 import BackupsView from '~containers/profile/views/Backups.view';
@@ -48,10 +48,11 @@ import { useSession } from '~providers/SessionProvider';
 import { useAuth } from '~providers/AuthProvider';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
-import PushNotificationsProvider from '~providers/PushNotificationsProvider.tsx';
-import { generateRandomBytes } from '~utils/cryptographyHelpers.ts';
-import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys.ts';
-import { secureGetData, secureSetData } from '~utils/asyncStorage.ts';
+import PushNotificationsProvider from '~providers/PushNotificationsProvider';
+import SocketProvider from '~providers/SocketProvider';
+import { generateRandomBytes } from '~utils/cryptographyHelpers';
+import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
+import { secureGetData, secureSetData } from '~utils/asyncStorage';
 import Keychain from 'react-native-keychain';
 import {
   Attachment,
@@ -64,9 +65,9 @@ import {
   Group,
   Message,
   Profile,
-} from '~constants/schemas.ts';
+} from '~constants/schemas';
 import { RealmProvider } from '@realm/react';
-import LoadingOverlay from '~containers/navigation/components/LoadingOverlay.tsx';
+import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
 
 const keystoreOptions = {
   // TODO: This triggers a prompt for keychain biometrics to get the master key on iOS. This is different biometrics from the
@@ -346,9 +347,11 @@ const Navigator = () => {
         <RealmProvider {...realmConfig}>
           <PushNotificationsProvider>
             <ContactsProvider>
-              <ChatsAndGroupsProvider>
-                <MainStackNavigator />
-              </ChatsAndGroupsProvider>
+              <SocketProvider>
+                <ChatsAndGroupsProvider>
+                  <MainStackNavigator />
+                </ChatsAndGroupsProvider>
+              </SocketProvider>
             </ContactsProvider>
           </PushNotificationsProvider>
         </RealmProvider>

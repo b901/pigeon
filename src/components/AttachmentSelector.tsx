@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { colors } from '~constants/colors.ts';
+import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { Camera, Location, Contacts, Image, File } from '~assets/icons';
-import IconButton from '~components/IconButton.tsx';
+import IconButton from '~components/IconButton';
 
 type AttachmentSelectorProps = {
   handleOpenImagePicker: () => void;
