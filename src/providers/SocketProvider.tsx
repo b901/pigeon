@@ -41,17 +41,24 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
   const socketRef = useRef<Socket | null>(null);
   const [isConnected, setIsConnected] = React.useState(false);
 
-  const socketSendMessage = useCallback((message: string): void => {
-    if (!socketRef.current) {
-      throw new Error('No active socket connection');
-    }
+  const socketSendMessage = useCallback(
+    (message: string, callback?: Function): void => {
+      if (!socketRef.current) {
+        throw new Error('No active socket connection');
+      }
 
-    try {
-      socketRef.current.emit(SOCKET_MESSAGE_TYPES.CLIENT_TO_MEDIATOR, message);
-    } catch (error) {
-      throw error;
-    }
-  }, []);
+      try {
+        socketRef.current.emit(
+          SOCKET_MESSAGE_TYPES.CLIENT_TO_MEDIATOR,
+          message,
+          callback,
+        );
+      } catch (error) {
+        throw error;
+      }
+    },
+    [],
+  );
 
   const on = useCallback(
     (event: string, callback: (...args: any[]) => void) => {
@@ -108,7 +115,7 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         setIsConnected(false);
       });
     }
-  }, [pushNotificationsToken, contacts, on, realm, socketSendMessage]);
+  }, [pushNotificationsToken, contacts, realm, socketSendMessage]);
 
   const disconnectSocket = useCallback(() => {
     if (socketRef.current) {

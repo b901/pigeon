@@ -15,7 +15,6 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import useSocket from '~hooks/useSocket';
 import normalizeSize from '~utils/normalizeSize';
 import { sendMessage, receiveMessage } from '~utils/cryptographyHelpers';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
@@ -26,7 +25,6 @@ const GroupChatView = () => {
   useChangeAndroidNavBarColor();
   const realm = useRealm();
   const navigation = useNavigation();
-  const { socket } = useSocket();
   const { params } = useRoute<any>();
   const {
     selectChatById,
