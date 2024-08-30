@@ -51,7 +51,7 @@ const useSocket = (connectionQuery: ConnectionQuery = {}) => {
 
     try {
       // TODO: There is emitWithAck method in socket.io-client, which can be used to get ack from server.
-      socketRef.current.emit(SOCKET_MESSAGE_TYPES.SEND_MESSAGE, message);
+      socketRef.current.emit(SOCKET_MESSAGE_TYPES.CLIENT_TO_MEDIATOR, message);
     } catch (error) {
       throw error;
     }

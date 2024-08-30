@@ -29,8 +29,8 @@ export enum ASYNC_STORAGE_KEYS {
 export enum SOCKET_MESSAGE_TYPES {
   CONNECT = 'connect',
   DISCONNECT = 'disconnect',
-  SEND_MESSAGE = 'send-message',
-  RECEIVE_MESSAGE = 'receive-message',
+  CLIENT_TO_MEDIATOR = 'client-to-mediator',
+  MEDIATOR_TO_CLIENT = 'mediator-to-client',
   CONNECTION_ERROR = 'connect-error',
 }
 

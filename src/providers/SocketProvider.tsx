@@ -47,7 +47,7 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     }
 
     try {
-      socketRef.current.emit(SOCKET_MESSAGE_TYPES.SEND_MESSAGE, message);
+      socketRef.current.emit(SOCKET_MESSAGE_TYPES.CLIENT_TO_MEDIATOR, message);
     } catch (error) {
       throw error;
     }
@@ -90,9 +90,12 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         setIsConnected(true);
       });
 
-      sock.on(SOCKET_MESSAGE_TYPES.RECEIVE_MESSAGE, async (message: string) => {
-        await receiveMessage(message, realm, socketSendMessage);
-      });
+      sock.on(
+        SOCKET_MESSAGE_TYPES.MEDIATOR_TO_CLIENT,
+        async (message: string) => {
+          await receiveMessage(message, realm, socketSendMessage);
+        },
+      );
 
       sock.on(SOCKET_MESSAGE_TYPES.DISCONNECT, () => {
         console.log('Socket disconnected');

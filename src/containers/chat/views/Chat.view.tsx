@@ -3,7 +3,6 @@ import React, {
   useLayoutEffect,
   useState,
   useCallback,
-  useMemo,
 } from 'react';
 import {
   StyleSheet,
