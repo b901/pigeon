@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
@@ -9,6 +9,7 @@ import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { useRealm } from '@realm/react';
+import dayjs from 'dayjs';
 import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
 
 type ChatCardProps = {
@@ -22,7 +23,25 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   const { t } = useTranslation();
   const [chatData, setChatData] = React.useState<any>(null);
 
+  const messagesData = useMemo(() => {
+    return realm
+      .objects(REALM_SCHEMA_NAMES.MESSAGE)
+      .filtered(`chatId == "${chatData?._id}"`);
+  }, [chatData, realm]);
+
   const handleNavigateToChat = () => {
+    if (chatData?.isNew) {
+      realm.write(() => {
+        const objectToUpdate = realm.objectForPrimaryKey(
+          REALM_SCHEMA_NAMES.CHAT,
+          chatData?._id,
+        );
+
+        if (objectToUpdate) {
+          objectToUpdate.isNew = false;
+        }
+      });
+    }
     navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id });
   };
 
@@ -58,7 +77,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
     return (
       <>
         <CustomText
-          text={'12:33 PM'}
+          text={dayjs(chatData?.members[0].createdAt).format('h:mm A')}
           color={colors.shadowBlue}
           variant={'h7'}
           weight={'medium'}
@@ -66,7 +85,9 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
         <View style={styles.dot}>
           <CustomText
             variant={'h7'}
-            text={'2'}
+            text={
+              messagesData.length >= 10 ? '9+' : messagesData.length.toString()
+            }
             color={colors.white}
             weight={'medium'}
           />
@@ -77,7 +98,11 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
 
   return (
     <Pressable style={styles.pressableContainer} onPress={handleNavigateToChat}>
-      <View style={styles.containerNewChat}>
+      <View
+        style={[
+          styles.containerChat,
+          chatData?.isNew && styles.containerNewChat,
+        ]}>
         <View style={styles.imageContainer}>
           <Avatar
             avatar={chatData?.members?.[0].avatar}
@@ -97,7 +122,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
-            text={chatData?.isNew ? t('startChatNow') : ''}
+            text={chatData?.isNew ? t('startChatNow') : 'Last message here...'}
             numberOfLines={1}
           />
         </View>
@@ -150,10 +175,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: normalizeSize(15),
   },
-  containerNewChat: {
-    backgroundColor: colors.paleBlue,
+  containerChat: {
     width: '100%',
     flexDirection: 'row',
+  },
+  containerNewChat: {
+    backgroundColor: colors.paleBlue,
     borderRadius: 100,
   },
 });

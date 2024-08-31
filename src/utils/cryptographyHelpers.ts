@@ -185,11 +185,7 @@ export const sendMessage = async (
             );
 
             if (objectToUpdate) {
-              if (response.status === 'sent') {
-                objectToUpdate.status = 'sent';
-              } else {
-                objectToUpdate.status = 'failed';
-              }
+              objectToUpdate.status = response.status;
             }
           });
         });
@@ -205,8 +201,6 @@ export const receiveMessage = async (
   realm: Realm,
   socketSendMessage: (message: string) => void,
 ) => {
-  console.log(`${Platform.OS} message`, message);
-
   const unpackedDidCommMessage = await unpackMessage(message, realm);
 
   if (unpackedDidCommMessage) {

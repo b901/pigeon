@@ -110,7 +110,7 @@ export class Chat extends Realm.Object {
       isMuted: 'bool',
       isHidden: 'bool',
       isPinned: 'bool',
-      isMarkedAsUnread: 'bool',
+      isMarkedAsUnread: 'bool', // TODO: Remove this, we'll use isNew instead
     },
   };
 

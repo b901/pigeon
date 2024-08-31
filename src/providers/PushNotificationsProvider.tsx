@@ -4,6 +4,7 @@ import React, {
   useState,
   createContext,
   useContext,
+  useRef,
 } from 'react';
 import { AppState } from 'react-native';
 import notifee, { EventType, AndroidImportance } from '@notifee/react-native';
@@ -23,6 +24,7 @@ const PushNotificationsContext = createContext<any>(null);
 
 const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   usePermissions();
+  const arrivedMessageRendered = useRef(false);
   const navigation = useNavigation<any>();
   const [didForServer, setDidForServer] = useState('');
   const [pushNotificationsToken, setPushNotificationsToken] = useState('');
@@ -102,6 +104,14 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
         const body = remoteMessage.notification.body;
         const messageType = remoteMessage.data.messageType;
 
+        if (
+          messageType === PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_MESSAGE &&
+          arrivedMessageRendered.current
+        ) {
+          arrivedMessageRendered.current = false;
+          return;
+        }
+
         const channelId = await notifee.createChannel({
           id: 'default',
           name: 'Default Channel',
@@ -153,7 +163,11 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
 
   return (
     <PushNotificationsContext.Provider
-      value={{ setDidForServer, pushNotificationsToken }}>
+      value={{
+        setDidForServer,
+        pushNotificationsToken,
+        arrivedMessageRendered,
+      }}>
       {children}
     </PushNotificationsContext.Provider>
   );
