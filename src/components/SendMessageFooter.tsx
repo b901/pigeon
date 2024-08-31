@@ -94,6 +94,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           }
           disabled={messageSendingLoading}
           loading={messageSendingLoading}
+          audioRecorderPlayer={audioRecorderPlayer}
           startAnimation={isAudioRecordingInProgress}
         />
       );

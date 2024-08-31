@@ -133,9 +133,9 @@ const OptionsHeader = ({
 };
 
 const audioRecorderPlayer = new AudioRecorderPlayer();
-audioRecorderPlayer.setSubscriptionDuration(0.01);
 
 const ChatView = () => {
+  console.log('render');
   useChangeAndroidNavBarColor();
   const realm = useRealm();
   const navigation = useNavigation();
@@ -177,9 +177,9 @@ const ChatView = () => {
     setAttachments(newAttachments);
   };
 
-  const handleFetchPaginatedMessages = () => {
+  const handleFetchPaginatedMessages = useCallback(() => {
     fetchPaginatedMessages(params?.chatId);
-  };
+  }, [fetchPaginatedMessages, params?.chatId]);
 
   const selectMessages = useCallback((newMessage: any) => {
     setSelectedMessages(prevMessages => {
@@ -374,7 +374,7 @@ const ChatView = () => {
     };
   }, []);
 
-  const handleStartAudioRecording = async () => {
+  const handleStartAudioRecording = useCallback(async () => {
     try {
       await audioRecorderPlayer.startRecorder(undefined, {
         AVFormatIDKeyIOS: AVEncodingOption.aac,
@@ -382,18 +382,18 @@ const ChatView = () => {
     } catch (error) {
       console.error('Error starting audio recording', error);
     }
-  };
+  }, []);
 
-  const handleCancelAudioRecording = async () => {
+  const handleCancelAudioRecording = useCallback(async () => {
     try {
       await audioRecorderPlayer.stopRecorder();
       setAudioRecordingTime(0);
     } catch (error) {
       console.error('Error stopping audio recording', error);
     }
-  };
+  }, []);
 
-  const handleStopAudioRecording = async () => {
+  const handleStopAudioRecording = useCallback(async () => {
     try {
       const audioRecordingUri = await audioRecorderPlayer.stopRecorder();
       const recordingDuration = audioRecordingTime;
@@ -436,7 +436,14 @@ const ChatView = () => {
     } catch (error) {
       console.error('Error stopping audio recording', error);
     }
-  };
+  }, [
+    audioRecordingTime,
+    newMessageText,
+    chatMember,
+    params,
+    realm,
+    socketSendMessage,
+  ]);
 
   const handleReplyToMessage = () => {};
 

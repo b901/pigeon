@@ -126,7 +126,9 @@ const Balloon: React.FC<MyBalloonProps> = ({
 
       audioRecorderPlayer.addPlayBackListener(listener);
 
-      return () => audioRecorderPlayer.removePlayBackListener();
+      return () => {
+        audioRecorderPlayer.removePlayBackListener();
+      };
     } else {
       setCurrentPosition(0);
     }
@@ -139,6 +141,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
   ]);
 
   const startPlayingAudio = useCallback(async () => {
+    audioRecorderPlayer.setSubscriptionDuration(0.01);
     if (playingAudioId !== audioId) {
       if (playingAudioId) {
         await audioRecorderPlayer.stopPlayer();
@@ -182,6 +185,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
         await audioRecorderPlayer.pausePlayer();
         setAudioPaused(true);
       } else {
+        audioRecorderPlayer.setSubscriptionDuration(0.01);
         await audioRecorderPlayer.resumePlayer();
         setAudioPaused(false);
       }
@@ -362,7 +366,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
             maximumTrackTintColor={colors.white}
             onSlidingComplete={onSeekComplete}
             thumbImage={require('~assets/images/seekThumb.png')}
-            scaleIOS={0.5}
+            scaleIOS={0.35}
             scaleAndroid={1}
           />
           <AudioMessageTimer
