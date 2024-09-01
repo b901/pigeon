@@ -9,8 +9,8 @@ import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { useRealm } from '@realm/react';
-import dayjs from 'dayjs';
 import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
+import { formatDate } from '~utils/strings';
 
 type ChatCardProps = {
   isLast?: boolean;
@@ -23,13 +23,20 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   const { t } = useTranslation();
   const [chatData, setChatData] = React.useState<any>(null);
 
-  const messagesData = useMemo(() => {
+  const messagesData: any = useMemo(() => {
     return realm
       .objects(REALM_SCHEMA_NAMES.MESSAGE)
-      .filtered(
-        `chatId == "${chatData?._id}" && status != "read" && didCommMessage.from != "${chatData?.members[0].myDid}"`,
-      );
+      .filtered(`chatId == "${chatData?._id}"`);
   }, [chatData, realm]);
+
+  const lastMessage =
+    messagesData?.[messagesData.length - 1]?.didCommMessage?.body?.textMessage;
+
+  const messagesFilteredByStatusAndFrom = useMemo(() => {
+    return messagesData.filtered(
+      `status != "read" && didCommMessage.from != "${chatData?.members[0].myDid}"`,
+    );
+  }, [messagesData, chatData]);
 
   const handleNavigateToChat = () => {
     if (chatData?.isNew) {
@@ -63,13 +70,15 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   }, [data, realm]);
 
   const renderDot = () => {
-    if (messagesData.length > 0) {
+    if (messagesFilteredByStatusAndFrom.length > 0) {
       return (
         <View style={styles.dot}>
           <CustomText
             variant={'h7'}
             text={
-              messagesData.length >= 10 ? '9+' : messagesData.length.toString()
+              messagesFilteredByStatusAndFrom.length >= 10
+                ? '9+'
+                : messagesFilteredByStatusAndFrom.length.toString()
             }
             color={colors.white}
             weight={'medium'}
@@ -98,7 +107,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
     return (
       <>
         <CustomText
-          text={dayjs(chatData?.members[0].createdAt).format('h:mm A')}
+          text={formatDate(chatData?.members[0].createdAt)}
           color={colors.shadowBlue}
           variant={'h7'}
           weight={'medium'}
@@ -131,10 +140,13 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
             weight={'medium'}
           />
           <CustomText
+            customStyle={styles.lastText}
             variant={'h6'}
             color={colors.darkGray}
             weight={'regular'}
-            text={chatData?.isNew ? t('startChatNow') : 'Last message here...'}
+            text={
+              chatData?.isNew || !lastMessage ? t('startChatNow') : lastMessage
+            }
             numberOfLines={1}
           />
         </View>
@@ -194,6 +206,9 @@ const styles = StyleSheet.create({
   containerNewChat: {
     backgroundColor: colors.paleBlue,
     borderRadius: 100,
+  },
+  lastText: {
+    maxWidth: '95%',
   },
 });
 

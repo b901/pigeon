@@ -1,3 +1,8 @@
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+
+dayjs.extend(relativeTime);
+
 export const checkFileType = (mimeType: string): string => {
   if (mimeType.startsWith('image/')) {
     return 'image';
@@ -35,4 +40,19 @@ export const checkFileType = (mimeType: string): string => {
 
 export const convertToKiloBytes = (bytes: number): string => {
   return `${Math.round(bytes / 1024)} kB`;
+};
+
+export const formatDate = (date: string) => {
+  const now = dayjs();
+  const inputDate = dayjs(date);
+  const diffHours = now.diff(inputDate, 'hour');
+  const diffDays = now.diff(inputDate, 'day');
+
+  if (diffHours < 24) {
+    return inputDate.format('h:mm A');
+  } else if (diffDays === 1) {
+    return 'Yesterday';
+  } else {
+    return inputDate.format('DD-MM-YYYY');
+  }
 };

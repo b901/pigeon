@@ -3,7 +3,6 @@ import { View, StyleSheet, Image, Pressable, Platform } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
-import dayjs from 'dayjs';
 import Carousel from 'react-native-reanimated-carousel';
 import { checkFileType } from '~utils/strings';
 import {
@@ -24,6 +23,7 @@ import AudioMessageTimer from '~components/AudioMessageTimer';
 import SliderWrapper from '~components/SliderWrapper';
 import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { formatDate } from '~utils/strings';
 
 type AttachmentWithMetadata = {
   id: string;
@@ -461,7 +461,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
           {renderMessageStatus()}
           <CustomText
             variant={'h5'}
-            text={dayjs(createdTime).format('h:mm A')}
+            text={formatDate(createdTime)}
             weight={'medium'}
             color={colors.shadowBlue}
           />
@@ -483,7 +483,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
         <View style={styles().dateContainer}>
           <CustomText
             variant={'h5'}
-            text={dayjs(createdTime).format('h:mm A')}
+            text={formatDate(createdTime)}
             weight={'medium'}
             color={colors.shadowBlue}
           />
