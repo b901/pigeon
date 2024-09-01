@@ -21,20 +21,10 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import { useSocket } from '~providers/SocketProvider';
 import normalizeSize from '~utils/normalizeSize';
-import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { ChatHeader } from '~containers/navigation/components/headers';
 import { useRealm } from '@realm/react';
-import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
-import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
-import { selectContact } from 'react-native-select-contact';
-import { Image, Video, Audio } from 'react-native-compressor';
-import AudioRecorderPlayer, {
-  AVEncodingOption,
-} from 'react-native-audio-recorder-player';
 import IconButton from '~components/IconButton';
 import {
   HeaderReply,
@@ -45,19 +35,13 @@ import {
   HeaderDelete,
   Close,
 } from '~assets/icons';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 type OptionsHeaderProps = {
   chatMember: {
     avatar: string;
     displayName: string;
   } | null;
-  handleReplyToMessage: () => void;
-  handleCopyMessageContent: () => void;
-  handleForwardMessage: () => void;
-  handleEditMessage: () => void;
-  handlePinMessage: () => void;
-  handleDeleteMessage: () => void;
-  handleCloseOptions: () => void;
   canBePinned: boolean;
   canBeEdited: boolean;
   canBeCopied: boolean;
@@ -67,13 +51,6 @@ type OptionsHeaderProps = {
 
 const OptionsHeader = ({
   chatMember,
-  handleReplyToMessage,
-  handleCopyMessageContent,
-  handleForwardMessage,
-  handleEditMessage,
-  handlePinMessage,
-  handleDeleteMessage,
-  handleCloseOptions,
   canBeRepliedTo,
   canBePinned,
   canBeEdited,
@@ -90,42 +67,42 @@ const OptionsHeader = ({
               <IconButton
                 style={styles.optionsButton}
                 icon={HeaderReply}
-                onPress={handleReplyToMessage}
+                onPress={() => {}}
               />
             )}
             {canBeCopied && (
               <IconButton
                 style={styles.optionsButton}
                 icon={HeaderCopy}
-                onPress={handleCopyMessageContent}
+                onPress={() => {}}
               />
             )}
             <IconButton
               style={styles.optionsButton}
               icon={HeaderForward}
-              onPress={handleForwardMessage}
+              onPress={() => {}}
             />
             {canBeEdited && (
               <IconButton
                 style={styles.optionsButton}
                 icon={HeaderEdit}
-                onPress={handleEditMessage}
+                onPress={() => {}}
               />
             )}
             {canBePinned && (
               <IconButton
                 style={styles.optionsButton}
                 icon={HeaderPin}
-                onPress={handlePinMessage}
+                onPress={() => {}}
               />
             )}
             <IconButton
               style={styles.optionsButton}
               icon={HeaderDelete}
-              onPress={handleDeleteMessage}
+              onPress={() => {}}
             />
           </View>
-          <IconButton icon={Close} onPress={handleCloseOptions} />
+          <IconButton icon={Close} onPress={() => {}} />
         </View>
       )}
     </>
@@ -135,7 +112,6 @@ const OptionsHeader = ({
 const audioRecorderPlayer = new AudioRecorderPlayer();
 
 const ChatView = () => {
-  console.log('render');
   useChangeAndroidNavBarColor();
   const realm = useRealm();
   const navigation = useNavigation();
@@ -148,12 +124,7 @@ const ChatView = () => {
     isFetching,
     reset,
   } = useChatsAndGroups();
-  const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
-  const [messageSendingLoading, setMessageSendingLoading] = useState(false);
-  const [audioRecordingTime, setAudioRecordingTime] = useState(0);
-  const [attachments, setAttachments] = useState<any>([]);
   const [chatMember, setChatMember] = useState<any>(null);
-  const [newMessageText, setNewMessageText] = useState('');
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
   const isFocused = useIsFocused();
 
@@ -166,16 +137,6 @@ const ChatView = () => {
 
     setChatMember(member);
   }, [chatData, realm]);
-
-  const { socketSendMessage } = useSocket();
-
-  const removeAttachment = (id: string) => {
-    const newAttachments = attachments.filter(
-      (attachment: any) => attachment.id !== id,
-    );
-
-    setAttachments(newAttachments);
-  };
 
   const handleFetchPaginatedMessages = useCallback(() => {
     fetchPaginatedMessages(params?.chatId);
@@ -192,284 +153,10 @@ const ChatView = () => {
     });
   }, []);
 
-  const handleImage = async (imagePickerResponse: any) => {
-    if (imagePickerResponse.didCancel) {
-      return;
-    }
-
-    if (imagePickerResponse.errorCode) {
-      console.log('Error uploading image', imagePickerResponse.errorMessage);
-      return;
-    }
-
-    const imageMetadata = JSON.stringify({
-      fileSize: imagePickerResponse.assets?.[0].fileSize,
-      fileName: imagePickerResponse.assets?.[0].fileName,
-      type: imagePickerResponse.assets?.[0].type,
-      height: imagePickerResponse.assets?.[0].height,
-      width: imagePickerResponse.assets?.[0].width,
-    });
-
-    const imageUri = imagePickerResponse.assets?.[0].uri;
-
-    try {
-      if (imageUri) {
-        setAttachmentAddingLoading(true);
-        const compressedImage = await Image.compress(imageUri, {
-          returnableOutputType: 'base64',
-        });
-
-        const imageAttachment = {
-          id: generateNewUUID(),
-          description: imageMetadata,
-          data: {
-            base64: `data:${imagePickerResponse.assets?.[0].type};base64,${compressedImage}`,
-          },
-        };
-
-        setAttachments([...attachments, imageAttachment]);
-      }
-    } catch (compressionError) {
-      console.error('Error compressing image', compressionError);
-    } finally {
-      setAttachmentAddingLoading(false);
-    }
-  };
-
-  const handleOpenCamera = async () => {
-    try {
-      const imagePickerResponse = await launchCamera({
-        mediaType: 'photo',
-        includeBase64: true,
-      });
-
-      await handleImage(imagePickerResponse);
-    } catch (error) {
-      console.error('Error launching camera', error);
-    }
-  };
-
-  const handleOpenImagePicker = async () => {
-    try {
-      const imagePickerResponse = await launchImageLibrary({
-        mediaType: 'photo',
-      });
-
-      await handleImage(imagePickerResponse);
-    } catch (error) {
-      console.error('Error picking image', error);
-    }
-  };
-
-  const handleOpenGoogleMaps = () => {
-    const googleMapsUrl = 'geo:';
-
-    Linking.canOpenURL(googleMapsUrl)
-      .then(supported => {
-        if (supported) {
-          Linking.openURL(googleMapsUrl).catch(err =>
-            console.error('An error occurred', err),
-          );
-        }
-      })
-      .catch(err => console.error('An error occurred', err));
-  };
-
-  const handleOpenContacts = async () => {
-    const selectedContact = await selectContact();
-
-    const contactTextMessage = `${selectedContact?.name} \n ${selectedContact?.phones[0]?.number}`;
-
-    if (selectedContact) {
-      await sendMessage(
-        realm,
-        socketSendMessage,
-        chatMember.myDid,
-        chatMember.theirDid,
-        params?.chatId,
-        contactTextMessage,
-        attachments,
-      );
-    }
-  };
-
-  const handleOpenDocumentPicker = async () => {
-    const result = await DocumentPicker.getDocumentAsync({
-      type: '*/*', // TODO: Add support for specific file types.
-    });
-
-    if (result.canceled) {
-      return;
-    }
-
-    try {
-      const fileUri = result.assets[0].uri;
-      const fileMimeType = result.assets[0].mimeType;
-
-      setAttachmentAddingLoading(true);
-      let compressedVideoOrImageOrAudioUri = null;
-      if (fileMimeType?.includes('video')) {
-        compressedVideoOrImageOrAudioUri = await Video.compress(fileUri);
-      } else if (fileMimeType?.includes('image')) {
-        // TODO: Since this picker can also open images, we need the same handler as the image picker.
-        compressedVideoOrImageOrAudioUri = await Image.compress(fileUri);
-      } else if (fileMimeType?.includes('audio')) {
-        compressedVideoOrImageOrAudioUri = await Audio.compress(fileUri);
-      }
-
-      const fileBase64 = await FileSystem.readAsStringAsync(
-        compressedVideoOrImageOrAudioUri || fileUri,
-        {
-          encoding: FileSystem.EncodingType.Base64,
-        },
-      );
-
-      const fileMetadata = JSON.stringify({
-        fileSize: result.assets[0].size,
-        fileName: result.assets[0].name,
-        type: result.assets[0].mimeType,
-      });
-
-      const fileAttachment = {
-        id: generateNewUUID(),
-        description: fileMetadata,
-        data: {
-          base64: `data:${result.assets[0].mimeType};base64,${fileBase64}`,
-        },
-      };
-
-      setAttachments([...attachments, fileAttachment]);
-    } catch (e) {
-      console.error('Error reading file:', e);
-    } finally {
-      setAttachmentAddingLoading(false);
-    }
-  };
-
-  const handleSendMessage = async () => {
-    setMessageSendingLoading(true);
-
-    await sendMessage(
-      realm,
-      socketSendMessage,
-      chatMember.myDid,
-      chatMember.theirDid,
-      params?.chatId,
-      newMessageText,
-      attachments,
-    );
-
-    setNewMessageText('');
-    setAttachments([]);
-    setMessageSendingLoading(false);
-  };
-
-  useEffect(() => {
-    audioRecorderPlayer.addRecordBackListener(e => {
-      setAudioRecordingTime(e.currentPosition);
-    });
-
-    return () => {
-      audioRecorderPlayer.removeRecordBackListener();
-    };
-  }, []);
-
-  const handleStartAudioRecording = useCallback(async () => {
-    try {
-      await audioRecorderPlayer.startRecorder(undefined, {
-        AVFormatIDKeyIOS: AVEncodingOption.aac,
-      });
-    } catch (error) {
-      console.error('Error starting audio recording', error);
-    }
-  }, []);
-
-  const handleCancelAudioRecording = useCallback(async () => {
-    try {
-      await audioRecorderPlayer.stopRecorder();
-      setAudioRecordingTime(0);
-    } catch (error) {
-      console.error('Error stopping audio recording', error);
-    }
-  }, []);
-
-  const handleStopAudioRecording = useCallback(async () => {
-    try {
-      const audioRecordingUri = await audioRecorderPlayer.stopRecorder();
-      const recordingDuration = audioRecordingTime;
-      setAudioRecordingTime(0);
-
-      const audioRecordingBase64 = await FileSystem.readAsStringAsync(
-        audioRecordingUri,
-        {
-          encoding: FileSystem.EncodingType.Base64,
-        },
-      );
-
-      const type = 'audio/mp4';
-
-      const audioRecordingMetadata = JSON.stringify({
-        type,
-        subType: 'audioRecording',
-        recordingDuration,
-      });
-
-      const audioRecordingAttachment = [
-        {
-          id: generateNewUUID(),
-          description: audioRecordingMetadata,
-          data: {
-            base64: `data:${type};base64,${audioRecordingBase64}`,
-          },
-        },
-      ];
-
-      await sendMessage(
-        realm,
-        socketSendMessage,
-        chatMember.myDid,
-        chatMember.theirDid,
-        params?.chatId,
-        newMessageText,
-        audioRecordingAttachment,
-      );
-    } catch (error) {
-      console.error('Error stopping audio recording', error);
-    }
-  }, [
-    audioRecordingTime,
-    newMessageText,
-    chatMember,
-    params,
-    realm,
-    socketSendMessage,
-  ]);
-
-  const handleReplyToMessage = () => {};
-
-  const handleCopyMessageContent = () => {};
-
-  const handleForwardMessage = () => {};
-
-  const handleEditMessage = () => {};
-
-  const handlePinMessage = () => {};
-
-  const handleDeleteMessage = () => {};
-
-  const handleCloseOptions = () => {};
-
   const memoizedHeader = useCallback(() => {
     return (
       <OptionsHeader
         chatMember={chatMember}
-        handleReplyToMessage={handleReplyToMessage}
-        handleCopyMessageContent={handleCopyMessageContent}
-        handleForwardMessage={handleForwardMessage}
-        handleEditMessage={handleEditMessage}
-        handlePinMessage={handlePinMessage}
-        handleDeleteMessage={handleDeleteMessage}
-        handleCloseOptions={handleCloseOptions}
         canBeCopied={selectedMessages.length === 1}
         canBeRepliedTo={selectedMessages.length === 1}
         canBeEdited={
@@ -525,24 +212,9 @@ const ChatView = () => {
         selectedMessagesLength={selectedMessages.length}
       />
       <SendMessageFooter
-        setChatText={setNewMessageText}
-        chatText={newMessageText}
-        attachments={attachments}
-        handleSendMessage={handleSendMessage}
-        handleOpenImagePicker={handleOpenImagePicker}
-        handleOpenCamera={handleOpenCamera}
-        handleRemoveAttachment={removeAttachment}
-        handleOpenDocumentPicker={handleOpenDocumentPicker}
-        handleOpenContacts={handleOpenContacts}
-        handleOpenGoogleMaps={handleOpenGoogleMaps}
-        handleStartAudioRecording={handleStartAudioRecording}
-        handleStopAudioRecording={handleStopAudioRecording}
-        attachmentAddingLoading={attachmentAddingLoading}
-        messageSendingLoading={messageSendingLoading}
-        isAudioRecordingInProgress={audioRecordingTime > 0}
-        audioRecordingTime={audioRecordingTime}
         audioRecorderPlayer={audioRecorderPlayer}
-        handleCancelAudioRecording={handleCancelAudioRecording}
+        chatMember={chatMember}
+        chatId={params?.chatId}
       />
     </KeyboardAvoidingView>
   );
