@@ -26,7 +26,9 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   const messagesData = useMemo(() => {
     return realm
       .objects(REALM_SCHEMA_NAMES.MESSAGE)
-      .filtered(`chatId == "${chatData?._id}"`);
+      .filtered(
+        `chatId == "${chatData?._id}" && status != "read" && didCommMessage.from != "${chatData?.members[0].myDid}"`,
+      );
   }, [chatData, realm]);
 
   const handleNavigateToChat = () => {
@@ -60,6 +62,25 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
     }
   }, [data, realm]);
 
+  const renderDot = () => {
+    if (messagesData.length > 0) {
+      return (
+        <View style={styles.dot}>
+          <CustomText
+            variant={'h7'}
+            text={
+              messagesData.length >= 10 ? '9+' : messagesData.length.toString()
+            }
+            color={colors.white}
+            weight={'medium'}
+          />
+        </View>
+      );
+    }
+
+    return null;
+  };
+
   const renderNewLabelOrDate = () => {
     if (chatData?.isNew) {
       return (
@@ -82,16 +103,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
           variant={'h7'}
           weight={'medium'}
         />
-        <View style={styles.dot}>
-          <CustomText
-            variant={'h7'}
-            text={
-              messagesData.length >= 10 ? '9+' : messagesData.length.toString()
-            }
-            color={colors.white}
-            weight={'medium'}
-          />
-        </View>
+        {renderDot()}
       </>
     );
   };

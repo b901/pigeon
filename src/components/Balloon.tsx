@@ -22,6 +22,8 @@ import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider';
 import AudioMessageTimer from '~components/AudioMessageTimer';
 import SliderWrapper from '~components/SliderWrapper';
+import { useRealm } from '@realm/react';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 type AttachmentWithMetadata = {
   id: string;
@@ -55,6 +57,8 @@ const Balloon: React.FC<MyBalloonProps> = ({
   selectedMessagesLength,
   read,
 }) => {
+  const realm = useRealm();
+
   const createdTime = message.didCommMessage.created_time;
   const messageStatus = message.status;
   const textMessage = message.didCommMessage.body.textMessage;
@@ -84,6 +88,21 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const audioId = attachmentIsAudioRecording ? attachments[0].id : null;
   const totalDuration =
     attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration;
+
+  useEffect(() => {
+    if (!isMyBalloon && messageStatus !== 'read') {
+      realm.write(() => {
+        const messageToUpdate = realm.objectForPrimaryKey(
+          REALM_SCHEMA_NAMES.MESSAGE,
+          message._id,
+        );
+
+        if (messageToUpdate) {
+          messageToUpdate.status = 'read';
+        }
+      });
+    }
+  }, [isMyBalloon, message._id, messageStatus, realm]);
 
   const renderPagination = (total: number, currentIndex: number) => {
     return (

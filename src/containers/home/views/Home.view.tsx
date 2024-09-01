@@ -17,7 +17,7 @@ const HomeView = ({ route }: { route: any }) => {
   useInitializeServerHandshake();
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
-  const { chats } = useChatsAndGroups();
+  const { chats, chatMessages } = useChatsAndGroups();
   const { loading, getNewAcceptedConnections } = useGetNewAcceptedConnections();
 
   const { params } = route;
@@ -58,6 +58,7 @@ const HomeView = ({ route }: { route: any }) => {
         showsVerticalScrollIndicator={false}
         data={chats}
         renderItem={renderItem}
+        extraData={chatMessages}
         ListEmptyComponent={ChatListEmptyComponent}
       />
     </View>
