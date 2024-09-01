@@ -126,7 +126,7 @@ export const unpackMessage = async (encryptedMessage: string, realm: Realm) => {
 
 export const sendMessage = async (
   realm: Realm,
-  socketSendMessage: (message: any) => void,
+  socketSendMessage: (message: any, callback?: any) => void,
   myDid: string,
   theirDid: string,
   chatId: string,
@@ -177,16 +177,17 @@ export const sendMessage = async (
 
     if (packedMessage) {
       try {
-        socketSendMessage(messageToSend);
+        socketSendMessage(messageToSend, (response: any) => {
+          realm.write(() => {
+            const objectToUpdate = realm.objectForPrimaryKey(
+              REALM_SCHEMA_NAMES.MESSAGE,
+              didCommMessage.id,
+            );
 
-        realm.write(() => {
-          const messageToUpdate = realm.objectForPrimaryKey(
-            REALM_SCHEMA_NAMES.MESSAGE,
-            messageForWallet._id,
-          );
-          if (messageToUpdate) {
-            messageToUpdate.status = 'sent';
-          }
+            if (objectToUpdate) {
+              objectToUpdate.status = response.status;
+            }
+          });
         });
       } catch (e) {
         console.error('Failed to send message:', e);
@@ -196,25 +197,13 @@ export const sendMessage = async (
 };
 
 export const receiveMessage = async (
-  message: any,
+  message: string,
   realm: Realm,
-  socketSendMessage: (message: any) => void,
+  socketSendMessage: (message: string) => void,
 ) => {
   const unpackedDidCommMessage = await unpackMessage(message, realm);
 
-  if (unpackedDidCommMessage?.body.status) {
-    // TODO: This is where we are updating sent message status updates. Paused work for now.
-    //       We need a messaging queue for status updates, similar to messages on the server.
-    // realm.write(() => {
-    //   const messageToUpdate = realm.objectForPrimaryKey(
-    //     REALM_SCHEMA_NAMES.MESSAGE,
-    //     unpackedDidCommMessage.id,
-    //   );
-    //   if (messageToUpdate) {
-    //     messageToUpdate.status = unpackedDidCommMessage.body.status;
-    //   }
-    // });
-  } else if (unpackedDidCommMessage) {
+  if (unpackedDidCommMessage) {
     const repackedDidCommMessage: DIDCommMessage = {
       id: unpackedDidCommMessage.id,
       typ: 'application/didcomm-plain+json',
@@ -233,33 +222,8 @@ export const receiveMessage = async (
       isPinned: false,
     };
 
-    const writtenMessage = realm.write(() => {
+    realm.write(() => {
       return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
     });
-
-    if (writtenMessage && unpackedDidCommMessage) {
-      // TODO: This is where we are sending received status updates. Paused work for now.
-      //       We need a messaging queue for status updates, similar to messages on the server.
-      // const didCommMessage: DIDCommMessage = {
-      //   id: unpackedDidCommMessage.id,
-      //   typ: 'application/didcomm-plain+json',
-      //   type: 'https://pigeonapp.org/protocol/didcomm/1.0/status-message',
-      //   from: unpackedDidCommMessage.to[0],
-      //   to: [unpackedDidCommMessage.from],
-      //   body: { status: 'received' },
-      // };
-      // const packedMessage = await packMessage(
-      //   didCommMessage,
-      //   unpackedDidCommMessage.to[0], // myDid
-      //   unpackedDidCommMessage.from, // theirDid
-      //   realm,
-      // );
-      // const messageToSend = {
-      //   packedMessage,
-      // };
-      // if (packedMessage) {
-      //   socketSendMessage(messageToSend);
-      // }
-    }
   }
 };

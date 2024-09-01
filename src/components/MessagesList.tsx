@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
+import { usePushNotifications } from '~providers/PushNotificationsProvider';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
 import Balloon from '~components/Balloon';
 import normalizeSize from '~utils/normalizeSize';
@@ -15,8 +16,12 @@ const MessagesList: React.FC<any> = ({
   selectedMessages,
   selectedMessagesLength,
 }) => {
+  const { arrivedMessageRendered } = usePushNotifications();
+
   const renderBalloon = useCallback(
     ({ item }: any) => {
+      arrivedMessageRendered.current = true;
+
       return (
         <Balloon
           message={item}
@@ -34,6 +39,7 @@ const MessagesList: React.FC<any> = ({
       selectedMessagesLength,
       selectMessages,
       selectedMessages,
+      arrivedMessageRendered,
     ],
   );
 
@@ -50,7 +56,7 @@ const MessagesList: React.FC<any> = ({
       contentContainerStyle={styles.contentContainer}
       data={messages}
       renderItem={renderBalloon}
-      extraData={selectedMessagesLength}
+      extraData={[selectedMessagesLength, chatMember?.status]}
     />
   );
 };

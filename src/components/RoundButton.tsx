@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 interface RoundButtonProps {
   icon: React.FC<any>;
@@ -26,6 +27,7 @@ interface RoundButtonProps {
   loading?: boolean;
   changedIcon?: React.FC<any>;
   startAnimation?: boolean;
+  audioRecorderPlayer?: AudioRecorderPlayer;
 }
 
 const RoundButton: React.FC<RoundButtonProps> = ({
@@ -43,7 +45,13 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   loading,
   changedIcon: IconChanged,
   startAnimation,
+  audioRecorderPlayer,
 }) => {
+  const handleOnPress = () => {
+    audioRecorderPlayer?.setSubscriptionDuration(0.5);
+    onPress?.();
+  };
+
   const pulseAnimation = useSharedValue(1);
 
   useEffect(() => {
@@ -94,7 +102,7 @@ const RoundButton: React.FC<RoundButtonProps> = ({
   };
 
   return (
-    <Pressable onPress={onPress} disabled={disabled}>
+    <Pressable onPress={handleOnPress} disabled={disabled}>
       <Animated.View
         style={[
           styles({

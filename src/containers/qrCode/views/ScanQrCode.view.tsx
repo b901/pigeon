@@ -97,6 +97,7 @@ const ScanQrCodeView = () => {
               isNew: true,
               displayName: res.displayName,
               avatar: res.avatar,
+              createdAt: res.createdAt,
             };
 
             const myDidData = {

@@ -3,7 +3,6 @@ import { View, StyleSheet, Image, Pressable, Platform } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
-import dayjs from 'dayjs';
 import Carousel from 'react-native-reanimated-carousel';
 import { checkFileType } from '~utils/strings';
 import {
@@ -22,6 +21,9 @@ import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider';
 import AudioMessageTimer from '~components/AudioMessageTimer';
 import SliderWrapper from '~components/SliderWrapper';
+import { useRealm } from '@realm/react';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { formatDate } from '~utils/strings';
 
 type AttachmentWithMetadata = {
   id: string;
@@ -55,6 +57,8 @@ const Balloon: React.FC<MyBalloonProps> = ({
   selectedMessagesLength,
   read,
 }) => {
+  const realm = useRealm();
+
   const createdTime = message.didCommMessage.created_time;
   const messageStatus = message.status;
   const textMessage = message.didCommMessage.body.textMessage;
@@ -84,6 +88,21 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const audioId = attachmentIsAudioRecording ? attachments[0].id : null;
   const totalDuration =
     attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration;
+
+  useEffect(() => {
+    if (!isMyBalloon && messageStatus !== 'read') {
+      realm.write(() => {
+        const messageToUpdate = realm.objectForPrimaryKey(
+          REALM_SCHEMA_NAMES.MESSAGE,
+          message._id,
+        );
+
+        if (messageToUpdate) {
+          messageToUpdate.status = 'read';
+        }
+      });
+    }
+  }, [isMyBalloon, message._id, messageStatus, realm]);
 
   const renderPagination = (total: number, currentIndex: number) => {
     return (
@@ -126,7 +145,9 @@ const Balloon: React.FC<MyBalloonProps> = ({
 
       audioRecorderPlayer.addPlayBackListener(listener);
 
-      return () => audioRecorderPlayer.removePlayBackListener();
+      return () => {
+        audioRecorderPlayer.removePlayBackListener();
+      };
     } else {
       setCurrentPosition(0);
     }
@@ -139,6 +160,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
   ]);
 
   const startPlayingAudio = useCallback(async () => {
+    audioRecorderPlayer.setSubscriptionDuration(0.01);
     if (playingAudioId !== audioId) {
       if (playingAudioId) {
         await audioRecorderPlayer.stopPlayer();
@@ -182,6 +204,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
         await audioRecorderPlayer.pausePlayer();
         setAudioPaused(true);
       } else {
+        audioRecorderPlayer.setSubscriptionDuration(0.01);
         await audioRecorderPlayer.resumePlayer();
         setAudioPaused(false);
       }
@@ -362,7 +385,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
             maximumTrackTintColor={colors.white}
             onSlidingComplete={onSeekComplete}
             thumbImage={require('~assets/images/seekThumb.png')}
-            scaleIOS={0.5}
+            scaleIOS={0.35}
             scaleAndroid={1}
           />
           <AudioMessageTimer
@@ -438,7 +461,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
           {renderMessageStatus()}
           <CustomText
             variant={'h5'}
-            text={dayjs(createdTime).format('h:mm A')}
+            text={formatDate(createdTime)}
             weight={'medium'}
             color={colors.shadowBlue}
           />
@@ -460,7 +483,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
         <View style={styles().dateContainer}>
           <CustomText
             variant={'h5'}
-            text={dayjs(createdTime).format('h:mm A')}
+            text={formatDate(createdTime)}
             weight={'medium'}
             color={colors.shadowBlue}
           />
