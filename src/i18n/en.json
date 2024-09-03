@@ -9,27 +9,23 @@
     "termsAndConditions": "I agree to the Terms and Conditions",
     "finish": "Finish"
   },
-  "search":{
+  "search": {
     "chats": "Chats",
     "messages": "Messages",
     "recent": "Recent"
   },
-  "scanQrCode":{
+  "scanQrCode": {
     "scanQrToConnect": "Scan QR code to connect",
     "placeQrCode": "Place the QR code inside the area and scanning will start automatically",
     "letPeopleConnect": "Let people connect to you?",
     "generateYourQr": "Generate your QR code here."
   },
-  "generateQr":{
-       "shareThisCode":"Share this code with person you are trying to connect.",
-       "singleCode":"This is a single use code for your use only. Get a new code each time you want to connect with people."
-  },
-  "profile":{
-    "displayName": "display name",
-    "yourPigeon": "Your Pigeon profile"
+  "generateQr": {
+    "shareThisCode": "Share this code with person you are trying to connect.",
+    "singleCode": "This is a single use code for your use only. Get a new code each time you want to connect with people."
   },
   "backups": "Backups",
-  "privacy":{
+  "privacy": {
     "screenSecurity": "Screen security",
     "lockSession": "Lock session",
     "requireFingerprint": "Require fingerprint, PIN, pattern or password to unlock session",
@@ -40,7 +36,7 @@
     "typingIndicators": "Typing Indicators",
     "seeAndShare": "See and share typing indicators in one-to-one chats"
   },
-  "createBackup":{
+  "createBackup": {
     "createBackupTo": "Create a backup to access all your data",
     "backupRestoreKey": "Backup a restore key",
     "copyClipboard": "Copy to clipboard",
@@ -58,6 +54,9 @@
     "createBackup": "Create Backup",
     "returnToProfile": "Return to profile",
     "confirmInstructions": "Please enter your 12-word backup phrase in the correct order to confirm you’ve saved it securely. This step is crucial for data recovery.",
+    "restoreInstructions": "To restore your profile, carefully enter your 12-word backup phrase in the correct order in the fields below, double-checking for accuracy before submitting",
+    "restoreSelectBackup": "Select Backup",
+    "startBackup": "Start Backup",
     "enterPhrasePlaceholder": "Enter your 12-word backup phrase here...",
     "pasteThePhrase": "Paste the phrase",
     "copyThePhrase": "Copy the phrase"

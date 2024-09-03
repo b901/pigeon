@@ -20,6 +20,7 @@ enum SCREENS {
   ONBOARDING_BACKUP = 'Onboarding Backup',
   BACKUP_PHRASE = 'Backup Phrase',
   CONFIRM_BACKUP_PHRASE = 'Confirm Backup Phrase',
+  RESTORE_BACKUP = 'Restore Backup',
   LOG_IN = 'Log In',
   CONTACTS = 'Contacts',
   SEARCH = 'Search',

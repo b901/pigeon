@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list';
+import { launchImageLibrary, MediaType } from 'react-native-image-picker';
 import CustomText from '~components/CustomText';
 import ProfileListItem from '~components/ProfileListItem';
 import Spacer from '~components/Spacer';
+import ProfileImageSetter from '~components/ProfileImageSetter';
 import {
   Cloud,
   QRCode,
@@ -17,11 +20,15 @@ import {
   LockProfile,
 } from '~assets/icons';
 import { colors } from '~constants/colors';
-import normalizeSize from '~utils/normalizeSize';
-import { FlashList } from '@shopify/flash-list';
-import ProfileImageSetter from '~components/ProfileImageSetter';
-import { useTranslation } from '~providers/LanguageSwitchProvider';
 import SCREENS from '~constants/screens';
+import normalizeSize from '~utils/normalizeSize';
+import { getData, setData } from '~utils/asyncStorage';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
+
+const imageOptions = {
+  mediaType: 'photo' as MediaType,
+  includeBase64: true,
+};
 
 interface IListItem {
   itemName: string;
@@ -97,7 +104,8 @@ const LIST_ITEMS = [
 
 const ProfileView = () => {
   const navigation = useNavigation<any>();
-  const { t } = useTranslation();
+  const [avatar, setAvatar] = useState<any>('');
+  const [displayName, setDisplayName] = useState('');
 
   const renderItem = ({ item, index }: { item: IListItem; index: number }) => {
     const onPress = () =>
@@ -113,30 +121,44 @@ const ProfileView = () => {
     );
   };
 
+  const handleSetAvatarImage = async () => {
+    const result = await launchImageLibrary(imageOptions);
+    if (result.assets) {
+      const imageUrl = `data:${result.assets[0].type};base64,${result.assets[0].base64}`;
+      setAvatar(imageUrl);
+      await setData(ASYNC_STORAGE_KEYS.PROFILE, {
+        displayName,
+        avatar: imageUrl,
+      });
+    }
+  };
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const profileData = await getData(ASYNC_STORAGE_KEYS.PROFILE);
+      setAvatar(profileData?.avatar);
+      setDisplayName(profileData?.displayName);
+    };
+
+    fetchProfile();
+  }, []);
+
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.avatarContainer}>
         <ProfileImageSetter
-          handleSetAvatarImage={() => {}}
-          avatar={
-            'https://buffer.com/cdn-cgi/image/w=1000,fit=contain,q=90,f=auto/library/content/images/size/w600/2023/10/free-images.jpg'
-          }
+          handleSetAvatarImage={handleSetAvatarImage}
+          avatar={avatar}
         />
       </View>
 
       <Spacer distance={'h5'} vertical />
       <View style={styles.textCenter}>
         <CustomText
-          text={t('profile.displayName')}
+          text={displayName}
           variant={'h2'}
           color={colors.black}
           weight={'medium'}
-        />
-        <CustomText
-          text={t('profile.yourPigeon')}
-          variant={'h6'}
-          color={colors.darkGray}
-          weight={'regular'}
         />
       </View>
       <Spacer distance={'h2'} vertical />

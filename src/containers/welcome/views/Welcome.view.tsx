@@ -43,7 +43,7 @@ const Welcome = () => {
         <View style={styles.btn}>
           <Button
             label={t('welcomeScreen.restoreBackup')}
-            onPress={() => navigation.navigate(SCREENS.PIN_CODE_SET_UP)}
+            onPress={() => navigation.navigate(SCREENS.RESTORE_BACKUP)}
             secondary
           />
         </View>

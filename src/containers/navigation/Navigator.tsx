@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import BootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {
+  createNativeStackNavigator,
+  NativeStackScreenProps,
+} from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import TabNavigatorHistoryProvider from '~providers/TabNavigatorHistoryProvider';
@@ -27,6 +30,7 @@ import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import OnboardingBackup from '~containers/profile/views/OnboardingBackup.view';
 import BackupPhrase from '~containers/profile/views/BackUpPhrase.view';
 import ConfirmBackupPhrase from '~containers/profile/views/ConfirmBackUpPhrase.view';
+import RestoreBackup from '~containers/profile/views/RestoreBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
@@ -45,6 +49,7 @@ import {
   NewChatHeader,
   SearchHeader,
   OnboardingBackupHeader,
+  RestoreBackupHeader,
 } from './components/headers';
 import { SetUpStackParamList } from '~types/navigation';
 import { ProfileStackParamList } from '~types/navigation/profile';
@@ -109,6 +114,22 @@ const getMasterKey = async () => {
     console.log(e);
   }
 };
+
+const getRealmConfig = (encryptionKey: Uint8Array | undefined) => ({
+  schema: [
+    Message,
+    Chat,
+    Group,
+    Contact,
+    Profile,
+    Attachment,
+    Body,
+    DidCommMessage,
+    AttachmentData,
+    DidData,
+  ],
+  encryptionKey,
+});
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -195,7 +216,6 @@ const ProfileStackNavigator = () => {
       />
       <ProfileStack.Screen
         name={SCREENS.CONFIRM_BACKUP_PHRASE}
-        // @ts-ignore
         component={ConfirmBackupPhrase}
         options={{
           header: OnboardingBackupHeader,
@@ -206,6 +226,21 @@ const ProfileStackNavigator = () => {
 };
 
 const SetUpStackNavigator = () => {
+  const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
+
+  useEffect(() => {
+    const fetchMasterKey = async () => {
+      let key = await getMasterKey();
+      if (!key) {
+        key = await writeMasterKey();
+      }
+      setMasterKey(key);
+    };
+
+    fetchMasterKey();
+  }, []);
+
+  const realmConfig = getRealmConfig(masterKey);
   // TODO: Prevent back button on Android as well.
   return (
     <SetUpStack.Navigator screenOptions={{ gestureEnabled: false }}>
@@ -244,6 +279,26 @@ const SetUpStackNavigator = () => {
           header: TermsAndConditionsHeader,
         }}
       />
+      <SetUpStack.Screen
+        name={SCREENS.RESTORE_BACKUP}
+        options={{
+          header: RestoreBackupHeader,
+        }}>
+        {(
+          props: NativeStackScreenProps<
+            SetUpStackParamList,
+            SCREENS.RESTORE_BACKUP
+          >,
+        ) =>
+          masterKey ? (
+            <RealmProvider {...realmConfig}>
+              <RestoreBackup {...props} />
+            </RealmProvider>
+          ) : (
+            <LoadingOverlay />
+          )
+        }
+      </SetUpStack.Screen>
     </SetUpStack.Navigator>
   );
 };
@@ -353,21 +408,7 @@ const Navigator = () => {
     } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
     } else if (setUpCompleted && isValidSession && masterKey) {
-      const realmConfig = {
-        schema: [
-          Message,
-          Chat,
-          Group,
-          Contact,
-          Profile,
-          Attachment,
-          Body,
-          DidCommMessage,
-          AttachmentData,
-          DidData,
-        ],
-        encryptionKey: masterKey,
-      };
+      const realmConfig = getRealmConfig(masterKey);
 
       return (
         <RealmProvider {...realmConfig}>

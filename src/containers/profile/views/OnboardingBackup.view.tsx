@@ -9,7 +9,7 @@ import {
   NoteTextIcon,
   DevicesIcon,
 } from '~assets/svg/icons';
-import { CloudImage } from '~assets/svg/images';
+import { MobileChatImage } from '~assets/svg/images';
 import ArrowRightIcon from '~assets/svg/icons/arrow-right.svg';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
@@ -29,7 +29,7 @@ const OnboardingBackup = () => {
     <View style={styles.container}>
       <View style={styles.innerContainer}>
         <View style={styles.imageContainer}>
-          <CloudImage
+          <MobileChatImage
             width={normalizeSize(calculateImageSize())}
             height={normalizeSize(calculateImageSize())}
           />

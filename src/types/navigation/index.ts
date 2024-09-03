@@ -12,6 +12,7 @@ export type SetUpStackParamList = {
     displayName: string;
     avatar: string;
   };
+  [SCREENS.RESTORE_BACKUP]: undefined;
 };
 
 export type SetUpStackNavigationProp =

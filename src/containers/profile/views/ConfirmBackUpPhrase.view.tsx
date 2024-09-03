@@ -2,11 +2,11 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
-  Dimensions,
   TextInput,
   Alert,
   Share,
   TouchableOpacity,
+  Dimensions,
 } from 'react-native';
 import { useNavigation, RouteProp } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
@@ -19,66 +19,15 @@ import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import CustomText from '~components/CustomText';
 import ProgressBar from '~components/ProgressBar';
-import {
-  ProfileStackParamList,
-  ProfileStackParamListStackNavigationProp,
-} from '~types/navigation/profile';
+import BubbleTextInput from '~components/BubbleTextInput';
+import { ProfileStackParamListStackNavigationProp } from '~types/navigation/profile';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { backupUserData } from '~utils/backup';
 import { CopyIcon } from '~assets/svg/icons';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const BUBBLE_MARGIN = normalizeSize(5);
-const PHRASE_CONTAINER_PADDING = normalizeSize(10);
-const PHRASE_CONTAINER_WIDTH = SCREEN_WIDTH * 0.9;
-const BUBBLES_PER_ROW = 2;
-const BUBBLE_WIDTH =
-  (PHRASE_CONTAINER_WIDTH -
-    PHRASE_CONTAINER_PADDING * 2 -
-    BUBBLE_MARGIN * 2 * BUBBLES_PER_ROW) /
-  BUBBLES_PER_ROW;
-
-const TextInputBubble: React.FC<{
-  index: number;
-  value: string;
-  onChangeText: (index: number, text: string) => void;
-  onKeyPress: (e: any) => void;
-  inputRef: React.RefObject<TextInput>;
-  isIncorrect: boolean;
-}> = ({ index, value, onChangeText, onKeyPress, inputRef, isIncorrect }) => {
-  const wordNumber = index + 1;
-
-  return (
-    <View
-      style={[styles.bubbleContainer, isIncorrect && styles.incorrectBubble]}
-      accessibilityLabel={`Mnemonic word ${wordNumber}`}>
-      <View style={styles.innerBubbleLabel}>
-        <CustomText
-          text={`${wordNumber}.`}
-          variant={'h5.5'}
-          weight={'medium'}
-          color={colors.shadowBlue}
-        />
-      </View>
-      <View style={styles.innerBubbleContent}>
-        <TextInput
-          ref={inputRef}
-          style={styles.input}
-          value={value}
-          onChangeText={text => onChangeText(index, text)}
-          onKeyPress={onKeyPress}
-          autoCapitalize="none"
-          autoCorrect={false}
-          textAlign="center"
-        />
-      </View>
-    </View>
-  );
-};
-
 type ConfirmBackUpPhraseRouteProps = RouteProp<
-  ProfileStackParamList,
+  any,
   SCREENS.CONFIRM_BACKUP_PHRASE
 >;
 
@@ -240,38 +189,40 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
   };
 
   useEffect(() => {
-    const enteredPhrase = phraseWords.join(' ').trim().toLowerCase();
-    const correctWords = mnemonicPhrase.trim().toLowerCase().split(' ');
-    const newIncorrectWords = Array(12).fill(false);
+    if (mnemonicPhrase) {
+      const enteredPhrase = phraseWords.join(' ').trim().toLowerCase();
+      const correctWords = mnemonicPhrase.trim().toLowerCase().split(' ');
+      const newIncorrectWords = Array(12).fill(false);
 
-    if (enteredPhrase.length > 0) {
-      const enteredWords = enteredPhrase.split(' ');
+      if (enteredPhrase.length > 0) {
+        const enteredWords = enteredPhrase.split(' ');
 
-      for (let i = 0; i < enteredWords.length; i++) {
-        if (enteredWords[i] !== correctWords[i]) {
-          newIncorrectWords[i] = true;
-          setPhraseErrorMessage(
-            `The ${getOrdinal(
-              i + 1,
-            )} word doesn't match. Double-check and try again.`,
-          );
+        for (let i = 0; i < enteredWords.length; i++) {
+          if (enteredWords[i] !== correctWords[i]) {
+            newIncorrectWords[i] = true;
+            setPhraseErrorMessage(
+              `The ${getOrdinal(
+                i + 1,
+              )} word doesn't match. Double-check and try again.`,
+            );
+          }
         }
+
+        if (enteredWords.length < correctWords.length) {
+          setPhraseErrorMessage('');
+        } else if (enteredWords.length > correctWords.length) {
+          setPhraseErrorMessage(
+            `It looks like you've entered too many words. Your phrase should have ${correctWords.length} words.`,
+          );
+        } else if (isPhraseCorrect) {
+          setPhraseErrorMessage('');
+        }
+      } else {
+        setPhraseErrorMessage('');
       }
 
-      if (enteredWords.length < correctWords.length) {
-        setPhraseErrorMessage('');
-      } else if (enteredWords.length > correctWords.length) {
-        setPhraseErrorMessage(
-          `It looks like you've entered too many words. Your phrase should have ${correctWords.length} words.`,
-        );
-      } else if (isPhraseCorrect) {
-        setPhraseErrorMessage('');
-      }
-    } else {
-      setPhraseErrorMessage('');
+      setIncorrectWords(newIncorrectWords);
     }
-
-    setIncorrectWords(newIncorrectWords);
   }, [phraseWords, mnemonicPhrase, isPhraseCorrect]);
 
   return (
@@ -288,7 +239,7 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
         </View>
         <View style={styles.phraseContainer}>
           {phraseWords.map((word, index) => (
-            <TextInputBubble
+            <BubbleTextInput
               key={index}
               index={index}
               value={word}
@@ -347,6 +298,10 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
   );
 };
 
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const PHRASE_CONTAINER_PADDING = normalizeSize(10);
+const PHRASE_CONTAINER_WIDTH = SCREEN_WIDTH * 0.9;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -364,53 +319,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
   },
-  phraseTextInputContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: normalizeSize(20),
-    padding: normalizeSize(20),
-    backgroundColor: colors.bluishWhiteLight,
-    width: PHRASE_CONTAINER_WIDTH,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.bluishWhiteDark,
-    minHeight: 100,
-    textAlignVertical: 'top',
-  },
   infoTextContainer: {
     marginBottom: normalizeSize(20),
   },
   errorTextContainer: {
     paddingHorizontal: normalizeSize(20),
     marginTop: normalizeSize(10),
-  },
-  bubbleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: BUBBLE_WIDTH,
-    height: normalizeSize(40),
-    backgroundColor: colors.bluishWhiteLight,
-    borderRadius: 12,
-    paddingVertical: normalizeSize(7.5),
-    paddingHorizontal: normalizeSize(15),
-    margin: BUBBLE_MARGIN,
-    borderWidth: 1,
-    borderColor: colors.bluishWhiteDark,
-  },
-  innerBubbleContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    textAlign: 'center',
-    flex: 0.8,
-  },
-  innerBubbleLabel: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    flex: 0.2,
   },
   phraseContainer: {
     flexDirection: 'row',
@@ -421,20 +335,6 @@ const styles = StyleSheet.create({
     width: PHRASE_CONTAINER_WIDTH,
     padding: PHRASE_CONTAINER_PADDING,
     borderRadius: 12,
-  },
-  input: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    padding: 0,
-    fontSize: normalizeSize(15),
-    color: colors.shadowBlue,
-    fontWeight: 'medium',
-  },
-  incorrectBubble: {
-    backgroundColor: '#FFEEEE',
-    borderColor: colors.red,
   },
   iconContainer: {
     marginLeft: normalizeSize(15),
