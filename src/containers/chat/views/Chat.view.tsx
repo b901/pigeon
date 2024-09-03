@@ -33,6 +33,7 @@ import {
   deleteMessagesForMe,
 } from '~utils/cryptographyHelpers';
 import PopUpModal from '~/components/PopUpModal';
+import { sleep } from '~/utils/asyncFunctions';
 
 type OptionsHeaderProps = {
   chatMember: {
@@ -120,6 +121,9 @@ const ChatView = () => {
   const [chatMember, setChatMember] = useState<any>(null);
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
   const [deletionModalVisible, setDeletionModalVisible] = useState(false);
+  const [deletionForMeLoading, setDeletionForMeLoading] = useState(false);
+  const [deletionForEveryoneLoading, setDeletionForEveryoneLoading] =
+    useState(false);
 
   const chatData = selectChatById(params?.chatId);
 
@@ -149,6 +153,8 @@ const ChatView = () => {
   const handleDeleteMessagesForEveryone = useCallback(async () => {
     if (selectedMessages.length) {
       const selectedIds = selectedMessages.map(msg => msg._id);
+      setDeletionForEveryoneLoading(true);
+      await sleep(500);
       setSelectedMessages([]);
       await deleteMessages(
         realm,
@@ -157,6 +163,7 @@ const ChatView = () => {
         chatMember.theirDid,
         selectedIds,
       );
+      setDeletionForEveryoneLoading(false);
       toggleDeletionModal();
     }
   }, [
@@ -167,11 +174,14 @@ const ChatView = () => {
     toggleDeletionModal,
   ]);
 
-  const handleDeleteMessagesForMe = useCallback(() => {
+  const handleDeleteMessagesForMe = useCallback(async () => {
     if (selectedMessages.length) {
       const selectedIds = selectedMessages.map(msg => msg._id);
       setSelectedMessages([]);
+      setDeletionForMeLoading(true);
+      await sleep(500);
       deleteMessagesForMe(realm, selectedIds);
+      setDeletionForMeLoading(false);
       toggleDeletionModal();
     }
   }, [realm, selectedMessages, toggleDeletionModal]);
@@ -227,6 +237,8 @@ const ChatView = () => {
           primaryActionText={'Delete for everyone'}
           secondaryAction={handleDeleteMessagesForMe}
           secondaryActionText={'Delete for me'}
+          primaryLoading={deletionForEveryoneLoading}
+          secondaryLoading={deletionForMeLoading}
         />
       )}
     </KeyboardAvoidingView>

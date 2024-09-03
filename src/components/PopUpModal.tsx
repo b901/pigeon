@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { View, Pressable, StyleSheet } from 'react-native';
+import { View, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import Modal from 'react-native-modal';
 import CustomText from './CustomText';
 import { colors } from '~constants/colors';
@@ -15,6 +15,8 @@ type PopUpModalProps = {
   secondaryAction?: () => void;
   primaryActionText?: string;
   secondaryActionText?: string;
+  primaryLoading?: boolean;
+  secondaryLoading?: boolean;
 };
 
 const PopUpModal = ({
@@ -26,7 +28,39 @@ const PopUpModal = ({
   secondaryAction,
   primaryActionText,
   secondaryActionText,
+  primaryLoading,
+  secondaryLoading,
 }: PopUpModalProps) => {
+  const renderPrimaryLoadingOrText = useCallback(() => {
+    if (primaryLoading) {
+      return <ActivityIndicator color={colors.shadowBlue} size={'small'} />;
+    }
+
+    return (
+      <CustomText
+        variant={'h7'}
+        text={primaryActionText || ''}
+        weight={'medium'}
+        color={colors.shadowBlue}
+      />
+    );
+  }, [primaryActionText, primaryLoading]);
+
+  const renderSecondaryLoadingOrText = useCallback(() => {
+    if (secondaryLoading) {
+      return <ActivityIndicator color={colors.shadowBlue} size={'small'} />;
+    }
+
+    return (
+      <CustomText
+        variant={'h7'}
+        text={secondaryActionText || ''}
+        weight={'medium'}
+        color={colors.shadowBlue}
+      />
+    );
+  }, [secondaryActionText, secondaryLoading]);
+
   const renderButtons = useCallback(() => {
     const singleButton = !secondaryAction || !primaryAction;
 
@@ -34,31 +68,30 @@ const PopUpModal = ({
       <View style={styles.buttonContainer}>
         {secondaryAction && (
           <Pressable
+            disabled={secondaryLoading || primaryLoading}
             onPress={secondaryAction}
             style={[styles.button, singleButton && styles.singleButton]}>
-            <CustomText
-              variant={'h7'}
-              text={secondaryActionText || ''}
-              weight={'medium'}
-              color={colors.shadowBlue}
-            />
+            {renderSecondaryLoadingOrText()}
           </Pressable>
         )}
         {primaryAction && (
           <Pressable
+            disabled={secondaryLoading || primaryLoading}
             onPress={primaryAction}
             style={[styles.button, singleButton && styles.singleButton]}>
-            <CustomText
-              variant={'h7'}
-              text={primaryActionText || ''}
-              weight={'medium'}
-              color={colors.shadowBlue}
-            />
+            {renderPrimaryLoadingOrText()}
           </Pressable>
         )}
       </View>
     );
-  }, [secondaryAction, primaryAction, primaryActionText, secondaryActionText]);
+  }, [
+    renderSecondaryLoadingOrText,
+    renderPrimaryLoadingOrText,
+    primaryAction,
+    secondaryAction,
+    secondaryLoading,
+    primaryLoading,
+  ]);
 
   return (
     <Modal
