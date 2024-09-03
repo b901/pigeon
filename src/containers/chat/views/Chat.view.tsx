@@ -25,9 +25,14 @@ import {
   HeaderPin,
   HeaderDelete,
   Close,
+  BlueWarning,
 } from '~assets/icons';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
-import { deleteMessages } from '~utils/cryptographyHelpers';
+import {
+  deleteMessages,
+  deleteMessagesForMe,
+} from '~utils/cryptographyHelpers';
+import PopUpModal from '~/components/PopUpModal';
 
 type OptionsHeaderProps = {
   chatMember: {
@@ -39,7 +44,7 @@ type OptionsHeaderProps = {
   canBeCopied: boolean;
   canBeRepliedTo: boolean;
   shouldShowOptions: boolean;
-  deleteMessages: () => void;
+  openDeletionModal: () => void;
 };
 
 const OptionsHeader = ({
@@ -49,7 +54,7 @@ const OptionsHeader = ({
   canBeEdited,
   canBeCopied,
   shouldShowOptions,
-  deleteMessages,
+  openDeletionModal,
 }: OptionsHeaderProps) => {
   return (
     <>
@@ -93,7 +98,7 @@ const OptionsHeader = ({
             <IconButton
               style={styles.optionsButton}
               icon={HeaderDelete}
-              onPress={deleteMessages}
+              onPress={openDeletionModal}
             />
           </View>
           <IconButton icon={Close} onPress={() => {}} />
@@ -114,6 +119,7 @@ const ChatView = () => {
   const { selectChatById } = useChatsAndGroups();
   const [chatMember, setChatMember] = useState<any>(null);
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
+  const [deletionModalVisible, setDeletionModalVisible] = useState(false);
 
   const chatData = selectChatById(params?.chatId);
 
@@ -136,7 +142,11 @@ const ChatView = () => {
     });
   }, []);
 
-  const handleDeleteMessages = useCallback(async () => {
+  const toggleDeletionModal = useCallback(() => {
+    setDeletionModalVisible(!deletionModalVisible);
+  }, [deletionModalVisible]);
+
+  const handleDeleteMessagesForEveryone = useCallback(async () => {
     if (selectedMessages.length) {
       const selectedIds = selectedMessages.map(msg => msg._id);
       setSelectedMessages([]);
@@ -147,8 +157,24 @@ const ChatView = () => {
         chatMember.theirDid,
         selectedIds,
       );
+      toggleDeletionModal();
     }
-  }, [realm, selectedMessages, chatMember, socketSendMessage]);
+  }, [
+    realm,
+    selectedMessages,
+    chatMember,
+    socketSendMessage,
+    toggleDeletionModal,
+  ]);
+
+  const handleDeleteMessagesForMe = useCallback(() => {
+    if (selectedMessages.length) {
+      const selectedIds = selectedMessages.map(msg => msg._id);
+      setSelectedMessages([]);
+      deleteMessagesForMe(realm, selectedIds);
+      toggleDeletionModal();
+    }
+  }, [realm, selectedMessages, toggleDeletionModal]);
 
   const memoizedHeader = useCallback(() => {
     return (
@@ -161,10 +187,10 @@ const ChatView = () => {
         }
         canBePinned={selectedMessages.length === 1}
         shouldShowOptions={selectedMessages.length > 0}
-        deleteMessages={handleDeleteMessages}
+        openDeletionModal={toggleDeletionModal}
       />
     );
-  }, [chatMember, selectedMessages, handleDeleteMessages]);
+  }, [chatMember, selectedMessages, toggleDeletionModal]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -191,6 +217,18 @@ const ChatView = () => {
         chatMember={chatMember}
         chatId={params?.chatId}
       />
+      {deletionModalVisible && (
+        <PopUpModal
+          isVisible={deletionModalVisible}
+          onClose={toggleDeletionModal}
+          title={'Are you sure you want to delete selected messages?'}
+          icon={BlueWarning}
+          primaryAction={handleDeleteMessagesForEveryone}
+          primaryActionText={'Delete for everyone'}
+          secondaryAction={handleDeleteMessagesForMe}
+          secondaryActionText={'Delete for me'}
+        />
+      )}
     </KeyboardAvoidingView>
   );
 };

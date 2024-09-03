@@ -54,8 +54,7 @@ const MessagesList: React.FC<any> = ({
     if (isFocused) {
       reset();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFocused]);
+  }, [isFocused, reset]);
 
   const renderBalloon = useCallback(
     ({ item }: any) => {

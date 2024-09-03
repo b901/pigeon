@@ -124,6 +124,19 @@ export const unpackMessage = async (encryptedMessage: string, realm: Realm) => {
   }
 };
 
+export const deleteMessagesForMe = (
+  realm: Realm,
+  messageIds: Array<string>,
+) => {
+  realm.write(() => {
+    const messagesToDelete = realm
+      .objects(REALM_SCHEMA_NAMES.MESSAGE)
+      .filtered('_id in $0', messageIds);
+
+    realm.delete(messagesToDelete);
+  });
+};
+
 export const deleteMessages = async (
   realm: Realm,
   socketSendMessage: (message: any, callback?: any) => void,

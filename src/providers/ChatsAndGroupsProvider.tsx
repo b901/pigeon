@@ -26,10 +26,10 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   const [isFetching, setIsFetching] = useState(false);
   const [hasMoreMessages, setHasMoreMessages] = useState(true);
 
-  const reset = () => {
+  const reset = useCallback(() => {
     setHasMoreMessages(true);
     setIsFetching(false);
-  };
+  }, []);
 
   const initializeChatMessages = useCallback((messages: any[]) => {
     setChatMessages(messages);
