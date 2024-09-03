@@ -4,6 +4,7 @@ import React, {
   useState,
   createContext,
   useContext,
+  useRef,
 } from 'react';
 import { AppState } from 'react-native';
 import notifee, { EventType, AndroidImportance } from '@notifee/react-native';
@@ -16,15 +17,17 @@ import {
 } from '~constants/keys';
 import { useNavigation } from '@react-navigation/native';
 import { postData } from '~utils/comm/rest';
-import { getData, removeData } from '~utils/asyncStorage.ts';
-import SCREENS from '~constants/screens.ts';
+import { getData, removeData } from '~utils/asyncStorage';
+import SCREENS from '~constants/screens';
 
 const PushNotificationsContext = createContext<any>(null);
 
 const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   usePermissions();
+  const arrivedMessageRendered = useRef(false);
   const navigation = useNavigation<any>();
   const [didForServer, setDidForServer] = useState('');
+  const [pushNotificationsToken, setPushNotificationsToken] = useState('');
 
   const handleForegroundNotification = () => {
     navigation.navigate(SCREENS.HOME, {
@@ -33,10 +36,10 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   };
 
   const handleUpdatePushToken = useCallback(
-    async (pushNotificationsToken: string) => {
+    async (pushToken: string) => {
       const data = {
         did: didForServer,
-        pushNotificationsToken,
+        pushNotificationsToken: pushToken,
       };
 
       if (didForServer) {
@@ -85,21 +88,29 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   useEffect(() => {
     messaging()
       .getToken()
-      .then(async pushNotificationsToken => {
-        await handleUpdatePushToken(pushNotificationsToken);
+      .then(async token => {
+        setPushNotificationsToken(token);
+        await handleUpdatePushToken(token);
       });
 
-    const tokenRefreshUnsubscribe = messaging().onTokenRefresh(
-      async pushNotificationsToken => {
-        await handleUpdatePushToken(pushNotificationsToken);
-      },
-    );
+    const tokenRefreshUnsubscribe = messaging().onTokenRefresh(async token => {
+      setPushNotificationsToken(token);
+      await handleUpdatePushToken(token);
+    });
 
     const onMessageUnsubscribe = messaging().onMessage(
       async (remoteMessage: any) => {
         const title = remoteMessage.notification.title;
         const body = remoteMessage.notification.body;
         const messageType = remoteMessage.data.messageType;
+
+        if (
+          messageType === PUSH_NOTIFICATIONS_MESSAGE_TYPES.NEW_MESSAGE &&
+          arrivedMessageRendered.current
+        ) {
+          arrivedMessageRendered.current = false;
+          return;
+        }
 
         const channelId = await notifee.createChannel({
           id: 'default',
@@ -151,7 +162,12 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   }, [handleUpdatePushToken]);
 
   return (
-    <PushNotificationsContext.Provider value={{ setDidForServer }}>
+    <PushNotificationsContext.Provider
+      value={{
+        setDidForServer,
+        pushNotificationsToken,
+        arrivedMessageRendered,
+      }}>
       {children}
     </PushNotificationsContext.Provider>
   );

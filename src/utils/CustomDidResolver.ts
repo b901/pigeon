@@ -1,5 +1,5 @@
 import { DIDDoc, DIDResolver } from '@sicpa_open_source/didcomm-react-native';
-import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 class CustomDidResolver implements DIDResolver {
   private readonly realm: any;

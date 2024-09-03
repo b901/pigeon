@@ -1,5 +1,12 @@
-import React from 'react';
-import { View, StyleSheet, TextInput, Platform, Pressable } from 'react-native';
+import React, { useState, useCallback, useEffect } from 'react';
+import {
+  View,
+  StyleSheet,
+  TextInput,
+  Platform,
+  Pressable,
+  Linking,
+} from 'react-native';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
 import {
@@ -11,53 +18,44 @@ import {
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
-import AttachmentSelector from '~components/AttachmentSelector.tsx';
-import AttachmentsList from '~components/AttachmentsList.tsx';
-import CustomText from '~components/CustomText.tsx';
-import Spacer from '~components/Spacer.tsx';
-import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import AttachmentSelector from '~components/AttachmentSelector';
+import AttachmentsList from '~components/AttachmentsList';
+import CustomText from '~components/CustomText';
+import Spacer from '~components/Spacer';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system';
+import { selectContact } from 'react-native-select-contact';
+import { Image, Video, Audio } from 'react-native-compressor';
+import AudioRecorderPlayer, {
+  AVEncodingOption,
+} from 'react-native-audio-recorder-player';
+import { useSocket } from '~providers/SocketProvider';
+import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
+import { useRealm } from '@realm/react';
 
 interface ISendMessageFooterProps {
-  chatText: string;
-  setChatText: (text: string) => void;
-  attachments: [];
-  handleSendMessage: () => void;
-  handleOpenImagePicker: () => void;
-  handleOpenCamera: () => void;
-  handleRemoveAttachment: (id: string) => void;
-  handleOpenDocumentPicker: () => void;
-  handleOpenContacts: () => void;
-  handleOpenGoogleMaps: () => void;
-  handleStartAudioRecording: () => void;
-  handleStopAudioRecording: () => void;
-  handleCancelAudioRecording: () => void;
-  attachmentAddingLoading: boolean;
-  messageSendingLoading: boolean;
-  isAudioRecordingInProgress: boolean;
-  audioRecordingTime: number;
   audioRecorderPlayer: AudioRecorderPlayer;
+  chatId: string;
+  chatMember: any;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
-  chatText,
-  setChatText,
-  attachments,
-  handleSendMessage,
-  handleOpenImagePicker,
-  handleOpenCamera,
-  handleRemoveAttachment,
-  handleOpenDocumentPicker,
-  handleOpenContacts,
-  handleOpenGoogleMaps,
-  attachmentAddingLoading,
-  messageSendingLoading,
-  handleStartAudioRecording,
-  handleStopAudioRecording,
-  handleCancelAudioRecording,
-  isAudioRecordingInProgress,
-  audioRecordingTime,
   audioRecorderPlayer,
+  chatId,
+  chatMember,
 }) => {
+  const realm = useRealm();
+  const [newMessageText, setNewMessageText] = useState('');
+  const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
+  const [messageSendingLoading, setMessageSendingLoading] = useState(false);
+  const [audioRecordingTime, setAudioRecordingTime] = useState(0);
+  const [attachments, setAttachments] = useState<any>([]);
+
+  const isAudioRecordingInProgress = audioRecordingTime > 0;
+
+  const { socketSendMessage } = useSocket();
+
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
 
   const toggleAttachmentBox = () => {
@@ -68,8 +66,270 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
 
   const shouldRenderTopBorder = attachmentBoxVisible || attachmentsPresent;
 
+  const removeAttachment = (id: string) => {
+    const newAttachments = attachments.filter(
+      (attachment: any) => attachment.id !== id,
+    );
+
+    setAttachments(newAttachments);
+  };
+
+  const handleImage = async (imagePickerResponse: any) => {
+    if (imagePickerResponse.didCancel) {
+      return;
+    }
+
+    if (imagePickerResponse.errorCode) {
+      console.log('Error uploading image', imagePickerResponse.errorMessage);
+      return;
+    }
+
+    const imageMetadata = JSON.stringify({
+      fileSize: imagePickerResponse.assets?.[0].fileSize,
+      fileName: imagePickerResponse.assets?.[0].fileName,
+      type: imagePickerResponse.assets?.[0].type,
+      height: imagePickerResponse.assets?.[0].height,
+      width: imagePickerResponse.assets?.[0].width,
+    });
+
+    const imageUri = imagePickerResponse.assets?.[0].uri;
+
+    try {
+      if (imageUri) {
+        setAttachmentAddingLoading(true);
+        const compressedImage = await Image.compress(imageUri, {
+          returnableOutputType: 'base64',
+        });
+
+        const imageAttachment = {
+          id: generateNewUUID(),
+          description: imageMetadata,
+          data: {
+            base64: `data:${imagePickerResponse.assets?.[0].type};base64,${compressedImage}`,
+          },
+        };
+
+        setAttachments([...attachments, imageAttachment]);
+      }
+    } catch (compressionError) {
+      console.error('Error compressing image', compressionError);
+    } finally {
+      setAttachmentAddingLoading(false);
+    }
+  };
+
+  const handleOpenCamera = async () => {
+    try {
+      const imagePickerResponse = await launchCamera({
+        mediaType: 'photo',
+        includeBase64: true,
+      });
+
+      await handleImage(imagePickerResponse);
+    } catch (error) {
+      console.error('Error launching camera', error);
+    }
+  };
+
+  const handleOpenImagePicker = async () => {
+    try {
+      const imagePickerResponse = await launchImageLibrary({
+        mediaType: 'photo',
+      });
+
+      await handleImage(imagePickerResponse);
+    } catch (error) {
+      console.error('Error picking image', error);
+    }
+  };
+
+  const handleOpenGoogleMaps = () => {
+    const googleMapsUrl = 'geo:';
+
+    Linking.canOpenURL(googleMapsUrl)
+      .then(supported => {
+        if (supported) {
+          Linking.openURL(googleMapsUrl).catch(err =>
+            console.error('An error occurred', err),
+          );
+        }
+      })
+      .catch(err => console.error('An error occurred', err));
+  };
+
+  const handleOpenContacts = async () => {
+    const selectedContact = await selectContact();
+
+    const contactTextMessage = `${selectedContact?.name} \n ${selectedContact?.phones[0]?.number}`;
+
+    if (selectedContact) {
+      await sendMessage(
+        realm,
+        socketSendMessage,
+        chatMember.myDid,
+        chatMember.theirDid,
+        chatId,
+        contactTextMessage,
+        attachments,
+      );
+    }
+  };
+
+  const handleOpenDocumentPicker = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: '*/*', // TODO: Add support for specific file types.
+    });
+
+    if (result.canceled) {
+      return;
+    }
+
+    try {
+      const fileUri = result.assets[0].uri;
+      const fileMimeType = result.assets[0].mimeType;
+
+      setAttachmentAddingLoading(true);
+      let compressedVideoOrImageOrAudioUri = null;
+      if (fileMimeType?.includes('video')) {
+        compressedVideoOrImageOrAudioUri = await Video.compress(fileUri);
+      } else if (fileMimeType?.includes('image')) {
+        // TODO: Since this picker can also open images, we need the same handler as the image picker.
+        compressedVideoOrImageOrAudioUri = await Image.compress(fileUri);
+      } else if (fileMimeType?.includes('audio')) {
+        compressedVideoOrImageOrAudioUri = await Audio.compress(fileUri);
+      }
+
+      const fileBase64 = await FileSystem.readAsStringAsync(
+        compressedVideoOrImageOrAudioUri || fileUri,
+        {
+          encoding: FileSystem.EncodingType.Base64,
+        },
+      );
+
+      const fileMetadata = JSON.stringify({
+        fileSize: result.assets[0].size,
+        fileName: result.assets[0].name,
+        type: result.assets[0].mimeType,
+      });
+
+      const fileAttachment = {
+        id: generateNewUUID(),
+        description: fileMetadata,
+        data: {
+          base64: `data:${result.assets[0].mimeType};base64,${fileBase64}`,
+        },
+      };
+
+      setAttachments([...attachments, fileAttachment]);
+    } catch (e) {
+      console.error('Error reading file:', e);
+    } finally {
+      setAttachmentAddingLoading(false);
+    }
+  };
+
+  const handleSendMessage = async () => {
+    setMessageSendingLoading(true);
+
+    await sendMessage(
+      realm,
+      socketSendMessage,
+      chatMember.myDid,
+      chatMember.theirDid,
+      chatId,
+      newMessageText,
+      attachments,
+    );
+
+    setNewMessageText('');
+    setAttachments([]);
+    setMessageSendingLoading(false);
+  };
+
+  useEffect(() => {
+    audioRecorderPlayer.addRecordBackListener(e => {
+      setAudioRecordingTime(e.currentPosition);
+    });
+
+    return () => {
+      audioRecorderPlayer.removeRecordBackListener();
+    };
+  }, [audioRecorderPlayer]);
+
+  const handleStartAudioRecording = useCallback(async () => {
+    try {
+      await audioRecorderPlayer.startRecorder(undefined, {
+        AVFormatIDKeyIOS: AVEncodingOption.aac,
+      });
+    } catch (error) {
+      console.error('Error starting audio recording', error);
+    }
+  }, [audioRecorderPlayer]);
+
+  const handleCancelAudioRecording = useCallback(async () => {
+    try {
+      await audioRecorderPlayer.stopRecorder();
+      setAudioRecordingTime(0);
+    } catch (error) {
+      console.error('Error stopping audio recording', error);
+    }
+  }, [audioRecorderPlayer]);
+
+  const handleStopAudioRecording = useCallback(async () => {
+    try {
+      const audioRecordingUri = await audioRecorderPlayer.stopRecorder();
+      const recordingDuration = audioRecordingTime;
+      setAudioRecordingTime(0);
+
+      const audioRecordingBase64 = await FileSystem.readAsStringAsync(
+        audioRecordingUri,
+        {
+          encoding: FileSystem.EncodingType.Base64,
+        },
+      );
+
+      const type = 'audio/mp4';
+
+      const audioRecordingMetadata = JSON.stringify({
+        type,
+        subType: 'audioRecording',
+        recordingDuration,
+      });
+
+      const audioRecordingAttachment = [
+        {
+          id: generateNewUUID(),
+          description: audioRecordingMetadata,
+          data: {
+            base64: `data:${type};base64,${audioRecordingBase64}`,
+          },
+        },
+      ];
+
+      await sendMessage(
+        realm,
+        socketSendMessage,
+        chatMember.myDid,
+        chatMember.theirDid,
+        chatId,
+        newMessageText,
+        audioRecordingAttachment,
+      );
+    } catch (error) {
+      console.error('Error stopping audio recording', error);
+    }
+  }, [
+    audioRecordingTime,
+    newMessageText,
+    chatMember,
+    realm,
+    socketSendMessage,
+    audioRecorderPlayer,
+    chatId,
+  ]);
+
   const renderCorrectRoundButton = () => {
-    if (chatText || attachmentsPresent) {
+    if (newMessageText || attachmentsPresent) {
       return (
         <RoundButton
           icon={PaperPlane}
@@ -94,6 +354,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           }
           disabled={messageSendingLoading}
           loading={messageSendingLoading}
+          audioRecorderPlayer={audioRecorderPlayer}
           startAnimation={isAudioRecordingInProgress}
         />
       );
@@ -139,8 +400,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           />
           <View style={styles.verticalSeparator} />
           <TextInput
-            value={chatText}
-            onChangeText={setChatText}
+            value={newMessageText}
+            onChangeText={setNewMessageText}
             style={styles.textInput}
             placeholderTextColor={colors.darkBlueGray}
             placeholder={
@@ -160,7 +421,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       {attachmentsPresent && (
         <AttachmentsList
           attachments={attachments}
-          handleRemoveAttachment={handleRemoveAttachment}
+          handleRemoveAttachment={removeAttachment}
           attachmentAddingLoading={attachmentAddingLoading}
           messageSendingLoading={messageSendingLoading}
         />

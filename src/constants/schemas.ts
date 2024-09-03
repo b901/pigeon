@@ -57,7 +57,7 @@ export class DidCommMessage extends Realm.Object {
       type: 'string',
       from: 'string',
       to: 'string[]',
-      created_time: 'int',
+      created_time: 'int?',
       expires_time: 'int?',
       body: 'Body',
       attachments: 'Attachment[]',
@@ -69,7 +69,7 @@ export class DidCommMessage extends Realm.Object {
   type!: string;
   from!: string;
   to!: string[];
-  created_time!: number;
+  created_time?: number;
   expires_time?: number;
   body!: Body;
   attachments!: Attachment[];

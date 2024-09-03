@@ -15,18 +15,16 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import useSocket from '~hooks/useSocket.ts';
-import normalizeSize from '~utils/normalizeSize.ts';
-import { sendMessage, receiveMessage } from '~utils/cryptographyHelpers.ts';
-import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider.tsx';
-import { GroupChatHeader } from '~containers/navigation/components/headers.tsx';
+import normalizeSize from '~utils/normalizeSize';
+import { sendMessage, receiveMessage } from '~utils/cryptographyHelpers';
+import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
+import { GroupChatHeader } from '~containers/navigation/components/headers';
 import { useRealm } from '@realm/react';
 
 const GroupChatView = () => {
   useChangeAndroidNavBarColor();
   const realm = useRealm();
   const navigation = useNavigation();
-  const { socket } = useSocket();
   const { params } = useRoute<any>();
   const {
     selectChatById,
@@ -67,17 +65,20 @@ const GroupChatView = () => {
 
   useEffect(() => {
     if (socket) {
-      socket.on(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE, async (message: any) => {
-        const decryptedMessage = await receiveMessage(
-          message,
-          realm,
-          socket,
-          params?.chatId,
-        );
-      });
+      socket.on(
+        SOCKET_MESSAGE_TYPES.CLIENT_TO_MEDIATOR,
+        async (message: any) => {
+          const decryptedMessage = await receiveMessage(
+            message,
+            realm,
+            socket,
+            params?.chatId,
+          );
+        },
+      );
 
       return () => {
-        socket.off(SOCKET_MESSAGE_TYPES.CHAT_MESSAGE);
+        socket.off(SOCKET_MESSAGE_TYPES.CLIENT_TO_MEDIATOR);
       };
     }
   }, [params?.chatId, realm, socket]);

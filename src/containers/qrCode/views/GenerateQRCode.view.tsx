@@ -82,13 +82,14 @@ const GenerateQRCodeView = () => {
       };
 
       postData(SERVER_PATHS.CONNECTION_OFFER, connectionOfferMessage)
-        .then(id => {
+        .then(async id => {
           realm.write(() => {
             realm.create(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
           });
           realm.write(() => {
             realm.create(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
           });
+
           setLoading(false);
           setIdToRenderAsQRCode(id);
         })

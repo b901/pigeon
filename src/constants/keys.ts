@@ -22,6 +22,7 @@ export enum ASYNC_STORAGE_KEYS {
   PROFILE = 'PROFILE',
   PENDING_NAVIGATION_PARAMS = 'PENDING_NAVIGATION_PARAMS',
   TRIGGER_GET_NEW_CONNECTIONS = 'TRIGGER_GET_NEW_CONNECTIONS',
+  TRIGGER_GET_NEW_MESSAGES = 'TRIGGER_GET_NEW_MESSAGES',
   LANGUAGE_KEY = 'LANGUAGE_KEY',
   DID_FOR_SERVER = 'DID_FOR_SERVER',
 }
@@ -29,12 +30,14 @@ export enum ASYNC_STORAGE_KEYS {
 export enum SOCKET_MESSAGE_TYPES {
   CONNECT = 'connect',
   DISCONNECT = 'disconnect',
-  CHAT_MESSAGE = 'chat_message',
-  MESSAGE_RECEIVED = 'message_received',
+  CLIENT_TO_MEDIATOR = 'client-to-mediator',
+  MEDIATOR_TO_CLIENT = 'mediator-to-client',
+  CONNECTION_ERROR = 'connect-error',
 }
 
 export enum PUSH_NOTIFICATIONS_MESSAGE_TYPES {
   NEW_CONNECTION = 'NEW_CONNECTION',
+  NEW_MESSAGE = 'NEW_MESSAGE',
 }
 
 export enum SERVER_PATHS {
@@ -43,4 +46,5 @@ export enum SERVER_PATHS {
   NEW_ACCEPTED_CONNECTIONS = 'new-accepted-connections',
   CONNECTION_OFFER = 'connection-offer',
   CONNECTION_ACCEPTANCE = 'connection-acceptance',
+  ALIASES = 'aliases',
 }

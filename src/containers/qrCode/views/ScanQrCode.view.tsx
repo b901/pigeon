@@ -28,9 +28,9 @@ import {
 } from '~constants/keys';
 import { postData } from '~utils/comm/rest';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
-import { getData } from '~utils/asyncStorage.ts';
+import { getData } from '~utils/asyncStorage';
 import { useQuery, useRealm } from '@realm/react';
-import { Contact } from '~constants/schemas.ts';
+import { Contact } from '~constants/schemas';
 
 const ScanQrCodeView = () => {
   useChangeAndroidNavBarColor();
@@ -63,7 +63,7 @@ const ScanQrCodeView = () => {
       setLoading(true);
       setTimeout(() => {
         setScannedData(event.nativeEvent.codeStringValue);
-      }, 2000);
+      }, 1000);
     }
   }, []);
 
@@ -72,18 +72,20 @@ const ScanQrCodeView = () => {
       const { did, publicKey, privateKey } = generatePeerDid();
 
       const connectionAcceptanceId = generateNewUUID();
+      const chatId = generateNewUUID();
 
       const connectionAcceptanceMessage = {
         connectionAcceptanceId,
         connectionOfferTempId: scannedData,
         did,
+        chatId,
         didForServer: server.myDid,
         publicKey: encodeUInt8ArrayToBase64String(publicKey),
         ...profile,
       };
 
       postData(SERVER_PATHS.CONNECTION_ACCEPTANCE, connectionAcceptanceMessage)
-        .then(res => {
+        .then(async res => {
           if (res) {
             const connectionAcceptance = {
               _id: connectionAcceptanceId,
@@ -95,6 +97,7 @@ const ScanQrCodeView = () => {
               isNew: true,
               displayName: res.displayName,
               avatar: res.avatar,
+              createdAt: res.createdAt,
             };
 
             const myDidData = {
@@ -120,7 +123,7 @@ const ScanQrCodeView = () => {
             });
 
             const newChat = {
-              _id: generateNewUUID(),
+              _id: chatId,
               members: [connectionAcceptance._id],
               isNew: true,
               isMuted: false,
@@ -133,13 +136,13 @@ const ScanQrCodeView = () => {
               realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
             });
 
-            setLoading(false);
-
             navigation.navigate(SCREENS.HOME);
           }
         })
         .catch(e => {
           console.log(e);
+        })
+        .finally(() => {
           setLoading(false);
         });
     }

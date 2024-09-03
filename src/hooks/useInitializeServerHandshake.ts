@@ -10,10 +10,10 @@ import {
   REALM_SCHEMA_NAMES,
   SERVER_PATHS,
 } from '~constants/keys';
-import { usePushNotifications } from '~providers/PushNotificationsProvider.tsx';
-import { setData } from '~utils/asyncStorage.ts';
+import { usePushNotifications } from '~providers/PushNotificationsProvider';
+import { setData } from '~utils/asyncStorage';
 import { useQuery, useRealm } from '@realm/react';
-import { Contact } from '~constants/schemas.ts';
+import { Contact } from '~constants/schemas';
 
 const useInitializeServerHandshake = () => {
   const realm = useRealm();
