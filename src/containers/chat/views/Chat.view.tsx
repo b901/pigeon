@@ -4,28 +4,19 @@ import React, {
   useState,
   useCallback,
 } from 'react';
-import {
-  StyleSheet,
-  Platform,
-  KeyboardAvoidingView,
-  Linking,
-  View,
-} from 'react-native';
+import { StyleSheet, Platform, KeyboardAvoidingView, View } from 'react-native';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
-import {
-  useIsFocused,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { ChatHeader } from '~containers/navigation/components/headers';
 import { useRealm } from '@realm/react';
 import IconButton from '~components/IconButton';
+import { useSocket } from '~providers/SocketProvider';
 import {
   HeaderReply,
   HeaderCopy,
@@ -36,6 +27,7 @@ import {
   Close,
 } from '~assets/icons';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import { deleteMessages } from '~utils/cryptographyHelpers';
 
 type OptionsHeaderProps = {
   chatMember: {
@@ -47,6 +39,7 @@ type OptionsHeaderProps = {
   canBeCopied: boolean;
   canBeRepliedTo: boolean;
   shouldShowOptions: boolean;
+  deleteMessages: () => void;
 };
 
 const OptionsHeader = ({
@@ -56,6 +49,7 @@ const OptionsHeader = ({
   canBeEdited,
   canBeCopied,
   shouldShowOptions,
+  deleteMessages,
 }: OptionsHeaderProps) => {
   return (
     <>
@@ -99,7 +93,7 @@ const OptionsHeader = ({
             <IconButton
               style={styles.optionsButton}
               icon={HeaderDelete}
-              onPress={() => {}}
+              onPress={deleteMessages}
             />
           </View>
           <IconButton icon={Close} onPress={() => {}} />
@@ -113,20 +107,13 @@ const audioRecorderPlayer = new AudioRecorderPlayer();
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
+  const { socketSendMessage } = useSocket();
   const realm = useRealm();
   const navigation = useNavigation();
   const { params } = useRoute<any>();
-  const {
-    selectChatById,
-    chatMessages,
-    fetchPaginatedMessages,
-    initializeChatMessages,
-    isFetching,
-    reset,
-  } = useChatsAndGroups();
+  const { selectChatById } = useChatsAndGroups();
   const [chatMember, setChatMember] = useState<any>(null);
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
-  const isFocused = useIsFocused();
 
   const chatData = selectChatById(params?.chatId);
 
@@ -137,10 +124,6 @@ const ChatView = () => {
 
     setChatMember(member);
   }, [chatData, realm]);
-
-  const handleFetchPaginatedMessages = useCallback(() => {
-    fetchPaginatedMessages(params?.chatId);
-  }, [fetchPaginatedMessages, params?.chatId]);
 
   const selectMessages = useCallback((newMessage: any) => {
     setSelectedMessages(prevMessages => {
@@ -153,6 +136,20 @@ const ChatView = () => {
     });
   }, []);
 
+  const handleDeleteMessages = useCallback(async () => {
+    if (selectedMessages.length) {
+      const selectedIds = selectedMessages.map(msg => msg._id);
+      setSelectedMessages([]);
+      await deleteMessages(
+        realm,
+        socketSendMessage,
+        chatMember.myDid,
+        chatMember.theirDid,
+        selectedIds,
+      );
+    }
+  }, [realm, selectedMessages, chatMember, socketSendMessage]);
+
   const memoizedHeader = useCallback(() => {
     return (
       <OptionsHeader
@@ -164,35 +161,16 @@ const ChatView = () => {
         }
         canBePinned={selectedMessages.length === 1}
         shouldShowOptions={selectedMessages.length > 0}
+        deleteMessages={handleDeleteMessages}
       />
     );
-  }, [chatMember, selectedMessages]);
+  }, [chatMember, selectedMessages, handleDeleteMessages]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
       header: memoizedHeader,
     });
   }, [memoizedHeader, navigation]);
-
-  useEffect(() => {
-    if (isFocused) {
-      reset();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFocused]);
-
-  useEffect(() => {
-    const messages = realm
-      .objects(REALM_SCHEMA_NAMES.MESSAGE)
-      .filtered(`chatId == "${params?.chatId}"`);
-
-    const totalMessages = messages.length;
-    const startIndex = Math.max(totalMessages - 20, 0);
-    const latestMessages = messages.slice(startIndex, totalMessages).reverse();
-
-    initializeChatMessages([...latestMessages]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params?.chatId, realm]);
 
   return (
     <KeyboardAvoidingView
@@ -202,14 +180,11 @@ const ChatView = () => {
         selectedMessages.length > 0 ? 190 : 140,
       )}>
       <MessagesList
-        messages={chatMessages}
         chatMember={chatMember}
-        onEndReached={handleFetchPaginatedMessages}
-        isFetching={isFetching}
+        chatId={params?.chatId}
         audioRecorderPlayer={audioRecorderPlayer}
         selectMessages={selectMessages}
         selectedMessages={selectedMessages}
-        selectedMessagesLength={selectedMessages.length}
       />
       <SendMessageFooter
         audioRecorderPlayer={audioRecorderPlayer}

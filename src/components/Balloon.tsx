@@ -44,8 +44,6 @@ type MyBalloonProps = {
   audioRecorderPlayer: AudioRecorderPlayer;
   selectMessages: (messages: any[]) => void;
   selectedMessages: any[];
-  selectedMessagesLength: number;
-  read?: number;
 };
 
 const Balloon: React.FC<MyBalloonProps> = ({
@@ -54,8 +52,6 @@ const Balloon: React.FC<MyBalloonProps> = ({
   audioRecorderPlayer,
   selectMessages,
   selectedMessages,
-  selectedMessagesLength,
-  read,
 }) => {
   const realm = useRealm();
 
@@ -130,7 +126,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     setActiveSlide(idx);
   };
 
-  const switchedToRegularPress = selectedMessagesLength > 0;
+  const switchedToRegularPress = selectedMessages.length > 0;
 
   useEffect(() => {
     if (playingAudioId === audioId) {

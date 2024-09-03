@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useRealm } from '@realm/react';
 
@@ -25,46 +31,59 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
     setIsFetching(false);
   };
 
-  const initializeChatMessages = (messages: any[]) => {
+  const initializeChatMessages = useCallback((messages: any[]) => {
     setChatMessages(messages);
-  };
+  }, []);
 
-  const onChatsChange = (objects: any, _changes: any) => {
+  const onChatsChange = useCallback((objects: any, _changes: any) => {
     setChats([...objects]);
-  };
+  }, []);
 
-  const fetchPaginatedMessages = (chatId: string) => {
-    if (isFetching || !hasMoreMessages) {
+  const fetchPaginatedMessages = useCallback(
+    (chatId: string) => {
+      if (isFetching || !hasMoreMessages) {
+        return;
+      }
+
+      setIsFetching(true);
+
+      const messages = realm
+        .objects(REALM_SCHEMA_NAMES.MESSAGE)
+        .filtered(`chatId == "${chatId}"`);
+
+      const totalLoaded = chatMessages.length;
+      const endIndex = Math.max(messages.length - totalLoaded, 0); // Where the current messages start
+      const startIndex = Math.max(endIndex - 20, 0); // Fetch the next older 20 messages
+
+      const newMessages = messages.slice(startIndex, endIndex).reverse(); // Reverse to maintain correct order in a reversed FlatList
+
+      if (newMessages.length === 0) {
+        setHasMoreMessages(false);
+      } else {
+        setChatMessages(currentMessages => [
+          ...currentMessages,
+          ...newMessages, // Append at the end (because FlatList is reversed, this is visually "prepending")
+        ]);
+      }
+
+      setIsFetching(false);
+    },
+    [chatMessages.length, isFetching, hasMoreMessages, realm],
+  );
+
+  const onChatMessagesChange = useCallback((objects: any, changes: any) => {
+    let deletedChatMessages: number[] = [];
+    changes.deletions.forEach((index: number) => {
+      deletedChatMessages = objects.filter((_, i) => i !== index);
+    });
+
+    if (deletedChatMessages.length > 0) {
+      setChatMessages([...deletedChatMessages].reverse());
       return;
     }
 
-    setIsFetching(true);
-
-    const messages = realm
-      .objects(REALM_SCHEMA_NAMES.MESSAGE)
-      .filtered(`chatId == "${chatId}"`);
-
-    const totalLoaded = chatMessages.length;
-    const endIndex = Math.max(messages.length - totalLoaded, 0); // Where the current messages start
-    const startIndex = Math.max(endIndex - 20, 0); // Fetch the next older 20 messages
-
-    const newMessages = messages.slice(startIndex, endIndex).reverse(); // Reverse to maintain correct order in a reversed FlatList
-
-    if (newMessages.length === 0) {
-      setHasMoreMessages(false);
-    } else {
-      setChatMessages(currentMessages => [
-        ...currentMessages,
-        ...newMessages, // Append at the end (because FlatList is reversed, this is visually "prepending")
-      ]);
-    }
-
-    setIsFetching(false);
-  };
-
-  const onChatMessagesChange = (objects: any, changes: any) => {
     setChatMessages(currentChatMessages => {
-      const updatedChatMessages = [...currentChatMessages];
+      let updatedChatMessages = [...currentChatMessages];
 
       const insertionIndex = changes.insertions[changes.insertions.length - 1];
 
@@ -76,11 +95,14 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
 
       return updatedChatMessages;
     });
-  };
+  }, []);
 
-  const selectChatById = (chatId: string) => {
-    return chats.find(chat => chat._id === chatId);
-  };
+  const selectChatById = useCallback(
+    (chatId: string) => {
+      return chats.find(chat => chat._id === chatId);
+    },
+    [chats],
+  );
 
   useEffect(() => {
     const chatWalletObjects = realm.objects(REALM_SCHEMA_NAMES.CHAT);
@@ -99,7 +121,7 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
       chatWalletObjects.removeListener(onChatsChange);
       chatMessagesWalletObjects.removeListener(onChatMessagesChange);
     };
-  }, [realm]);
+  }, [realm, onChatsChange, onChatMessagesChange]);
 
   return (
     <ChatsAndGroupsContext.Provider
