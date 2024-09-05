@@ -177,12 +177,12 @@ const ChatView = () => {
   const handleDeleteMessagesForMe = useCallback(async () => {
     if (selectedMessages.length) {
       const selectedIds = selectedMessages.map(msg => msg._id);
-      setSelectedMessages([]);
       setDeletionForMeLoading(true);
-      await sleep(500);
-      deleteMessagesForMe(realm, selectedIds);
+      await sleep(500); // TODO: We are simulating loading to prevent race conditions. Realm has an issue with deletion: https://github.com/realm/realm-js/issues/6872
+      setSelectedMessages([]);
       setDeletionForMeLoading(false);
       toggleDeletionModal();
+      deleteMessagesForMe(realm, selectedIds);
     }
   }, [realm, selectedMessages, toggleDeletionModal]);
 
@@ -227,20 +227,18 @@ const ChatView = () => {
         chatMember={chatMember}
         chatId={params?.chatId}
       />
-      {deletionModalVisible && (
-        <PopUpModal
-          isVisible={deletionModalVisible}
-          onClose={toggleDeletionModal}
-          title={'Are you sure you want to delete selected messages?'}
-          icon={BlueWarning}
-          primaryAction={handleDeleteMessagesForEveryone}
-          primaryActionText={'Delete for everyone'}
-          secondaryAction={handleDeleteMessagesForMe}
-          secondaryActionText={'Delete for me'}
-          primaryLoading={deletionForEveryoneLoading}
-          secondaryLoading={deletionForMeLoading}
-        />
-      )}
+      <PopUpModal
+        isVisible={deletionModalVisible}
+        onClose={toggleDeletionModal}
+        title={'Are you sure you want to delete selected messages?'}
+        icon={BlueWarning}
+        primaryAction={handleDeleteMessagesForEveryone}
+        primaryActionText={'Delete for everyone'}
+        secondaryAction={handleDeleteMessagesForMe}
+        secondaryActionText={'Delete for me'}
+        primaryLoading={deletionForEveryoneLoading}
+        secondaryLoading={deletionForMeLoading}
+      />
     </KeyboardAvoidingView>
   );
 };

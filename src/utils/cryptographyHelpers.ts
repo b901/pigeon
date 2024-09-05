@@ -163,6 +163,7 @@ export const deleteMessages = async (
   if (packedMessage) {
     const messageToSend = {
       packedMessage,
+      messageType: 'delete-messages', // TODO: Use this for now. This is because mediator currently cannot see message type using DIDComm.
     };
 
     try {
