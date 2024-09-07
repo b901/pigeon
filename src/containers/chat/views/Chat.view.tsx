@@ -4,28 +4,19 @@ import React, {
   useState,
   useCallback,
 } from 'react';
-import {
-  StyleSheet,
-  Platform,
-  KeyboardAvoidingView,
-  Linking,
-  View,
-} from 'react-native';
+import { StyleSheet, Platform, KeyboardAvoidingView, View } from 'react-native';
 import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
-import {
-  useIsFocused,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { ChatHeader } from '~containers/navigation/components/headers';
 import { useRealm } from '@realm/react';
 import IconButton from '~components/IconButton';
+import { useSocket } from '~providers/SocketProvider';
 import {
   HeaderReply,
   HeaderCopy,
@@ -34,8 +25,15 @@ import {
   HeaderPin,
   HeaderDelete,
   Close,
+  BlueWarning,
 } from '~assets/icons';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import {
+  deleteMessages,
+  deleteMessagesForMe,
+} from '~utils/cryptographyHelpers';
+import PopUpModal from '~/components/PopUpModal';
+import { sleep } from '~/utils/asyncFunctions';
 
 type OptionsHeaderProps = {
   chatMember: {
@@ -47,6 +45,7 @@ type OptionsHeaderProps = {
   canBeCopied: boolean;
   canBeRepliedTo: boolean;
   shouldShowOptions: boolean;
+  openDeletionModal: () => void;
 };
 
 const OptionsHeader = ({
@@ -56,6 +55,7 @@ const OptionsHeader = ({
   canBeEdited,
   canBeCopied,
   shouldShowOptions,
+  openDeletionModal,
 }: OptionsHeaderProps) => {
   return (
     <>
@@ -99,7 +99,7 @@ const OptionsHeader = ({
             <IconButton
               style={styles.optionsButton}
               icon={HeaderDelete}
-              onPress={() => {}}
+              onPress={openDeletionModal}
             />
           </View>
           <IconButton icon={Close} onPress={() => {}} />
@@ -113,20 +113,17 @@ const audioRecorderPlayer = new AudioRecorderPlayer();
 
 const ChatView = () => {
   useChangeAndroidNavBarColor();
+  const { socketSendMessage } = useSocket();
   const realm = useRealm();
   const navigation = useNavigation();
   const { params } = useRoute<any>();
-  const {
-    selectChatById,
-    chatMessages,
-    fetchPaginatedMessages,
-    initializeChatMessages,
-    isFetching,
-    reset,
-  } = useChatsAndGroups();
+  const { selectChatById } = useChatsAndGroups();
   const [chatMember, setChatMember] = useState<any>(null);
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
-  const isFocused = useIsFocused();
+  const [deletionModalVisible, setDeletionModalVisible] = useState(false);
+  const [deletionForMeLoading, setDeletionForMeLoading] = useState(false);
+  const [deletionForEveryoneLoading, setDeletionForEveryoneLoading] =
+    useState(false);
 
   const chatData = selectChatById(params?.chatId);
 
@@ -137,10 +134,6 @@ const ChatView = () => {
 
     setChatMember(member);
   }, [chatData, realm]);
-
-  const handleFetchPaginatedMessages = useCallback(() => {
-    fetchPaginatedMessages(params?.chatId);
-  }, [fetchPaginatedMessages, params?.chatId]);
 
   const selectMessages = useCallback((newMessage: any) => {
     setSelectedMessages(prevMessages => {
@@ -153,6 +146,46 @@ const ChatView = () => {
     });
   }, []);
 
+  const toggleDeletionModal = useCallback(() => {
+    setDeletionModalVisible(!deletionModalVisible);
+  }, [deletionModalVisible]);
+
+  const handleDeleteMessagesForEveryone = useCallback(async () => {
+    if (selectedMessages.length) {
+      const selectedIds = selectedMessages.map(msg => msg._id);
+      setDeletionForEveryoneLoading(true);
+      await sleep(500);
+      setSelectedMessages([]);
+      await deleteMessages(
+        realm,
+        socketSendMessage,
+        chatMember.myDid,
+        chatMember.theirDid,
+        selectedIds,
+      );
+      setDeletionForEveryoneLoading(false);
+      toggleDeletionModal();
+    }
+  }, [
+    realm,
+    selectedMessages,
+    chatMember,
+    socketSendMessage,
+    toggleDeletionModal,
+  ]);
+
+  const handleDeleteMessagesForMe = useCallback(async () => {
+    if (selectedMessages.length) {
+      const selectedIds = selectedMessages.map(msg => msg._id);
+      setDeletionForMeLoading(true);
+      await sleep(500); // TODO: We are simulating loading to prevent race conditions. Realm has an issue with deletion in combination with VirtualizedLists: https://github.com/realm/realm-js/issues/6872
+      setSelectedMessages([]);
+      deleteMessagesForMe(realm, selectedIds);
+      setDeletionForMeLoading(false);
+      toggleDeletionModal();
+    }
+  }, [realm, selectedMessages, toggleDeletionModal]);
+
   const memoizedHeader = useCallback(() => {
     return (
       <OptionsHeader
@@ -164,35 +197,16 @@ const ChatView = () => {
         }
         canBePinned={selectedMessages.length === 1}
         shouldShowOptions={selectedMessages.length > 0}
+        openDeletionModal={toggleDeletionModal}
       />
     );
-  }, [chatMember, selectedMessages]);
+  }, [chatMember, selectedMessages, toggleDeletionModal]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
       header: memoizedHeader,
     });
   }, [memoizedHeader, navigation]);
-
-  useEffect(() => {
-    if (isFocused) {
-      reset();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFocused]);
-
-  useEffect(() => {
-    const messages = realm
-      .objects(REALM_SCHEMA_NAMES.MESSAGE)
-      .filtered(`chatId == "${params?.chatId}"`);
-
-    const totalMessages = messages.length;
-    const startIndex = Math.max(totalMessages - 20, 0);
-    const latestMessages = messages.slice(startIndex, totalMessages).reverse();
-
-    initializeChatMessages([...latestMessages]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params?.chatId, realm]);
 
   return (
     <KeyboardAvoidingView
@@ -202,19 +216,28 @@ const ChatView = () => {
         selectedMessages.length > 0 ? 190 : 140,
       )}>
       <MessagesList
-        messages={chatMessages}
         chatMember={chatMember}
-        onEndReached={handleFetchPaginatedMessages}
-        isFetching={isFetching}
+        chatId={params?.chatId}
         audioRecorderPlayer={audioRecorderPlayer}
         selectMessages={selectMessages}
         selectedMessages={selectedMessages}
-        selectedMessagesLength={selectedMessages.length}
       />
       <SendMessageFooter
         audioRecorderPlayer={audioRecorderPlayer}
         chatMember={chatMember}
         chatId={params?.chatId}
+      />
+      <PopUpModal
+        isVisible={deletionModalVisible}
+        onClose={toggleDeletionModal}
+        title={'Are you sure you want to delete selected messages?'}
+        icon={BlueWarning}
+        primaryAction={handleDeleteMessagesForEveryone}
+        primaryActionText={'Delete for everyone'}
+        secondaryAction={handleDeleteMessagesForMe}
+        secondaryActionText={'Delete for me'}
+        primaryLoading={deletionForEveryoneLoading}
+        secondaryLoading={deletionForMeLoading}
       />
     </KeyboardAvoidingView>
   );
