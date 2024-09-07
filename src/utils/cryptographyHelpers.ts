@@ -126,6 +126,66 @@ export const unpackMessage = async (encryptedMessage: string, realm: Realm) => {
   }
 };
 
+export const deleteMessagesForMe = (
+  realm: Realm,
+  messageIds: Array<string>,
+) => {
+  realm.write(() => {
+    const messagesToDelete = realm
+      .objects(REALM_SCHEMA_NAMES.MESSAGE)
+      .filtered('_id in $0', messageIds);
+
+    realm.delete(messagesToDelete);
+  });
+};
+
+export const deleteMessages = async (
+  realm: Realm,
+  socketSendMessage: (message: any, callback?: any) => void,
+  myDid: string,
+  theirDid: string,
+  messageIds: Array<string>,
+) => {
+  const didCommMessage: DIDCommMessage = {
+    id: generateNewUUID(),
+    typ: 'application/didcomm-plain+json',
+    type: 'https://pigeonapp.org/protocol/didcomm/1.0/delete-messages',
+    from: myDid,
+    to: [theirDid],
+    body: { messageIds },
+  };
+
+  const packedMessage = await packMessage(
+    didCommMessage,
+    myDid,
+    theirDid,
+    realm,
+  );
+
+  if (packedMessage) {
+    const messageToSend = {
+      packedMessage,
+      messageType: 'delete-messages', // TODO: Use this for now. This is because mediator currently cannot see message type using DIDComm.
+    };
+
+    try {
+      socketSendMessage(messageToSend, (response: any) => {
+        if (response.status === 'OK') {
+          realm.write(() => {
+            const messagesToDelete = realm
+              .objects(REALM_SCHEMA_NAMES.MESSAGE)
+              .filtered('_id in $0', messageIds);
+
+            realm.delete(messagesToDelete);
+          });
+        }
+      });
+    } catch (err) {
+      console.log(err);
+    }
+  }
+};
+
 export const sendMessage = async (
   realm: Realm,
   socketSendMessage: (message: any, callback?: any) => void,
@@ -186,8 +246,8 @@ export const sendMessage = async (
               didCommMessage.id,
             );
 
-            if (objectToUpdate) {
-              objectToUpdate.status = response.status;
+            if (objectToUpdate && response.status === 'OK') {
+              objectToUpdate.status = 'sent';
             }
           });
         });
@@ -205,7 +265,20 @@ export const receiveMessage = async (
 ) => {
   const unpackedDidCommMessage = await unpackMessage(message, realm);
 
-  if (unpackedDidCommMessage) {
+  if (
+    unpackedDidCommMessage &&
+    unpackedDidCommMessage.type.includes('delete-messages')
+  ) {
+    const messageIds = unpackedDidCommMessage.body.messageIds;
+
+    realm.write(() => {
+      const messagesToDelete = realm
+        .objects(REALM_SCHEMA_NAMES.MESSAGE)
+        .filtered('_id in $0', messageIds);
+
+      realm.delete(messagesToDelete);
+    });
+  } else if (unpackedDidCommMessage) {
     const repackedDidCommMessage: DIDCommMessage = {
       id: unpackedDidCommMessage.id,
       typ: 'application/didcomm-plain+json',

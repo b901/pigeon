@@ -36,7 +36,6 @@ export const secureSetData = async (key: string, value: any, options?: any) => {
     let storedValue;
 
     if (value instanceof Uint8Array) {
-      // Convert the Uint8Array to a base64 string
       storedValue = btoa(String.fromCharCode(...value));
     } else {
       storedValue = typeof value === 'string' ? value : JSON.stringify(value);

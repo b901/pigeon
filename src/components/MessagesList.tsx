@@ -1,22 +1,60 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { usePushNotifications } from '~providers/PushNotificationsProvider';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
 import Balloon from '~components/Balloon';
 import normalizeSize from '~utils/normalizeSize';
+import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
+import { useRealm } from '@realm/react';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { useIsFocused } from '@react-navigation/native';
 
 const MessagesList: React.FC<any> = ({
-  messages,
   chatMember,
-  onEndReached,
-  isFetching,
   audioRecorderPlayer,
   selectMessages,
   selectedMessages,
-  selectedMessagesLength,
+  chatId,
 }) => {
+  const realm = useRealm();
   const { arrivedMessageRendered } = usePushNotifications();
+  const {
+    chatMessages,
+    isFetching,
+    fetchPaginatedMessages,
+    initializeChatMessages,
+    reset,
+  } = useChatsAndGroups();
+  const isFocused = useIsFocused();
+
+  const handleFetchPaginatedMessages = useCallback(() => {
+    fetchPaginatedMessages(chatId);
+  }, [fetchPaginatedMessages, chatId]);
+
+  useEffect(() => {
+    try {
+      const messages = realm
+        .objects(REALM_SCHEMA_NAMES.MESSAGE)
+        .filtered(`chatId == "${chatId}"`);
+
+      const totalMessages = messages.length;
+      const startIndex = Math.max(totalMessages - 20, 0);
+      const latestMessages = messages
+        .slice(startIndex, totalMessages)
+        .reverse();
+
+      initializeChatMessages([...latestMessages]);
+    } catch (error) {
+      console.log(error);
+    }
+  }, [chatId, realm, initializeChatMessages]);
+
+  useEffect(() => {
+    if (isFocused) {
+      reset();
+    }
+  }, [isFocused, reset]);
 
   const renderBalloon = useCallback(
     ({ item }: any) => {
@@ -29,14 +67,12 @@ const MessagesList: React.FC<any> = ({
           audioRecorderPlayer={audioRecorderPlayer}
           selectMessages={selectMessages}
           selectedMessages={selectedMessages}
-          selectedMessagesLength={selectedMessagesLength}
         />
       );
     },
     [
       audioRecorderPlayer,
-      chatMember?.myDid,
-      selectedMessagesLength,
+      chatMember,
       selectMessages,
       selectedMessages,
       arrivedMessageRendered,
@@ -50,13 +86,13 @@ const MessagesList: React.FC<any> = ({
       inverted
       refreshing={isFetching}
       onEndReachedThreshold={0.01}
-      onEndReached={onEndReached}
+      onEndReached={handleFetchPaginatedMessages}
       estimatedItemSize={normalizeSize(86)}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
-      data={messages}
+      data={chatMessages}
       renderItem={renderBalloon}
-      extraData={[selectedMessagesLength, chatMember?.status]}
+      extraData={[selectedMessages.length, chatMember?.status]}
     />
   );
 };
