@@ -12,6 +12,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useNavigation, RouteProp } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
 import RNFS from 'react-native-fs';
+import * as DocumentPicker from 'expo-document-picker';
 import { useRealm } from '@realm/react';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
@@ -28,6 +29,7 @@ import {
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { CopyIcon } from '~assets/svg/icons';
+import { restoreUserData } from '~utils/backup';
 
 type RestoreBackupProps = NativeStackScreenProps<
   SetUpStackParamList,
@@ -48,6 +50,9 @@ const RestoreBackup: React.FC<RestoreBackupProps> = () => {
   const [backupProgress, setBackupProgress] = useState(0);
   const [isBackupSelected, setBackupSelected] = useState(false);
   const [_, setBackupStatus] = useState('');
+  const [selectedBackupFile, setSelectedBackupFile] = useState<string | null>(
+    null,
+  );
 
   const inputRefs = useRef(
     Array(12)
@@ -159,10 +164,64 @@ const RestoreBackup: React.FC<RestoreBackupProps> = () => {
   };
 
   const handleNavigation = () => {
-    if (isBackupSuccessful) {
-      navigation.navigate(SCREENS.PROFILE);
-    } else {
-      handleCreateAndShareBackup();
+    // if (isBackupSuccessful) {
+    //     navigation.navigate(SCREENS.PROFILE);
+    //   } else {
+    //     handleCreateAndShareBackup();
+    //   }
+  };
+
+  const handleSelectBackup = async () => {
+    // Select a backup file
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: '*/*', // Allow all file types
+        copyToCacheDirectory: true, // This ensures we can access the file later
+      });
+
+      if (result.type === 'success') {
+        setSelectedBackupFile(result.name);
+        setBackupSelected(true);
+      } else {
+        // User cancelled the picker
+        console.log('User cancelled the picker');
+      }
+    } catch (err) {
+      console.error('Error selecting backup file:', err);
+      Alert.alert('Error', 'Failed to select backup file. Please try again.');
+    }
+  };
+
+  const restoreBackup = async () => {
+    if (!selectedBackupFile) {
+      Alert.alert('Error', 'No backup file selected.');
+      return;
+    }
+
+    setIsCreatingBackup(true);
+    setBackupProgress(0);
+    setBackupStatus('Preparing to restore backup...');
+
+    try {
+      const mnemonic = phraseWords.join(' ').trim();
+      const backupPath = `${RNFS.CachesDirectoryPath}/${selectedBackupFile}`;
+      const restorePath = realm.path;
+
+      await restoreUserData(mnemonic, backupPath, restorePath);
+
+      setBackupStatus('Backup restored successfully.');
+      Alert.alert('Success', 'Your backup has been restored successfully.');
+      // navigation.navigate(SCREENS.PROFILE);
+      console.log('navigate to success screen');
+    } catch (error) {
+      console.error('Backup restoration failed:', error);
+      setBackupStatus('Error occurred during restoration.');
+      Alert.alert(
+        'Error',
+        'An error occurred while restoring the backup. Please check your recovery phrase and try again.',
+      );
+    } finally {
+      setIsCreatingBackup(false);
     }
   };
 
@@ -223,11 +282,11 @@ const RestoreBackup: React.FC<RestoreBackupProps> = () => {
           </View>
         )}
         <Button
-          onPress={handleNavigation}
+          onPress={handleSelectBackup}
           label={
             isBackupSelected
-              ? t('backup.restoreSelectBackup')
-              : t('backup.startBackup')
+              ? t('backup.startBackup')
+              : t('backup.restoreSelectBackup')
           }
           ternary
           loading={isCreatingBackup}

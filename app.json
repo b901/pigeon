@@ -1,4 +1,9 @@
 {
   "name": "pigeon",
-  "displayName": "pigeon"
+  "displayName": "pigeon",
+  "ios": {
+    "usesIcloudStorage": true,
+    "bundleIdentifier": "com.pigeon"
+  },
+  "plugins": ["expo-document-picker"]
 }
