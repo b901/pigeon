@@ -178,11 +178,11 @@ const ChatView = () => {
     if (selectedMessages.length) {
       const selectedIds = selectedMessages.map(msg => msg._id);
       setDeletionForMeLoading(true);
-      await sleep(500); // TODO: We are simulating loading to prevent race conditions. Realm has an issue with deletion in combination with VirtualizedLists: https://github.com/realm/realm-js/issues/6872
+      await sleep(500); // TODO: We are simulating loading to prevent race conditions. Realm has an issue with deletion: https://github.com/realm/realm-js/issues/6872
       setSelectedMessages([]);
-      deleteMessagesForMe(realm, selectedIds);
       setDeletionForMeLoading(false);
       toggleDeletionModal();
+      deleteMessagesForMe(realm, selectedIds);
     }
   }, [realm, selectedMessages, toggleDeletionModal]);
 
