@@ -12,6 +12,7 @@ import { useContacts } from '~providers/ContactsProvider';
 import { SOCKET_MESSAGE_TYPES } from '~constants/keys';
 import { receiveMessage } from '~utils/cryptographyHelpers';
 import { useRealm } from '@realm/react';
+import { BASE_URL_WEBSOCKET } from '@env';
 
 interface SocketContextType {
   isConnected: boolean;
@@ -89,7 +90,7 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     };
 
     if (connectionQuery.query.myDids.length > 0) {
-      const sock = io('http://192.168.1.196:8000', connectionQuery);
+      const sock = io(BASE_URL_WEBSOCKET, connectionQuery);
 
       sock.on(SOCKET_MESSAGE_TYPES.CONNECT, () => {
         console.log('Socket connected');
