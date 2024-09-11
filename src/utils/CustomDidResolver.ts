@@ -1,5 +1,6 @@
 import { DIDDoc, DIDResolver } from '@sicpa_open_source/didcomm-react-native';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { BASE_URL_REST } from '@env';
 
 class CustomDidResolver implements DIDResolver {
   private readonly realm: any;
@@ -62,7 +63,7 @@ class CustomDidResolver implements DIDResolver {
           id: `${effectiveDid}#didcomm-1`,
           kind: {
             DIDCommMessaging: {
-              service_endpoint: 'http://192.168.1.196:3000', // TODO: See spec for this
+              service_endpoint: BASE_URL_REST, // TODO: See spec for this
               accept: ['didcomm/v2'],
               routing_keys: routingKeys,
             },
