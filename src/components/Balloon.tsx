@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { View, StyleSheet, Image, Pressable, Platform } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -24,6 +24,12 @@ import SliderWrapper from '~components/SliderWrapper';
 import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { formatDate } from '~utils/strings';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  runOnJS,
+} from 'react-native-reanimated';
 
 type AttachmentWithMetadata = {
   id: string;
@@ -44,7 +50,10 @@ type MyBalloonProps = {
   audioRecorderPlayer: AudioRecorderPlayer;
   selectMessages: (messages: any[]) => void;
   selectedMessages: any[];
+  setMessageToReply: (message: any) => void;
 };
+
+const SWIPE_THRESHOLD = 100;
 
 const Balloon: React.FC<MyBalloonProps> = ({
   message,
@@ -52,28 +61,32 @@ const Balloon: React.FC<MyBalloonProps> = ({
   audioRecorderPlayer,
   selectMessages,
   selectedMessages,
+  setMessageToReply,
 }) => {
   const realm = useRealm();
+  const [activeSlide, setActiveSlide] = useState(0);
+  const translateX = useSharedValue(0);
 
   const createdTime = message.didCommMessage.created_time;
   const messageStatus = message.status;
   const textMessage = message.didCommMessage.body.textMessage;
   const attachments = message.didCommMessage.attachments;
-  const attachmentsWithMetadata = message.didCommMessage.attachments.map(
-    (attachment: any) => {
-      return {
-        id: attachment.id,
-        data: attachment.data,
-        attachmentMetadata: JSON.parse(attachment.description),
-      };
-    },
+  const attachmentsWithMetadata = useMemo(
+    () =>
+      message.didCommMessage.attachments.map((attachment: any) => {
+        return {
+          id: attachment.id,
+          data: attachment.data,
+          attachmentMetadata: JSON.parse(attachment.description),
+        };
+      }),
+    [message.didCommMessage.attachments],
   );
 
   const [currentPosition, setCurrentPosition] = useState(0);
 
   const { audioPaused, setAudioPaused, playingAudioId, setPlayingAudioId } =
     useAudioRecordingPlayback();
-  const [activeSlide, setActiveSlide] = useState(0);
 
   const attachmentsPresent = attachments.length > 0;
 
@@ -84,6 +97,22 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const audioId = attachmentIsAudioRecording ? attachments[0].id : null;
   const totalDuration =
     attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration;
+
+  const panGesture = Gesture.Pan()
+    .activeOffsetX(10)
+    .onUpdate(event => {
+      translateX.value = Math.max(0, event.translationX);
+    })
+    .onEnd(() => {
+      if (translateX.value > SWIPE_THRESHOLD) {
+        runOnJS(setMessageToReply)(true);
+      }
+      translateX.value = 0;
+    });
+
+  const rStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.value }],
+  }));
 
   useEffect(() => {
     if (!isMyBalloon && messageStatus !== 'read') {
@@ -100,33 +129,39 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
   }, [isMyBalloon, message._id, messageStatus, realm]);
 
-  const renderPagination = (total: number, currentIndex: number) => {
-    return (
-      <View
-        style={[
-          styles().paginationContainer,
-          textMessage ? styles().paginationContainerWithCaption : null,
-        ]}>
-        {Array.from({ length: total }, (_, index) => (
-          <View
-            key={index}
-            style={[
-              styles().paginationDot,
-              currentIndex === index
-                ? styles().activePaginationDot
-                : styles().inactivePaginationDot,
-            ]}
-          />
-        ))}
-      </View>
-    );
-  };
+  const renderPagination = useCallback(
+    (total: number, currentIndex: number) => {
+      return (
+        <View
+          style={[
+            styles().paginationContainer,
+            textMessage ? styles().paginationContainerWithCaption : null,
+          ]}>
+          {Array.from({ length: total }, (_, index) => (
+            <View
+              key={index}
+              style={[
+                styles().paginationDot,
+                currentIndex === index
+                  ? styles().activePaginationDot
+                  : styles().inactivePaginationDot,
+              ]}
+            />
+          ))}
+        </View>
+      );
+    },
+    [textMessage],
+  );
 
-  const onSnapToItem = (idx: number) => {
+  const onSnapToItem = useCallback((idx: number) => {
     setActiveSlide(idx);
-  };
+  }, []);
 
-  const switchedToRegularPress = selectedMessages.length > 0;
+  const switchedToRegularPress = useMemo(
+    () => selectedMessages.length > 0,
+    [selectedMessages],
+  );
 
   useEffect(() => {
     if (playingAudioId === audioId) {
@@ -213,82 +248,88 @@ const Balloon: React.FC<MyBalloonProps> = ({
     audioRecorderPlayer,
   ]);
 
-  const onSeekComplete = async (value: number) => {
-    setCurrentPosition(value);
-    if (playingAudioId === audioId) {
-      await audioRecorderPlayer.seekToPlayer(value);
-    }
-  };
+  const onSeekComplete = useCallback(
+    async (value: number) => {
+      setCurrentPosition(value);
+      if (playingAudioId === audioId) {
+        await audioRecorderPlayer.seekToPlayer(value);
+      }
+    },
+    [audioId, playingAudioId, audioRecorderPlayer],
+  );
 
-  const renderAttachmentFileIcon = (
-    attachmentType: string,
-    lengthIsOne?: boolean,
-  ) => {
-    if (attachmentType === 'document') {
-      return (
-        <DocumentAttachment
-          width={lengthIsOne ? 57 : 37.6}
-          height={lengthIsOne ? 70 : 47}
-        />
-      );
-    } else if (attachmentType === 'video') {
-      return (
-        <VideoAttachment
-          width={lengthIsOne ? 57 : 37.6}
-          height={lengthIsOne ? 70 : 47}
-        />
-      );
-    } else if (attachmentType === 'audio') {
-      return (
-        <AudioAttachment
-          width={lengthIsOne ? 57 : 37.6}
-          height={lengthIsOne ? 70 : 47}
-        />
-      );
-    } else if (attachmentType === 'archive') {
-      return (
-        <ArchiveAttachment
-          width={lengthIsOne ? 57 : 37.6}
-          height={lengthIsOne ? 70 : 47}
-        />
-      );
-    }
-  };
-
-  const renderAttachment = (
-    attachment: AttachmentWithMetadata,
-    size?: { width: number; height: number },
-    lengthIsOne?: boolean,
-  ) => {
-    const { attachmentMetadata, data } = attachment;
-    const attachmentDimensions = size || { width: 250, height: 250 };
-
-    const fileType = checkFileType(attachmentMetadata.type || '');
-
-    if (fileType === 'image') {
-      return (
-        <Image
-          source={{ uri: data.base64 }}
-          style={styles(attachmentDimensions).imageAttachment}
-        />
-      );
-    } else {
-      return (
-        <View style={styles(attachmentDimensions).fileAttachment}>
-          {renderAttachmentFileIcon(fileType, lengthIsOne)}
-          <Spacer distance={'h7'} vertical />
-          <CustomText
-            text={attachmentMetadata.fileName || ''}
-            color={colors.white}
-            variant={'h7'}
-            weight={'regular'}
-            ellipsizeMode={'middle'}
-            numberOfLines={1}
+  const renderAttachmentFileIcon = useCallback(
+    (attachmentType: string, lengthIsOne?: boolean) => {
+      if (attachmentType === 'document') {
+        return (
+          <DocumentAttachment
+            width={lengthIsOne ? 57 : 37.6}
+            height={lengthIsOne ? 70 : 47}
           />
-        </View>
-      );
-    }
-  };
+        );
+      } else if (attachmentType === 'video') {
+        return (
+          <VideoAttachment
+            width={lengthIsOne ? 57 : 37.6}
+            height={lengthIsOne ? 70 : 47}
+          />
+        );
+      } else if (attachmentType === 'audio') {
+        return (
+          <AudioAttachment
+            width={lengthIsOne ? 57 : 37.6}
+            height={lengthIsOne ? 70 : 47}
+          />
+        );
+      } else if (attachmentType === 'archive') {
+        return (
+          <ArchiveAttachment
+            width={lengthIsOne ? 57 : 37.6}
+            height={lengthIsOne ? 70 : 47}
+          />
+        );
+      }
+    },
+    [],
+  );
+
+  const renderAttachment = useCallback(
+    (
+      attachment: AttachmentWithMetadata,
+      size?: { width: number; height: number },
+      lengthIsOne?: boolean,
+    ) => {
+      const { attachmentMetadata, data } = attachment;
+      const attachmentDimensions = size || { width: 250, height: 250 };
+
+      const fileType = checkFileType(attachmentMetadata.type || '');
+
+      if (fileType === 'image') {
+        return (
+          <Image
+            source={{ uri: data.base64 }}
+            style={styles(attachmentDimensions).imageAttachment}
+          />
+        );
+      } else {
+        return (
+          <View style={styles(attachmentDimensions).fileAttachment}>
+            {renderAttachmentFileIcon(fileType, lengthIsOne)}
+            <Spacer distance={'h7'} vertical />
+            <CustomText
+              text={attachmentMetadata.fileName || ''}
+              color={colors.white}
+              variant={'h7'}
+              weight={'regular'}
+              ellipsizeMode={'middle'}
+              numberOfLines={1}
+            />
+          </View>
+        );
+      }
+    },
+    [renderAttachmentFileIcon],
+  );
 
   const renderIcon = useCallback(() => {
     if (playingAudioId === audioId && !audioPaused) {
@@ -323,7 +364,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     renderIcon,
   ]);
 
-  const renderAttachments = () => {
+  const renderAttachments = useCallback(() => {
     const groups = [];
     for (let i = 0; i < attachmentsWithMetadata.length; i += 4) {
       groups.push(attachmentsWithMetadata.slice(i, i + 4));
@@ -365,9 +406,16 @@ const Balloon: React.FC<MyBalloonProps> = ({
         />
       );
     }
-  };
+  }, [
+    attachmentsWithMetadata,
+    attachmentsPresent,
+    attachmentIsAudioRecording,
+    attachments,
+    onSnapToItem,
+    renderAttachment,
+  ]);
 
-  const renderTextOrAudioRecording = () => {
+  const renderTextOrAudioRecording = useCallback(() => {
     if (attachmentsPresent && attachmentIsAudioRecording) {
       return (
         <View style={styles().audioRecording}>
@@ -414,13 +462,23 @@ const Balloon: React.FC<MyBalloonProps> = ({
         />
       </View>
     );
-  };
+  }, [
+    attachmentsPresent,
+    attachmentIsAudioRecording,
+    textMessage,
+    renderAudioButton,
+    currentPosition,
+    totalDuration,
+    onSeekComplete,
+    audioRecorderPlayer,
+    isMyBalloon,
+  ]);
 
-  const handleSelectMessage = () => {
+  const handleSelectMessage = useCallback(() => {
     selectMessages({ ...message, canBeEdited: isMyBalloon });
-  };
+  }, [message, selectMessages, isMyBalloon]);
 
-  const renderMessageStatus = () => {
+  const renderMessageStatus = useCallback(() => {
     if (messageStatus === 'sent') {
       return (
         <>
@@ -438,54 +496,62 @@ const Balloon: React.FC<MyBalloonProps> = ({
     }
 
     return null;
-  };
+  }, [messageStatus]);
 
-  const isSelected = selectedMessages.some(
-    (selectedMessage: any) => selectedMessage._id === message._id,
+  const isSelected = useMemo(
+    () =>
+      selectedMessages.some(
+        (selectedMessage: any) => selectedMessage._id === message._id,
+      ),
+    [selectedMessages, message._id],
   );
 
   const isAttachmentBalloon = attachmentsPresent && !attachmentIsAudioRecording;
   const isTextBalloon = !attachmentsPresent && textMessage;
 
   return (
-    <Pressable
-      style={[styles().container, isSelected && styles().selectedContainer]}
-      delayLongPress={switchedToRegularPress ? 0 : 500}
-      onLongPress={handleSelectMessage}>
-      {isMyBalloon && (
-        <View style={styles().dateContainer}>
-          {renderMessageStatus()}
-          <CustomText
-            variant={'h5'}
-            text={formatDate(createdTime)}
-            weight={'medium'}
-            color={colors.shadowBlue}
-          />
-        </View>
-      )}
-      <View
-        style={[
-          styles().balloon,
-          isAttachmentBalloon && styles().balloonWithAttachments,
-          isTextBalloon && styles().balloonTextContainer,
-          isMyBalloon ? null : styles().theirBalloon,
-        ]}>
-        {renderAttachments()}
-        {attachments.length > 4 &&
-          renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
-        {renderTextOrAudioRecording()}
-      </View>
-      {!isMyBalloon && (
-        <View style={styles().dateContainer}>
-          <CustomText
-            variant={'h5'}
-            text={formatDate(createdTime)}
-            weight={'medium'}
-            color={colors.shadowBlue}
-          />
-        </View>
-      )}
-    </Pressable>
+    <GestureDetector gesture={panGesture}>
+      <Animated.View style={rStyle}>
+        <Pressable
+          style={[styles().container, isSelected && styles().selectedContainer]}
+          delayLongPress={switchedToRegularPress ? 0 : 500}
+          onLongPress={handleSelectMessage}>
+          {isMyBalloon && (
+            <View style={styles().dateContainer}>
+              {renderMessageStatus()}
+              <CustomText
+                variant={'h5'}
+                text={formatDate(createdTime)}
+                weight={'medium'}
+                color={colors.shadowBlue}
+              />
+            </View>
+          )}
+          <View
+            style={[
+              styles().balloon,
+              isAttachmentBalloon && styles().balloonWithAttachments,
+              isTextBalloon && styles().balloonTextContainer,
+              isMyBalloon ? null : styles().theirBalloon,
+            ]}>
+            {renderAttachments()}
+            {attachments.length > 4 &&
+              renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
+            {renderTextOrAudioRecording()}
+          </View>
+          {!isMyBalloon && (
+            <View style={styles().dateContainer}>
+              <CustomText
+                variant={'h5'}
+                text={formatDate(createdTime)}
+                weight={'medium'}
+                color={colors.shadowBlue}
+              />
+            </View>
+          )}
+        </Pressable>
+      </Animated.View>
+    </GestureDetector>
   );
 };
 

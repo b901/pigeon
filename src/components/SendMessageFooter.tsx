@@ -33,17 +33,20 @@ import AudioRecorderPlayer, {
 import { useSocket } from '~providers/SocketProvider';
 import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
 import { useRealm } from '@realm/react';
+import ReplyBox from './ReplyBox';
 
 interface ISendMessageFooterProps {
   audioRecorderPlayer: AudioRecorderPlayer;
   chatId: string;
   chatMember: any;
+  messageToReply: any;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   audioRecorderPlayer,
   chatId,
   chatMember,
+  messageToReply,
 }) => {
   const realm = useRealm();
   const [newMessageText, setNewMessageText] = useState('');
@@ -415,9 +418,15 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     }
   };
 
+  const renderReplyBox = useCallback(() => {
+    if (messageToReply) {
+      return <ReplyBox />;
+    }
+  }, [messageToReply]);
+
   return (
     <>
-      {/*<ReplyBox />*/}
+      {renderReplyBox()}
       {attachmentsPresent && (
         <AttachmentsList
           attachments={attachments}

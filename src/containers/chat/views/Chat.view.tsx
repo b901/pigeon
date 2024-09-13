@@ -117,6 +117,7 @@ const ChatView = () => {
   const navigation = useNavigation();
   const { params } = useRoute<any>();
   const { selectChatById } = useChatsAndGroups();
+  const [messageToReply, setMessageToReply] = useState<any>(null);
   const [chatMember, setChatMember] = useState<any>(null);
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
   const [deletionModalVisible, setDeletionModalVisible] = useState(false);
@@ -223,6 +224,7 @@ const ChatView = () => {
         selectedMessages.length > 0 ? 190 : 140,
       )}>
       <MessagesList
+        setMessageToReply={setMessageToReply}
         chatMember={chatMember}
         chatId={params?.chatId}
         audioRecorderPlayer={audioRecorderPlayer}
@@ -233,6 +235,7 @@ const ChatView = () => {
         audioRecorderPlayer={audioRecorderPlayer}
         chatMember={chatMember}
         chatId={params?.chatId}
+        messageToReply={messageToReply}
       />
       <PopUpModal
         isVisible={deletionModalVisible}

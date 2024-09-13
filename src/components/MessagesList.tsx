@@ -17,6 +17,7 @@ const MessagesList: React.FC<any> = ({
   selectMessages,
   selectedMessages,
   chatId,
+  setMessageToReply,
 }) => {
   const realm = useRealm();
   const { arrivedMessageRendered } = usePushNotifications();
@@ -70,6 +71,7 @@ const MessagesList: React.FC<any> = ({
 
       return (
         <Balloon
+          setMessageToReply={setMessageToReply}
           message={item}
           isMyBalloon={chatMember?.myDid === item.didCommMessage.from}
           audioRecorderPlayer={audioRecorderPlayer}
@@ -84,6 +86,7 @@ const MessagesList: React.FC<any> = ({
       selectMessages,
       selectedMessages,
       arrivedMessageRendered,
+      setMessageToReply,
     ],
   );
 
