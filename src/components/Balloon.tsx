@@ -71,6 +71,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
   const messageStatus = message.status;
   const textMessage = message.didCommMessage.body.textMessage;
   const attachments = message.didCommMessage.attachments;
+  const messageId = message._id;
   const attachmentsWithMetadata = useMemo(
     () =>
       message.didCommMessage.attachments.map((attachment: any) => {
@@ -105,7 +106,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
     })
     .onEnd(() => {
       if (translateX.value > SWIPE_THRESHOLD) {
-        runOnJS(setMessageToReply)(true);
+        runOnJS(setMessageToReply)({ textMessage, id: messageId });
       }
       translateX.value = 0;
     });

@@ -87,6 +87,7 @@ export class Message extends Realm.Object {
       status: 'string?',
       reaction: 'string?',
       repliedToId: 'string?',
+      repliedToMessage: 'string?',
     },
   };
 
@@ -97,6 +98,7 @@ export class Message extends Realm.Object {
   status?: string; // pending, sent, delivered, read, failed
   reaction?: string;
   repliedToId?: string;
+  repliedToMessage?: string;
 }
 
 export class Chat extends Realm.Object {

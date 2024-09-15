@@ -11,7 +11,18 @@ import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
 import { generateNewUUID } from '~utils/cryptographyHelpers';
 
-const MessagesList: React.FC<any> = ({
+type MessagesListProps = {
+  chatMember: any;
+  audioRecorderPlayer: any;
+  selectMessages: any;
+  selectedMessages: any;
+  chatId: string;
+  setMessageToReply: (
+    message: { id: string; textMessage: string } | null,
+  ) => void;
+};
+
+const MessagesList: React.FC<MessagesListProps> = ({
   chatMember,
   audioRecorderPlayer,
   selectMessages,

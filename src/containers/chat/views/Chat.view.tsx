@@ -117,7 +117,10 @@ const ChatView = () => {
   const navigation = useNavigation();
   const { params } = useRoute<any>();
   const { selectChatById } = useChatsAndGroups();
-  const [messageToReply, setMessageToReply] = useState<any>(null);
+  const [messageToReply, setMessageToReply] = useState<{
+    id: string;
+    textMessage: string;
+  } | null>(null);
   const [chatMember, setChatMember] = useState<any>(null);
   const [selectedMessages, setSelectedMessages] = useState<Array<any>>([]);
   const [deletionModalVisible, setDeletionModalVisible] = useState(false);
@@ -158,8 +161,8 @@ const ChatView = () => {
         await deleteMessages(
           realm,
           socketSendMessage,
-          chatMember.myDid,
-          chatMember.theirDid,
+          chatMember?.myDid,
+          chatMember?.theirDid,
           selectedIds,
         );
         setSelectedMessages([]);
@@ -236,6 +239,8 @@ const ChatView = () => {
         chatMember={chatMember}
         chatId={params?.chatId}
         messageToReply={messageToReply}
+        setMessageToReply={setMessageToReply}
+        x
       />
       <PopUpModal
         isVisible={deletionModalVisible}
