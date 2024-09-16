@@ -196,6 +196,11 @@ export const sendMessage = async (
   chatId: string,
   text: string,
   attachments: Array<any> = [],
+  repliedToMessage: {
+    _id: string;
+    text: string;
+    chatMember: string;
+  } | null = null,
 ) => {
   const didCommMessage: DIDCommMessage = {
     id: generateNewUUID(),
@@ -214,6 +219,7 @@ export const sendMessage = async (
     didCommMessage,
     status: 'pending',
     isPinned: false,
+    repliedToMessage,
   };
 
   const message = realm.write(() => {

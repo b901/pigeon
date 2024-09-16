@@ -3,6 +3,7 @@ import { View, StyleSheet, Image, Pressable, Platform } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
+import ReplyBalloon from '~components/ReplyBalloon';
 import Carousel from 'react-native-reanimated-carousel';
 import { checkFileType } from '~utils/strings';
 import {
@@ -50,7 +51,11 @@ type MyBalloonProps = {
   audioRecorderPlayer: AudioRecorderPlayer;
   selectMessages: (messages: any[]) => void;
   selectedMessages: any[];
-  setMessageToReply: (message: any) => void;
+  setRepliedToMessage: (
+    message: { _id: string; text: string; chatMember: string } | null,
+  ) => void;
+  chatMember: any;
+  scrollToMessage: (index: string) => void;
 };
 
 const SWIPE_THRESHOLD = 100;
@@ -61,12 +66,16 @@ const Balloon: React.FC<MyBalloonProps> = ({
   audioRecorderPlayer,
   selectMessages,
   selectedMessages,
-  setMessageToReply,
+  setRepliedToMessage,
+  chatMember,
+  scrollToMessage,
 }) => {
   const realm = useRealm();
   const [activeSlide, setActiveSlide] = useState(0);
   const translateX = useSharedValue(0);
 
+  const chatMemberName = chatMember?.displayName;
+  const repliedToMessage = message.repliedToMessage;
   const createdTime = message.didCommMessage.created_time;
   const messageStatus = message.status;
   const textMessage = message.didCommMessage.body.textMessage;
@@ -106,7 +115,11 @@ const Balloon: React.FC<MyBalloonProps> = ({
     })
     .onEnd(() => {
       if (translateX.value > SWIPE_THRESHOLD) {
-        runOnJS(setMessageToReply)({ textMessage, id: messageId });
+        runOnJS(setRepliedToMessage)({
+          text: textMessage.slice(0, 30),
+          _id: messageId,
+          chatMember: chatMemberName,
+        });
       }
       translateX.value = 0;
     });
@@ -513,6 +526,12 @@ const Balloon: React.FC<MyBalloonProps> = ({
   return (
     <GestureDetector gesture={panGesture}>
       <Animated.View style={rStyle}>
+        {repliedToMessage && (
+          <ReplyBalloon
+            message={repliedToMessage}
+            scrollToMessage={scrollToMessage}
+          />
+        )}
         <Pressable
           style={[styles().container, isSelected && styles().selectedContainer]}
           delayLongPress={switchedToRegularPress ? 0 : 500}

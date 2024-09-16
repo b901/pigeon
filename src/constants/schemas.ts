@@ -75,6 +75,22 @@ export class DidCommMessage extends Realm.Object {
   attachments!: Attachment[];
 }
 
+export class RepliedToMessage extends Realm.Object {
+  static schema = {
+    name: 'RepliedToMessage',
+    embedded: true,
+    properties: {
+      _id: 'string',
+      text: 'string',
+      chatMember: 'string',
+    },
+  };
+
+  _id!: string;
+  text!: string;
+  chatMember!: string;
+}
+
 export class Message extends Realm.Object {
   static schema = {
     name: REALM_SCHEMA_NAMES.MESSAGE,
@@ -86,8 +102,7 @@ export class Message extends Realm.Object {
       didCommMessage: 'DidCommMessage',
       status: 'string?',
       reaction: 'string?',
-      repliedToId: 'string?',
-      repliedToMessage: 'string?',
+      repliedToMessage: 'RepliedToMessage?',
     },
   };
 
@@ -97,8 +112,7 @@ export class Message extends Realm.Object {
   didCommMessage!: DidCommMessage;
   status?: string; // pending, sent, delivered, read, failed
   reaction?: string;
-  repliedToId?: string;
-  repliedToMessage?: string;
+  repliedToMessage?: RepliedToMessage;
 }
 
 export class Chat extends Realm.Object {

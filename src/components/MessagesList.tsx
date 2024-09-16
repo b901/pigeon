@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, FlatList, ActivityIndicator } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { usePushNotifications } from '~providers/PushNotificationsProvider';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
@@ -17,8 +17,8 @@ type MessagesListProps = {
   selectMessages: any;
   selectedMessages: any;
   chatId: string;
-  setMessageToReply: (
-    message: { id: string; textMessage: string } | null,
+  setRepliedToMessage: (
+    message: { _id: string; text: string; chatMember: string } | null,
   ) => void;
 };
 
@@ -28,8 +28,10 @@ const MessagesList: React.FC<MessagesListProps> = ({
   selectMessages,
   selectedMessages,
   chatId,
-  setMessageToReply,
+  setRepliedToMessage,
 }) => {
+  const [scrollToIndex, setScrollToIndex] = useState<number | null>(null);
+  const messagesListRef = useRef<FlashList<any>>(null);
   const realm = useRealm();
   const { arrivedMessageRendered } = usePushNotifications();
   const {
@@ -38,6 +40,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
     fetchPaginatedMessages,
     initializeChatMessages,
     reset,
+    findMessage,
   } = useChatsAndGroups();
   const isFocused = useIsFocused();
 
@@ -69,12 +72,33 @@ const MessagesList: React.FC<MessagesListProps> = ({
     }
   }, [isFocused, reset]);
 
+  const scrollToMessage = useCallback(
+    async (messageId: string) => {
+      try {
+        const result = await findMessage(chatId, messageId);
+        if (result) {
+          setScrollToIndex(result.index);
+        }
+      } catch (error) {
+        console.error('Error finding message:', error);
+      }
+    },
+    [findMessage, chatId],
+  );
+
+  useEffect(() => {
+    if (scrollToIndex !== null) {
+      messagesListRef.current?.scrollToIndex({
+        index: scrollToIndex,
+        animated: false,
+      });
+      setScrollToIndex(null);
+    }
+  }, [scrollToIndex]);
+
   const renderBalloon = useCallback(
-    ({ item }: any) => {
+    ({ item }: { item: any }) => {
       if (!item.isValid()) {
-        // TODO: Realm has an issue with deletion: https://github.com/realm/realm-js/issues/6872
-        //       Realm is a zero copy system. An object should be properly ref-counted when used so that it's always valid.
-        //       The "correct" solution would be to fix/patch realm or so that deletions are "lazy" and only proceed when all refs are freed up.
         return null;
       }
 
@@ -82,9 +106,11 @@ const MessagesList: React.FC<MessagesListProps> = ({
 
       return (
         <Balloon
-          setMessageToReply={setMessageToReply}
+          scrollToMessage={scrollToMessage}
+          setRepliedToMessage={setRepliedToMessage}
           message={item}
           isMyBalloon={chatMember?.myDid === item.didCommMessage.from}
+          chatMember={chatMember}
           audioRecorderPlayer={audioRecorderPlayer}
           selectMessages={selectMessages}
           selectedMessages={selectedMessages}
@@ -97,13 +123,25 @@ const MessagesList: React.FC<MessagesListProps> = ({
       selectMessages,
       selectedMessages,
       arrivedMessageRendered,
-      setMessageToReply,
+      setRepliedToMessage,
+      scrollToMessage,
     ],
   );
 
+  const renderFooter = useCallback(() => {
+    if (isFetching) {
+      return <ActivityIndicator size="large" color="#0000ff" />;
+    }
+    return null;
+  }, [isFetching]);
+
+  console.log('HERE');
+
   return (
     <FlashList
+      ref={messagesListRef}
       ListFooterComponent={ChatHeaderComponent}
+      ListHeaderComponent={renderFooter}
       keyExtractor={(item: any) =>
         item?.isValid() ? item?._id : generateNewUUID()
       }
@@ -111,7 +149,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
       refreshing={isFetching}
       onEndReachedThreshold={0.01}
       onEndReached={handleFetchPaginatedMessages}
-      estimatedItemSize={normalizeSize(86)}
+      estimatedItemSize={normalizeSize(117)}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
       data={chatMessages}

@@ -105,6 +105,47 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
     [chats],
   );
 
+  const findMessage = useCallback(
+    async (chatId: string, messageId: string) => {
+      const messages = realm
+        .objects(REALM_SCHEMA_NAMES.MESSAGE)
+        .filtered(`chatId == "${chatId}"`);
+
+      const messageIndex = messages.findIndex(msg => msg._id === messageId);
+
+      if (messageIndex === -1) {
+        return null;
+      }
+
+      const totalMessages = messages.length;
+      const totalLoaded = chatMessages.length;
+      const startIndex = messageIndex;
+      const endIndex = totalMessages - totalLoaded;
+
+      if (startIndex >= endIndex) {
+        return {
+          message: messages[messageIndex],
+          index: totalMessages - messageIndex - 1,
+        };
+      }
+
+      const newMessages = messages.slice(startIndex, endIndex).reverse();
+
+      if (newMessages.length > 0) {
+        setChatMessages(currentMessages => [
+          ...currentMessages,
+          ...newMessages,
+        ]);
+      }
+
+      return {
+        message: messages[messageIndex],
+        index: totalMessages - messageIndex - 1,
+      };
+    },
+    [chatMessages.length, realm],
+  );
+
   useEffect(() => {
     const chatWalletObjects = realm.objects(REALM_SCHEMA_NAMES.CHAT);
     const chatMessagesWalletObjects = realm.objects(REALM_SCHEMA_NAMES.MESSAGE);
@@ -134,6 +175,7 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
         initializeChatMessages,
         isFetching,
         reset,
+        findMessage,
       }}>
       {children}
     </ChatsAndGroupsContext.Provider>

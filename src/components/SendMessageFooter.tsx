@@ -39,9 +39,9 @@ interface ISendMessageFooterProps {
   audioRecorderPlayer: AudioRecorderPlayer;
   chatId: string;
   chatMember: any;
-  messageToReply: any;
-  setMessageToReply: (
-    message: { id: string; textMessage: string } | null,
+  repliedToMessage: { _id: string; text: string; chatMember: string } | null;
+  setRepliedToMessage: (
+    message: { _id: string; text: string; chatMember: string } | null,
   ) => void;
 }
 
@@ -49,8 +49,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   audioRecorderPlayer,
   chatId,
   chatMember,
-  messageToReply,
-  setMessageToReply,
+  repliedToMessage,
+  setRepliedToMessage,
 }) => {
   const realm = useRealm();
   const [newMessageText, setNewMessageText] = useState('');
@@ -259,9 +259,11 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       chatId,
       newMessageText,
       attachments,
+      repliedToMessage,
     );
 
     setNewMessageText('');
+    setRepliedToMessage(null);
     setAttachments([]);
     setMessageSendingLoading(false);
   }, [
@@ -272,6 +274,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     newMessageText,
     realm,
     socketSendMessage,
+    setRepliedToMessage,
+    repliedToMessage,
   ]);
 
   useEffect(() => {
@@ -466,16 +470,16 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   ]);
 
   const renderReplyBox = useCallback(() => {
-    if (messageToReply) {
+    if (repliedToMessage) {
       return (
         <ReplyBox
-          message={messageToReply?.textMessage}
+          message={repliedToMessage?.text}
           name={chatMember?.displayName}
-          setMessageToReply={setMessageToReply}
+          setRepliedToMessage={setRepliedToMessage}
         />
       );
     }
-  }, [messageToReply, chatMember?.displayName, setMessageToReply]);
+  }, [repliedToMessage, chatMember?.displayName, setRepliedToMessage]);
 
   return (
     <>

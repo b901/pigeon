@@ -9,15 +9,13 @@ import { Cancel } from '~assets/icons';
 type ReplyBoxProps = {
   message: string;
   name: string;
-  setMessageToReply: (
-    message: { id: string; textMessage: string } | null,
-  ) => void;
+  setRepliedToMessage: (message: { _id: string; text: string } | null) => void;
 };
 
-const ReplyBox = ({ message, name, setMessageToReply }: ReplyBoxProps) => {
+const ReplyBox = ({ message, name, setRepliedToMessage }: ReplyBoxProps) => {
   const handleCancel = useCallback(() => {
-    setMessageToReply(null);
-  }, [setMessageToReply]);
+    setRepliedToMessage(null);
+  }, [setRepliedToMessage]);
 
   return (
     <View style={styles.container}>
