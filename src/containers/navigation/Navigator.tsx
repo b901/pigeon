@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import BootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
 import {
@@ -78,6 +78,13 @@ import {
 } from '~constants/schemas';
 import { RealmProvider } from '@realm/react';
 import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
+import {
+  useFonts,
+  Inter_300Light,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+} from '@expo-google-fonts/inter';
 
 const keystoreOptions = {
   // TODO: This triggers a prompt for keychain biometrics to get the master key on iOS. This is different biometrics from the
@@ -380,14 +387,23 @@ const MainStackNavigator = () => {
   );
 };
 
-const hideBootsplash = async () => {
-  await BootSplash.hide({ fade: true });
-};
-
 const Navigator = () => {
   const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
+  useFonts({
+    Inter_300Light,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  });
+
+  const hideBootsplash = useCallback(async () => {
+    // TODO: There is an ongoing issue with fontsLoaded from useFonts hook: https://github.com/expo/expo/issues/21885
+    //       We should check if the font has loaded and then to hide the splash screen, but for now we will hide it
+    //       nonetheless because fontsLoaded is almost always false.
+    await BootSplash.hide({ fade: true });
+  }, []);
 
   useEffect(() => {
     const fetchMasterKey = async () => {

@@ -9,6 +9,7 @@ import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
+import { generateNewUUID } from '~utils/cryptographyHelpers';
 
 const MessagesList: React.FC<any> = ({
   chatMember,
@@ -58,6 +59,13 @@ const MessagesList: React.FC<any> = ({
 
   const renderBalloon = useCallback(
     ({ item }: any) => {
+      if (!item.isValid()) {
+        // TODO: Realm has an issue with deletion: https://github.com/realm/realm-js/issues/6872
+        //       Realm is a zero copy system. An object should be properly ref-counted when used so that it's always valid.
+        //       The "correct" solution would be to fix/patch realm or so that deletions are "lazy" and only proceed when all refs are freed up.
+        return null;
+      }
+
       arrivedMessageRendered.current = true;
 
       return (
@@ -82,7 +90,9 @@ const MessagesList: React.FC<any> = ({
   return (
     <FlashList
       ListFooterComponent={ChatHeaderComponent}
-      keyExtractor={(item: any) => item?._id}
+      keyExtractor={(item: any) =>
+        item?.isValid() ? item?._id : generateNewUUID()
+      }
       inverted
       refreshing={isFetching}
       onEndReachedThreshold={0.01}

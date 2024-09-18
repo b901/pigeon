@@ -33,7 +33,6 @@ import {
   deleteMessagesForMe,
 } from '~utils/cryptographyHelpers';
 import PopUpModal from '~/components/PopUpModal';
-import { sleep } from '~/utils/asyncFunctions';
 
 type OptionsHeaderProps = {
   chatMember: {
@@ -151,18 +150,22 @@ const ChatView = () => {
   }, [deletionModalVisible]);
 
   const handleDeleteMessagesForEveryone = useCallback(async () => {
-    if (selectedMessages.length) {
-      const selectedIds = selectedMessages.map(msg => msg._id);
-      setDeletionForEveryoneLoading(true);
-      await sleep(500);
-      setSelectedMessages([]);
-      await deleteMessages(
-        realm,
-        socketSendMessage,
-        chatMember.myDid,
-        chatMember.theirDid,
-        selectedIds,
-      );
+    try {
+      if (selectedMessages.length) {
+        const selectedIds = selectedMessages.map(msg => msg._id);
+        setDeletionForEveryoneLoading(true);
+        await deleteMessages(
+          realm,
+          socketSendMessage,
+          chatMember.myDid,
+          chatMember.theirDid,
+          selectedIds,
+        );
+        setSelectedMessages([]);
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
       setDeletionForEveryoneLoading(false);
       toggleDeletionModal();
     }
@@ -174,15 +177,19 @@ const ChatView = () => {
     toggleDeletionModal,
   ]);
 
-  const handleDeleteMessagesForMe = useCallback(async () => {
+  const handleDeleteMessagesForMe = useCallback(() => {
     if (selectedMessages.length) {
-      const selectedIds = selectedMessages.map(msg => msg._id);
-      setDeletionForMeLoading(true);
-      await sleep(500); // TODO: We are simulating loading to prevent race conditions. Realm has an issue with deletion in combination with VirtualizedLists: https://github.com/realm/realm-js/issues/6872
-      setSelectedMessages([]);
-      deleteMessagesForMe(realm, selectedIds);
-      setDeletionForMeLoading(false);
-      toggleDeletionModal();
+      try {
+        const selectedIds = selectedMessages.map(msg => msg._id);
+        setDeletionForMeLoading(true);
+        deleteMessagesForMe(realm, selectedIds);
+        setSelectedMessages([]);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setDeletionForMeLoading(false);
+        toggleDeletionModal();
+      }
     }
   }, [realm, selectedMessages, toggleDeletionModal]);
 

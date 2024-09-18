@@ -72,16 +72,17 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   );
 
   const onChatMessagesChange = useCallback((objects: any, changes: any) => {
-    let deletedChatMessages: number[] = [];
-    changes.deletions.forEach((index: number) => {
-      deletedChatMessages = objects.filter((_, i) => i !== index);
-    });
-
-    if (deletedChatMessages.length > 0) {
-      setChatMessages([...deletedChatMessages].reverse());
-      return;
+    // Handle deletions
+    const deletedIds = new Set(changes.deletions);
+    if (deletedIds) {
+      setChatMessages(currentChatMessages => {
+        return currentChatMessages.filter(
+          message => message.isValid() && !deletedIds.has(message._id),
+        );
+      });
     }
 
+    // Handle insertions
     setChatMessages(currentChatMessages => {
       let updatedChatMessages = [...currentChatMessages];
 

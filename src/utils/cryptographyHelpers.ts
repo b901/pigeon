@@ -104,7 +104,7 @@ const packMessage = async (
 
     return encryptedMsg;
   } catch (err) {
-    console.log(err);
+    throw err;
   }
 };
 
@@ -130,13 +130,17 @@ export const deleteMessagesForMe = (
   realm: Realm,
   messageIds: Array<string>,
 ) => {
-  realm.write(() => {
-    const messagesToDelete = realm
-      .objects(REALM_SCHEMA_NAMES.MESSAGE)
-      .filtered('_id in $0', messageIds);
+  try {
+    realm.write(() => {
+      const messagesToDelete = realm
+        .objects(REALM_SCHEMA_NAMES.MESSAGE)
+        .filtered('_id in $0', messageIds);
 
-    realm.delete(messagesToDelete);
-  });
+      realm.delete(messagesToDelete);
+    });
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const deleteMessages = async (
@@ -146,29 +150,29 @@ export const deleteMessages = async (
   theirDid: string,
   messageIds: Array<string>,
 ) => {
-  const didCommMessage: DIDCommMessage = {
-    id: generateNewUUID(),
-    typ: 'application/didcomm-plain+json',
-    type: 'https://pigeonapp.org/protocol/didcomm/1.0/delete-messages',
-    from: myDid,
-    to: [theirDid],
-    body: { messageIds },
-  };
-
-  const packedMessage = await packMessage(
-    didCommMessage,
-    myDid,
-    theirDid,
-    realm,
-  );
-
-  if (packedMessage) {
-    const messageToSend = {
-      packedMessage,
-      messageType: 'delete-messages', // TODO: Use this for now. This is because mediator currently cannot see message type using DIDComm.
+  try {
+    const didCommMessage: DIDCommMessage = {
+      id: generateNewUUID(),
+      typ: 'application/didcomm-plain+json',
+      type: 'https://pigeonapp.org/protocol/didcomm/1.0/delete-messages',
+      from: myDid,
+      to: [theirDid],
+      body: { messageIds },
     };
 
-    try {
+    const packedMessage = await packMessage(
+      didCommMessage,
+      myDid,
+      theirDid,
+      realm,
+    );
+
+    if (packedMessage) {
+      const messageToSend = {
+        packedMessage,
+        messageType: 'delete-messages', // TODO: Use this for now. This is because mediator currently cannot see message type using DIDComm.
+      };
+
       socketSendMessage(messageToSend, (response: any) => {
         if (response.status === 'OK') {
           realm.write(() => {
@@ -180,9 +184,9 @@ export const deleteMessages = async (
           });
         }
       });
-    } catch (err) {
-      console.log(err);
     }
+  } catch (error) {
+    throw error;
   }
 };
 
