@@ -45,7 +45,7 @@ type AttachmentWithMetadata = {
   };
 };
 
-type MyBalloonProps = {
+type BalloonProps = {
   message: any;
   isMyBalloon: boolean;
   audioRecorderPlayer: AudioRecorderPlayer;
@@ -56,11 +56,12 @@ type MyBalloonProps = {
   ) => void;
   chatMember: any;
   scrollToMessage: (index: string) => void;
+  shouldHighlight: boolean;
 };
 
 const SWIPE_THRESHOLD = 100;
 
-const Balloon: React.FC<MyBalloonProps> = ({
+const Balloon: React.FC<BalloonProps> = ({
   message,
   isMyBalloon,
   audioRecorderPlayer,
@@ -69,6 +70,7 @@ const Balloon: React.FC<MyBalloonProps> = ({
   setRepliedToMessage,
   chatMember,
   scrollToMessage,
+  shouldHighlight,
 }) => {
   const realm = useRealm();
   const [activeSlide, setActiveSlide] = useState(0);
@@ -533,7 +535,11 @@ const Balloon: React.FC<MyBalloonProps> = ({
           />
         )}
         <Pressable
-          style={[styles().container, isSelected && styles().selectedContainer]}
+          style={[
+            styles().container,
+            isSelected && styles().selectedContainer,
+            shouldHighlight && styles().highlightedContainer,
+          ]}
           delayLongPress={switchedToRegularPress ? 0 : 500}
           onLongPress={handleSelectMessage}>
           {isMyBalloon && (
@@ -587,6 +593,9 @@ const styles = (imageSize?: { width: number; height: number }) =>
       justifyContent: 'space-between',
     },
     selectedContainer: {
+      backgroundColor: colors.primaryBlueOpacity35,
+    },
+    highlightedContainer: {
       backgroundColor: colors.primaryBlueOpacity35,
     },
     balloonWithAttachments: {

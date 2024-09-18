@@ -9,7 +9,9 @@ import { Cancel } from '~assets/icons';
 type ReplyBoxProps = {
   message: string;
   name: string;
-  setRepliedToMessage: (message: { _id: string; text: string } | null) => void;
+  setRepliedToMessage: (
+    message: { _id: string; text: string; chatMember: string } | null,
+  ) => void;
 };
 
 const ReplyBox = ({ message, name, setRepliedToMessage }: ReplyBoxProps) => {

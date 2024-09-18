@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, FlatList, ActivityIndicator } from 'react-native';
+import { StyleSheet, ActivityIndicator } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { usePushNotifications } from '~providers/PushNotificationsProvider';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
@@ -30,6 +30,9 @@ const MessagesList: React.FC<MessagesListProps> = ({
   chatId,
   setRepliedToMessage,
 }) => {
+  const [highlightedMessageId, setHighlightedMessageId] = useState<
+    string | null
+  >(null);
   const [scrollToIndex, setScrollToIndex] = useState<number | null>(null);
   const messagesListRef = useRef<FlashList<any>>(null);
   const realm = useRealm();
@@ -78,6 +81,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
         const result = await findMessage(chatId, messageId);
         if (result) {
           setScrollToIndex(result.index);
+          setHighlightedMessageId(messageId);
         }
       } catch (error) {
         console.error('Error finding message:', error);
@@ -96,6 +100,16 @@ const MessagesList: React.FC<MessagesListProps> = ({
     }
   }, [scrollToIndex]);
 
+  useEffect(() => {
+    if (highlightedMessageId !== null) {
+      const timer = setTimeout(() => {
+        setHighlightedMessageId(null);
+      }, 1500);
+
+      return () => clearTimeout(timer);
+    }
+  }, [highlightedMessageId]);
+
   const renderBalloon = useCallback(
     ({ item }: { item: any }) => {
       if (!item.isValid()) {
@@ -109,6 +123,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
           scrollToMessage={scrollToMessage}
           setRepliedToMessage={setRepliedToMessage}
           message={item}
+          shouldHighlight={highlightedMessageId === item._id}
           isMyBalloon={chatMember?.myDid === item.didCommMessage.from}
           chatMember={chatMember}
           audioRecorderPlayer={audioRecorderPlayer}
@@ -125,6 +140,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
       arrivedMessageRendered,
       setRepliedToMessage,
       scrollToMessage,
+      highlightedMessageId,
     ],
   );
 
@@ -134,8 +150,6 @@ const MessagesList: React.FC<MessagesListProps> = ({
     }
     return null;
   }, [isFetching]);
-
-  console.log('HERE');
 
   return (
     <FlashList
@@ -154,7 +168,11 @@ const MessagesList: React.FC<MessagesListProps> = ({
       contentContainerStyle={styles.contentContainer}
       data={chatMessages}
       renderItem={renderBalloon}
-      extraData={[selectedMessages.length, chatMember?.status]}
+      extraData={[
+        selectedMessages.length,
+        chatMember?.status,
+        highlightedMessageId,
+      ]}
     />
   );
 };
