@@ -196,6 +196,11 @@ export const sendMessage = async (
   chatId: string,
   text: string,
   attachments: Array<any> = [],
+  repliedToMessage: {
+    repliedToMessageId: string;
+    textMessage: string;
+    chatMember: string;
+  } | null = null,
 ) => {
   const didCommMessage: DIDCommMessage = {
     id: generateNewUUID(),
@@ -204,7 +209,7 @@ export const sendMessage = async (
     from: myDid,
     to: [theirDid],
     created_time: new Date().getTime(),
-    body: { textMessage: text, chatId },
+    body: { textMessage: text, chatId, repliedToMessage },
     attachments,
   };
 
