@@ -10,7 +10,11 @@ type ReplyBoxProps = {
   message: string;
   name: string;
   setRepliedToMessage: (
-    message: { _id: string; text: string; chatMember: string } | null,
+    message: {
+      repliedToMessageId: string;
+      textMessage: string;
+      chatMember: string;
+    } | null,
   ) => void;
 };
 
@@ -18,6 +22,29 @@ const ReplyBox = ({ message, name, setRepliedToMessage }: ReplyBoxProps) => {
   const handleCancel = useCallback(() => {
     setRepliedToMessage(null);
   }, [setRepliedToMessage]);
+
+  const renderMessageOrAttachmentPlaceholder = useCallback(() => {
+    if (message) {
+      return (
+        <CustomText
+          text={message}
+          variant={'h6'}
+          color={colors.shadowBlue}
+          weight={'regular'}
+          numberOfLines={1}
+          customStyle={styles.messageText}
+        />
+      );
+    }
+    return (
+      <CustomText
+        text={'Message with attachment.'}
+        variant={'h6'}
+        color={colors.shadowBlue}
+        weight={'regular'}
+      />
+    );
+  }, [message]);
 
   return (
     <View style={styles.container}>
@@ -28,14 +55,7 @@ const ReplyBox = ({ message, name, setRepliedToMessage }: ReplyBoxProps) => {
           color={colors.midGray}
           weight={'regular'}
         />
-        <CustomText
-          text={message}
-          variant={'h6'}
-          color={colors.shadowBlue}
-          weight={'regular'}
-          numberOfLines={1}
-          customStyle={styles.messageText}
-        />
+        {renderMessageOrAttachmentPlaceholder()}
       </View>
       <IconButton icon={Cancel} onPress={handleCancel} />
     </View>

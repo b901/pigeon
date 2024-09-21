@@ -52,11 +52,16 @@ type BalloonProps = {
   selectMessages: (messages: any[]) => void;
   selectedMessages: any[];
   setRepliedToMessage: (
-    message: { _id: string; text: string; chatMember: string } | null,
+    message: {
+      repliedToMessageId: string;
+      textMessage: string;
+      chatMember: string;
+    } | null,
   ) => void;
   chatMember: any;
   scrollToMessage: (index: string) => void;
   shouldHighlight: boolean;
+  onLayout?: (height: number) => void; // New prop for height reporting
 };
 
 const SWIPE_THRESHOLD = 100;
@@ -71,13 +76,14 @@ const Balloon: React.FC<BalloonProps> = ({
   chatMember,
   scrollToMessage,
   shouldHighlight,
+  onLayout,
 }) => {
   const realm = useRealm();
   const [activeSlide, setActiveSlide] = useState(0);
   const translateX = useSharedValue(0);
 
   const chatMemberName = chatMember?.displayName;
-  const repliedToMessage = message.repliedToMessage;
+  const repliedToMessage = message.didCommMessage.body.repliedToMessage;
   const createdTime = message.didCommMessage.created_time;
   const messageStatus = message.status;
   const textMessage = message.didCommMessage.body.textMessage;
@@ -118,8 +124,8 @@ const Balloon: React.FC<BalloonProps> = ({
     .onEnd(() => {
       if (translateX.value > SWIPE_THRESHOLD) {
         runOnJS(setRepliedToMessage)({
-          text: textMessage.slice(0, 30),
-          _id: messageId,
+          textMessage: textMessage?.slice(0, 30) || '',
+          repliedToMessageId: messageId,
           chatMember: chatMemberName,
         });
       }
@@ -522,14 +528,27 @@ const Balloon: React.FC<BalloonProps> = ({
     [selectedMessages, message._id],
   );
 
-  const isAttachmentBalloon = attachmentsPresent && !attachmentIsAudioRecording;
+  const isAttachmentBalloonButNotAudioMessage =
+    attachmentsPresent && !attachmentIsAudioRecording;
   const isTextBalloon = !attachmentsPresent && textMessage;
+
+  const handleLayout = useCallback(
+    (event: any) => {
+      const { height } = event.nativeEvent.layout;
+      if (onLayout) {
+        onLayout(height);
+      }
+    },
+    [onLayout],
+  );
 
   return (
     <GestureDetector gesture={panGesture}>
-      <Animated.View style={rStyle}>
+      <Animated.View style={rStyle} onLayout={handleLayout}>
         {repliedToMessage && (
           <ReplyBalloon
+            chatMemberName={chatMemberName}
+            isMyBalloon={isMyBalloon}
             message={repliedToMessage}
             scrollToMessage={scrollToMessage}
           />
@@ -556,7 +575,8 @@ const Balloon: React.FC<BalloonProps> = ({
           <View
             style={[
               styles().balloon,
-              isAttachmentBalloon && styles().balloonWithAttachments,
+              isAttachmentBalloonButNotAudioMessage &&
+                styles().balloonWithAttachments,
               isTextBalloon && styles().balloonTextContainer,
               isMyBalloon ? null : styles().theirBalloon,
             ]}>

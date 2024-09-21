@@ -39,9 +39,17 @@ interface ISendMessageFooterProps {
   audioRecorderPlayer: AudioRecorderPlayer;
   chatId: string;
   chatMember: any;
-  repliedToMessage: { _id: string; text: string; chatMember: string } | null;
+  repliedToMessage: {
+    repliedToMessageId: string;
+    textMessage: string;
+    chatMember: string;
+  } | null;
   setRepliedToMessage: (
-    message: { _id: string; text: string; chatMember: string } | null,
+    message: {
+      repliedToMessageId: string;
+      textMessage: string;
+      chatMember: string;
+    } | null,
   ) => void;
 }
 
@@ -346,6 +354,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         chatId,
         newMessageText,
         audioRecordingAttachment,
+        repliedToMessage,
       );
     } catch (error) {
       console.error('Error stopping audio recording', error);
@@ -358,6 +367,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     socketSendMessage,
     audioRecorderPlayer,
     chatId,
+    repliedToMessage,
   ]);
 
   const renderCorrectRoundButton = useCallback(() => {
@@ -473,7 +483,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     if (repliedToMessage) {
       return (
         <ReplyBox
-          message={repliedToMessage?.text}
+          message={repliedToMessage?.textMessage}
           name={chatMember?.displayName}
           setRepliedToMessage={setRepliedToMessage}
         />

@@ -197,8 +197,8 @@ export const sendMessage = async (
   text: string,
   attachments: Array<any> = [],
   repliedToMessage: {
-    _id: string;
-    text: string;
+    repliedToMessageId: string;
+    textMessage: string;
     chatMember: string;
   } | null = null,
 ) => {
@@ -209,7 +209,7 @@ export const sendMessage = async (
     from: myDid,
     to: [theirDid],
     created_time: new Date().getTime(),
-    body: { textMessage: text, chatId },
+    body: { textMessage: text, chatId, repliedToMessage },
     attachments,
   };
 
@@ -219,7 +219,6 @@ export const sendMessage = async (
     didCommMessage,
     status: 'pending',
     isPinned: false,
-    repliedToMessage,
   };
 
   const message = realm.write(() => {

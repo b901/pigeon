@@ -49,22 +49,24 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
 
       const messages = realm
         .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatId}"`);
+        .filtered(`chatId == "${chatId}"`)
+        .sorted('didCommMessage.created_time', true); // Latest to oldest
 
       const totalLoaded = chatMessages.length;
-      const endIndex = Math.max(messages.length - totalLoaded, 0); // Where the current messages start
-      const startIndex = Math.max(endIndex - 20, 0); // Fetch the next older 20 messages
+      const totalMessages = messages.length;
 
-      const newMessages = messages.slice(startIndex, endIndex).reverse(); // Reverse to maintain correct order in a reversed FlatList
-
-      if (newMessages.length === 0) {
+      if (totalLoaded >= totalMessages) {
         setHasMoreMessages(false);
-      } else {
-        setChatMessages(currentMessages => [
-          ...currentMessages,
-          ...newMessages, // Append at the end (because FlatList is reversed, this is visually "prepending")
-        ]);
+        setIsFetching(false);
+        return;
       }
+
+      const startIndex = totalLoaded;
+      const endIndex = Math.min(totalLoaded + 20, totalMessages);
+
+      const newMessages = messages.slice(startIndex, endIndex);
+
+      setChatMessages(currentMessages => [...currentMessages, ...newMessages]); // Append older messages
 
       setIsFetching(false);
     },
@@ -109,41 +111,58 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
     async (chatId: string, messageId: string) => {
       const messages = realm
         .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatId}"`);
+        .filtered(`chatId == "${chatId}"`)
+        .sorted('didCommMessage.created_time', true); // Latest to oldest
 
-      const messageIndex = messages.findIndex(msg => msg._id === messageId);
+      const messageIndexInAllMessages = messages.findIndex(
+        msg => msg._id === messageId,
+      );
 
-      if (messageIndex === -1) {
-        return null;
+      if (messageIndexInAllMessages === -1) {
+        return null; // Message not found
       }
 
-      const totalMessages = messages.length;
-      const totalLoaded = chatMessages.length;
-      const startIndex = messageIndex;
-      const endIndex = totalMessages - totalLoaded;
+      const indexInChatMessages = chatMessages.findIndex(
+        msg => msg._id === messageId,
+      );
 
-      if (startIndex >= endIndex) {
+      if (indexInChatMessages !== -1) {
+        // Message is already loaded
         return {
-          message: messages[messageIndex],
-          index: totalMessages - messageIndex - 1,
+          message: messages[messageIndexInAllMessages],
+          index: indexInChatMessages,
         };
       }
 
-      const newMessages = messages.slice(startIndex, endIndex).reverse();
+      // Load messages up to the target message
+      const messagesToLoad = messages.slice(
+        chatMessages.length,
+        messageIndexInAllMessages + 1,
+      );
 
-      if (newMessages.length > 0) {
-        setChatMessages(currentMessages => [
-          ...currentMessages,
-          ...newMessages,
-        ]);
-      }
+      // Update chatMessages and find the new index
+      return new Promise(resolve => {
+        setChatMessages(currentMessages => {
+          const mergedMessages = [...currentMessages];
 
-      return {
-        message: messages[messageIndex],
-        index: totalMessages - messageIndex - 1,
-      };
+          messagesToLoad.forEach(msg => {
+            mergedMessages.push(msg); // Append older messages at the end
+          });
+
+          const newIndexInChatMessages = mergedMessages.findIndex(
+            msg => msg._id === messageId,
+          );
+
+          resolve({
+            message: messages[messageIndexInAllMessages],
+            index: newIndexInChatMessages,
+          });
+
+          return mergedMessages;
+        });
+      });
     },
-    [chatMessages.length, realm],
+    [chatMessages, realm],
   );
 
   useEffect(() => {

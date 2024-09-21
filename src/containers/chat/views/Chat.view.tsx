@@ -118,8 +118,8 @@ const ChatView = () => {
   const { params } = useRoute<any>();
   const { selectChatById } = useChatsAndGroups();
   const [repliedToMessage, setRepliedToMessage] = useState<{
-    _id: string;
-    text: string;
+    repliedToMessageId: string;
+    textMessage: string;
     chatMember: string;
   } | null>(null);
   const [chatMember, setChatMember] = useState<any>(null);

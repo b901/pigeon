@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useLayoutEffect,
+} from 'react';
 import { StyleSheet, ActivityIndicator } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { usePushNotifications } from '~providers/PushNotificationsProvider';
@@ -9,7 +15,6 @@ import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
-import { generateNewUUID } from '~utils/cryptographyHelpers';
 
 type MessagesListProps = {
   chatMember: any;
@@ -18,7 +23,11 @@ type MessagesListProps = {
   selectedMessages: any;
   chatId: string;
   setRepliedToMessage: (
-    message: { _id: string; text: string; chatMember: string } | null,
+    message: {
+      repliedToMessageId: string;
+      textMessage: string;
+      chatMember: string;
+    } | null,
   ) => void;
 };
 
@@ -55,13 +64,10 @@ const MessagesList: React.FC<MessagesListProps> = ({
     try {
       const messages = realm
         .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatId}"`);
+        .filtered(`chatId == "${chatId}"`)
+        .sorted('didCommMessage.created_time', true); // Latest to oldest
 
-      const totalMessages = messages.length;
-      const startIndex = Math.max(totalMessages - 20, 0);
-      const latestMessages = messages
-        .slice(startIndex, totalMessages)
-        .reverse();
+      const latestMessages = messages.slice(0, 20);
 
       initializeChatMessages([...latestMessages]);
     } catch (error) {
@@ -82,6 +88,26 @@ const MessagesList: React.FC<MessagesListProps> = ({
         if (result) {
           setScrollToIndex(result.index);
           setHighlightedMessageId(messageId);
+
+          // This function will retry scrolling until the message is fully rendered
+          const ensureMessageRendered = (retryCount = 0) => {
+            if (balloonHeightCache.current[messageId] || retryCount > 10) {
+              // Message is rendered or max retries reached, do nothing
+              return;
+            } else {
+              // Retry scrolling to the index after a short delay
+              setTimeout(() => {
+                messagesListRef.current?.scrollToIndex({
+                  index: result.index,
+                  animated: false,
+                  viewPosition: 0.5,
+                });
+                ensureMessageRendered(retryCount + 1); // Retry
+              }, 100); // Adjust delay as needed
+            }
+          };
+
+          ensureMessageRendered();
         }
       } catch (error) {
         console.error('Error finding message:', error);
@@ -90,13 +116,17 @@ const MessagesList: React.FC<MessagesListProps> = ({
     [findMessage, chatId],
   );
 
-  useEffect(() => {
-    if (scrollToIndex !== null) {
-      messagesListRef.current?.scrollToIndex({
+  // Height cache to optimize performance
+  const balloonHeightCache = useRef<{ [key: string]: number }>({});
+
+  useLayoutEffect(() => {
+    if (scrollToIndex !== null && messagesListRef.current) {
+      messagesListRef.current.scrollToIndex({
         index: scrollToIndex,
         animated: false,
+        viewPosition: 0.5,
       });
-      setScrollToIndex(null);
+      setScrollToIndex(null); // Reset after scrolling
     }
   }, [scrollToIndex]);
 
@@ -110,13 +140,28 @@ const MessagesList: React.FC<MessagesListProps> = ({
     }
   }, [highlightedMessageId]);
 
+  const handleBalloonLayout = useCallback(
+    (messageId: string, height: number) => {
+      balloonHeightCache.current[messageId] = height;
+    },
+    [],
+  );
+
+  const overrideItemLayout = useCallback((layout: any, item: any) => {
+    if (balloonHeightCache.current[item._id]) {
+      layout.size = balloonHeightCache.current[item._id];
+    } else {
+      // Fallback size if we don't have a cached height
+      layout.size = normalizeSize(100);
+    }
+  }, []);
+
   const renderBalloon = useCallback(
     ({ item }: { item: any }) => {
-      if (!item.isValid()) {
-        return null;
-      }
-
       arrivedMessageRendered.current = true;
+
+      const onLayout = (height: number) =>
+        handleBalloonLayout(item._id, height);
 
       return (
         <Balloon
@@ -129,6 +174,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
           audioRecorderPlayer={audioRecorderPlayer}
           selectMessages={selectMessages}
           selectedMessages={selectedMessages}
+          onLayout={onLayout}
         />
       );
     },
@@ -141,32 +187,34 @@ const MessagesList: React.FC<MessagesListProps> = ({
       setRepliedToMessage,
       scrollToMessage,
       highlightedMessageId,
+      handleBalloonLayout,
     ],
   );
 
-  const renderFooter = useCallback(() => {
+  const ChatFooterComponent = useCallback(() => {
     if (isFetching) {
       return <ActivityIndicator size="large" color="#0000ff" />;
     }
     return null;
   }, [isFetching]);
 
+  const validMessages = chatMessages.filter((msg: any) => msg.isValid());
+
   return (
     <FlashList
       ref={messagesListRef}
+      overrideItemLayout={overrideItemLayout}
       ListFooterComponent={ChatHeaderComponent}
-      ListHeaderComponent={renderFooter}
-      keyExtractor={(item: any) =>
-        item?.isValid() ? item?._id : generateNewUUID()
-      }
+      ListHeaderComponent={ChatFooterComponent}
+      keyExtractor={(item: any) => item._id}
       inverted
       refreshing={isFetching}
       onEndReachedThreshold={0.01}
       onEndReached={handleFetchPaginatedMessages}
-      estimatedItemSize={normalizeSize(117)}
+      estimatedItemSize={normalizeSize(100)}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.contentContainer}
-      data={chatMessages}
+      data={validMessages}
       renderItem={renderBalloon}
       extraData={[
         selectedMessages.length,
