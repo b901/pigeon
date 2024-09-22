@@ -19,13 +19,14 @@ const REACTIONS_MAP = {
   nice: '🙌',
 };
 
-type ReactionType = keyof typeof REACTIONS_MAP;
+type ReactionType = keyof typeof REACTIONS_MAP | undefined;
 
 type ReactionSelectorProps = {
   messageId: string;
   myDid: string;
   theirDid: string;
   setMessageIdToOpenReactionBox: (messageId: string) => void;
+  initialReaction: ReactionType;
 };
 
 const ReactionSelector: React.FC<ReactionSelectorProps> = ({
@@ -33,9 +34,8 @@ const ReactionSelector: React.FC<ReactionSelectorProps> = ({
   myDid,
   theirDid,
   setMessageIdToOpenReactionBox,
+  initialReaction,
 }) => {
-  // TODO: Add mechanism to remove reaction
-
   const realm = useRealm();
   const { socketSendMessage } = useSocket();
 
@@ -48,7 +48,7 @@ const ReactionSelector: React.FC<ReactionSelectorProps> = ({
           myDid,
           theirDid,
           messageId,
-          emojiCode,
+          (emojiCode = initialReaction === emojiCode ? undefined : emojiCode),
         );
         setMessageIdToOpenReactionBox('');
       } catch (error) {
@@ -62,6 +62,7 @@ const ReactionSelector: React.FC<ReactionSelectorProps> = ({
       realm,
       socketSendMessage,
       setMessageIdToOpenReactionBox,
+      initialReaction,
     ],
   );
 
@@ -71,7 +72,10 @@ const ReactionSelector: React.FC<ReactionSelectorProps> = ({
         {Object.entries(REACTIONS_MAP).map(([key, emoji]) => (
           <Pressable
             key={key}
-            style={styles.reactionButton}
+            style={[
+              styles.reactionButton,
+              initialReaction === key && styles.selectedReactionButton,
+            ]}
             onPress={() => onReactionSelect(key as ReactionType)}>
             <CustomText
               text={emoji}
@@ -105,6 +109,9 @@ const styles = StyleSheet.create({
     width: normalizeSize(28),
     height: normalizeSize(28),
     borderRadius: normalizeSize(14),
+  },
+  selectedReactionButton: {
+    backgroundColor: colors.darkGray,
   },
   emoji: {
     color: colors.black, // Hack to make the emoji solid color on Android

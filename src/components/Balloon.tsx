@@ -553,6 +553,13 @@ const Balloon: React.FC<BalloonProps> = ({
     [onLayout],
   );
 
+  const initialReaction = useMemo(
+    () =>
+      reactions.find((reaction: any) => reaction.myDid === chatMember?.myDid)
+        ?.emoji,
+    [chatMember?.myDid, reactions],
+  );
+
   return (
     <GestureDetector gesture={panGesture}>
       <Animated.View style={rStyle} onLayout={handleLayout}>
@@ -613,6 +620,7 @@ const Balloon: React.FC<BalloonProps> = ({
         {shouldOpenReactionBox && (
           <ReactionSelector
             messageId={messageIdToOpenReactionBox}
+            initialReaction={initialReaction}
             setMessageIdToOpenReactionBox={setMessageIdToOpenReactionBox}
             myDid={chatMember?.myDid}
             theirDid={chatMember?.theirDid}

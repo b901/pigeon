@@ -13,6 +13,20 @@ import CustomDidResolver from '~utils/CustomDidResolver';
 import CustomSecretsResolver from '~utils/CustomSecretsResolver';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
+const REACTIONS_MAP = {
+  like: '👍',
+  love: '❤️',
+  haha: '😂',
+  wow: '😮',
+  sad: '😢',
+  angry: '😡',
+  cool: '😎',
+  dislike: '👎',
+  nice: '🙌',
+};
+
+type ReactionType = keyof typeof REACTIONS_MAP;
+
 type GeneratePeerDid = {
   did: string;
   publicKey: Uint8Array;
@@ -208,7 +222,7 @@ export const reactToMessage = async (
   myDid: string,
   theirDid: string,
   messageId: string,
-  emojiCode: string,
+  emojiCode: ReactionType | undefined,
 ) => {
   try {
     const reaction = {
@@ -253,7 +267,9 @@ export const reactToMessage = async (
                   (r: Reaction) => r.myDid === myDid,
                 );
 
-              if (reactionToUpdate) {
+              if (reactionToUpdate && !emojiCode) {
+                realm.delete(reactionToUpdate);
+              } else if (reactionToUpdate) {
                 reactionToUpdate.emoji = emojiCode;
               } else {
                 messageToUpdate.didCommMessage.body.reactions.push(reaction);

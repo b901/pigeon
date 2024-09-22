@@ -39,9 +39,9 @@ type ReactionBoxProps = {
 const ReactionBox = ({ reactions, variant }: ReactionBoxProps) => {
   return (
     <View style={styles(variant).container}>
-      {reactions.map(reaction => (
+      {reactions.map((reaction, index) => (
         <CustomText
-          key={reaction.emoji}
+          key={reaction.emoji + index}
           variant={variant}
           text={REACTIONS_MAP[reaction.emoji as keyof typeof REACTIONS_MAP]}
           customStyle={styles().emoji}
