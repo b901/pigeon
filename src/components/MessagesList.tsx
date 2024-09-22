@@ -5,7 +5,12 @@ import React, {
   useState,
   useLayoutEffect,
 } from 'react';
-import { StyleSheet, ActivityIndicator } from 'react-native';
+import {
+  StyleSheet,
+  ActivityIndicator,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { usePushNotifications } from '~providers/PushNotificationsProvider';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
@@ -15,6 +20,7 @@ import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
+import { colors } from '~constants/colors';
 
 type MessagesListProps = {
   chatMember: any;
@@ -39,6 +45,8 @@ const MessagesList: React.FC<MessagesListProps> = ({
   chatId,
   setRepliedToMessage,
 }) => {
+  const [messageIdToOpenReactionBox, setMessageIdToOpenReactionBox] =
+    useState('');
   const [highlightedMessageId, setHighlightedMessageId] = useState<
     string | null
   >(null);
@@ -165,6 +173,9 @@ const MessagesList: React.FC<MessagesListProps> = ({
 
       return (
         <Balloon
+          setMessageIdToOpenReactionBox={setMessageIdToOpenReactionBox}
+          messageIdToOpenReactionBox={messageIdToOpenReactionBox}
+          shouldOpenReactionBox={messageIdToOpenReactionBox === item._id}
           scrollToMessage={scrollToMessage}
           setRepliedToMessage={setRepliedToMessage}
           message={item}
@@ -188,44 +199,57 @@ const MessagesList: React.FC<MessagesListProps> = ({
       scrollToMessage,
       highlightedMessageId,
       handleBalloonLayout,
+      messageIdToOpenReactionBox,
     ],
   );
 
   const ChatFooterComponent = useCallback(() => {
     if (isFetching) {
-      return <ActivityIndicator size="large" color="#0000ff" />;
+      return <ActivityIndicator size="large" color={colors.gray} />;
     }
+
     return null;
   }, [isFetching]);
+
+  const handleCloseReactionBox = useCallback(() => {
+    setMessageIdToOpenReactionBox('');
+  }, []);
 
   const validMessages = chatMessages.filter((msg: any) => msg.isValid());
 
   return (
-    <FlashList
-      ref={messagesListRef}
-      overrideItemLayout={overrideItemLayout}
-      ListFooterComponent={ChatHeaderComponent}
-      ListHeaderComponent={ChatFooterComponent}
-      keyExtractor={(item: any) => item._id}
-      inverted
-      refreshing={isFetching}
-      onEndReachedThreshold={0.01}
-      onEndReached={handleFetchPaginatedMessages}
-      estimatedItemSize={normalizeSize(100)}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.contentContainer}
-      data={validMessages}
-      renderItem={renderBalloon}
-      extraData={[
-        selectedMessages.length,
-        chatMember?.status,
-        highlightedMessageId,
-      ]}
-    />
+    <TouchableWithoutFeedback onPress={handleCloseReactionBox}>
+      <View style={styles.container}>
+        <FlashList
+          ref={messagesListRef}
+          overrideItemLayout={overrideItemLayout}
+          ListFooterComponent={ChatHeaderComponent}
+          ListHeaderComponent={ChatFooterComponent}
+          keyExtractor={(item: any) => item._id}
+          inverted
+          refreshing={isFetching}
+          onEndReachedThreshold={0.01}
+          onEndReached={handleFetchPaginatedMessages}
+          estimatedItemSize={normalizeSize(100)}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.contentContainer}
+          data={validMessages}
+          renderItem={renderBalloon}
+          extraData={[
+            selectedMessages.length,
+            chatMember?.status,
+            highlightedMessageId,
+          ]}
+        />
+      </View>
+    </TouchableWithoutFeedback>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   contentContainer: {
     paddingTop: normalizeSize(30),
     paddingBottom: normalizeSize(30),

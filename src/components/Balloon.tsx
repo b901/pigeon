@@ -3,6 +3,8 @@ import { View, StyleSheet, Image, Pressable, Platform } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
+import ReactionBox from '~components/ReactionBox';
+import ReactionSelector from '~components/ReactionSelector';
 import ReplyBalloon from '~components/ReplyBalloon';
 import Carousel from 'react-native-reanimated-carousel';
 import { checkFileType } from '~utils/strings';
@@ -61,7 +63,10 @@ type BalloonProps = {
   chatMember: any;
   scrollToMessage: (index: string) => void;
   shouldHighlight: boolean;
-  onLayout?: (height: number) => void; // New prop for height reporting
+  setMessageIdToOpenReactionBox: (messageId: string) => void;
+  shouldOpenReactionBox: boolean;
+  messageIdToOpenReactionBox: string;
+  onLayout?: (height: number) => void;
 };
 
 const SWIPE_THRESHOLD = 100;
@@ -76,6 +81,9 @@ const Balloon: React.FC<BalloonProps> = ({
   chatMember,
   scrollToMessage,
   shouldHighlight,
+  setMessageIdToOpenReactionBox,
+  shouldOpenReactionBox,
+  messageIdToOpenReactionBox,
   onLayout,
 }) => {
   const realm = useRealm();
@@ -88,6 +96,7 @@ const Balloon: React.FC<BalloonProps> = ({
   const messageStatus = message.status;
   const textMessage = message.didCommMessage.body.textMessage;
   const attachments = message.didCommMessage.attachments;
+  const reactions = message.didCommMessage.body.reactions;
   const messageId = message._id;
   const attachmentsWithMetadata = useMemo(
     () =>
@@ -117,9 +126,9 @@ const Balloon: React.FC<BalloonProps> = ({
     attachmentsWithMetadata?.[0]?.attachmentMetadata.recordingDuration;
 
   const panGesture = Gesture.Pan()
-    .activeOffsetX(10)
+    .activeOffsetX([-10, 10])
     .onUpdate(event => {
-      translateX.value = Math.max(0, event.translationX);
+      translateX.value = event.translationX;
     })
     .onEnd(() => {
       if (translateX.value > SWIPE_THRESHOLD) {
@@ -128,6 +137,8 @@ const Balloon: React.FC<BalloonProps> = ({
           repliedToMessageId: messageId,
           chatMember: chatMemberName,
         });
+      } else if (translateX.value < -SWIPE_THRESHOLD) {
+        runOnJS(setMessageIdToOpenReactionBox)(messageId);
       }
       translateX.value = 0;
     });
@@ -542,6 +553,13 @@ const Balloon: React.FC<BalloonProps> = ({
     [onLayout],
   );
 
+  const initialReaction = useMemo(
+    () =>
+      reactions.find((reaction: any) => reaction.myDid === chatMember?.myDid)
+        ?.emoji,
+    [chatMember?.myDid, reactions],
+  );
+
   return (
     <GestureDetector gesture={panGesture}>
       <Animated.View style={rStyle} onLayout={handleLayout}>
@@ -584,6 +602,9 @@ const Balloon: React.FC<BalloonProps> = ({
             {attachments.length > 4 &&
               renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
             {renderTextOrAudioRecording()}
+            {reactions.length > 0 && (
+              <ReactionBox reactions={reactions} variant={'h8'} />
+            )}
           </View>
           {!isMyBalloon && (
             <View style={styles().dateContainer}>
@@ -596,6 +617,15 @@ const Balloon: React.FC<BalloonProps> = ({
             </View>
           )}
         </Pressable>
+        {shouldOpenReactionBox && (
+          <ReactionSelector
+            messageId={messageIdToOpenReactionBox}
+            initialReaction={initialReaction}
+            setMessageIdToOpenReactionBox={setMessageIdToOpenReactionBox}
+            myDid={chatMember?.myDid}
+            theirDid={chatMember?.theirDid}
+          />
+        )}
       </Animated.View>
     </GestureDetector>
   );

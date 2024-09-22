@@ -51,20 +51,40 @@ export class RepliedToMessage extends Realm.Object {
   chatMember!: string;
 }
 
+export class Reaction extends Realm.Object {
+  static schema = {
+    name: 'Reaction',
+    embedded: true,
+    properties: {
+      messageId: 'string',
+      myDid: 'string',
+      emoji: 'string?',
+    },
+  };
+
+  messageId!: string;
+  myDid!: string;
+  emoji?: string;
+}
+
 export class Body extends Realm.Object {
   static schema = {
     name: 'Body',
     embedded: true,
     properties: {
-      textMessage: 'string',
-      chatId: 'string',
+      textMessage: 'string?',
+      chatId: 'string?',
+      messageId: 'string?',
       repliedToMessage: 'RepliedToMessage?',
+      reactions: 'Reaction[]',
     },
   };
 
-  textMessage!: string;
-  chatId!: string;
+  textMessage?: string;
+  chatId?: string;
+  messageId?: string;
   repliedToMessage?: RepliedToMessage;
+  reactions?: Reaction[];
 }
 
 export class DidCommMessage extends Realm.Object {
@@ -105,7 +125,6 @@ export class Message extends Realm.Object {
       isPinned: 'bool',
       didCommMessage: 'DidCommMessage',
       status: 'string?',
-      reaction: 'string?',
     },
   };
 
