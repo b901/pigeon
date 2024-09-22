@@ -19,6 +19,20 @@ type GeneratePeerDid = {
   privateKey: Uint8Array;
 };
 
+type WalletMessage = {
+  _id: 'string';
+  chatId: 'string';
+  isPinned: 'bool';
+  didCommMessage: DIDCommMessage;
+  status?: 'string';
+} | null;
+
+type Reaction = {
+  messageId: string;
+  emoji?: string;
+  myDid: string;
+};
+
 export const generateNewUUID = (): string => {
   return new Realm.BSON.UUID().toString();
 };
@@ -188,6 +202,72 @@ export const deleteMessages = async (
   }
 };
 
+export const reactToMessage = async (
+  realm: Realm,
+  socketSendMessage: (message: any, callback?: any) => void,
+  myDid: string,
+  theirDid: string,
+  messageId: string,
+  emojiCode: string,
+) => {
+  try {
+    const reaction = {
+      emoji: emojiCode,
+      myDid,
+      messageId,
+    };
+
+    const didCommMessage: DIDCommMessage = {
+      id: generateNewUUID(),
+      typ: 'application/didcomm-plain+json',
+      type: 'https://pigeonapp.org/protocol/didcomm/1.0/message-reaction',
+      from: myDid,
+      to: [theirDid],
+      body: { messageId, reactions: [reaction] },
+    };
+
+    const packedMessage = await packMessage(
+      didCommMessage,
+      myDid,
+      theirDid,
+      realm,
+    );
+
+    if (packedMessage) {
+      const messageToSend = {
+        packedMessage,
+        messageType: 'message-reaction', // TODO: Use this for now. This is because mediator currently cannot see message type using DIDComm.
+      };
+
+      socketSendMessage(messageToSend, (response: any) => {
+        if (response.status === 'OK') {
+          realm.write(() => {
+            const messageToUpdate: WalletMessage = realm.objectForPrimaryKey(
+              REALM_SCHEMA_NAMES.MESSAGE,
+              messageId,
+            );
+
+            if (messageToUpdate) {
+              const reactionToUpdate =
+                messageToUpdate.didCommMessage.body.reactions.find(
+                  (r: Reaction) => r.myDid === myDid,
+                );
+
+              if (reactionToUpdate) {
+                reactionToUpdate.emoji = emojiCode;
+              } else {
+                messageToUpdate.didCommMessage.body.reactions.push(reaction);
+              }
+            }
+          });
+        }
+      });
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const sendMessage = async (
   realm: Realm,
   socketSendMessage: (message: any, callback?: any) => void,
@@ -284,6 +364,32 @@ export const receiveMessage = async (
         .filtered('_id in $0', messageIds);
 
       realm.delete(messagesToDelete);
+    });
+  } else if (
+    unpackedDidCommMessage &&
+    unpackedDidCommMessage.type.includes('message-reaction')
+  ) {
+    realm.write(() => {
+      const messageToUpdate: WalletMessage = realm.objectForPrimaryKey(
+        REALM_SCHEMA_NAMES.MESSAGE,
+        unpackedDidCommMessage.body.messageId,
+      );
+
+      if (messageToUpdate) {
+        const reactionToUpdate =
+          messageToUpdate.didCommMessage.body.reactions.find(
+            (r: Reaction) => r.myDid === unpackedDidCommMessage.from,
+          );
+
+        if (reactionToUpdate) {
+          reactionToUpdate.emoji =
+            unpackedDidCommMessage.body.reactions[0].emoji;
+        } else {
+          messageToUpdate.didCommMessage.body.reactions.push(
+            unpackedDidCommMessage.body.reactions[0],
+          );
+        }
+      }
     });
   } else if (unpackedDidCommMessage) {
     const repackedDidCommMessage: DIDCommMessage = {

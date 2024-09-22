@@ -23,8 +23,8 @@ type TextAlign = 'auto' | 'left' | 'right' | 'center' | 'justify' | undefined;
 interface TextProps {
   variant: TextVariants;
   text: string;
-  weight: TextWeights;
-  color: string;
+  weight?: TextWeights;
+  color?: string;
   numberOfLines?: number;
   textAlign?: TextAlign;
   underline?: boolean;
@@ -52,7 +52,12 @@ const CustomText: React.FC<TextProps> = ({
     semiBold: 'Inter_600SemiBold',
   };
 
-  const style = styles(weights[weight], color, textAlign, underline)[variant];
+  const style = styles(
+    weights[weight || 'regular'],
+    color,
+    textAlign,
+    underline,
+  )[variant];
 
   return (
     <Text
@@ -67,13 +72,13 @@ const CustomText: React.FC<TextProps> = ({
 
 const styles = (
   weight: string,
-  color: string,
+  color: string | undefined,
   textAlign: TextAlign | undefined,
   underline: boolean | undefined,
 ) =>
   StyleSheet.create({
     h0: {
-      fontSize: fontSizes.h1, // TODO: Add h0 font size
+      fontSize: fontSizes.h0,
       fontFamily: weight,
       color,
       textAlign,

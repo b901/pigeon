@@ -12,4 +12,5 @@ export const fontSizes = {
   h2: normalizeSize(20),
   'h1.5': normalizeSize(24),
   h1: normalizeSize(25),
+  h0: normalizeSize(30),
 };

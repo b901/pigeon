@@ -66,6 +66,7 @@ import {
   Message,
   Profile,
   RepliedToMessage,
+  Reaction,
 } from '~constants/schemas';
 import { RealmProvider } from '@realm/react';
 import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
@@ -357,6 +358,7 @@ const Navigator = () => {
           AttachmentData,
           DidData,
           RepliedToMessage,
+          Reaction,
         ],
         encryptionKey: masterKey,
       };
