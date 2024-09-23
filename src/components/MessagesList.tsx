@@ -1,5 +1,16 @@
-import React, { useCallback, useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useLayoutEffect,
+} from 'react';
+import {
+  StyleSheet,
+  ActivityIndicator,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { usePushNotifications } from '~providers/PushNotificationsProvider';
 import ChatHeaderComponent from '~components/ChatHeaderComponent';
@@ -9,15 +20,38 @@ import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
-import { generateNewUUID } from '~utils/cryptographyHelpers';
+import { colors } from '~constants/colors';
 
-const MessagesList: React.FC<any> = ({
+type MessagesListProps = {
+  chatMember: any;
+  audioRecorderPlayer: any;
+  selectMessages: any;
+  selectedMessages: any;
+  chatId: string;
+  setRepliedToMessage: (
+    message: {
+      repliedToMessageId: string;
+      textMessage: string;
+      chatMember: string;
+    } | null,
+  ) => void;
+};
+
+const MessagesList: React.FC<MessagesListProps> = ({
   chatMember,
   audioRecorderPlayer,
   selectMessages,
   selectedMessages,
   chatId,
+  setRepliedToMessage,
 }) => {
+  const [messageIdToOpenReactionBox, setMessageIdToOpenReactionBox] =
+    useState('');
+  const [highlightedMessageId, setHighlightedMessageId] = useState<
+    string | null
+  >(null);
+  const [scrollToIndex, setScrollToIndex] = useState<number | null>(null);
+  const messagesListRef = useRef<FlashList<any>>(null);
   const realm = useRealm();
   const { arrivedMessageRendered } = usePushNotifications();
   const {
@@ -26,6 +60,7 @@ const MessagesList: React.FC<any> = ({
     fetchPaginatedMessages,
     initializeChatMessages,
     reset,
+    findMessage,
   } = useChatsAndGroups();
   const isFocused = useIsFocused();
 
@@ -37,13 +72,10 @@ const MessagesList: React.FC<any> = ({
     try {
       const messages = realm
         .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatId}"`);
+        .filtered(`chatId == "${chatId}"`)
+        .sorted('didCommMessage.created_time', true); // Latest to oldest
 
-      const totalMessages = messages.length;
-      const startIndex = Math.max(totalMessages - 20, 0);
-      const latestMessages = messages
-        .slice(startIndex, totalMessages)
-        .reverse();
+      const latestMessages = messages.slice(0, 20);
 
       initializeChatMessages([...latestMessages]);
     } catch (error) {
@@ -57,24 +89,103 @@ const MessagesList: React.FC<any> = ({
     }
   }, [isFocused, reset]);
 
-  const renderBalloon = useCallback(
-    ({ item }: any) => {
-      if (!item.isValid()) {
-        // TODO: Realm has an issue with deletion: https://github.com/realm/realm-js/issues/6872
-        //       Realm is a zero copy system. An object should be properly ref-counted when used so that it's always valid.
-        //       The "correct" solution would be to fix/patch realm or so that deletions are "lazy" and only proceed when all refs are freed up.
-        return null;
-      }
+  const scrollToMessage = useCallback(
+    async (messageId: string) => {
+      try {
+        const result = await findMessage(chatId, messageId);
+        if (result) {
+          setScrollToIndex(result.index);
+          setHighlightedMessageId(messageId);
 
+          // This function will retry scrolling until the message is fully rendered
+          const ensureMessageRendered = (retryCount = 0) => {
+            if (balloonHeightCache.current[messageId] || retryCount > 10) {
+              // Message is rendered or max retries reached, do nothing
+              return;
+            } else {
+              // Retry scrolling to the index after a short delay
+              setTimeout(() => {
+                messagesListRef.current?.scrollToIndex({
+                  index: result.index,
+                  animated: false,
+                  viewPosition: 0.5,
+                });
+                ensureMessageRendered(retryCount + 1); // Retry
+              }, 100); // Adjust delay as needed
+            }
+          };
+
+          ensureMessageRendered();
+        }
+      } catch (error) {
+        console.error('Error finding message:', error);
+      }
+    },
+    [findMessage, chatId],
+  );
+
+  // Height cache to optimize performance
+  const balloonHeightCache = useRef<{ [key: string]: number }>({});
+
+  useLayoutEffect(() => {
+    if (scrollToIndex !== null && messagesListRef.current) {
+      messagesListRef.current.scrollToIndex({
+        index: scrollToIndex,
+        animated: false,
+        viewPosition: 0.5,
+      });
+      setScrollToIndex(null); // Reset after scrolling
+    }
+  }, [scrollToIndex]);
+
+  useEffect(() => {
+    if (highlightedMessageId !== null) {
+      const timer = setTimeout(() => {
+        setHighlightedMessageId(null);
+      }, 1500);
+
+      return () => clearTimeout(timer);
+    }
+  }, [highlightedMessageId]);
+
+  const handleBalloonLayout = useCallback(
+    (messageId: string, height: number) => {
+      balloonHeightCache.current[messageId] = height;
+    },
+    [],
+  );
+
+  const overrideItemLayout = useCallback((layout: any, item: any) => {
+    if (balloonHeightCache.current[item._id]) {
+      layout.size = balloonHeightCache.current[item._id];
+    } else {
+      // Fallback size if we don't have a cached height
+      layout.size = normalizeSize(100);
+    }
+  }, []);
+
+  const renderBalloon = useCallback(
+    ({ item }: { item: any }) => {
       arrivedMessageRendered.current = true;
+
+      const onLayout = (height: number) =>
+        handleBalloonLayout(item._id, height);
 
       return (
         <Balloon
+          setMessageIdToOpenReactionBox={setMessageIdToOpenReactionBox}
+          messageIdToOpenReactionBox={messageIdToOpenReactionBox}
+          shouldOpenReactionBox={messageIdToOpenReactionBox === item._id}
+          scrollToMessage={scrollToMessage}
+          setRepliedToMessage={setRepliedToMessage}
           message={item}
+          shouldHighlight={highlightedMessageId === item._id}
           isMyBalloon={chatMember?.myDid === item.didCommMessage.from}
+          chatMember={chatMember}
           audioRecorderPlayer={audioRecorderPlayer}
           selectMessages={selectMessages}
           selectedMessages={selectedMessages}
+          onLayout={onLayout}
         />
       );
     },
@@ -84,30 +195,61 @@ const MessagesList: React.FC<any> = ({
       selectMessages,
       selectedMessages,
       arrivedMessageRendered,
+      setRepliedToMessage,
+      scrollToMessage,
+      highlightedMessageId,
+      handleBalloonLayout,
+      messageIdToOpenReactionBox,
     ],
   );
 
+  const ChatFooterComponent = useCallback(() => {
+    if (isFetching) {
+      return <ActivityIndicator size="large" color={colors.gray} />;
+    }
+
+    return null;
+  }, [isFetching]);
+
+  const handleCloseReactionBox = useCallback(() => {
+    setMessageIdToOpenReactionBox('');
+  }, []);
+
+  const validMessages = chatMessages.filter((msg: any) => msg.isValid());
+
   return (
-    <FlashList
-      ListFooterComponent={ChatHeaderComponent}
-      keyExtractor={(item: any) =>
-        item?.isValid() ? item?._id : generateNewUUID()
-      }
-      inverted
-      refreshing={isFetching}
-      onEndReachedThreshold={0.01}
-      onEndReached={handleFetchPaginatedMessages}
-      estimatedItemSize={normalizeSize(86)}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.contentContainer}
-      data={chatMessages}
-      renderItem={renderBalloon}
-      extraData={[selectedMessages.length, chatMember?.status]}
-    />
+    <TouchableWithoutFeedback onPress={handleCloseReactionBox}>
+      <View style={styles.container}>
+        <FlashList
+          ref={messagesListRef}
+          overrideItemLayout={overrideItemLayout}
+          ListFooterComponent={ChatHeaderComponent}
+          ListHeaderComponent={ChatFooterComponent}
+          keyExtractor={(item: any) => item._id}
+          inverted
+          refreshing={isFetching}
+          onEndReachedThreshold={0.01}
+          onEndReached={handleFetchPaginatedMessages}
+          estimatedItemSize={normalizeSize(100)}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.contentContainer}
+          data={validMessages}
+          renderItem={renderBalloon}
+          extraData={[
+            selectedMessages.length,
+            chatMember?.status,
+            highlightedMessageId,
+          ]}
+        />
+      </View>
+    </TouchableWithoutFeedback>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   contentContainer: {
     paddingTop: normalizeSize(30),
     paddingBottom: normalizeSize(30),

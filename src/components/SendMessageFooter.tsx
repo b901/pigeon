@@ -33,17 +33,32 @@ import AudioRecorderPlayer, {
 import { useSocket } from '~providers/SocketProvider';
 import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
 import { useRealm } from '@realm/react';
+import ReplyBox from './ReplyBox';
 
 interface ISendMessageFooterProps {
   audioRecorderPlayer: AudioRecorderPlayer;
   chatId: string;
   chatMember: any;
+  repliedToMessage: {
+    repliedToMessageId: string;
+    textMessage: string;
+    chatMember: string;
+  } | null;
+  setRepliedToMessage: (
+    message: {
+      repliedToMessageId: string;
+      textMessage: string;
+      chatMember: string;
+    } | null,
+  ) => void;
 }
 
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   audioRecorderPlayer,
   chatId,
   chatMember,
+  repliedToMessage,
+  setRepliedToMessage,
 }) => {
   const realm = useRealm();
   const [newMessageText, setNewMessageText] = useState('');
@@ -58,67 +73,73 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
 
   const [attachmentBoxVisible, setAttachmentBoxVisible] = React.useState(false);
 
-  const toggleAttachmentBox = () => {
+  const toggleAttachmentBox = useCallback(() => {
     setAttachmentBoxVisible(!attachmentBoxVisible);
-  };
+  }, [attachmentBoxVisible]);
 
   const attachmentsPresent = attachments?.length > 0 || attachmentAddingLoading;
 
   const shouldRenderTopBorder = attachmentBoxVisible || attachmentsPresent;
 
-  const removeAttachment = (id: string) => {
-    const newAttachments = attachments.filter(
-      (attachment: any) => attachment.id !== id,
-    );
+  const removeAttachment = useCallback(
+    (id: string) => {
+      const newAttachments = attachments.filter(
+        (attachment: any) => attachment.id !== id,
+      );
 
-    setAttachments(newAttachments);
-  };
+      setAttachments(newAttachments);
+    },
+    [attachments],
+  );
 
-  const handleImage = async (imagePickerResponse: any) => {
-    if (imagePickerResponse.didCancel) {
-      return;
-    }
-
-    if (imagePickerResponse.errorCode) {
-      console.log('Error uploading image', imagePickerResponse.errorMessage);
-      return;
-    }
-
-    const imageMetadata = JSON.stringify({
-      fileSize: imagePickerResponse.assets?.[0].fileSize,
-      fileName: imagePickerResponse.assets?.[0].fileName,
-      type: imagePickerResponse.assets?.[0].type,
-      height: imagePickerResponse.assets?.[0].height,
-      width: imagePickerResponse.assets?.[0].width,
-    });
-
-    const imageUri = imagePickerResponse.assets?.[0].uri;
-
-    try {
-      if (imageUri) {
-        setAttachmentAddingLoading(true);
-        const compressedImage = await Image.compress(imageUri, {
-          returnableOutputType: 'base64',
-        });
-
-        const imageAttachment = {
-          id: generateNewUUID(),
-          description: imageMetadata,
-          data: {
-            base64: `data:${imagePickerResponse.assets?.[0].type};base64,${compressedImage}`,
-          },
-        };
-
-        setAttachments([...attachments, imageAttachment]);
+  const handleImage = useCallback(
+    async (imagePickerResponse: any) => {
+      if (imagePickerResponse.didCancel) {
+        return;
       }
-    } catch (compressionError) {
-      console.error('Error compressing image', compressionError);
-    } finally {
-      setAttachmentAddingLoading(false);
-    }
-  };
 
-  const handleOpenCamera = async () => {
+      if (imagePickerResponse.errorCode) {
+        console.log('Error uploading image', imagePickerResponse.errorMessage);
+        return;
+      }
+
+      const imageMetadata = JSON.stringify({
+        fileSize: imagePickerResponse.assets?.[0].fileSize,
+        fileName: imagePickerResponse.assets?.[0].fileName,
+        type: imagePickerResponse.assets?.[0].type,
+        height: imagePickerResponse.assets?.[0].height,
+        width: imagePickerResponse.assets?.[0].width,
+      });
+
+      const imageUri = imagePickerResponse.assets?.[0].uri;
+
+      try {
+        if (imageUri) {
+          setAttachmentAddingLoading(true);
+          const compressedImage = await Image.compress(imageUri, {
+            returnableOutputType: 'base64',
+          });
+
+          const imageAttachment = {
+            id: generateNewUUID(),
+            description: imageMetadata,
+            data: {
+              base64: `data:${imagePickerResponse.assets?.[0].type};base64,${compressedImage}`,
+            },
+          };
+
+          setAttachments([...attachments, imageAttachment]);
+        }
+      } catch (compressionError) {
+        console.error('Error compressing image', compressionError);
+      } finally {
+        setAttachmentAddingLoading(false);
+      }
+    },
+    [attachments],
+  );
+
+  const handleOpenCamera = useCallback(async () => {
     try {
       const imagePickerResponse = await launchCamera({
         mediaType: 'photo',
@@ -129,9 +150,9 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     } catch (error) {
       console.error('Error launching camera', error);
     }
-  };
+  }, [handleImage]);
 
-  const handleOpenImagePicker = async () => {
+  const handleOpenImagePicker = useCallback(async () => {
     try {
       const imagePickerResponse = await launchImageLibrary({
         mediaType: 'photo',
@@ -141,9 +162,9 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     } catch (error) {
       console.error('Error picking image', error);
     }
-  };
+  }, [handleImage]);
 
-  const handleOpenGoogleMaps = () => {
+  const handleOpenGoogleMaps = useCallback(() => {
     const googleMapsUrl = 'geo:';
 
     Linking.canOpenURL(googleMapsUrl)
@@ -155,9 +176,9 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         }
       })
       .catch(err => console.error('An error occurred', err));
-  };
+  }, []);
 
-  const handleOpenContacts = async () => {
+  const handleOpenContacts = useCallback(async () => {
     const selectedContact = await selectContact();
 
     const contactTextMessage = `${selectedContact?.name} \n ${selectedContact?.phones[0]?.number}`;
@@ -166,16 +187,23 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       await sendMessage(
         realm,
         socketSendMessage,
-        chatMember.myDid,
-        chatMember.theirDid,
+        chatMember?.myDid,
+        chatMember?.theirDid,
         chatId,
         contactTextMessage,
         attachments,
       );
     }
-  };
+  }, [
+    attachments,
+    chatId,
+    chatMember?.myDid,
+    chatMember?.theirDid,
+    realm,
+    socketSendMessage,
+  ]);
 
-  const handleOpenDocumentPicker = async () => {
+  const handleOpenDocumentPicker = useCallback(async () => {
     const result = await DocumentPicker.getDocumentAsync({
       type: '*/*', // TODO: Add support for specific file types.
     });
@@ -226,25 +254,37 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     } finally {
       setAttachmentAddingLoading(false);
     }
-  };
+  }, [attachments]);
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = useCallback(async () => {
     setMessageSendingLoading(true);
 
     await sendMessage(
       realm,
       socketSendMessage,
-      chatMember.myDid,
-      chatMember.theirDid,
+      chatMember?.myDid,
+      chatMember?.theirDid,
       chatId,
       newMessageText,
       attachments,
+      repliedToMessage,
     );
 
     setNewMessageText('');
+    setRepliedToMessage(null);
     setAttachments([]);
     setMessageSendingLoading(false);
-  };
+  }, [
+    attachments,
+    chatId,
+    chatMember?.myDid,
+    chatMember?.theirDid,
+    newMessageText,
+    realm,
+    socketSendMessage,
+    setRepliedToMessage,
+    repliedToMessage,
+  ]);
 
   useEffect(() => {
     audioRecorderPlayer.addRecordBackListener(e => {
@@ -309,11 +349,12 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       await sendMessage(
         realm,
         socketSendMessage,
-        chatMember.myDid,
-        chatMember.theirDid,
+        chatMember?.myDid,
+        chatMember?.theirDid,
         chatId,
         newMessageText,
         audioRecordingAttachment,
+        repliedToMessage,
       );
     } catch (error) {
       console.error('Error stopping audio recording', error);
@@ -326,9 +367,10 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     socketSendMessage,
     audioRecorderPlayer,
     chatId,
+    repliedToMessage,
   ]);
 
-  const renderCorrectRoundButton = () => {
+  const renderCorrectRoundButton = useCallback(() => {
     if (newMessageText || attachmentsPresent) {
       return (
         <RoundButton
@@ -359,9 +401,19 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         />
       );
     }
-  };
+  }, [
+    newMessageText,
+    attachmentsPresent,
+    handleSendMessage,
+    attachmentAddingLoading,
+    messageSendingLoading,
+    isAudioRecordingInProgress,
+    handleStopAudioRecording,
+    handleStartAudioRecording,
+    audioRecorderPlayer,
+  ]);
 
-  const renderRecordingProgressOrTextInput = () => {
+  const renderRecordingProgressOrTextInput = useCallback(() => {
     if (isAudioRecordingInProgress) {
       return (
         <View style={styles.audioRecordingContainer}>
@@ -413,11 +465,35 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         </>
       );
     }
-  };
+  }, [
+    isAudioRecordingInProgress,
+    audioRecordingTime,
+    handleCancelAudioRecording,
+    attachmentBoxVisible,
+    toggleAttachmentBox,
+    attachmentAddingLoading,
+    messageSendingLoading,
+    newMessageText,
+    setNewMessageText,
+    attachmentsPresent,
+    audioRecorderPlayer,
+  ]);
+
+  const renderReplyBox = useCallback(() => {
+    if (repliedToMessage) {
+      return (
+        <ReplyBox
+          message={repliedToMessage?.textMessage}
+          name={chatMember?.displayName}
+          setRepliedToMessage={setRepliedToMessage}
+        />
+      );
+    }
+  }, [repliedToMessage, chatMember?.displayName, setRepliedToMessage]);
 
   return (
     <>
-      {/*<ReplyBox />*/}
+      {renderReplyBox()}
       {attachmentsPresent && (
         <AttachmentsList
           attachments={attachments}
