@@ -12,8 +12,15 @@ const BubbleTextInput: React.FC<{
   onChangeText: (index: number, text: string) => void;
   onKeyPress: (e: any) => void;
   inputRef: React.RefObject<TextInput>;
-  isIncorrect: boolean;
-}> = ({ index, value, onChangeText, onKeyPress, inputRef, isIncorrect }) => {
+  isIncorrect?: boolean;
+}> = ({
+  index,
+  value,
+  onChangeText,
+  onKeyPress,
+  inputRef,
+  isIncorrect = false,
+}) => {
   const wordNumber = index + 1;
 
   return (

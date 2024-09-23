@@ -23,7 +23,7 @@ import BubbleTextInput from '~components/BubbleTextInput';
 import { ProfileStackParamListStackNavigationProp } from '~types/navigation/profile';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
-import { backupUserData } from '~utils/backup';
+import { backupUserData, logRealmData } from '~utils/backup';
 import { CopyIcon } from '~assets/svg/icons';
 
 type ConfirmBackUpPhraseRouteProps = RouteProp<
@@ -40,7 +40,7 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
 }) => {
   const navigation = useNavigation<ProfileStackParamListStackNavigationProp>();
   useChangeAndroidNavBarColor();
-  const { mnemonicPhrase } = route.params;
+  const { mnemonicPhrase } = route.params as any;
   const { t } = useTranslation();
   const realm = useRealm();
 
@@ -127,6 +127,8 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
     setBackupStatus('Preparing backup...');
 
     try {
+      logRealmData(realm);
+
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const backupFilename = `backup-${timestamp}.enc`;
       const backupPath = `${RNFS.CachesDirectoryPath}/${backupFilename}`;

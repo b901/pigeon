@@ -137,6 +137,8 @@ const getRealmConfig = (encryptionKey: Uint8Array | undefined) => ({
     DidCommMessage,
     AttachmentData,
     DidData,
+    RepliedToMessage,
+    Reaction,
   ],
   encryptionKey,
 });

@@ -1,17 +1,15 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   StyleSheet,
   TextInput,
   Alert,
-  Share,
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useNavigation, RouteProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
-import RNFS from 'react-native-fs';
 import * as DocumentPicker from 'expo-document-picker';
 import { useRealm } from '@realm/react';
 import { colors } from '~constants/colors';
@@ -30,29 +28,28 @@ import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { CopyIcon } from '~assets/svg/icons';
 import { restoreUserData } from '~utils/backup';
+import { BackupFile } from './RestoreBack.type';
+import { ShieldPlusIcon, CloseIcon } from '~assets/svg/icons';
 
 type RestoreBackupProps = NativeStackScreenProps<
   SetUpStackParamList,
   SCREENS.RESTORE_BACKUP
 >;
-// WIP - may combine this component with Confirm Backup Phrase component
+
 const RestoreBackup: React.FC<RestoreBackupProps> = () => {
   const navigation = useNavigation<SetUpStackNavigationProp>();
   useChangeAndroidNavBarColor();
-  // const { mnemonicPhrase } = route.params;
   const { t } = useTranslation();
   const realm = useRealm();
 
   const [phraseWords, setPhraseWords] = useState(Array(12).fill(''));
-  const [incorrectWords, setIncorrectWords] = useState(Array(12).fill(false));
   const [phraseErrorMessage, setPhraseErrorMessage] = useState('');
-  const [isCreatingBackup, setIsCreatingBackup] = useState(false);
+  const [isRestoringBackup, setIsRestoringBackup] = useState(false);
   const [backupProgress, setBackupProgress] = useState(0);
   const [isBackupSelected, setBackupSelected] = useState(false);
   const [_, setBackupStatus] = useState('');
-  const [selectedBackupFile, setSelectedBackupFile] = useState<string | null>(
-    null,
-  );
+  const [selectedBackupFile, setSelectedBackupFile] =
+    useState<BackupFile | null>(null);
 
   const inputRefs = useRef(
     Array(12)
@@ -116,74 +113,19 @@ const RestoreBackup: React.FC<RestoreBackupProps> = () => {
     }
   };
 
-  const handleCreateAndShareBackup = async () => {
-    // setIsCreatingBackup(true);
-    // setBackupProgress(0);
-    // setBackupStatus('Preparing backup...');
-    // try {
-    //   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    //   const backupFilename = `backup-${timestamp}.enc`;
-    //   const backupPath = `${RNFS.CachesDirectoryPath}/${backupFilename}`;
-    //   await backupUserData(realm, mnemonicPhrase, backupPath, progress => {
-    //     setBackupProgress(progress);
-    //     setBackupStatus('Creating backup...');
-    //   });
-    //   setBackupStatus('Backup created. Preparing to share...');
-    //   const result = await Share.share({
-    //     title: 'My App Backup',
-    //     message: 'Here is your encrypted app data backup. Keep it safe!',
-    //     url: `file://${backupPath}`,
-    //   });
-    //   if (result.action === Share.sharedAction) {
-    //     setBackupStatus('Backup shared successfully.');
-    //     setBackupSuccessful(true);
-    //     Alert.alert(
-    //       'Success',
-    //       'Your backup has been created and shared successfully.',
-    //     );
-    //   } else if (result.action === Share.dismissedAction) {
-    //     setBackupStatus('Backup sharing cancelled.');
-    //     setBackupSuccessful(false);
-    //     Alert.alert(
-    //       'Cancelled',
-    //       'Backup sharing was cancelled. Please ensure you save your backup securely.',
-    //     );
-    //   }
-    //   await RNFS.unlink(backupPath);
-    // } catch (error) {
-    //   console.error('Backup creation or sharing failed:', error);
-    //   setBackupSuccessful(false);
-    //   setBackupStatus('Error occurred during backup.');
-    //   Alert.alert(
-    //     'Error',
-    //     'An error occurred while creating or sharing the backup. Please try again.',
-    //   );
-    // } finally {
-    //   setIsCreatingBackup(false);
-    // }
-  };
-
-  const handleNavigation = () => {
-    // if (isBackupSuccessful) {
-    //     navigation.navigate(SCREENS.PROFILE);
-    //   } else {
-    //     handleCreateAndShareBackup();
-    //   }
-  };
-
   const handleSelectBackup = async () => {
-    // Select a backup file
     try {
       const result = await DocumentPicker.getDocumentAsync({
-        type: '*/*', // Allow all file types
-        copyToCacheDirectory: true, // This ensures we can access the file later
+        type: '*/*',
+        copyToCacheDirectory: true,
       });
 
-      if (result.type === 'success') {
-        setSelectedBackupFile(result.name);
+      if (!result.canceled) {
+        const file = result.assets[0] as BackupFile;
+        console.log('file ---->', file);
+        setSelectedBackupFile(file);
         setBackupSelected(true);
       } else {
-        // User cancelled the picker
         console.log('User cancelled the picker');
       }
     } catch (err) {
@@ -198,31 +140,83 @@ const RestoreBackup: React.FC<RestoreBackupProps> = () => {
       return;
     }
 
-    setIsCreatingBackup(true);
+    const mnemonic = phraseWords.join(' ').trim();
+    if (mnemonic.split(' ').length !== 12) {
+      Alert.alert(
+        'Error',
+        'Please enter all 12 words of your recovery phrase.',
+      );
+      return;
+    }
+
+    setIsRestoringBackup(true);
     setBackupProgress(0);
     setBackupStatus('Preparing to restore backup...');
 
     try {
-      const mnemonic = phraseWords.join(' ').trim();
-      const backupPath = `${RNFS.CachesDirectoryPath}/${selectedBackupFile}`;
+      const backupPath = selectedBackupFile.uri;
       const restorePath = realm.path;
-
+      console.log('args:', {
+        mnemonic,
+        backupPath,
+        restorePath,
+      });
       await restoreUserData(mnemonic, backupPath, restorePath);
 
       setBackupStatus('Backup restored successfully.');
       Alert.alert('Success', 'Your backup has been restored successfully.');
-      // navigation.navigate(SCREENS.PROFILE);
-      console.log('navigate to success screen');
+      navigation.navigate(SCREENS.WELCOME);
     } catch (error) {
       console.error('Backup restoration failed:', error);
       setBackupStatus('Error occurred during restoration.');
+      let errorMessage = 'An error occurred while restoring the backup.';
+      if (error instanceof Error) {
+        errorMessage += ' ' + error.message;
+      }
       Alert.alert(
         'Error',
-        'An error occurred while restoring the backup. Please check your recovery phrase and try again.',
+        errorMessage + ' Please check your recovery phrase and try again.',
       );
     } finally {
-      setIsCreatingBackup(false);
+      setIsRestoringBackup(false);
+      setBackupProgress(1);
     }
+  };
+
+  const renderSelectedBackup = () => {
+    if (!selectedBackupFile) return null;
+
+    return (
+      <View style={styles.selectedBackupContainer}>
+        <View style={styles.fileIcon}>
+          <ShieldPlusIcon width={24} height={24} fill={colors.white} />
+        </View>
+        <View style={styles.fileInfoContainer}>
+          <CustomText
+            text={selectedBackupFile.name}
+            variant="h6"
+            weight="medium"
+            color={colors.white}
+            numberOfLines={1}
+            ellipsizeMode="middle"
+          />
+          <CustomText
+            text={`${(selectedBackupFile.size / 1024).toFixed(2)} KB`}
+            variant="h6"
+            weight="regular"
+            color={colors.midGray}
+          />
+        </View>
+        <TouchableOpacity onPress={() => handleClearBackup()}>
+          <CloseIcon width={24} height={24} fill={colors.white} />
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  const handleClearBackup = () => {
+    setSelectedBackupFile(null);
+    setBackupSelected(false);
   };
 
   return (
@@ -246,7 +240,6 @@ const RestoreBackup: React.FC<RestoreBackupProps> = () => {
               onChangeText={handleWordChange}
               onKeyPress={e => handleKeyPress(index, e)}
               inputRef={inputRefs.current[index]}
-              isIncorrect={incorrectWords[index]}
             />
           ))}
         </View>
@@ -275,21 +268,23 @@ const RestoreBackup: React.FC<RestoreBackupProps> = () => {
           </View>
         )}
       </View>
+
       <View style={styles.buttonContainer}>
+        {renderSelectedBackup()}
         {backupProgress !== 0 && (
           <View style={styles.backupProgressContainer}>
             <ProgressBar progress={backupProgress} />
           </View>
         )}
         <Button
-          onPress={handleSelectBackup}
+          onPress={isBackupSelected ? restoreBackup : handleSelectBackup}
           label={
             isBackupSelected
               ? t('backup.startBackup')
               : t('backup.restoreSelectBackup')
           }
           ternary
-          loading={isCreatingBackup}
+          loading={isRestoringBackup}
         />
       </View>
       <Spacer distance={'h2'} vertical />
@@ -317,6 +312,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     width: '100%',
+    paddingHorizontal: normalizeSize(20),
   },
   infoTextContainer: {
     marginBottom: normalizeSize(20),
@@ -353,6 +349,26 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: normalizeSize(50),
     marginBottom: normalizeSize(20),
+  },
+  selectedBackupContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primaryBlue,
+    borderRadius: 8,
+    paddingHorizontal: normalizeSize(10),
+    paddingVertical: normalizeSize(15),
+    marginBottom: normalizeSize(20),
+    width: '90%',
+  },
+  fileIcon: {
+    width: normalizeSize(30),
+    height: normalizeSize(30),
+    marginRight: normalizeSize(10),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fileInfoContainer: {
+    flex: 1,
   },
 });
 

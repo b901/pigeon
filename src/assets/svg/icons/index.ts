@@ -11,6 +11,7 @@ import DevicesV2Icon from './devices-v2.svg';
 import ArrowRightIcon from './arrow-right.svg';
 import CopyIcon from './copy.svg';
 import WarningIcon from './warning.svg';
+import CloseIcon from './close.svg';
 
 export {
   LockIcon,
@@ -26,4 +27,5 @@ export {
   ArrowRightIcon,
   CopyIcon,
   WarningIcon,
+  CloseIcon,
 };

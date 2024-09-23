@@ -6,7 +6,7 @@ export const getData = async (path: string) => {
     const response = await axios.get(`${BASE_URL_REST}/${path}`);
     return response.data;
   } catch (error) {
-    console.log(error);
+    console.log('Get Data Error', error);
   }
 };
 
@@ -20,6 +20,6 @@ export const postData = async (path: string, data: any) => {
 
     return null;
   } catch (error) {
-    console.error(error);
+    console.log('Post Data Error', error);
   }
 };
