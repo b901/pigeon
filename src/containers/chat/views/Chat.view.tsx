@@ -47,66 +47,71 @@ type OptionsHeaderProps = {
   openDeletionModal: () => void;
 };
 
-const OptionsHeader = ({
-  chatMember,
-  canBeRepliedTo,
-  canBePinned,
-  canBeEdited,
-  canBeCopied,
-  shouldShowOptions,
-  openDeletionModal,
-}: OptionsHeaderProps) => {
-  return (
-    <>
-      <ChatHeader avatar={chatMember?.avatar} title={chatMember?.displayName} />
-      {shouldShowOptions && (
-        <View style={styles.optionsContainer}>
-          <View style={styles.optionsActionButtonsContainer}>
-            {canBeRepliedTo && (
+const OptionsHeader = React.memo(
+  ({
+    chatMember,
+    canBeRepliedTo,
+    canBePinned,
+    canBeEdited,
+    canBeCopied,
+    shouldShowOptions,
+    openDeletionModal,
+  }: OptionsHeaderProps) => {
+    return (
+      <>
+        <ChatHeader
+          avatar={chatMember?.avatar}
+          title={chatMember?.displayName}
+        />
+        {shouldShowOptions && (
+          <View style={styles.optionsContainer}>
+            <View style={styles.optionsActionButtonsContainer}>
+              {canBeRepliedTo && (
+                <IconButton
+                  style={styles.optionsButton}
+                  icon={HeaderReply}
+                  onPress={() => {}}
+                />
+              )}
+              {canBeCopied && (
+                <IconButton
+                  style={styles.optionsButton}
+                  icon={HeaderCopy}
+                  onPress={() => {}}
+                />
+              )}
               <IconButton
                 style={styles.optionsButton}
-                icon={HeaderReply}
+                icon={HeaderForward}
                 onPress={() => {}}
               />
-            )}
-            {canBeCopied && (
+              {canBeEdited && (
+                <IconButton
+                  style={styles.optionsButton}
+                  icon={HeaderEdit}
+                  onPress={() => {}}
+                />
+              )}
+              {canBePinned && (
+                <IconButton
+                  style={styles.optionsButton}
+                  icon={HeaderPin}
+                  onPress={() => {}}
+                />
+              )}
               <IconButton
                 style={styles.optionsButton}
-                icon={HeaderCopy}
-                onPress={() => {}}
+                icon={HeaderDelete}
+                onPress={openDeletionModal}
               />
-            )}
-            <IconButton
-              style={styles.optionsButton}
-              icon={HeaderForward}
-              onPress={() => {}}
-            />
-            {canBeEdited && (
-              <IconButton
-                style={styles.optionsButton}
-                icon={HeaderEdit}
-                onPress={() => {}}
-              />
-            )}
-            {canBePinned && (
-              <IconButton
-                style={styles.optionsButton}
-                icon={HeaderPin}
-                onPress={() => {}}
-              />
-            )}
-            <IconButton
-              style={styles.optionsButton}
-              icon={HeaderDelete}
-              onPress={openDeletionModal}
-            />
+            </View>
+            <IconButton icon={Close} onPress={() => {}} />
           </View>
-          <IconButton icon={Close} onPress={() => {}} />
-        </View>
-      )}
-    </>
-  );
-};
+        )}
+      </>
+    );
+  },
+);
 
 const audioRecorderPlayer = new AudioRecorderPlayer();
 

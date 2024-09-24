@@ -19,6 +19,7 @@ import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import CustomTopTabBar from '~containers/navigation/components/CustomTopTabBar';
 import ChatView from '~containers/chat/views/Chat.view';
 import GroupChatView from '~containers/groupChat/views/GroupChat.view';
+import ShareMenu from '~containers/shareMenu/views/ShareMenu.view';
 import ScanQrCodeView from '~containers/qrCode/views/ScanQrCode.view';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import SCREENS from '~constants/screens';
@@ -49,6 +50,7 @@ import { useAuth } from '~providers/AuthProvider';
 import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
 import ContactsProvider from '~providers/ContactsProvider';
 import PushNotificationsProvider from '~providers/PushNotificationsProvider';
+import ShareMenuProvider from '~providers/ShareMenuProvider';
 import SocketProvider from '~providers/SocketProvider';
 import { generateRandomBytes } from '~utils/cryptographyHelpers';
 import { ASYNC_STORAGE_KEYS, KEYSTORE_SERVICE_NAMES } from '~constants/keys';
@@ -70,6 +72,7 @@ import {
 } from '~constants/schemas';
 import { RealmProvider } from '@realm/react';
 import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
+import { navigationRef } from './utils/navigationHelpers';
 import {
   useFonts,
   Inter_300Light,
@@ -303,6 +306,7 @@ const MainStackNavigator = () => {
           header: SearchHeader,
         }}
       />
+      <MainStack.Screen name={SCREENS.SHARE} component={ShareMenu} />
     </MainStack.Navigator>
   );
 };
@@ -382,9 +386,9 @@ const Navigator = () => {
   };
 
   return (
-    <NavigationContainer onReady={hideBootsplash}>
+    <NavigationContainer onReady={hideBootsplash} ref={navigationRef}>
       <TabNavigatorHistoryProvider>
-        {renderCorrectNavigator()}
+        <ShareMenuProvider>{renderCorrectNavigator()}</ShareMenuProvider>
       </TabNavigatorHistoryProvider>
     </NavigationContainer>
   );

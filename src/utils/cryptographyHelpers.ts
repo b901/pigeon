@@ -269,7 +269,7 @@ export const reactToMessage = async (
 
               if (reactionToUpdate && !emojiCode) {
                 realm.delete(reactionToUpdate);
-              } else if (reactionToUpdate) {
+              } else if (reactionToUpdate && emojiCode) {
                 reactionToUpdate.emoji = emojiCode;
               } else {
                 messageToUpdate.didCommMessage.body.reactions.push(reaction);

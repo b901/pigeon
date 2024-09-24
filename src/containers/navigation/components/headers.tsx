@@ -170,10 +170,21 @@ const GroupChatTitle = () => (
   />
 );
 
-const CustomChatTitle = (title: any) => {
+const CustomChatTitle = (title: string) => {
   return (
     <CustomText
       text={title}
+      variant={'h4'}
+      color={colors.black}
+      weight={'medium'}
+    />
+  );
+};
+
+const ShareTitle = () => {
+  return (
+    <CustomText
+      text={'Share to'}
       variant={'h4'}
       color={colors.black}
       weight={'medium'}
@@ -227,9 +238,24 @@ const HomeHeader = () => {
   );
 };
 
-const SearchHeader = () => {
+const ShareHeader = React.memo(
+  ({ handleSearch, searchValue, additionalLeftButtonHandler }: any) => {
+    return (
+      <Header
+        title={ShareTitle}
+        rightButton={SearchButton}
+        hasSearch
+        handleSearch={handleSearch}
+        searchValue={searchValue}
+        additionalLeftButtonHandler={additionalLeftButtonHandler}
+      />
+    );
+  },
+);
+
+const SearchHeader = React.memo(() => {
   return <Header rightButton={SearchButton} hasSearch />;
-};
+});
 
 const ChatsHeader = () => {
   return (
@@ -310,5 +336,6 @@ export {
   BackupsHeader,
   CreateBackupHeader,
   NewChatHeader,
+  ShareHeader,
   SearchHeader,
 };
