@@ -82,11 +82,6 @@ import {
 } from '@expo-google-fonts/inter';
 
 const keystoreOptions = {
-  // TODO: This triggers a prompt for keychain biometrics to get the master key on iOS. This is different biometrics from the
-  //  one we use for authentication. It's a good idea to use this option, but it's commented out for now, as we need to
-  //  update the mechanism that deals with getting the master key. If we skip this step during login, the app will crash,
-  //  as it will generate and store the new master key that overwrites the old one and the user will lose access to their data.
-  // accessControl: Keychain.ACCESS_CONTROL.USER_PRESENCE,
   accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
   securityLevel: Keychain.SECURITY_LEVEL.SECURE_HARDWARE,
 };
