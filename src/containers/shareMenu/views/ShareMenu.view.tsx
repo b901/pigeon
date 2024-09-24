@@ -5,6 +5,7 @@ import { ShareHeader } from '~containers/navigation/components/headers';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useShareMenu } from '~providers/ShareMenuProvider';
 import { colors } from '~constants/colors';
+import SendCaption from '~components/SendCaption';
 
 const ShareMenu = () => {
   useChangeAndroidNavBarColor();
@@ -39,8 +40,7 @@ const ShareMenu = () => {
 
   return (
     <View style={styles.container}>
-      <Text>Share</Text>
-      {searchValue ? <Text>Searching for: {searchValue}</Text> : null}
+      <SendCaption />
     </View>
   );
 };

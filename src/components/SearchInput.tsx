@@ -172,7 +172,6 @@ const styles = StyleSheet.create({
     borderRadius: normalizeSize(52 / 2),
     borderColor: colors.bluishWhiteDark,
     backgroundColor: colors.white,
-    paddingRight: normalizeSize(10),
   },
   textInput: {
     height: normalizeSize(38),
@@ -181,7 +180,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     fontSize: fontSizes.h6,
     color: colors.darkGray,
-    marginTop: normalizeSize(2),
   },
 });
 

@@ -457,7 +457,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
             style={styles.textInput}
             placeholderTextColor={colors.darkBlueGray}
             placeholder={
-              attachmentsPresent ? 'Add caption...' : 'Type something...'
+              attachmentsPresent ? 'Add a caption...' : 'Type something...'
             }
             multiline
             scrollEnabled
