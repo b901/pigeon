@@ -181,6 +181,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     fontSize: fontSizes.h6,
     color: colors.darkGray,
+    marginTop: normalizeSize(2),
   },
 });
 
