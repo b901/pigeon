@@ -16,15 +16,20 @@ const ShareMenu = () => {
     setSearchValue(value);
   };
 
+  const resetSearch = useCallback(() => {
+    setSearchValue('');
+  }, []);
+
   const memoizedHeader = useCallback(() => {
     return (
       <ShareHeader
         handleSearch={handleSearch}
         searchValue={searchValue}
         additionalLeftButtonHandler={handleReset}
+        inputSearchLeftButtonHandler={resetSearch}
       />
     );
-  }, [handleReset, searchValue]);
+  }, [handleReset, searchValue, resetSearch]);
 
   useLayoutEffect(() => {
     navigation.setOptions({

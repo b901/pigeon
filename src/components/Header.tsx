@@ -28,6 +28,7 @@ type HeaderProps = {
   onRightButtonPress?: () => void;
   displayName?: string;
   additionalLeftButtonHandler?: () => void;
+  inputSearchLeftButtonHandler?: () => void;
 };
 
 const NO_BOTTOM_BORDER_ON_HEADER_SCREENS = [
@@ -55,6 +56,7 @@ const Header: React.FC<HeaderProps> = ({
   displayName,
   handleSearch,
   additionalLeftButtonHandler,
+  inputSearchLeftButtonHandler,
 }) => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -145,6 +147,7 @@ const Header: React.FC<HeaderProps> = ({
             onChangeText={handleSearch || (() => undefined)}
             placeholder={'Search...'}
             value={searchValue || ''}
+            leftButtonHandler={inputSearchLeftButtonHandler}
           />
         )}
       </View>

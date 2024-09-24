@@ -239,7 +239,12 @@ const HomeHeader = () => {
 };
 
 const ShareHeader = React.memo(
-  ({ handleSearch, searchValue, additionalLeftButtonHandler }: any) => {
+  ({
+    handleSearch,
+    searchValue,
+    additionalLeftButtonHandler,
+    inputSearchLeftButtonHandler,
+  }: any) => {
     return (
       <Header
         title={ShareTitle}
@@ -248,6 +253,7 @@ const ShareHeader = React.memo(
         handleSearch={handleSearch}
         searchValue={searchValue}
         additionalLeftButtonHandler={additionalLeftButtonHandler}
+        inputSearchLeftButtonHandler={inputSearchLeftButtonHandler}
       />
     );
   },

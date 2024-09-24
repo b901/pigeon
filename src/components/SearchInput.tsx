@@ -1,5 +1,11 @@
-import React, { ChangeEvent, useCallback } from 'react';
-import { View, TextInput, StyleSheet, Dimensions } from 'react-native';
+import React, { ChangeEvent, useCallback, useEffect, useRef } from 'react';
+import {
+  View,
+  TextInput,
+  StyleSheet,
+  Dimensions,
+  Keyboard,
+} from 'react-native';
 import Spacer from './Spacer';
 import { useNavigation } from '@react-navigation/native';
 import normalizeSize from '~utils/normalizeSize';
@@ -13,6 +19,7 @@ import Animated, {
   withTiming,
   Easing,
   interpolate,
+  runOnJS,
 } from 'react-native-reanimated';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -25,6 +32,7 @@ type SearchInputProps = {
   maxLength?: number;
   Title?: any;
   RightButton?: any;
+  leftButtonHandler?: () => void;
 };
 
 const SearchInput: React.FC<SearchInputProps> = ({
@@ -34,7 +42,9 @@ const SearchInput: React.FC<SearchInputProps> = ({
   maxLength = 25,
   Title,
   RightButton,
+  leftButtonHandler,
 }) => {
+  const inputRef = useRef<TextInput>(null);
   const navigation = useNavigation<any>();
   const animatedWidth = useSharedValue(0);
 
@@ -61,18 +71,28 @@ const SearchInput: React.FC<SearchInputProps> = ({
 
   const handleBackPress = useCallback(() => {
     navigation.goBack();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigation]);
+
+  const focusInput = useCallback(() => {
+    inputRef.current?.focus();
   }, []);
 
   const toggleSearch = useCallback(() => {
+    const isExpanding = animatedWidth.value === 0;
     animatedWidth.value = withTiming(
-      animatedWidth.value === 0 ? EXPANDED_WIDTH : 0,
+      isExpanding ? EXPANDED_WIDTH : 0,
       {
         duration: 200,
         easing: Easing.inOut(Easing.ease),
       },
+      () => {
+        if (isExpanding) {
+          runOnJS(focusInput)();
+        }
+      },
     );
-  }, [animatedWidth]);
+    leftButtonHandler?.();
+  }, [animatedWidth, leftButtonHandler, focusInput]);
 
   const renderLeftComponents = useCallback(() => {
     return (
@@ -85,6 +105,12 @@ const SearchInput: React.FC<SearchInputProps> = ({
     );
   }, [leftComponentsAnimatedStyle, Title, handleBackPress]);
 
+  useEffect(() => {
+    if (animatedWidth.value === 0) {
+      Keyboard.dismiss();
+    }
+  }, [animatedWidth.value]);
+
   return (
     <View style={styles.container}>
       {renderLeftComponents()}
@@ -96,6 +122,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
             <IconButton icon={LeftArrow} onPress={toggleSearch} />
             <Spacer distance={'h7'} />
             <TextInput
+              ref={inputRef}
               maxLength={maxLength}
               placeholder={placeholder}
               onChangeText={onChangeText}
