@@ -7,11 +7,11 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
+import * as RNFS from 'react-native-fs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
 import * as DocumentPicker from 'expo-document-picker';
-import { useRealm } from '@realm/react';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import normalizeSize from '~utils/normalizeSize';
@@ -30,20 +30,27 @@ import { CopyIcon } from '~assets/svg/icons';
 import { restoreUserData } from '~utils/backup';
 import { BackupFile } from './RestoreBack.type';
 import { ShieldPlusIcon, CloseIcon } from '~assets/svg/icons';
+// TODO: abstract this to a hook or util function
+import { writeMasterKey } from '~containers/navigation/Navigator';
 
 type RestoreBackupProps = NativeStackScreenProps<
   SetUpStackParamList,
   SCREENS.RESTORE_BACKUP
->;
+> & {
+  onBackupRestored: () => void;
+  setRealmPath: (path: string) => void;
+};
 
-const RestoreBackup: React.FC<RestoreBackupProps> = () => {
+const RestoreBackup: React.FC<RestoreBackupProps> = ({
+  onBackupRestored,
+  setRealmPath,
+}) => {
   const navigation = useNavigation<SetUpStackNavigationProp>();
   useChangeAndroidNavBarColor();
   const { t } = useTranslation();
-  const realm = useRealm();
 
   const [phraseWords, setPhraseWords] = useState(Array(12).fill(''));
-  const [phraseErrorMessage, setPhraseErrorMessage] = useState('');
+  const [phraseErrorMessage] = useState('');
   const [isRestoringBackup, setIsRestoringBackup] = useState(false);
   const [backupProgress, setBackupProgress] = useState(0);
   const [isBackupSelected, setBackupSelected] = useState(false);
@@ -122,11 +129,10 @@ const RestoreBackup: React.FC<RestoreBackupProps> = () => {
 
       if (!result.canceled) {
         const file = result.assets[0] as BackupFile;
-        console.log('file ---->', file);
         setSelectedBackupFile(file);
         setBackupSelected(true);
       } else {
-        console.log('User cancelled the picker');
+        console.warn('User cancelled the picker');
       }
     } catch (err) {
       console.error('Error selecting backup file:', err);
@@ -155,16 +161,27 @@ const RestoreBackup: React.FC<RestoreBackupProps> = () => {
 
     try {
       const backupPath = selectedBackupFile.uri;
-      const restorePath = realm.path;
-      console.log('args:', {
+      const { realmData, masterKey } = await restoreUserData(
         mnemonic,
         backupPath,
-        restorePath,
+      );
+      console.log('args:', {
+        realmData,
+        // masterKey,
       });
-      await restoreUserData(mnemonic, backupPath, restorePath);
+
+      const defaultRealmPath = `${RNFS.DocumentDirectoryPath}/default.realm`;
+      await RNFS.writeFile(defaultRealmPath, realmData, 'base64');
+
+      setRealmPath(defaultRealmPath);
+
+      console.log('default realm path', defaultRealmPath);
+
+      await writeMasterKey(masterKey);
 
       setBackupStatus('Backup restored successfully.');
       Alert.alert('Success', 'Your backup has been restored successfully.');
+      onBackupRestored();
       navigation.navigate(SCREENS.WELCOME);
     } catch (error) {
       console.error('Backup restoration failed:', error);

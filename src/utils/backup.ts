@@ -4,7 +4,8 @@ import CryptoJS from 'crypto-js';
 import { deriveKey } from './cryptographyHelpers';
 import { Buffer } from 'buffer';
 import { gzip, ungzip } from 'pako';
-
+// TODO: abstract this to a hook or util function
+import { getMasterKey } from '~containers/navigation/Navigator';
 interface BackupMetadata {
   version: string;
   createdAt: string;
@@ -13,7 +14,7 @@ interface BackupMetadata {
 }
 
 const CURRENT_BACKUP_VERSION = '1.0'; // TODO: Need a dynamic way to create back up versioning that auto increments
-const APP_VERSION = '1.0.0'; // TODO: Replace with your app's actual version
+const APP_VERSION = '1.0.0'; // TODO: Replace with app's actual version
 
 function createBackupMetadata(): BackupMetadata {
   return {
@@ -35,7 +36,6 @@ export function deserializeMetadata(metadataString: string): BackupMetadata {
 async function compressData(data: string): Promise<Uint8Array> {
   try {
     const compressed = gzip(data);
-    console.log('Data compressed:', data.length, '->', compressed.length);
     return compressed;
   } catch (error: any) {
     console.error('Compression error:', error);
@@ -48,60 +48,27 @@ async function compressData(data: string): Promise<Uint8Array> {
 
 async function decompressData(compressedData: Uint8Array): Promise<string> {
   try {
-    // Check if the data is actually compressed
     const isCompressed =
       compressedData[0] === 0x1f && compressedData[1] === 0x8b;
-    console.log('Is data compressed:', isCompressed);
 
     if (!isCompressed) {
-      console.warn(
-        'Data does not appear to be compressed. Attempting to decompress anyway.',
-      );
-      try {
-        const decompressedArray = ungzip(compressedData);
-        console.log(
-          "Successfully decompressed data that didn't appear compressed.",
-        );
-        return Buffer.from(decompressedArray).toString('base64');
-      } catch (innerError) {
-        console.warn(
-          "Failed to decompress data that didn't appear compressed. Returning as-is.",
-        );
-        return Buffer.from(compressedData).toString('base64');
-      }
+      console.warn('Data does not appear to be compressed. Returning as-is.');
+      return Buffer.from(compressedData).toString('utf-8');
     }
 
-    console.log(
-      'Compressed data (first 20 bytes):',
-      compressedData.slice(0, 20),
-    );
     const decompressedArray = ungzip(compressedData);
-    console.log('Decompressed data length:', decompressedArray.length);
-    return Buffer.from(decompressedArray).toString('base64');
+    return Buffer.from(decompressedArray).toString('utf-8');
   } catch (error: any) {
-    console.error('Decompression error in decompressData:', error);
-    console.error('Decompression error name:', error.name);
-    console.error('Decompression error message:', error.message);
-    console.error('Decompression error stack:', error.stack);
-    console.error('Compressed data length:', compressedData.length);
-    console.error(
-      'Compressed data (first 20 bytes):',
-      compressedData.slice(0, 20),
-    );
+    console.error('Decompression error:', error);
     throw error;
   }
 }
 
 export async function encryptDatabase(
-  realm: Realm,
+  data: string,
   key: CryptoJS.lib.WordArray,
 ): Promise<string> {
-  const plaintext = await RNFS.readFile(realm.path, 'base64');
-  console.log('realm path:', realm.path);
-  console.log('Original data length:', plaintext.length);
-
-  const compressedData = await compressData(plaintext);
-  console.log('Compressed data length:', compressedData.length);
+  const compressedData = await compressData(data);
 
   const iv = CryptoJS.lib.WordArray.random(16);
   const encrypted = CryptoJS.AES.encrypt(
@@ -115,9 +82,7 @@ export async function encryptDatabase(
   );
 
   const encryptedString = encrypted.toString();
-  // Calculate hash from the encrypted data
   const hash = CryptoJS.SHA256(encryptedString).toString();
-  console.log('Backup hash:', hash);
 
   const metadata = createBackupMetadata();
   const metadataString = serializeMetadata(metadata);
@@ -130,101 +95,91 @@ export async function backupUserData(
   path: string,
   progressCallback: (progress: number) => void,
 ): Promise<void> {
-  console.log('Starting backup using mnemonic:', mnemonic);
   const key = deriveKey(mnemonic);
-  const encryptedData = await encryptDatabase(realm, key);
+  const masterKey = await getMasterKey();
+  const realmData = await RNFS.readFile(realm.path, 'base64');
+
+  if (!masterKey) {
+    throw new Error('Master key not found');
+  }
+
+  const backupData = {
+    realmData: realmData,
+    masterKey: Array.from(masterKey),
+  };
+
+  const jsonData = JSON.stringify(backupData);
+
+  const encryptedData = await encryptDatabase(jsonData, key);
 
   await RNFS.writeFile(path, encryptedData, {
     encoding: 'utf8',
     progressDivider: 10,
     progress: (written: number, total: number) => {
       const progress = written / total;
-      console.log('progress loading:', progress);
       progressCallback(progress);
     },
   });
-
-  // TODO: Uncomment for testing
-  // await RNFS.writeFile(path, encryptedData, {
-  //   encoding: 'utf8',
-  // });
-  // for (let i = 0; i <= 10; i++) {
-  //   await new Promise(resolve => setTimeout(resolve, 100));
-  //   progressCallback(i / 10);
-  // }
 }
 
 export async function restoreUserData(
   mnemonic: string,
   backupPath: string,
-  restorePath: string,
-): Promise<void> {
-  try {
-    console.log('Starting restore using mnemonic:', mnemonic);
-    const key = deriveKey(mnemonic);
-    const encryptedData = await RNFS.readFile(backupPath, 'utf8');
-    console.log('Encrypted data length:', encryptedData.length);
+): Promise<{ realmData: string; masterKey: Uint8Array }> {
+  const key = deriveKey(mnemonic);
+  const encryptedData = await RNFS.readFile(backupPath, 'utf8');
 
-    const [metadataString, data, storedHash] = encryptedData.split('|');
+  const [metadataString, data, storedHash] = encryptedData.split('|');
 
-    if (!metadataString || !data || !storedHash) {
-      throw new Error('Invalid backup format');
-    }
-
-    const metadata = deserializeMetadata(metadataString);
-    console.log('Restoring backup created at:', metadata.createdAt);
-
-    const ivSize = 32;
-    const iv = CryptoJS.enc.Hex.parse(data.slice(0, ivSize));
-    const encrypted = data.slice(ivSize);
-
-    // Calculate hash from the encrypted data
-    const calculatedHash = CryptoJS.SHA256(encrypted).toString();
-    console.log('Calculated hash:', calculatedHash);
-    console.log('Stored hash:', storedHash);
-
-    if (calculatedHash !== storedHash) {
-      throw new Error('Backup integrity check failed');
-    }
-
-    const decrypted = CryptoJS.AES.decrypt(encrypted, key, {
-      iv: iv,
-      mode: CryptoJS.mode.CBC,
-      padding: CryptoJS.pad.Pkcs7,
-    });
-
-    const decryptedBase64 = decrypted.toString(CryptoJS.enc.Base64);
-    console.log('Decrypted data length:', decryptedBase64.length);
-
-    let decompressedData;
-    try {
-      const compressedData = Buffer.from(decryptedBase64, 'base64');
-      console.log('Compressed data length:', compressedData.length);
-      decompressedData = await decompressData(compressedData);
-      console.log('Decompressed data length:', decompressedData.length);
-      console.log(
-        'Decompression ratio:',
-        decompressedData.length / compressedData.length,
-      );
-    } catch (decompressError: any) {
-      console.error('Decompression error:', decompressError);
-      console.error('Decompression error name:', decompressError.name);
-      console.error('Decompression error message:', decompressError.message);
-      console.error('Decompression error stack:', decompressError.stack);
-      throw new Error(`Decompression failed: ${decompressError.message}`);
-    }
-
-    await RNFS.writeFile(restorePath, decompressedData, 'base64');
-    console.log('Backup successfully restored to:', restorePath);
-  } catch (error: any) {
-    console.error('Error during restore:', error);
-    console.error('Error name:', error.name);
-    console.error('Error message:', error.message);
-    console.error('Error stack:', error.stack);
-    throw error;
+  if (!metadataString || !data || !storedHash) {
+    throw new Error('Invalid backup format');
   }
-}
 
+  const ivSize = 32;
+  const iv = CryptoJS.enc.Hex.parse(data.slice(0, ivSize));
+  const encrypted = data.slice(ivSize);
+
+  const calculatedHash = CryptoJS.SHA256(encrypted).toString();
+
+  if (calculatedHash !== storedHash) {
+    throw new Error('Backup integrity check failed');
+  }
+
+  const decrypted = CryptoJS.AES.decrypt(encrypted, key, {
+    iv: iv,
+    mode: CryptoJS.mode.CBC,
+    padding: CryptoJS.pad.Pkcs7,
+  });
+
+  const decryptedString = decrypted.toString(CryptoJS.enc.Utf8);
+
+  let decompressedData;
+  try {
+    decompressedData = await decompressData(
+      Buffer.from(decryptedString, 'base64'),
+    );
+  } catch (error) {
+    console.error('Decompression error:', error);
+    throw new Error('Failed to decompress data');
+  }
+
+  let backupData;
+  try {
+    backupData = JSON.parse(decompressedData);
+  } catch (error) {
+    throw new Error('Failed to parse backup data');
+  }
+
+  if (!backupData.realmData || !backupData.masterKey) {
+    throw new Error('Invalid backup data structure');
+  }
+
+  // The realmData is already in base64 format, so we don't need to encode it again
+  const realmData = backupData.realmData;
+  const masterKey = new Uint8Array(backupData.masterKey);
+
+  return { realmData, masterKey };
+}
 export async function getBackupSize(realm: Realm): Promise<number> {
   const stats = await RNFS.stat(realm.path);
   return stats.size;
@@ -232,7 +187,7 @@ export async function getBackupSize(realm: Realm): Promise<number> {
 
 function logObject(obj: Realm.Object, indent: string = '') {
   Object.keys(obj).forEach(key => {
-    const value = obj[key];
+    const value = (obj as any)[key];
     if (value instanceof Realm.Object) {
       console.log(`${indent}${key}:`);
       logObject(value, indent + '  ');

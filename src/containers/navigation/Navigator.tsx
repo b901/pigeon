@@ -1,10 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import BootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
-import {
-  createNativeStackNavigator,
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import TabNavigatorHistoryProvider from '~providers/TabNavigatorHistoryProvider';
@@ -98,13 +95,20 @@ const keystoreOptions = {
   securityLevel: Keychain.SECURITY_LEVEL.SECURE_HARDWARE,
 };
 
-const writeMasterKey = async () => {
+export const writeMasterKey = async (masterKey?: Uint8Array) => {
   try {
-    const mKey = generateRandomBytes(64);
     const options = {
       ...keystoreOptions,
       service: KEYSTORE_SERVICE_NAMES.MASTER_KEY_SERVICE,
     };
+
+    let mKey: Uint8Array;
+
+    if (masterKey) {
+      mKey = masterKey;
+    } else {
+      mKey = generateRandomBytes(64);
+    }
 
     await secureSetData(ASYNC_STORAGE_KEYS.MASTER_KEY, mKey, options);
 
@@ -114,7 +118,7 @@ const writeMasterKey = async () => {
   }
 };
 
-const getMasterKey = async () => {
+export const getMasterKey = async () => {
   try {
     return (await secureGetData(
       ASYNC_STORAGE_KEYS.MASTER_KEY,
@@ -125,23 +129,26 @@ const getMasterKey = async () => {
   }
 };
 
-const getRealmConfig = (encryptionKey: Uint8Array | undefined) => ({
-  schema: [
-    Message,
-    Chat,
-    Group,
-    Contact,
-    Profile,
-    Attachment,
-    Body,
-    DidCommMessage,
-    AttachmentData,
-    DidData,
-    RepliedToMessage,
-    Reaction,
-  ],
-  encryptionKey,
-});
+const getRealmConfig = (encryptionKey?: Uint8Array, path?: string) => {
+  return {
+    schema: [
+      Message,
+      Chat,
+      Group,
+      Contact,
+      Profile,
+      Attachment,
+      Body,
+      DidCommMessage,
+      AttachmentData,
+      DidData,
+      RepliedToMessage,
+      Reaction,
+    ],
+    encryptionKey,
+    path,
+  };
+};
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -237,22 +244,13 @@ const ProfileStackNavigator = () => {
   );
 };
 
-const SetUpStackNavigator = () => {
-  const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
-
-  useEffect(() => {
-    const fetchMasterKey = async () => {
-      let key = await getMasterKey();
-      if (!key) {
-        key = await writeMasterKey();
-      }
-      setMasterKey(key);
-    };
-
-    fetchMasterKey();
-  }, []);
-
-  const realmConfig = getRealmConfig(masterKey);
+const SetUpStackNavigator = ({
+  setRealmPath,
+  onBackupRestored,
+}: {
+  setRealmPath: (path: string) => void;
+  onBackupRestored: () => void;
+}) => {
   // TODO: Prevent back button on Android as well.
   return (
     <SetUpStack.Navigator screenOptions={{ gestureEnabled: false }}>
@@ -296,20 +294,14 @@ const SetUpStackNavigator = () => {
         options={{
           header: RestoreBackupHeader,
         }}>
-        {(
-          props: NativeStackScreenProps<
-            SetUpStackParamList,
-            SCREENS.RESTORE_BACKUP
-          >,
-        ) =>
-          masterKey ? (
-            <RealmProvider {...realmConfig}>
-              <RestoreBackup {...props} />
-            </RealmProvider>
-          ) : (
-            <LoadingOverlay />
-          )
-        }
+        {({ navigation, route }) => (
+          <RestoreBackup
+            navigation={navigation}
+            route={route}
+            onBackupRestored={onBackupRestored}
+            setRealmPath={setRealmPath}
+          />
+        )}
       </SetUpStack.Screen>
     </SetUpStack.Navigator>
   );
@@ -393,6 +385,8 @@ const MainStackNavigator = () => {
 
 const Navigator = () => {
   const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
+  const [realmKey, setRealmKey] = useState(0);
+  const [realmPath, setRealmPath] = useState<string | undefined>();
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
   useFonts({
@@ -409,30 +403,40 @@ const Navigator = () => {
     await BootSplash.hide({ fade: true });
   }, []);
 
-  useEffect(() => {
-    const fetchMasterKey = async () => {
-      if (isValidSession) {
-        let key = await getMasterKey();
-        if (!key) {
-          key = await writeMasterKey();
-        }
-        setMasterKey(key);
+  const fetchMasterKey = useCallback(async () => {
+    if (isValidSession) {
+      let key = await getMasterKey();
+      if (!key) {
+        key = await writeMasterKey();
       }
-    };
-
-    fetchMasterKey();
+      setMasterKey(key);
+    }
   }, [isValidSession]);
+
+  const handleBackupRestored = useCallback(() => {
+    setRealmKey(prev => prev + 1);
+    fetchMasterKey();
+  }, [fetchMasterKey]);
+
+  useEffect(() => {
+    fetchMasterKey();
+  }, [isValidSession, fetchMasterKey]);
 
   const renderCorrectNavigator = () => {
     if (!setUpCompleted && !isValidSession) {
-      return <SetUpStackNavigator />;
+      return (
+        <SetUpStackNavigator
+          setRealmPath={setRealmPath}
+          onBackupRestored={handleBackupRestored}
+        />
+      );
     } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
     } else if (setUpCompleted && isValidSession && masterKey) {
-      const realmConfig = getRealmConfig(masterKey);
-
+      const realmConfig = getRealmConfig(masterKey, realmPath);
+      console.log('realmConfig', realmConfig);
       return (
-        <RealmProvider {...realmConfig}>
+        <RealmProvider key={realmKey} {...realmConfig}>
           <PushNotificationsProvider>
             <ContactsProvider>
               <SocketProvider>
