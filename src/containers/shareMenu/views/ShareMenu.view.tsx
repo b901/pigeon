@@ -1,11 +1,12 @@
 import React, { useLayoutEffect, useCallback } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ShareHeader } from '~containers/navigation/components/headers';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useShareMenu } from '~providers/ShareMenuProvider';
 import { colors } from '~constants/colors';
 import SendCaption from '~components/SendCaption';
+import ContactsList from '~components/ContactsList';
 
 const ShareMenu = () => {
   useChangeAndroidNavBarColor();
@@ -40,6 +41,7 @@ const ShareMenu = () => {
 
   return (
     <View style={styles.container}>
+      <ContactsList />
       <SendCaption />
     </View>
   );

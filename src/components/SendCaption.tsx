@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     bottom: normalizeSize(20),
     flexDirection: 'row',
     alignItems: 'flex-end',
-    backgroundColor: colors.white,
+    backgroundColor: 'transparent',
     paddingHorizontal: normalizeSize(26),
     paddingVertical: normalizeSize(10),
     minHeight: normalizeSize(38),

@@ -9,7 +9,7 @@
             <string>Editor</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>pigeonapp</string>
+                <string>pigeon</string>
                 <!-- This url scheme doesn't contain :// at the end - E.G. "mycustomscheme"-->
             </array>
         </dict>
