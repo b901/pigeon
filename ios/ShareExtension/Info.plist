@@ -7,7 +7,6 @@
   <string>org.pigeonapp.pigeon</string>
   <key>HostAppURLScheme</key>
   <string>pigeon://</string>
-  <!-- This URL scheme CONTAINS :// at the end -->
 
   <key>NSExtension</key>
   <dict>
@@ -16,10 +15,10 @@
         <key>NSExtensionActivationRule</key>
         <string>TRUEPREDICATE</string>
     </dict>
-    <key>NSExtensionMainStoryboard</key>
-    <string>MainInterface</string>
     <key>NSExtensionPointIdentifier</key>
     <string>com.apple.share-services</string>
+    <key>NSExtensionPrincipalClass</key>
+    <string>$(PRODUCT_MODULE_NAME).ShareViewController</string>
   </dict>
 </dict>
 </plist>

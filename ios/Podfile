@@ -1,3 +1,6 @@
+platform :ios, '13.4'
+
+source 'https://github.com/CocoaPods/Specs.git'
 source 'https://cdn.cocoapods.org/'
 source 'https://github.com/sicpa-dlab/didcomm-rust.git'
 
@@ -15,10 +18,9 @@ end
 node_require('react-native/scripts/react_native_pods.rb')
 node_require('react-native-permissions/scripts/setup.rb')
 
-platform :ios, '13.4' # or min_ios_version_supported
 prepare_react_native_project!
 
-# ⬇️ uncomment wanted permissions
+# ⬇️ Uncomment wanted permissions
 setup_permissions([
   # 'AppTrackingTransparency',
   # 'Bluetooth',
@@ -46,6 +48,10 @@ setup_permissions([
 use_frameworks! :linkage => :static
 $RNFirebaseAsStaticFramework = true
 
+# Define 'config' outside the targets so it can be reused
+config = use_native_modules!
+
+# Main app target
 target 'pigeon' do
   use_expo_modules!
   post_integrate do |installer|
@@ -55,52 +61,62 @@ target 'pigeon' do
       Pod::UI.warn e
     end
   end
-  config = use_native_modules!
 
   use_react_native!(
     :path => config[:reactNativePath],
-    :app_path => "#{Pod::Config.instance.installation_root}/.."
+    :app_path => "#{Pod::Config.instance.installation_root}/..",
+    :hermes_enabled => true,  # Set to true to use Hermes
   )
 
   target 'pigeonTests' do
     inherit! :complete
     # Pods for testing
   end
-
-  post_install do |installer|
-    # Workaround to fix react-native-image-picker - monitor for new version and remove this
-    installer.pods_project.build_configurations.each do |config|
-        config.build_settings["CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES"] = true
-    end
-
-    installer.pods_project.targets.each do |target|
-        target.build_configurations.each do |config|
-            config.build_settings['APPLICATION_EXTENSION_API_ONLY'] = 'NO'
-        end
-    end
-
-    # Workaround to fix headers in react-native-quick-crypto
-    installer.pods_project.targets.each do |target|
-      target.build_configurations.each do |config|
-          config.build_settings['HEADER_SEARCH_PATHS'] ||= '$(inherited) '
-          config.build_settings['HEADER_SEARCH_PATHS'] << '"${PODS_ROOT}/../../node_modules/react-native/ReactCommon" '
-          if target.name === "RNReanimated"
-            config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
-          end
-       end
-     end
-
-    react_native_post_install(
-      installer,
-      config[:reactNativePath],
-      :mac_catalyst_enabled => false,
-    )
-  end
 end
 
+# Share Extension target
 target 'ShareExtension' do
-    use_react_native!
+  # Inherit pods from the main project
+  inherit! :complete  # Inherit all settings, including those from 'use_react_native!'
 
-    pod 'RNShareMenu', :path => '../node_modules/react-native-share-menu'
-    # Manually link packages here to keep your extension bundle size minimal
+  use_react_native!(
+    :path => config[:reactNativePath],
+    :hermes_enabled => true,  # Ensure Hermes is enabled for the extension
+  )
+
+  # Include react-native-share-menu
+  pod 'RNShareMenu', :path => '../node_modules/react-native-share-menu'
+
+  # Add other dependencies required by your Share Extension here
+end
+
+# Post-install processing
+post_install do |installer|
+  # Workaround to fix react-native-image-picker - monitor for new version and remove this
+  installer.pods_project.build_configurations.each do |config|
+    config.build_settings["CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES"] = true
+  end
+
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['APPLICATION_EXTENSION_API_ONLY'] = 'NO'
+    end
+  end
+
+  # Workaround to fix headers in react-native-quick-crypto
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['HEADER_SEARCH_PATHS'] ||= '$(inherited) '
+      config.build_settings['HEADER_SEARCH_PATHS'] << '"${PODS_ROOT}/../../node_modules/react-native/ReactCommon" '
+      if target.name == "RNReanimated"
+        config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+      end
+    end
+  end
+
+  react_native_post_install(
+    installer,
+    config[:reactNativePath],
+    :mac_catalyst_enabled => false,
+  )
 end
