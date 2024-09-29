@@ -3,7 +3,7 @@
 buildscript {
     ext {
         buildToolsVersion = "34.0.0"
-        minSdkVersion = 23
+        minSdkVersion = 24
         compileSdkVersion = 34
         targetSdkVersion = 34
 
@@ -11,6 +11,9 @@ buildscript {
         ndkVersion = "26.1.10909125"
         kotlin_version = "1.7.20" // This for react native camera kit
         kotlinVersion = "1.9.22"
+
+        ffmpegKitPackage = "full" // Replace with "video", "full", etc., as needed
+
     }
     repositories {
         google()

@@ -5,51 +5,85 @@ import React, {
   useCallback,
   useContext,
 } from 'react';
+import { Platform } from 'react-native';
 import ShareMenu from 'react-native-share-menu';
 import SCREENS from '~constants/screens';
 import { useSession } from '~providers/SessionProvider';
 import { navigate } from '~containers/navigation/utils/navigationHelpers';
 
-const ShareMenuContext = createContext({
-  sharedData: '',
-  sharedMimeType: '',
-  sharedExtraData: null,
+interface SharedItem {
+  data: string;
+  mimeType: string;
+  extraData?: any;
+}
+
+interface ShareData {
+  data: string | string[];
+  mimeType: string;
+  extraData?: any;
+}
+
+interface ShareMenuContextType {
+  sharedData: SharedItem[];
+  handleReset: () => void;
+}
+
+const ShareMenuContext = createContext<ShareMenuContextType>({
+  sharedData: [],
   handleReset: () => {},
 });
 
-const ShareMenuProvider = ({ children }: any) => {
+const ShareMenuProvider = ({ children }: { children: React.ReactNode }) => {
   const { isValidSession } = useSession();
-  const [sharedData, setSharedData] = useState('');
-  const [sharedMimeType, setSharedMimeType] = useState('');
-  const [sharedExtraData, setSharedExtraData] = useState(null);
-
-  console.log('sharedData', sharedData);
-  console.log('sharedMimeType', sharedMimeType);
-  console.log('sharedExtraData', sharedExtraData);
+  const [sharedData, setSharedData] = useState<SharedItem[]>([]);
 
   const handleReset = useCallback(() => {
-    setSharedData('');
-    setSharedMimeType('');
-    setSharedExtraData(null);
+    setSharedData([]);
   }, []);
 
-  const handleShare = useCallback((item: any) => {
+  const handleShare = useCallback((item?: ShareData) => {
     if (!item) {
       return;
     }
 
-    const { mimeType, data, extraData } = item;
+    let sharedItems: SharedItem[] = [];
 
-    setSharedData(data);
-    setSharedExtraData(extraData);
-    setSharedMimeType(mimeType);
+    if (Platform.OS === 'ios') {
+      if (Array.isArray(item.data)) {
+        sharedItems = item.data.map((fileItem: any) => ({
+          data: fileItem?.data ?? '',
+          mimeType: fileItem?.mimeType ?? '',
+          extraData: item.extraData ?? {},
+        }));
+      }
+    } else {
+      const mimeType = item.mimeType ?? '';
+      if (Array.isArray(item.data)) {
+        sharedItems = item.data.map((filePath: string) => ({
+          data: filePath ?? '',
+          mimeType,
+          extraData: item.extraData ?? {},
+        }));
+      } else if (typeof item.data === 'string') {
+        sharedItems = [
+          {
+            data: item.data,
+            mimeType,
+            extraData: item.extraData ?? {},
+          },
+        ];
+      }
+    }
+    if (sharedItems.length > 0) {
+      setSharedData(sharedItems);
+    }
   }, []);
 
   useEffect(() => {
-    if (sharedData && sharedMimeType && isValidSession) {
+    if (sharedData.length > 0 && isValidSession) {
       navigate(SCREENS.SHARE);
     }
-  }, [sharedData, sharedMimeType, isValidSession]);
+  }, [sharedData, isValidSession]);
 
   useEffect(() => {
     ShareMenu.getInitialShare(handleShare);
@@ -64,8 +98,7 @@ const ShareMenuProvider = ({ children }: any) => {
   }, [handleShare]);
 
   return (
-    <ShareMenuContext.Provider
-      value={{ sharedData, sharedMimeType, sharedExtraData, handleReset }}>
+    <ShareMenuContext.Provider value={{ sharedData, handleReset }}>
       {children}
     </ShareMenuContext.Provider>
   );

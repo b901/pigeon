@@ -191,6 +191,7 @@ const LogInView = () => {
         {biometricsEnabled && (
           <View style={styles.fingerprintButtonContainer}>
             <IconButton
+              opacityPressed
               icon={RoundFingerprint}
               onPress={handleBiometricsDialogue}
             />

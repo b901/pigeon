@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback } from 'react';
+import { Pressable, StyleSheet, View, ActivityIndicator } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import CustomText from '~components/CustomText';
@@ -7,23 +7,32 @@ import { WhiteCheckmark } from '~assets/icons';
 import Avatar from '~components/Avatar';
 import Spacer from '~components/Spacer';
 
-interface ISearchContactsItemProps {
+type ISearchContactsItemProps = {
   data: {
     _id: string;
     displayName: string;
     avatar?: string;
   };
   onPress: (item: any) => void;
+  loading: boolean;
   searchedSubstring?: string;
   isSelected?: boolean;
-}
+};
 
 const SearchContactsItem: React.FC<ISearchContactsItemProps> = ({
   data,
   onPress,
+  loading,
   searchedSubstring,
   isSelected,
 }) => {
+  const renderLoadingOrWhiteCheckmark = useCallback(() => {
+    if (loading) {
+      return <ActivityIndicator size={'small'} color={colors.white} />;
+    }
+    return <WhiteCheckmark />;
+  }, [loading]);
+
   return (
     <Pressable onPress={onPress} style={styles.container}>
       <View style={styles.avatarContainer}>
@@ -33,9 +42,7 @@ const SearchContactsItem: React.FC<ISearchContactsItemProps> = ({
           variant={'h2'}
         />
         {isSelected && (
-          <View style={styles.overlay}>
-            <WhiteCheckmark />
-          </View>
+          <View style={styles.overlay}>{renderLoadingOrWhiteCheckmark()}</View>
         )}
       </View>
       <Spacer distance={'h6'} vertical />

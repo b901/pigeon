@@ -48,6 +48,8 @@ setup_permissions([
 use_frameworks! :linkage => :static
 $RNFirebaseAsStaticFramework = true
 
+pod 'ffmpeg-kit-react-native', :subspecs => ['full'], :podspec => '../node_modules/ffmpeg-kit-react-native/ffmpeg-kit-react-native.podspec'
+
 # Define 'config' outside the targets so it can be reused
 config = use_native_modules!
 

@@ -59,11 +59,12 @@ const styles = (variant: ReactionBoxVariants = 'h8') =>
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingHorizontal: normalizeSize(4),
-      paddingVertical: normalizeSize(2),
       borderRadius: 100,
       backgroundColor: colors.gray,
       bottom: -fontSizes[variant],
       right: 0,
+      borderWidth: 1,
+      borderColor: colors.white,
     },
     emoji: {
       color: colors.black, // Hack to make the emoji solid color on Android

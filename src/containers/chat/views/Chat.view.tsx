@@ -33,6 +33,7 @@ import {
   deleteMessagesForMe,
 } from '~utils/cryptographyHelpers';
 import PopUpModal from '~/components/PopUpModal';
+import SCREENS from '~constants/screens';
 
 type OptionsHeaderProps = {
   chatMember: {
@@ -45,6 +46,7 @@ type OptionsHeaderProps = {
   canBeRepliedTo: boolean;
   shouldShowOptions: boolean;
   openDeletionModal: () => void;
+  customGoBackHandler?: () => void;
 };
 
 const OptionsHeader = React.memo(
@@ -56,10 +58,12 @@ const OptionsHeader = React.memo(
     canBeCopied,
     shouldShowOptions,
     openDeletionModal,
+    customGoBackHandler,
   }: OptionsHeaderProps) => {
     return (
       <>
         <ChatHeader
+          customGoBackHandler={customGoBackHandler}
           avatar={chatMember?.avatar}
           title={chatMember?.displayName}
         />
@@ -119,7 +123,7 @@ const ChatView = () => {
   useChangeAndroidNavBarColor();
   const { socketSendMessage } = useSocket();
   const realm = useRealm();
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const { params } = useRoute<any>();
   const { selectChatById } = useChatsAndGroups();
   const [repliedToMessage, setRepliedToMessage] = useState<{
@@ -206,6 +210,11 @@ const ChatView = () => {
   const memoizedHeader = useCallback(() => {
     return (
       <OptionsHeader
+        customGoBackHandler={
+          params.fromShareMenu
+            ? () => navigation.navigate(SCREENS.HOME)
+            : undefined
+        }
         chatMember={chatMember}
         canBeCopied={selectedMessages.length === 1}
         canBeRepliedTo={selectedMessages.length === 1}
@@ -217,7 +226,13 @@ const ChatView = () => {
         openDeletionModal={toggleDeletionModal}
       />
     );
-  }, [chatMember, selectedMessages, toggleDeletionModal]);
+  }, [
+    chatMember,
+    selectedMessages,
+    toggleDeletionModal,
+    params.fromShareMenu,
+    navigation,
+  ]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -230,7 +245,7 @@ const ChatView = () => {
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
       keyboardVerticalOffset={normalizeSize(
-        selectedMessages.length > 0 ? 190 : 140,
+        selectedMessages.length > 0 ? normalizeSize(170) : normalizeSize(120),
       )}>
       <MessagesList
         setRepliedToMessage={setRepliedToMessage}

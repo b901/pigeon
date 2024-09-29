@@ -29,6 +29,7 @@ type HeaderProps = {
   displayName?: string;
   additionalLeftButtonHandler?: () => void;
   inputSearchLeftButtonHandler?: () => void;
+  customGoBackHandler?: () => void;
 };
 
 const NO_BOTTOM_BORDER_ON_HEADER_SCREENS = [
@@ -57,6 +58,7 @@ const Header: React.FC<HeaderProps> = ({
   handleSearch,
   additionalLeftButtonHandler,
   inputSearchLeftButtonHandler,
+  customGoBackHandler,
 }) => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -91,7 +93,7 @@ const Header: React.FC<HeaderProps> = ({
       additionalLeftButtonHandler();
       navigation.goBack();
     } else {
-      navigation.goBack();
+      customGoBackHandler ? customGoBackHandler() : navigation.goBack();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [additionalLeftButtonHandler]);

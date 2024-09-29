@@ -279,7 +279,11 @@ const MainStackNavigator = () => {
           headerShown: false,
         }}
       />
-      <MainStack.Screen name={SCREENS.CHAT} component={ChatView} />
+      <MainStack.Screen
+        name={SCREENS.CHAT}
+        component={ChatView}
+        initialParams={{ fromShareMenu: false }}
+      />
       <MainStack.Screen
         name={SCREENS.GROUP_CHAT}
         component={GroupChatView}

@@ -301,7 +301,7 @@ const CreateBackupHeader = () => (
   <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
 );
 
-const ChatHeader = React.memo(({ avatar, title }: any) => {
+const ChatHeader = React.memo(({ avatar, title, customGoBackHandler }: any) => {
   return (
     <Header
       leftButton={BackButton}
@@ -310,6 +310,7 @@ const ChatHeader = React.memo(({ avatar, title }: any) => {
       subtitle={ChatSubtitle}
       avatar={avatar}
       displayName={title}
+      customGoBackHandler={customGoBackHandler}
     />
   );
 });
