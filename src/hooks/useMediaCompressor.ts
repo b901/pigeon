@@ -21,7 +21,9 @@ const useMediaCompressor = () => {
       console.log(`[FFmpeg][Log] ${log.getMessage()}`);
     });
     FFmpegKitConfig.enableStatisticsCallback(stats => {
-      // TODO: Add loading indicator maybe based on stats
+      // Optional: Implement progress tracking if needed
+      // Example:
+      // console.log(`Frame: ${stats.getVideoFrameNumber()} FPS: ${stats.getVideoFps()}`);
     });
   }, []);
 
@@ -99,13 +101,16 @@ const useMediaCompressor = () => {
         mimeType,
       );
 
-      const extension = getExtension(mimeType, inputPath);
+      // Sanitize the input path by removing query parameters
+      const sanitizedInputPath = inputPath.split('?')[0];
+
+      console.log('Sanitized Input Path:', sanitizedInputPath);
+
+      const extension = getExtension(mimeType, sanitizedInputPath);
       const outputPathWithScheme = `${
         FileSystem.cacheDirectory
       }compressed_${Date.now()}.${extension}`;
-      const sanitizedInputPath = inputPath; // Retain 'file://' prefix
 
-      console.log('Sanitized Input Path:', sanitizedInputPath);
       console.log('Output Path With Scheme:', outputPathWithScheme);
 
       // Validate if the input file exists
@@ -119,9 +124,8 @@ const useMediaCompressor = () => {
       let command = '';
 
       if (mimeType?.startsWith('image/')) {
-        // For single images, do NOT use -f image2
-        // Use standard image processing commands
-        command = `-i "${sanitizedInputPath}" -vf "scale=iw*0.5:ih*0.5" -q:v 5 "${outputPathWithScheme}"`;
+        // For single images, use -frames:v 1 to specify single frame output
+        command = `-i "${sanitizedInputPath}" -vf "scale=iw*0.5:ih*0.5" -q:v 5 -frames:v 1 "${outputPathWithScheme}"`;
         console.log('Constructed FFmpeg Command for Image:', command);
       } else if (mimeType?.startsWith('video/')) {
         // Compress video
