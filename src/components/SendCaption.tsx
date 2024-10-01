@@ -11,7 +11,7 @@ import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
 import { useSocket } from '~providers/SocketProvider';
 import { useShareMenu } from '~providers/ShareMenuProvider';
 import * as FileSystem from 'expo-file-system';
-import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import useMediaCompressor from '~hooks/useMediaCompressor';
 import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens';
