@@ -32,7 +32,7 @@ const LIST_ITEMS = [
 const PrivacyView = () => {
   //  useChangeAndroidNavBarColor();
   //  const navigation = useNavigation<any>();
- const [switchValues, setSwitchValues] = useState<{ [key: string]: boolean }>({
+  const [switchValues, setSwitchValues] = useState<{ [key: string]: boolean }>({
     switch1: false,
     switch2: false,
     switch3: false,
@@ -122,7 +122,7 @@ const PrivacyView = () => {
         </View>
         <View style={styles.textContainer}>
           <CustomText
-            text={t('privacy.typingIndicatiors')}
+            text={t('privacy.typingIndicators')}
             variant={'h4'}
             color={colors.black}
             weight={'regular'}
@@ -131,7 +131,7 @@ const PrivacyView = () => {
         <View style={styles.boxContainer}>
           <View style={styles.boxTextContainer}>
             <CustomText
-              text={t('privacy.typingIndicatiors')}
+              text={t('privacy.typingIndicators')}
               variant={'h4'}
               color={colors.black}
               weight={'semiBold'}

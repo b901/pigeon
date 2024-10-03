@@ -268,7 +268,7 @@ const LogInView = () => {
         <WarningModal
           icon={RedWarning}
           modalVisible={modalVisible}
-          buttonText={t('iUndrestand')}
+          buttonText={t('iUnderstand')}
           text={t('login.incorrectPasscode')}
           closeModal={handleCloseModal}
         />

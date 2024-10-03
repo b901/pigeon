@@ -2,33 +2,30 @@
   "welcomeScreen": {
     "communicateBetter": "Communicate better.\nWherever.",
     "connectWithFriends": "Connect with your friends quickly and securely.",
-    "setUp": "Set Up"
+    "setUp": "Set Up",
+    "restoreBackup": "Restore"
   },
   "termsAndConditionsScreen": {
     "termsAndConditions": "I agree to the Terms and Conditions",
     "finish": "Finish"
   },
-  "search":{
+  "search": {
     "chats": "Chats",
     "messages": "Messages",
     "recent": "Recent"
   },
-  "scanQrCode":{
+  "scanQrCode": {
     "scanQrToConnect": "Scan QR code to connect",
     "placeQrCode": "Place the QR code inside the area and scanning will start automatically",
     "letPeopleConnect": "Let people connect to you?",
     "generateYourQr": "Generate your QR code here."
   },
-  "generateQr":{
-       "shareThisCode":"Share this code with person you are trying to connect.",
-       "singleCode":"This is a single use code for your use only. Get a new code each time you want to connect with people."
-  },
-  "profile":{
-    "displayName": "display name",
-    "yourPigeon": "Your Pigeon profile"
+  "generateQr": {
+    "shareThisCode": "Share this code with person you are trying to connect.",
+    "singleCode": "This is a single use code for your use only. Get a new code each time you want to connect with people."
   },
   "backups": "Backups",
-  "privacy":{
+  "privacy": {
     "screenSecurity": "Screen security",
     "lockSession": "Lock session",
     "requireFingerprint": "Require fingerprint, PIN, pattern or password to unlock session",
@@ -36,14 +33,33 @@
     "blockScreenshot": "Block screenshots in the recents lists and inside the app",
     "readReceipts": "Read Receipts",
     "sendReadReceipts": "Send read receipts in one-to-one chats.",
-    "typingIndicatiors": "Typing Indicatiors",
-    "seeAndShare": "See and share typing indicatiors in one-to-one chats"
+    "typingIndicators": "Typing Indicators",
+    "seeAndShare": "See and share typing indicators in one-to-one chats"
   },
-  "createBackup":{
+  "createBackup": {
     "createBackupTo": "Create a backup to access all your data",
     "backupRestoreKey": "Backup a restore key",
     "copyClipboard": "Copy to clipboard",
     "makeSureBackup": "Make sure not to lose your backup restore key or you will not be able to regain access to your data!"
+  },
+  "backup": {
+    "onboardingBackupTitle": "why Backup?",
+    "bulletPoint1": "Your messages and data are stored only on your device",
+    "bulletPoint2": "This backup secures all your conversations, contacts, and attachments",
+    "bulletPoint3": "You'll receive a unique 12-word recovery phrase",
+    "bulletPoint4": "This phrase is the only way to restore your data if your device is lost or damaged",
+    "letsStart": "Let's start",
+    "next": "Next",
+    "backupWarning": "Make sure not to lose your backup restore key or you will not be able to regain access to your data!",
+    "createBackup": "Create Backup",
+    "returnToProfile": "Return to profile",
+    "confirmInstructions": "Please enter your 12-word backup phrase in the correct order to confirm you’ve saved it securely. This step is crucial for data recovery.",
+    "restoreInstructions": "To restore your profile, carefully enter your 12-word backup phrase in the correct order in the fields below, double-checking for accuracy before submitting",
+    "restoreSelectBackup": "Select Backup",
+    "startRestore": "Start Restore",
+    "enterPhrasePlaceholder": "Enter your 12-word backup phrase here...",
+    "pasteThePhrase": "Paste the phrase",
+    "copyThePhrase": "Copy the phrase"
   },
   "connectedWith": "You are now connected with",
   "startChatting": "Start chatting",
@@ -61,5 +77,5 @@
   },
   "NEW": "NEW",
   "encryptedMessageText": " Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.",
-  "iUndrestand": "I understand"
+  "iUnderstand": "I understand"
 }

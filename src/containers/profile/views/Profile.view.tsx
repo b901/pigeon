@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list';
+import { launchImageLibrary, MediaType } from 'react-native-image-picker';
 import CustomText from '~components/CustomText';
 import ProfileListItem from '~components/ProfileListItem';
 import Spacer from '~components/Spacer';
+import ProfileImageSetter from '~components/ProfileImageSetter';
 import {
   Cloud,
   QRCode,
@@ -13,19 +17,25 @@ import {
   Trash,
   Gift,
   InviteFriend,
+  LockProfile,
 } from '~assets/icons';
-import LockProfile from '~assets/svg/lock.svg';
 import { colors } from '~constants/colors';
+import SCREENS from '~constants/screens';
 import normalizeSize from '~utils/normalizeSize';
-import { FlashList } from '@shopify/flash-list';
-import ProfileImageSetter from '~components/ProfileImageSetter';
-import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { getData, setData } from '~utils/asyncStorage';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
+
+const imageOptions = {
+  mediaType: 'photo' as MediaType,
+  includeBase64: true,
+};
 
 interface IListItem {
   itemName: string;
   icon: React.FC;
   text: string;
   isLast?: boolean;
+  routeName?: string;
 }
 
 const LIST_ITEMS = [
@@ -33,71 +43,73 @@ const LIST_ITEMS = [
     itemName: 'backups',
     icon: Cloud,
     text: 'Backups',
+    routeName: SCREENS.ONBOARDING_BACKUP,
   },
   {
     itemName: 'generateqrcode',
     icon: QRCode,
     text: 'Generate QR Code',
+    routeName: SCREENS.GENERATE_QR_CODE,
   },
   {
     itemName: 'privacy',
     icon: LockProfile,
     text: 'Privacy',
+    routeName: '',
   },
   {
     itemName: 'notifications',
     icon: Bell,
     text: 'Notifications',
+    routeName: '',
   },
   {
     itemName: 'conversations',
     icon: ChatBlurred,
     text: 'Conversations',
+    routeName: '',
   },
   {
     itemName: 'inviteafriend',
     icon: InviteFriend,
     text: 'Invite a friend',
+    routeName: '',
   },
   {
     itemName: 'help',
     icon: Help,
     text: 'Help',
+    routeName: '',
   },
   {
     itemName: 'deletedata',
     icon: Trash,
     text: 'Delete data',
+    routeName: '',
   },
   {
     itemName: 'gift',
     icon: Gift,
     text: 'Donate',
+    routeName: '',
   },
   {
     itemName: 'logout',
     icon: LogOut,
     text: 'Logout',
     isLast: true,
+    routeName: '',
   },
 ];
 
 const ProfileView = () => {
-  // useChangeAndroidNavBarColor();
-  // const navigation = useNavigation<any>();
-  const { t } = useTranslation();
+  const navigation = useNavigation<any>();
+  const [avatar, setAvatar] = useState<any>('');
+  const [displayName, setDisplayName] = useState('');
 
   const renderItem = ({ item, index }: { item: IListItem; index: number }) => {
-    let onPress = () => {};
-
-    // if (item.itemName === 'backups') {
-    //   onPress = () => navigation.navigate(SCREENS.BACKUPS);
-    // } else if (item.itemName === 'deleteAccount') {
-    //   onPress = () => {}; // TODO: Implementiraj ovo kasnije
-    // } else if (item.itemName === 'logout') {
-    //   onPress = () => {}; // TODO: Implementiraj ovo kasnije
-    // }
-
+    const onPress = () =>
+      item.routeName ? navigation.navigate(item.routeName) : {};
     return (
       <ProfileListItem
         key={index}
@@ -109,30 +121,44 @@ const ProfileView = () => {
     );
   };
 
+  const handleSetAvatarImage = async () => {
+    const result = await launchImageLibrary(imageOptions);
+    if (result.assets) {
+      const imageUrl = `data:${result.assets[0].type};base64,${result.assets[0].base64}`;
+      setAvatar(imageUrl);
+      await setData(ASYNC_STORAGE_KEYS.PROFILE, {
+        displayName,
+        avatar: imageUrl,
+      });
+    }
+  };
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const profileData = await getData(ASYNC_STORAGE_KEYS.PROFILE);
+      setAvatar(profileData?.avatar);
+      setDisplayName(profileData?.displayName);
+    };
+
+    fetchProfile();
+  }, []);
+
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.avatarContainer}>
         <ProfileImageSetter
-          handleSetAvatarImage={() => {}}
-          avatar={
-            'https://buffer.com/cdn-cgi/image/w=1000,fit=contain,q=90,f=auto/library/content/images/size/w600/2023/10/free-images.jpg'
-          }
+          handleSetAvatarImage={handleSetAvatarImage}
+          avatar={avatar}
         />
       </View>
 
       <Spacer distance={'h5'} vertical />
       <View style={styles.textCenter}>
         <CustomText
-          text={t('profile.displayName')}
+          text={displayName}
           variant={'h2'}
           color={colors.black}
           weight={'medium'}
-        />
-        <CustomText
-          text={t('profile.yourPigeon')}
-          variant={'h6'}
-          color={colors.darkGray}
-          weight={'regular'}
         />
       </View>
       <Spacer distance={'h2'} vertical />

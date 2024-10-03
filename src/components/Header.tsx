@@ -35,6 +35,10 @@ const NO_BOTTOM_BORDER_ON_HEADER_SCREENS = [
   SCREENS.TERMS_AND_CONDITIONS,
   SCREENS.CONTACTS_TAB_NAVIGATOR,
   SCREENS.SEARCH,
+  SCREENS.ONBOARDING_BACKUP,
+  SCREENS.BACKUP_PHRASE,
+  SCREENS.CONFIRM_BACKUP_PHRASE,
+  SCREENS.RESTORE_BACKUP,
 ];
 
 const Header: React.FC<HeaderProps> = ({
@@ -106,7 +110,11 @@ const Header: React.FC<HeaderProps> = ({
               {(avatar || displayName) && <Spacer distance={'h5.5'} />}
               <View>
                 {!titleCenter && Title && <Title />}
-                {!titleCenter && Subtitle && <Subtitle />}
+                {!titleCenter && Subtitle && (
+                  <View style={styles.subtitleContainer}>
+                    <Subtitle />
+                  </View>
+                )}
               </View>
             </View>
           )}
@@ -179,6 +187,9 @@ const styles = StyleSheet.create({
   },
   titleWithSubtitle: {
     height: headerHeight + normalizeSize(30),
+  },
+  subtitleContainer: {
+    marginTop: normalizeSize(10),
   },
 });
 

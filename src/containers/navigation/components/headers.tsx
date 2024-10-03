@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Header from '~components/Header';
+import { NativeStackHeaderProps } from '@react-navigation/native-stack';
 import { LogoWithText, Phone, ChevronLeft, Search } from '~assets/icons';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
@@ -152,6 +153,24 @@ const CreateBackupTitle = () => (
   />
 );
 
+const RestoreBackupTitle = () => (
+  <CustomText
+    text={'Restore Your Profile'}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+
+const OnboardingBackupTitle = () => (
+  <CustomText
+    text={'Create a backup'}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+
 const ChatSubtitle = () => (
   <CustomText
     text={'online'}
@@ -161,14 +180,14 @@ const ChatSubtitle = () => (
   />
 );
 
-const GroupChatTitle = () => (
-  <CustomText
-    text={'Profile'}
-    variant={'h1'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
+// const GroupChatTitle = () => (
+//   <CustomText
+//     text={'Profile'}
+//     variant={'h1'}
+//     color={colors.black}
+//     weight={'regular'}
+//   />
+// );
 
 const CustomChatTitle = (title: any) => {
   return (
@@ -269,6 +288,14 @@ const CreateBackupHeader = () => (
   <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
 );
 
+const OnboardingBackupHeader = () => (
+  <Header title={OnboardingBackupTitle} leftButton={BackButton} titleCenter />
+);
+
+const RestoreBackupHeader = () => (
+  <Header title={RestoreBackupTitle} leftButton={BackButton} titleCenter />
+);
+
 const ChatHeader = React.memo(({ avatar, title }: any) => {
   return (
     <Header
@@ -282,8 +309,10 @@ const ChatHeader = React.memo(({ avatar, title }: any) => {
   );
 });
 
-const GroupChatHeader = () =>
-  React.memo(({ avatar, title }: any) => {
+const GroupChatHeader: React.FC<NativeStackHeaderProps> = React.memo(
+  ({ route }: NativeStackHeaderProps) => {
+    const { avatar, title } = route.params as { avatar: any; title: string };
+
     return (
       <Header
         leftButton={BackButton}
@@ -294,7 +323,8 @@ const GroupChatHeader = () =>
         displayName={title}
       />
     );
-  });
+  },
+);
 
 export {
   WelcomeHeader,
@@ -309,6 +339,8 @@ export {
   GroupChatHeader,
   BackupsHeader,
   CreateBackupHeader,
+  OnboardingBackupHeader,
   NewChatHeader,
   SearchHeader,
+  RestoreBackupHeader,
 };

@@ -29,7 +29,7 @@ import normalizeSize from '~utils/normalizeSize';
 import SCREENS from '~constants/screens';
 import { SetUpStackNavigationProp } from '~types/navigation';
 import { distances } from '~constants/distances';
-import { useBiometricsAuth } from '~hooks/useBiometricsAuth.ts';
+import { useBiometricsAuth } from '~hooks/useBiometricsAuth';
 
 const CELL_COUNT = 6;
 
@@ -169,10 +169,8 @@ const PinCodeSetUpView = () => {
     setTimeout(() => {
       setLoading(false);
       if (hasHardware) {
-        // @ts-ignore
         navigation.navigate(SCREENS.BIOMETRICS, { pin: confirmationPin });
       } else {
-        // @ts-ignore
         navigation.navigate(SCREENS.ABOUT_YOU, {
           pin: confirmationPin,
           biometricsEnabled: false,
