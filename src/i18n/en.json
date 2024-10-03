@@ -56,7 +56,7 @@
     "confirmInstructions": "Please enter your 12-word backup phrase in the correct order to confirm you’ve saved it securely. This step is crucial for data recovery.",
     "restoreInstructions": "To restore your profile, carefully enter your 12-word backup phrase in the correct order in the fields below, double-checking for accuracy before submitting",
     "restoreSelectBackup": "Select Backup",
-    "startBackup": "Start Backup",
+    "startRestore": "Start Restore",
     "enterPhrasePlaceholder": "Enter your 12-word backup phrase here...",
     "pasteThePhrase": "Paste the phrase",
     "copyThePhrase": "Copy the phrase"

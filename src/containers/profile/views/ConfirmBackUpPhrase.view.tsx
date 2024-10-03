@@ -142,7 +142,6 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
 
       const result = await Share.share({
         title: 'My App Backup',
-        message: 'Here is your encrypted app data backup. Keep it safe!',
         url: `file://${backupPath}`,
       });
 

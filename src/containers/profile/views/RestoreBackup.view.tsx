@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
-import * as RNFS from 'react-native-fs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
@@ -30,8 +29,45 @@ import { CopyIcon } from '~assets/svg/icons';
 import { restoreUserData } from '~utils/backup';
 import { BackupFile } from './RestoreBack.type';
 import { ShieldPlusIcon, CloseIcon } from '~assets/svg/icons';
-// TODO: abstract this to a hook or util function
-import { writeMasterKey } from '~containers/navigation/Navigator';
+
+function formatDate(dateString: string): string {
+  const [datePart, timePart] = dateString.split('T');
+  const [year, month, day] = datePart.split('-');
+  const [hours, minutes, seconds] = timePart.split('-');
+
+  const date = new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hours),
+    Number(minutes),
+    Number(seconds.split('.')[0]),
+  );
+
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  const monthName = months[date.getMonth()];
+  const formattedDay = date.getDate();
+  const formattedYear = date.getFullYear();
+  // TODO: Possibly add time from the timestamp for user's timezone
+  // const formattedHours = date.getHours() % 12 || 12;
+  // const formattedMinutes = date.getMinutes().toString().padStart(2, '0');
+  // const ampm = date.getHours() >= 12 ? 'PM' : 'AM';
+
+  return `${monthName} ${formattedDay}, ${formattedYear}`;
+}
 
 type RestoreBackupProps = NativeStackScreenProps<
   SetUpStackParamList,
@@ -54,7 +90,6 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
   const [isRestoringBackup, setIsRestoringBackup] = useState(false);
   const [backupProgress, setBackupProgress] = useState(0);
   const [isBackupSelected, setBackupSelected] = useState(false);
-  const [_, setBackupStatus] = useState('');
   const [selectedBackupFile, setSelectedBackupFile] =
     useState<BackupFile | null>(null);
 
@@ -157,35 +192,16 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
 
     setIsRestoringBackup(true);
     setBackupProgress(0);
-    setBackupStatus('Preparing to restore backup...');
 
     try {
       const backupPath = selectedBackupFile.uri;
-      const { realmData, masterKey } = await restoreUserData(
-        mnemonic,
-        backupPath,
-      );
-      console.log('args:', {
-        realmData,
-        // masterKey,
-      });
+      await restoreUserData(mnemonic, backupPath, setRealmPath);
 
-      const defaultRealmPath = `${RNFS.DocumentDirectoryPath}/default.realm`;
-      await RNFS.writeFile(defaultRealmPath, realmData, 'base64');
-
-      setRealmPath(defaultRealmPath);
-
-      console.log('default realm path', defaultRealmPath);
-
-      await writeMasterKey(masterKey);
-
-      setBackupStatus('Backup restored successfully.');
       Alert.alert('Success', 'Your backup has been restored successfully.');
       onBackupRestored();
-      navigation.navigate(SCREENS.WELCOME);
+      navigation.navigate(SCREENS.WELCOME, { isRestoreFlow: false });
     } catch (error) {
       console.error('Backup restoration failed:', error);
-      setBackupStatus('Error occurred during restoration.');
       let errorMessage = 'An error occurred while restoring the backup.';
       if (error instanceof Error) {
         errorMessage += ' ' + error.message;
@@ -201,34 +217,42 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
   };
 
   const renderSelectedBackup = () => {
-    if (!selectedBackupFile) return null;
+    if (!selectedBackupFile) {
+      return null;
+    }
 
-    return (
-      <View style={styles.selectedBackupContainer}>
-        <View style={styles.fileIcon}>
-          <ShieldPlusIcon width={24} height={24} fill={colors.white} />
+    const filenameMatch = selectedBackupFile.name.match(/backup-(.+)\.enc/);
+    if (filenameMatch && filenameMatch[1]) {
+      const timestamp = filenameMatch[1];
+      const formattedDate = formatDate(timestamp);
+
+      return (
+        <View style={styles.selectedBackupContainer}>
+          <View style={styles.fileIcon}>
+            <ShieldPlusIcon width={24} height={24} fill={colors.white} />
+          </View>
+          <View style={styles.fileInfoContainer}>
+            <CustomText
+              text={`Backup from ${formattedDate}`}
+              variant="h6"
+              weight="medium"
+              color={colors.white}
+              numberOfLines={1}
+              ellipsizeMode="middle"
+            />
+            <CustomText
+              text={`${(selectedBackupFile.size / 1024).toFixed(2)} KB`}
+              variant="h6"
+              weight="regular"
+              color={colors.midGray}
+            />
+          </View>
+          <TouchableOpacity onPress={() => handleClearBackup()}>
+            <CloseIcon width={24} height={24} fill={colors.white} />
+          </TouchableOpacity>
         </View>
-        <View style={styles.fileInfoContainer}>
-          <CustomText
-            text={selectedBackupFile.name}
-            variant="h6"
-            weight="medium"
-            color={colors.white}
-            numberOfLines={1}
-            ellipsizeMode="middle"
-          />
-          <CustomText
-            text={`${(selectedBackupFile.size / 1024).toFixed(2)} KB`}
-            variant="h6"
-            weight="regular"
-            color={colors.midGray}
-          />
-        </View>
-        <TouchableOpacity onPress={() => handleClearBackup()}>
-          <CloseIcon width={24} height={24} fill={colors.white} />
-        </TouchableOpacity>
-      </View>
-    );
+      );
+    }
   };
 
   const handleClearBackup = () => {
@@ -297,7 +321,7 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
           onPress={isBackupSelected ? restoreBackup : handleSelectBackup}
           label={
             isBackupSelected
-              ? t('backup.startBackup')
+              ? t('backup.startRestore')
               : t('backup.restoreSelectBackup')
           }
           ternary

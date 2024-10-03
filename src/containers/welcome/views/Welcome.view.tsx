@@ -1,18 +1,32 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { RouteProp } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import { SetUpStackNavigationProp } from '~types/navigation';
+import {
+  SetUpStackNavigationProp,
+  SetUpStackParamList,
+} from '~types/navigation';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 
-const Welcome = () => {
+type WelcomeRouteProps = RouteProp<SetUpStackParamList, SCREENS.WELCOME>;
+
+interface WelcomeViewProps {
+  route: WelcomeRouteProps;
+}
+
+const Welcome: React.FC<WelcomeViewProps> = ({
+  route,
+}: {
+  route: RouteProp<SetUpStackParamList, SCREENS.WELCOME>;
+}) => {
   const { t } = useTranslation();
+  const isRestoreFlow = route.params?.isRestoreFlow ?? true;
   useChangeAndroidNavBarColor();
   const navigation = useNavigation<SetUpStackNavigationProp>();
 
@@ -40,13 +54,15 @@ const Welcome = () => {
             primary
           />
         </View>
-        <View style={styles.btn}>
-          <Button
-            label={t('welcomeScreen.restoreBackup')}
-            onPress={() => navigation.navigate(SCREENS.RESTORE_BACKUP)}
-            secondary
-          />
-        </View>
+        {isRestoreFlow ? (
+          <View style={styles.btn}>
+            <Button
+              label={t('welcomeScreen.restoreBackup')}
+              onPress={() => navigation.navigate(SCREENS.RESTORE_BACKUP)}
+              secondary
+            />
+          </View>
+        ) : null}
         <Spacer distance={'h4'} vertical />
       </View>
     </View>

@@ -11,6 +11,8 @@ import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import { distances } from '~constants/distances';
 import normalizeSize from '~utils/normalizeSize';
+import { getData } from '~utils/asyncStorage';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 
 const imageOptions = {
   mediaType: 'photo' as MediaType,
@@ -23,18 +25,25 @@ const AboutYouView = ({ route }: { route: any }) => {
   const [enableContinueButton, setEnableContinueButton] = useState(false);
   const navigation = useNavigation<any>();
 
-  const {
-    control,
-    handleSubmit,
-    // formState: { errors },
-    watch,
-  } = useForm({
+  const { control, handleSubmit, watch, setValue } = useForm({
     defaultValues: {
       displayName: '',
     },
   });
 
   const watchedDisplayName = watch('displayName');
+
+  useEffect(() => {
+    const getUserProfileIfExists = async () => {
+      const profile = await getData(ASYNC_STORAGE_KEYS.PROFILE);
+      if (profile) {
+        setAvatar(profile.avatar);
+        setValue('displayName', profile.displayName);
+      }
+    };
+
+    getUserProfileIfExists();
+  }, [setValue]);
 
   useEffect(() => {
     if (watchedDisplayName) {

@@ -2,7 +2,9 @@ import SCREENS from '~constants/screens';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 export type SetUpStackParamList = {
-  [SCREENS.WELCOME]: undefined;
+  [SCREENS.WELCOME]: {
+    isRestoreFlow?: boolean;
+  };
   [SCREENS.PIN_CODE_SET_UP]: undefined;
   [SCREENS.BIOMETRICS]: { pin: string };
   [SCREENS.ABOUT_YOU]: { pin: string; biometricsEnabled: boolean };

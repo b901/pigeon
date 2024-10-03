@@ -4,8 +4,21 @@ import CryptoJS from 'crypto-js';
 import { deriveKey } from './cryptographyHelpers';
 import { Buffer } from 'buffer';
 import { gzip, ungzip } from 'pako';
-// TODO: abstract this to a hook or util function
-import { getMasterKey } from '~containers/navigation/Navigator';
+import { getMasterKey, writeMasterKey } from '~utils/masterKey';
+import { getData, setData } from '~utils/asyncStorage';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
+
+interface Profile {
+  displayName: string;
+  avatar: string;
+}
+
+interface RestoreBackupData {
+  realmData: string;
+  masterKey: number[];
+  profile?: Profile;
+}
+
 interface BackupMetadata {
   version: string;
   createdAt: string;
@@ -103,9 +116,17 @@ export async function backupUserData(
     throw new Error('Master key not found');
   }
 
-  const backupData = {
+  let profile;
+  try {
+    profile = await getData(ASYNC_STORAGE_KEYS.PROFILE);
+  } catch (error) {
+    console.error('Error fetching profile:', error);
+  }
+
+  const backupData: RestoreBackupData = {
     realmData: realmData,
     masterKey: Array.from(masterKey),
+    profile,
   };
 
   const jsonData = JSON.stringify(backupData);
@@ -125,7 +146,8 @@ export async function backupUserData(
 export async function restoreUserData(
   mnemonic: string,
   backupPath: string,
-): Promise<{ realmData: string; masterKey: Uint8Array }> {
+  setRealmPath: (path: string) => void,
+) {
   const key = deriveKey(mnemonic);
   const encryptedData = await RNFS.readFile(backupPath, 'utf8');
 
@@ -174,11 +196,26 @@ export async function restoreUserData(
     throw new Error('Invalid backup data structure');
   }
 
-  // The realmData is already in base64 format, so we don't need to encode it again
-  const realmData = backupData.realmData;
-  const masterKey = new Uint8Array(backupData.masterKey);
+  try {
+    const {
+      realmData: realmDataString,
+      masterKey: masterKeyArray,
+      profile,
+    } = backupData;
 
-  return { realmData, masterKey };
+    const realmData = realmDataString;
+    const masterKey = new Uint8Array(masterKeyArray);
+    const defaultRealmPath = `${RNFS.DocumentDirectoryPath}/default.realm`;
+
+    await RNFS.writeFile(defaultRealmPath, realmData, 'base64');
+    await writeMasterKey(masterKey);
+
+    setRealmPath(defaultRealmPath);
+    setData(ASYNC_STORAGE_KEYS.PROFILE, profile);
+  } catch (error) {
+    console.error('Error restoring backup:', error);
+    throw error;
+  }
 }
 export async function getBackupSize(realm: Realm): Promise<number> {
   const stats = await RNFS.stat(realm.path);
