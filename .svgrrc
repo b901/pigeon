@@ -1,6 +1,7 @@
 {
   "replaceAttrValues": {
     "#000": "{props.fill}",
-    "#25314C": "{props.fill}"
+    "#25314C": "{props.fill}",
+    "#2E63CA": "{props.fill}"
   }
 }

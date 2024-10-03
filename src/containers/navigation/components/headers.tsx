@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Header from '~components/Header';
+import { NativeStackHeaderProps } from '@react-navigation/native-stack';
 import { LogoWithText, Phone, ChevronLeft, Search } from '~assets/icons';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
@@ -152,19 +153,19 @@ const CreateBackupTitle = () => (
   />
 );
 
-const ChatSubtitle = () => (
+const RestoreBackupTitle = () => (
   <CustomText
-    text={'online'}
-    variant={'h6'}
-    color={colors.green}
+    text={'Restore Your Profile'}
+    variant={'h2.5'}
+    color={colors.black}
     weight={'regular'}
   />
 );
 
-const GroupChatTitle = () => (
+const OnboardingBackupTitle = () => (
   <CustomText
-    text={'Profile'}
-    variant={'h1'}
+    text={'Create a backup'}
+    variant={'h2.5'}
     color={colors.black}
     weight={'regular'}
   />
@@ -301,7 +302,15 @@ const CreateBackupHeader = () => (
   <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
 );
 
-const ChatHeader = React.memo(({ avatar, title, customGoBackHandler }: any) => {
+const OnboardingBackupHeader = () => (
+  <Header title={OnboardingBackupTitle} leftButton={BackButton} titleCenter />
+);
+
+const RestoreBackupHeader = () => (
+  <Header title={RestoreBackupTitle} leftButton={BackButton} titleCenter />
+);
+
+const ChatHeader = React.memo(({ avatar, title }: any) => {
   return (
     <Header
       leftButton={BackButton}
@@ -315,8 +324,10 @@ const ChatHeader = React.memo(({ avatar, title, customGoBackHandler }: any) => {
   );
 });
 
-const GroupChatHeader = () =>
-  React.memo(({ avatar, title }: any) => {
+const GroupChatHeader: React.FC<NativeStackHeaderProps> = React.memo(
+  ({ route }: NativeStackHeaderProps) => {
+    const { avatar, title } = route.params as { avatar: any; title: string };
+
     return (
       <Header
         leftButton={BackButton}
@@ -327,7 +338,8 @@ const GroupChatHeader = () =>
         displayName={title}
       />
     );
-  });
+  },
+);
 
 export {
   WelcomeHeader,
@@ -342,7 +354,9 @@ export {
   GroupChatHeader,
   BackupsHeader,
   CreateBackupHeader,
+  OnboardingBackupHeader,
   NewChatHeader,
   ShareHeader,
   SearchHeader,
+  RestoreBackupHeader,
 };

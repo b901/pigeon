@@ -3,7 +3,8 @@
   "welcomeScreen": {
     "communicateBetter": "Bolje komunicirajte.\nKad god.",
     "connectWithFriends": "Povežite se sa svojim prijateljima brzo i bezbedno.",
-    "setUp": "Podesi"
+    "setUp": "Podesi",
+    "restoreBackup": "Vrati rezervnu kopiju"
   },
 
   "termsAndConditionsScreen": {
@@ -74,7 +75,7 @@
 
   "NEW": "NOVO",
   "encryptedMessageText": "Poruke su šifrovane od kraja do kraja. Niko van ovog ćaskanja ne može da ih čita ili sluša.",
-  "iUndrestand": "Razumem"
+  "iUnderstand": "Razumem"
 }
 
 
