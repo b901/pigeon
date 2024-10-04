@@ -24,6 +24,7 @@ import SCREENS from '~constants/screens';
 import normalizeSize from '~utils/normalizeSize';
 import { getData, setData } from '~utils/asyncStorage';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
+import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 
 const imageOptions = {
   mediaType: 'photo' as MediaType,
@@ -103,6 +104,7 @@ const LIST_ITEMS = [
 ];
 
 const ProfileView = () => {
+  useChangeAndroidNavBarColor();
   const navigation = useNavigation<any>();
   const [avatar, setAvatar] = useState<any>('');
   const [displayName, setDisplayName] = useState('');

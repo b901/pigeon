@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import CustomText from '~components/CustomText';
+import * as Brightness from 'expo-brightness';
 import Spacer from '~components/Spacer';
 import { postData } from '~utils/comm/rest';
 import { BlueWarning, ReloadQRCode } from '~assets/icons';
@@ -35,12 +36,7 @@ const GenerateQRCodeView = () => {
   const [error, setError] = useState('');
   const { t } = useTranslation();
 
-  useEffect(() => {
-    getData(ASYNC_STORAGE_KEYS.PROFILE).then(profileData => {
-      setProfile(profileData);
-    });
-  }, []);
-
+  // TODO: Fix this deprecation
   const server = useQuery(Contact, contacts => {
     return contacts.filtered('isServer == true');
   })[0];
@@ -101,6 +97,33 @@ const GenerateQRCodeView = () => {
     }
   }, [profile, realm, server]);
 
+  const renderLoadingOrQRCode = useCallback(() => {
+    if (error) {
+      return <IconButton icon={ReloadQRCode} onPress={generateQrCode} />;
+    } else if (loading) {
+      return <ActivityIndicator size={'large'} color={colors.primaryBlue} />;
+    } else if (!loading && !error && idToRenderAsQRCode) {
+      return <QRCode size={normalizeSize(180)} value={idToRenderAsQRCode} />;
+    }
+  }, [error, generateQrCode, idToRenderAsQRCode, loading]);
+
+  useEffect(() => {
+    getData(ASYNC_STORAGE_KEYS.PROFILE).then(profileData => {
+      setProfile(profileData);
+    });
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const currentBrightness = await Brightness.getSystemBrightnessAsync();
+      if (isFocused) {
+        await Brightness.setBrightnessAsync(1);
+      } else {
+        await Brightness.setBrightnessAsync(currentBrightness);
+      }
+    })();
+  }, [isFocused]);
+
   useEffect(() => {
     if (isFocused && !error) {
       generateQrCode();
@@ -111,16 +134,6 @@ const GenerateQRCodeView = () => {
       setIdToRenderAsQRCode('');
     }
   }, [isFocused, error, generateQrCode]);
-
-  const renderLoadingOrQRCode = () => {
-    if (error) {
-      return <IconButton icon={ReloadQRCode} onPress={generateQrCode} />;
-    } else if (loading) {
-      return <ActivityIndicator size={'large'} color={colors.primaryBlue} />;
-    } else if (!loading && !error && idToRenderAsQRCode) {
-      return <QRCode size={normalizeSize(180)} value={idToRenderAsQRCode} />;
-    }
-  };
 
   return (
     <View style={styles.container}>

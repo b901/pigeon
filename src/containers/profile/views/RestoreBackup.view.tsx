@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -17,7 +17,6 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import CustomText from '~components/CustomText';
-import ProgressBar from '~components/ProgressBar';
 import BubbleTextInput from '~components/BubbleTextInput';
 import {
   SetUpStackParamList,
@@ -74,13 +73,9 @@ type RestoreBackupProps = NativeStackScreenProps<
   SCREENS.RESTORE_BACKUP
 > & {
   onBackupRestored: () => void;
-  setRealmPath: (path: string) => void;
 };
 
-const RestoreBackup: React.FC<RestoreBackupProps> = ({
-  onBackupRestored,
-  setRealmPath,
-}) => {
+const RestoreBackup: React.FC<RestoreBackupProps> = ({ onBackupRestored }) => {
   const navigation = useNavigation<SetUpStackNavigationProp>();
   useChangeAndroidNavBarColor();
   const { t } = useTranslation();
@@ -88,7 +83,6 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
   const [phraseWords, setPhraseWords] = useState(Array(12).fill(''));
   const [phraseErrorMessage] = useState('');
   const [isRestoringBackup, setIsRestoringBackup] = useState(false);
-  const [backupProgress, setBackupProgress] = useState(0);
   const [isBackupSelected, setBackupSelected] = useState(false);
   const [selectedBackupFile, setSelectedBackupFile] =
     useState<BackupFile | null>(null);
@@ -99,40 +93,46 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
       .map(() => React.createRef<TextInput>()),
   );
 
-  const handleWordChange = (index: number, text: string) => {
-    const newPhraseWords = [...phraseWords];
+  const handleWordChange = useCallback(
+    (index: number, text: string) => {
+      const newPhraseWords = [...phraseWords];
 
-    if (text.includes(' ')) {
-      const pastedWords = text.trim().split(/\s+/);
-      for (let i = 0; i < pastedWords.length && index + i < 12; i++) {
-        newPhraseWords[index + i] = pastedWords[i];
+      if (text.includes(' ')) {
+        const pastedWords = text.trim().split(/\s+/);
+        for (let i = 0; i < pastedWords.length && index + i < 12; i++) {
+          newPhraseWords[index + i] = pastedWords[i];
+        }
+
+        const nextEmptyIndex = newPhraseWords.findIndex(
+          (word, idx) => idx > index && word === '',
+        );
+        const focusIndex = nextEmptyIndex !== -1 ? nextEmptyIndex : 11;
+        setTimeout(() => inputRefs.current[focusIndex].current?.focus(), 0);
+      } else {
+        newPhraseWords[index] = text;
       }
 
-      const nextEmptyIndex = newPhraseWords.findIndex(
-        (word, idx) => idx > index && word === '',
-      );
-      const focusIndex = nextEmptyIndex !== -1 ? nextEmptyIndex : 11;
-      setTimeout(() => inputRefs.current[focusIndex].current?.focus(), 0);
-    } else {
-      newPhraseWords[index] = text;
-    }
+      setPhraseWords(newPhraseWords);
+    },
+    [phraseWords],
+  );
 
-    setPhraseWords(newPhraseWords);
-  };
+  const handleKeyPress = useCallback(
+    (index: number, e: any) => {
+      if (e.nativeEvent.key === ' ' && index < 11) {
+        inputRefs.current[index + 1].current?.focus();
+      } else if (
+        e.nativeEvent.key === 'Backspace' &&
+        phraseWords[index] === '' &&
+        index > 0
+      ) {
+        inputRefs.current[index - 1].current?.focus();
+      }
+    },
+    [phraseWords],
+  );
 
-  const handleKeyPress = (index: number, e: any) => {
-    if (e.nativeEvent.key === ' ' && index < 11) {
-      inputRefs.current[index + 1].current?.focus();
-    } else if (
-      e.nativeEvent.key === 'Backspace' &&
-      phraseWords[index] === '' &&
-      index > 0
-    ) {
-      inputRefs.current[index - 1].current?.focus();
-    }
-  };
-
-  const handlePaste = async () => {
+  const handlePaste = useCallback(async () => {
     try {
       const clipboardContent = await Clipboard.getStringAsync();
       const pastedWords = clipboardContent.trim().split(/\s+/);
@@ -153,9 +153,9 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
       console.error('Failed to paste from clipboard:', error);
       Alert.alert('Error', 'Failed to paste from clipboard. Please try again.');
     }
-  };
+  }, []);
 
-  const handleSelectBackup = async () => {
+  const handleSelectBackup = useCallback(async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: '*/*',
@@ -173,9 +173,9 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
       console.error('Error selecting backup file:', err);
       Alert.alert('Error', 'Failed to select backup file. Please try again.');
     }
-  };
+  }, []);
 
-  const restoreBackup = async () => {
+  const restoreBackup = useCallback(async () => {
     if (!selectedBackupFile) {
       Alert.alert('Error', 'No backup file selected.');
       return;
@@ -191,11 +191,10 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
     }
 
     setIsRestoringBackup(true);
-    setBackupProgress(0);
 
     try {
       const backupPath = selectedBackupFile.uri;
-      await restoreUserData(mnemonic, backupPath, setRealmPath);
+      await restoreUserData(mnemonic, backupPath);
 
       Alert.alert('Success', 'Your backup has been restored successfully.');
       onBackupRestored();
@@ -212,11 +211,15 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
       );
     } finally {
       setIsRestoringBackup(false);
-      setBackupProgress(1);
     }
-  };
+  }, [phraseWords, selectedBackupFile, onBackupRestored, navigation]);
 
-  const renderSelectedBackup = () => {
+  const handleClearBackup = useCallback(() => {
+    setSelectedBackupFile(null);
+    setBackupSelected(false);
+  }, []);
+
+  const renderSelectedBackup = useCallback(() => {
     if (!selectedBackupFile) {
       return null;
     }
@@ -253,12 +256,7 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
         </View>
       );
     }
-  };
-
-  const handleClearBackup = () => {
-    setSelectedBackupFile(null);
-    setBackupSelected(false);
-  };
+  }, [selectedBackupFile, handleClearBackup]);
 
   return (
     <View style={styles.container}>
@@ -312,11 +310,6 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({
 
       <View style={styles.buttonContainer}>
         {renderSelectedBackup()}
-        {backupProgress !== 0 && (
-          <View style={styles.backupProgressContainer}>
-            <ProgressBar progress={backupProgress} />
-          </View>
-        )}
         <Button
           onPress={isBackupSelected ? restoreBackup : handleSelectBackup}
           label={

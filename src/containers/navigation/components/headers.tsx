@@ -7,8 +7,8 @@ import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import { ASYNC_STORAGE_KEYS } from '~constants/keys.ts';
-import { getData } from '~utils/asyncStorage.ts';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
+import { getData } from '~utils/asyncStorage';
 
 const PinCodeTitle = () => (
   <CustomText
@@ -171,6 +171,17 @@ const OnboardingBackupTitle = () => (
   />
 );
 
+const CustomChatTitle = (title: string) => {
+  return (
+    <CustomText
+      text={title}
+      variant={'h4'}
+      color={colors.black}
+      weight={'medium'}
+    />
+  );
+};
+
 const ChatSubtitle = () => (
   <CustomText
     text={'online'}
@@ -180,19 +191,10 @@ const ChatSubtitle = () => (
   />
 );
 
-// const GroupChatTitle = () => (
-//   <CustomText
-//     text={'Profile'}
-//     variant={'h1'}
-//     color={colors.black}
-//     weight={'regular'}
-//   />
-// );
-
-const CustomChatTitle = (title: any) => {
+const ShareTitle = () => {
   return (
     <CustomText
-      text={title}
+      text={'Share to'}
       variant={'h4'}
       color={colors.black}
       weight={'medium'}
@@ -246,9 +248,30 @@ const HomeHeader = () => {
   );
 };
 
-const SearchHeader = () => {
+const ShareHeader = React.memo(
+  ({
+    handleSearch,
+    searchValue,
+    additionalLeftButtonHandler,
+    inputSearchLeftButtonHandler,
+  }: any) => {
+    return (
+      <Header
+        title={ShareTitle}
+        rightButton={SearchButton}
+        hasSearch
+        handleSearch={handleSearch}
+        searchValue={searchValue}
+        additionalLeftButtonHandler={additionalLeftButtonHandler}
+        inputSearchLeftButtonHandler={inputSearchLeftButtonHandler}
+      />
+    );
+  },
+);
+
+const SearchHeader = React.memo(() => {
   return <Header rightButton={SearchButton} hasSearch />;
-};
+});
 
 const ChatsHeader = () => {
   return (
@@ -280,14 +303,6 @@ const GroupsHeader = () => {
   );
 };
 
-const BackupsHeader = () => (
-  <Header title={BackupsTitle} leftButton={BackButton} titleCenter />
-);
-
-const CreateBackupHeader = () => (
-  <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
-);
-
 const OnboardingBackupHeader = () => (
   <Header title={OnboardingBackupTitle} leftButton={BackButton} titleCenter />
 );
@@ -296,7 +311,7 @@ const RestoreBackupHeader = () => (
   <Header title={RestoreBackupTitle} leftButton={BackButton} titleCenter />
 );
 
-const ChatHeader = React.memo(({ avatar, title }: any) => {
+const ChatHeader = React.memo(({ avatar, title, customGoBackHandler }: any) => {
   return (
     <Header
       leftButton={BackButton}
@@ -305,6 +320,7 @@ const ChatHeader = React.memo(({ avatar, title }: any) => {
       subtitle={ChatSubtitle}
       avatar={avatar}
       displayName={title}
+      customGoBackHandler={customGoBackHandler}
     />
   );
 });
@@ -337,10 +353,9 @@ export {
   GroupsHeader,
   ChatHeader,
   GroupChatHeader,
-  BackupsHeader,
-  CreateBackupHeader,
   OnboardingBackupHeader,
   NewChatHeader,
+  ShareHeader,
   SearchHeader,
   RestoreBackupHeader,
 };

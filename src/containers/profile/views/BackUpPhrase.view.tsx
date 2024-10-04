@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useCallback, useState } from 'react';
 import { View, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useNavigation } from '@react-navigation/native';
@@ -53,23 +53,45 @@ const Bubble: React.FC<{ word: string; index: number }> = ({ word, index }) => {
 
 const BackupPhrase = () => {
   useChangeAndroidNavBarColor();
+  const [phraseCopied, setPhraseCopied] = useState(false);
   const navigation = useNavigation<ProfileStackParamListStackNavigationProp>();
   const { t } = useTranslation();
+
   const mnemonicPhrase = useMemo(() => generateMnemonic(), []);
 
-  const handleCopy = async (path: string) => {
-    await Clipboard.setStringAsync(path);
-  };
+  const splitMnemonicPhrase = useMemo(
+    () =>
+      mnemonicPhrase
+        .split(' ')
+        .map((word: string, index: number) => (
+          <Bubble key={`${index}-bubble`} word={word} index={index} />
+        )),
+    [mnemonicPhrase],
+  );
+
+  const handleCopy = useCallback(async () => {
+    try {
+      await Clipboard.setStringAsync(mnemonicPhrase);
+      setPhraseCopied(true);
+    } catch (error) {
+      console.error('Error copying mnemonic phrase to clipboard', error);
+    }
+  }, [mnemonicPhrase]);
+
+  const handleNext = useCallback(() => {
+    setPhraseCopied(false);
+    navigation.navigate(SCREENS.CONFIRM_BACKUP_PHRASE, {
+      mnemonicPhrase,
+    });
+  }, [navigation, mnemonicPhrase]);
 
   return (
     <View style={styles.container}>
-      <View style={styles.innerContainer}>
-        <View style={styles.phraseContainer}>
-          {mnemonicPhrase.split(' ').map((word: string, index: number) => (
-            <Bubble key={`${index}-bubble`} word={word} index={index} />
-          ))}
-        </View>
-        <TouchableOpacity onPress={() => handleCopy(mnemonicPhrase)}>
+      <View style={styles.phraseContainer}>
+        <Spacer distance={'h6'} vertical />
+        {splitMnemonicPhrase}
+        <Spacer distance={'h3'} vertical />
+        <TouchableOpacity onPress={handleCopy}>
           <View style={styles.copyBtn}>
             <CustomText
               variant={'h6'}
@@ -77,38 +99,34 @@ const BackupPhrase = () => {
               weight={'medium'}
               color={colors.primaryBlue}
             />
-            <View style={styles.iconContainer}>
-              <CopyIcon width={24} height={24} fill={colors.primaryBlue} />
-            </View>
+            <Spacer distance={'h6'} />
+            <CopyIcon width={24} height={24} fill={colors.primaryBlue} />
           </View>
         </TouchableOpacity>
       </View>
-      <View style={styles.buttonContainer}>
-        <View style={styles.bottomText}>
-          <WarningIcon fill={colors.pigeonBlue} />
-          <Spacer distance={'h6'} vertical />
-          <CustomText
-            variant={'h6'}
-            text={t('backup.backupWarning')}
-            weight={'regular'}
-            color={colors.darkGray}
-            textAlign={'center'}
-          />
-        </View>
+      <View style={styles.bottomText}>
+        <WarningIcon fill={colors.pigeonBlue} />
+        <Spacer distance={'h6'} vertical />
+        <CustomText
+          variant={'h6'}
+          text={t('backup.backupWarning')}
+          weight={'regular'}
+          color={colors.darkGray}
+          textAlign={'center'}
+        />
+      </View>
+      <View>
         <Button
           rightIcon={
             <ArrowRightIcon width={24} height={24} fill={colors.white} />
           }
-          onPress={() =>
-            navigation.navigate(SCREENS.CONFIRM_BACKUP_PHRASE, {
-              mnemonicPhrase,
-            })
-          }
+          onPress={handleNext}
           label={t('backup.next')}
           ternary
+          disabled={!phraseCopied}
         />
+        <Spacer distance={'h4'} vertical />
       </View>
-      <Spacer distance={'h2'} vertical />
     </View>
   );
 };
@@ -118,32 +136,22 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.white,
     alignItems: 'center',
-  },
-  innerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonContainer: {
-    alignItems: 'center',
-    width: '100%',
+    justifyContent: 'space-between',
   },
   phraseContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: normalizeSize(20),
     width: PHRASE_CONTAINER_WIDTH,
     padding: PHRASE_CONTAINER_PADDING,
-    borderRadius: 12,
+    borderRadius: normalizeSize(12),
   },
   bubbleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     width: BUBBLE_WIDTH,
-    height: normalizeSize(40),
     backgroundColor: colors.bluishWhiteLight,
     borderRadius: 12,
     paddingVertical: normalizeSize(7.5),
@@ -165,7 +173,7 @@ const styles = StyleSheet.create({
     flex: 0.2,
   },
   copyBtn: {
-    width: normalizeSize(200),
+    paddingHorizontal: normalizeSize(15),
     height: normalizeSize(40),
     borderRadius: 12,
     borderWidth: 1,
@@ -175,13 +183,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconContainer: {
-    marginLeft: normalizeSize(15),
-  },
   bottomText: {
     maxWidth: normalizeSize(300),
     alignItems: 'center',
-    marginBottom: normalizeSize(17.5),
   },
 });
 

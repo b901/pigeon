@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ProfileStackParamListStackNavigationProp } from '~types/navigation/profile';
@@ -25,15 +25,21 @@ const OnboardingBackup = () => {
   const navigation = useNavigation<ProfileStackParamListStackNavigationProp>();
   const { t } = useTranslation();
 
+  const handleNavigate = useCallback(() => {
+    navigation.navigate(SCREENS.BACKUP_PHRASE);
+  }, [navigation]);
+
   return (
     <View style={styles.container}>
-      <View style={styles.innerContainer}>
+      <View>
+        <Spacer distance={'h6'} vertical />
         <View style={styles.imageContainer}>
           <MobileChatImage
             width={normalizeSize(calculateImageSize())}
             height={normalizeSize(calculateImageSize())}
           />
         </View>
+        <Spacer distance={'h4'} vertical />
         <View style={styles.headerText}>
           <CustomText
             text={t('Why Backup?')}
@@ -91,19 +97,17 @@ const OnboardingBackup = () => {
           />
         </View>
       </View>
-      <View style={styles.buttonContainer}>
+      <View>
         <Button
           rightIcon={
             <ArrowRightIcon width={24} height={24} fill={colors.white} />
           }
-          onPress={() => {
-            navigation.navigate(SCREENS.BACKUP_PHRASE);
-          }}
+          onPress={handleNavigate}
           label={t('backup.letsStart')}
           ternary
         />
+        <Spacer distance={'h4'} vertical />
       </View>
-      <Spacer distance={'h2'} vertical />
     </View>
   );
 };
@@ -113,13 +117,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.white,
     alignItems: 'center',
-  },
-  innerContainer: {
-    flex: 1,
-  },
-  buttonContainer: {
-    alignItems: 'center',
-    width: '100%',
+    justifyContent: 'space-between',
   },
   row: {
     flexDirection: 'row',

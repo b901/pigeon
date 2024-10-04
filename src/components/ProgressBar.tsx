@@ -4,28 +4,31 @@ import { colors } from '~constants/colors';
 
 interface ProgressBarProps {
   progress: number;
+  width: number;
 }
 
-const ProgressBar: React.FC<ProgressBarProps> = ({ progress }) => {
+const ProgressBar: React.FC<ProgressBarProps> = ({ progress, width }) => {
   return (
-    <View style={styles.container}>
-      <View style={[styles.bar, { width: `${progress * 100}%` }]} />
+    <View style={styles(progress, width).container}>
+      <View style={styles(progress).bar} />
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    height: 10,
-    width: '100%',
-    backgroundColor: colors.lightGray,
-    borderRadius: 5,
-    overflow: 'hidden',
-  },
-  bar: {
-    height: '100%',
-    backgroundColor: colors.pigeonBlue,
-  },
-});
+const styles = (progress: number, width?: number) =>
+  StyleSheet.create({
+    container: {
+      height: 10,
+      width,
+      backgroundColor: colors.lightGray,
+      borderRadius: 5,
+      overflow: 'hidden',
+    },
+    bar: {
+      height: '100%',
+      backgroundColor: colors.pigeonBlue,
+      width: `${progress * 100}%`,
+    },
+  });
 
 export default ProgressBar;

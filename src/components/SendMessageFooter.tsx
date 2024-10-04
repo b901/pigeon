@@ -26,7 +26,6 @@ import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import { selectContact } from 'react-native-select-contact';
-import { Image, Video, Audio } from 'react-native-compressor';
 import AudioRecorderPlayer, {
   AVEncodingOption,
 } from 'react-native-audio-recorder-player';
@@ -34,6 +33,7 @@ import { useSocket } from '~providers/SocketProvider';
 import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
 import { useRealm } from '@realm/react';
 import ReplyBox from './ReplyBox';
+import useMediaCompressor from '~hooks/useMediaCompressor';
 
 interface ISendMessageFooterProps {
   audioRecorderPlayer: AudioRecorderPlayer;
@@ -66,6 +66,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   const [messageSendingLoading, setMessageSendingLoading] = useState(false);
   const [audioRecordingTime, setAudioRecordingTime] = useState(0);
   const [attachments, setAttachments] = useState<any>([]);
+  const { compressMedia, isLoading, error } = useMediaCompressor();
 
   const isAudioRecordingInProgress = audioRecordingTime > 0;
 
@@ -112,43 +113,49 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       });
 
       const imageUri = imagePickerResponse.assets?.[0].uri;
+      const imageType = imagePickerResponse.assets?.[0].type || 'image/jpeg';
+
+      if (!imageUri) {
+        console.log('No image selected.');
+        return;
+      }
 
       try {
-        if (imageUri) {
-          setAttachmentAddingLoading(true);
-          const compressedImage = await Image.compress(imageUri, {
-            returnableOutputType: 'base64',
-          });
+        setAttachmentAddingLoading(true);
+        const compressedImage = await compressMedia(imageUri, imageType);
 
+        if (compressedImage.success && compressedImage.base64) {
           const imageAttachment = {
             id: generateNewUUID(),
             description: imageMetadata,
             data: {
-              base64: `data:${imagePickerResponse.assets?.[0].type};base64,${compressedImage}`,
+              base64: compressedImage.base64,
             },
           };
 
           setAttachments([...attachments, imageAttachment]);
+        } else {
+          console.log('Image compression failed.');
         }
       } catch (compressionError) {
-        console.error('Error compressing image', compressionError);
+        console.log('Error compressing image', compressionError);
       } finally {
         setAttachmentAddingLoading(false);
       }
     },
-    [attachments],
+    [attachments, compressMedia],
   );
 
   const handleOpenCamera = useCallback(async () => {
     try {
       const imagePickerResponse = await launchCamera({
         mediaType: 'photo',
-        includeBase64: true,
+        includeBase64: false, // Not needed since we're using FFmpeg
       });
 
       await handleImage(imagePickerResponse);
-    } catch (error) {
-      console.error('Error launching camera', error);
+    } catch (err) {
+      console.log('Error launching camera', err);
     }
   }, [handleImage]);
 
@@ -159,8 +166,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       });
 
       await handleImage(imagePickerResponse);
-    } catch (error) {
-      console.error('Error picking image', error);
+    } catch (err) {
+      console.log('Error picking image', err);
     }
   }, [handleImage]);
 
@@ -171,19 +178,28 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       .then(supported => {
         if (supported) {
           Linking.openURL(googleMapsUrl).catch(err =>
-            console.error('An error occurred', err),
+            console.log('An error occurred', err),
           );
+        } else {
+          console.log('Google Maps is not available.');
         }
       })
-      .catch(err => console.error('An error occurred', err));
+      .catch(err => {
+        console.log('An error occurred', err);
+      });
   }, []);
 
   const handleOpenContacts = useCallback(async () => {
-    const selectedContact = await selectContact();
+    try {
+      const selectedContact = await selectContact();
 
-    const contactTextMessage = `${selectedContact?.name} \n ${selectedContact?.phones[0]?.number}`;
+      if (!selectedContact) {
+        console.log('No contact selected.');
+        return;
+      }
 
-    if (selectedContact) {
+      const contactTextMessage = `${selectedContact.name} \n ${selectedContact.phones[0]?.number}`;
+
       await sendMessage(
         realm,
         socketSendMessage,
@@ -193,6 +209,10 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         contactTextMessage,
         attachments,
       );
+
+      console.log('Contact message sent successfully.');
+    } catch (err) {
+      console.log('Error selecting contact', err);
     }
   }, [
     attachments,
@@ -204,76 +224,117 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   ]);
 
   const handleOpenDocumentPicker = useCallback(async () => {
-    const result = await DocumentPicker.getDocumentAsync({
-      type: '*/*', // TODO: Add support for specific file types.
-    });
-
-    if (result.canceled) {
-      return;
-    }
-
     try {
-      const fileUri = result.assets[0].uri;
-      const fileMimeType = result.assets[0].mimeType;
-
-      setAttachmentAddingLoading(true);
-      let compressedVideoOrImageOrAudioUri = null;
-      if (fileMimeType?.includes('video')) {
-        compressedVideoOrImageOrAudioUri = await Video.compress(fileUri);
-      } else if (fileMimeType?.includes('image')) {
-        // TODO: Since this picker can also open images, we need the same handler as the image picker.
-        compressedVideoOrImageOrAudioUri = await Image.compress(fileUri);
-      } else if (fileMimeType?.includes('audio')) {
-        compressedVideoOrImageOrAudioUri = await Audio.compress(fileUri);
-      }
-
-      const fileBase64 = await FileSystem.readAsStringAsync(
-        compressedVideoOrImageOrAudioUri || fileUri,
-        {
-          encoding: FileSystem.EncodingType.Base64,
-        },
-      );
-
-      const fileMetadata = JSON.stringify({
-        fileSize: result.assets[0].size,
-        fileName: result.assets[0].name,
-        type: result.assets[0].mimeType,
+      const result = await DocumentPicker.getDocumentAsync({
+        type: '*/*', // Supports all file types
+        copyToCacheDirectory: true, // Ensures file is accessible
       });
 
-      const fileAttachment = {
-        id: generateNewUUID(),
-        description: fileMetadata,
-        data: {
-          base64: `data:${result.assets[0].mimeType};base64,${fileBase64}`,
-        },
-      };
+      if (result.canceled) {
+        return;
+      }
 
-      setAttachments([...attachments, fileAttachment]);
+      const asset = result.assets[0];
+      if (!asset) {
+        console.log('No assets found in Document Picker result.');
+        return;
+      }
+
+      const {
+        uri: fileUri,
+        mimeType: fileMimeType,
+        size: fileSize,
+        name: fileName,
+      } = asset;
+
+      if (!fileUri || !fileMimeType) {
+        console.log('Invalid file selected.');
+        return;
+      }
+
+      setAttachmentAddingLoading(true);
+
+      if (
+        fileMimeType.startsWith('audio/') ||
+        fileMimeType.startsWith('video/') ||
+        fileMimeType.startsWith('image/')
+      ) {
+        const compressedFile = await compressMedia(fileUri, fileMimeType);
+
+        if (compressedFile.success && compressedFile.base64) {
+          const fileMetadata = JSON.stringify({
+            fileSize: fileSize,
+            fileName: fileName,
+            type: fileMimeType,
+          });
+
+          const fileAttachment = {
+            id: generateNewUUID(),
+            description: fileMetadata,
+            data: {
+              base64: compressedFile.base64,
+            },
+          };
+
+          setAttachments([...attachments, fileAttachment]);
+        } else {
+          console.log('Media compression failed.');
+        }
+      } else {
+        try {
+          const fileBase64 = await FileSystem.readAsStringAsync(fileUri, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+
+          const fileMetadata = JSON.stringify({
+            fileSize: fileSize,
+            fileName: fileName,
+            type: fileMimeType,
+          });
+
+          const fileAttachment = {
+            id: generateNewUUID(),
+            description: fileMetadata,
+            data: {
+              base64: `data:${fileMimeType};base64,${fileBase64}`,
+            },
+          };
+
+          setAttachments([...attachments, fileAttachment]);
+        } catch (readError) {
+          console.log('Error reading non-media file as base64:', readError);
+        }
+      }
     } catch (e) {
-      console.error('Error reading file:', e);
+      console.log('Error in handleOpenDocumentPicker:', e);
     } finally {
       setAttachmentAddingLoading(false);
     }
-  }, [attachments]);
+  }, [attachments, compressMedia]);
 
   const handleSendMessage = useCallback(async () => {
     setMessageSendingLoading(true);
 
-    await sendMessage(
-      realm,
-      socketSendMessage,
-      chatMember?.myDid,
-      chatMember?.theirDid,
-      chatId,
-      newMessageText,
-      attachments,
-      repliedToMessage,
-    );
+    try {
+      await sendMessage(
+        realm,
+        socketSendMessage,
+        chatMember?.myDid,
+        chatMember?.theirDid,
+        chatId,
+        newMessageText,
+        attachments,
+        repliedToMessage,
+      );
 
-    setNewMessageText('');
-    setRepliedToMessage(null);
-    setAttachments([]);
-    setMessageSendingLoading(false);
+      setNewMessageText('');
+      setRepliedToMessage(null);
+      setAttachments([]);
+    } catch (err) {
+      console.log('Error sending message:', err);
+    } finally {
+      setMessageSendingLoading(false);
+    }
   }, [
     attachments,
     chatId,
@@ -301,8 +362,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       await audioRecorderPlayer.startRecorder(undefined, {
         AVFormatIDKeyIOS: AVEncodingOption.aac,
       });
-    } catch (error) {
-      console.error('Error starting audio recording', error);
+    } catch (err) {
+      console.log('Error starting audio recording', err);
     }
   }, [audioRecorderPlayer]);
 
@@ -310,8 +371,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     try {
       await audioRecorderPlayer.stopRecorder();
       setAudioRecordingTime(0);
-    } catch (error) {
-      console.error('Error stopping audio recording', error);
+    } catch (err) {
+      console.log('Error stopping audio recording', err);
     }
   }, [audioRecorderPlayer]);
 
@@ -336,15 +397,13 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         recordingDuration,
       });
 
-      const audioRecordingAttachment = [
-        {
-          id: generateNewUUID(),
-          description: audioRecordingMetadata,
-          data: {
-            base64: `data:${type};base64,${audioRecordingBase64}`,
-          },
+      const audioRecordingAttachment = {
+        id: generateNewUUID(),
+        description: audioRecordingMetadata,
+        data: {
+          base64: `data:${type};base64,${audioRecordingBase64}`,
         },
-      ];
+      };
 
       await sendMessage(
         realm,
@@ -353,11 +412,14 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         chatMember?.theirDid,
         chatId,
         newMessageText,
-        audioRecordingAttachment,
+        [audioRecordingAttachment],
         repliedToMessage,
       );
-    } catch (error) {
-      console.error('Error stopping audio recording', error);
+
+      setNewMessageText('');
+      setRepliedToMessage(null);
+    } catch (err) {
+      console.log('Error stopping audio recording', err);
     }
   }, [
     audioRecordingTime,
@@ -368,6 +430,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     audioRecorderPlayer,
     chatId,
     repliedToMessage,
+    setRepliedToMessage,
   ]);
 
   const renderCorrectRoundButton = useCallback(() => {
@@ -378,8 +441,10 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           backgroundColor={colors.primaryBlue}
           onPress={handleSendMessage}
           customIconStyle={styles.paperPlaneIcon}
-          disabled={attachmentAddingLoading || messageSendingLoading}
-          loading={messageSendingLoading}
+          disabled={
+            attachmentAddingLoading || messageSendingLoading || isLoading
+          }
+          loading={messageSendingLoading || isLoading}
         />
       );
     } else {
@@ -394,8 +459,8 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
               ? handleStopAudioRecording
               : handleStartAudioRecording
           }
-          disabled={messageSendingLoading}
-          loading={messageSendingLoading}
+          disabled={messageSendingLoading || isLoading}
+          loading={messageSendingLoading || isLoading}
           audioRecorderPlayer={audioRecorderPlayer}
           startAnimation={isAudioRecordingInProgress}
         />
@@ -411,6 +476,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     handleStopAudioRecording,
     handleStartAudioRecording,
     audioRecorderPlayer,
+    isLoading,
   ]);
 
   const renderRecordingProgressOrTextInput = useCallback(() => {
@@ -448,7 +514,9 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
           <IconButton
             icon={attachmentBoxVisible ? BluePaperClip : PaperClip}
             onPress={toggleAttachmentBox}
-            disabled={attachmentAddingLoading || messageSendingLoading}
+            disabled={
+              attachmentAddingLoading || messageSendingLoading || isLoading
+            }
           />
           <View style={styles.verticalSeparator} />
           <TextInput
@@ -457,7 +525,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
             style={styles.textInput}
             placeholderTextColor={colors.darkBlueGray}
             placeholder={
-              attachmentsPresent ? 'Add caption...' : 'Type something...'
+              attachmentsPresent ? 'Add a caption...' : 'Type something...'
             }
             multiline
             scrollEnabled
@@ -477,6 +545,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     setNewMessageText,
     attachmentsPresent,
     audioRecorderPlayer,
+    isLoading,
   ]);
 
   const renderReplyBox = useCallback(() => {

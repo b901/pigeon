@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ChangeEvent, useCallback } from 'react';
 import { View, StyleSheet, ImageSourcePropType } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Spacer from '~components/Spacer';
@@ -12,6 +12,7 @@ import Avatar from '~components/Avatar';
 import { distances } from '~constants/distances.ts';
 
 type HeaderProps = {
+  handleSearch?: (event: string | ChangeEvent<Element>) => void;
   rightButton?: React.FC<any>;
   leftButton?: React.FC<any>;
   title?: React.FC;
@@ -22,9 +23,13 @@ type HeaderProps = {
   lastTabRouteName?: string;
   screenToNavigate?: string;
   hasSearch?: boolean;
+  searchValue?: string;
   animatedHeaderStyles?: any;
   onRightButtonPress?: () => void;
   displayName?: string;
+  additionalLeftButtonHandler?: () => void;
+  inputSearchLeftButtonHandler?: () => void;
+  customGoBackHandler?: () => void;
 };
 
 const NO_BOTTOM_BORDER_ON_HEADER_SCREENS = [
@@ -52,7 +57,12 @@ const Header: React.FC<HeaderProps> = ({
   screenToNavigate,
   onRightButtonPress,
   hasSearch,
+  searchValue,
   displayName,
+  handleSearch,
+  additionalLeftButtonHandler,
+  inputSearchLeftButtonHandler,
+  customGoBackHandler,
 }) => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -64,7 +74,7 @@ const Header: React.FC<HeaderProps> = ({
     route.name,
   );
 
-  const handleRightButtonPress = () => {
+  const handleRightButtonPress = useCallback(() => {
     if (isOnNewChatScreen) {
       navigation.jumpTo(SCREENS.CONTACTS_TAB_NAVIGATOR, {
         screen: SCREENS.CONTACTS,
@@ -79,7 +89,18 @@ const Header: React.FC<HeaderProps> = ({
         navigation.goBack();
       }
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastTabRouteName, screenToNavigate, isOnNewChatScreen]);
+
+  const handleLeftButtonPress = useCallback(() => {
+    if (additionalLeftButtonHandler) {
+      additionalLeftButtonHandler();
+      navigation.goBack();
+    } else {
+      customGoBackHandler ? customGoBackHandler() : navigation.goBack();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [additionalLeftButtonHandler]);
 
   return (
     <View
@@ -96,7 +117,7 @@ const Header: React.FC<HeaderProps> = ({
       <View style={styles.innerContainer}>
         <View style={styles.left}>
           {Icon && <Icon />}
-          {LeftButton && <LeftButton onPress={navigation.goBack} />}
+          {LeftButton && <LeftButton onPress={handleLeftButtonPress} />}
           {LeftButton && <Spacer distance={'h5'} />}
           {!hasSearch && (
             <View style={styles.titleAndAvatarContainer}>
@@ -131,9 +152,12 @@ const Header: React.FC<HeaderProps> = ({
         )}
         {hasSearch && (
           <SearchInput
-            onChangeText={() => {}}
+            RightButton={RightButton}
+            Title={Title}
+            onChangeText={handleSearch || (() => undefined)}
             placeholder={'Search...'}
-            value={''}
+            value={searchValue || ''}
+            leftButtonHandler={inputSearchLeftButtonHandler}
           />
         )}
       </View>
@@ -150,10 +174,6 @@ const styles = StyleSheet.create({
   bottomBorder: {
     borderBottomColor: colors.bluishWhiteDark,
     borderBottomWidth: 1,
-  },
-  gradientContainer: {
-    flex: 1,
-    paddingHorizontal: distances.h4,
   },
   innerContainer: {
     flex: 1,

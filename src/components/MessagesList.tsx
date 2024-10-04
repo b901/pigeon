@@ -75,7 +75,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
         .filtered(`chatId == "${chatId}"`)
         .sorted('didCommMessage.created_time', true); // Latest to oldest
 
-      const latestMessages = messages.slice(0, 20);
+      const latestMessages = messages?.slice(0, 20);
 
       initializeChatMessages([...latestMessages]);
     } catch (error) {

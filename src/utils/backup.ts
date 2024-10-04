@@ -1,23 +1,26 @@
-import RNFS from 'react-native-fs';
+import * as FileSystem from 'expo-file-system';
 import Realm from 'realm';
-import CryptoJS from 'crypto-js';
+import Crypto from 'react-native-quick-crypto';
 import { deriveKey } from './cryptographyHelpers';
 import { Buffer } from 'buffer';
 import { gzip, ungzip } from 'pako';
 import { getMasterKey, writeMasterKey } from '~utils/masterKey';
 import { getData, setData } from '~utils/asyncStorage';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
-
-interface Profile {
-  displayName: string;
-  avatar: string;
-}
-
-interface RestoreBackupData {
-  realmData: string;
-  masterKey: number[];
-  profile?: Profile;
-}
+import {
+  Message,
+  Chat,
+  Group,
+  Contact,
+  Profile,
+  Attachment,
+  Body,
+  DidCommMessage,
+  AttachmentData,
+  DidData,
+  RepliedToMessage,
+  Reaction,
+} from '~constants/schemas';
 
 interface BackupMetadata {
   version: string;
@@ -29,200 +32,240 @@ interface BackupMetadata {
 const CURRENT_BACKUP_VERSION = '1.0'; // TODO: Need a dynamic way to create back up versioning that auto increments
 const APP_VERSION = '1.0.0'; // TODO: Replace with app's actual version
 
-function createBackupMetadata(): BackupMetadata {
+const createBackupMetadata = (): BackupMetadata => {
   return {
     version: CURRENT_BACKUP_VERSION,
     createdAt: new Date().toISOString(),
     appVersion: APP_VERSION,
     compressionLevel: 6,
   };
-}
+};
 
-export function serializeMetadata(metadata: BackupMetadata): string {
+export const serializeMetadata = (metadata: BackupMetadata): string => {
   return JSON.stringify(metadata);
-}
+};
 
-export function deserializeMetadata(metadataString: string): BackupMetadata {
+export const deserializeMetadata = (metadataString: string): BackupMetadata => {
   return JSON.parse(metadataString);
-}
+};
 
-async function compressData(data: string): Promise<Uint8Array> {
-  try {
-    const compressed = gzip(data);
-    return compressed;
-  } catch (error: any) {
-    console.error('Compression error:', error);
-    console.error('Compression error name:', error.name);
-    console.error('Compression error message:', error.message);
-    console.error('Compression error stack:', error.stack);
-    throw error;
+const compressData = async (data: string): Promise<Buffer> => {
+  return Buffer.from(gzip(Buffer.from(data)));
+};
+
+const decompressData = async (compressedData: Buffer): Promise<string> => {
+  const decompressedArray = ungzip(compressedData);
+  return Buffer.from(decompressedArray).toString('utf-8');
+};
+
+const toBuffer = (data: string | ArrayBuffer): Buffer => {
+  if (typeof data === 'string') {
+    return Buffer.from(data, 'binary');
   }
-}
+  return Buffer.from(data);
+};
 
-async function decompressData(compressedData: Uint8Array): Promise<string> {
-  try {
-    const isCompressed =
-      compressedData[0] === 0x1f && compressedData[1] === 0x8b;
-
-    if (!isCompressed) {
-      console.warn('Data does not appear to be compressed. Returning as-is.');
-      return Buffer.from(compressedData).toString('utf-8');
-    }
-
-    const decompressedArray = ungzip(compressedData);
-    return Buffer.from(decompressedArray).toString('utf-8');
-  } catch (error: any) {
-    console.error('Decompression error:', error);
-    throw error;
-  }
-}
-
-export async function encryptDatabase(
+export const encryptDatabase = async (
   data: string,
-  key: CryptoJS.lib.WordArray,
-): Promise<string> {
+  key: Buffer,
+): Promise<string> => {
   const compressedData = await compressData(data);
 
-  const iv = CryptoJS.lib.WordArray.random(16);
-  const encrypted = CryptoJS.AES.encrypt(
-    Buffer.from(compressedData).toString('base64'),
-    key,
-    {
-      iv: iv,
-      mode: CryptoJS.mode.CBC,
-      padding: CryptoJS.pad.Pkcs7,
-    },
-  );
+  const iv = Crypto.randomBytes(16);
+  const cipher = Crypto.createCipheriv('aes-256-cbc', key, iv);
+  const encryptedParts = [
+    toBuffer(cipher.update(compressedData)),
+    toBuffer(cipher.final()),
+  ];
+  const encrypted = Buffer.concat(encryptedParts);
 
-  const encryptedString = encrypted.toString();
-  const hash = CryptoJS.SHA256(encryptedString).toString();
+  const hash = Crypto.createHash('sha256').update(encrypted).digest('hex');
 
   const metadata = createBackupMetadata();
   const metadataString = serializeMetadata(metadata);
-  return `${metadataString}|${iv.toString()}${encryptedString}|${hash}`;
-}
+  return `${metadataString}|${iv.toString('hex')}${encrypted.toString(
+    'hex',
+  )}|${hash}`;
+};
 
-export async function backupUserData(
+export const backupUserData = async (
   realm: Realm,
   mnemonic: string,
   path: string,
-  progressCallback: (progress: number) => void,
-): Promise<void> {
-  const key = deriveKey(mnemonic);
+): Promise<void> => {
+  const key = Buffer.from(deriveKey(mnemonic));
   const masterKey = await getMasterKey();
-  const realmData = await RNFS.readFile(realm.path, 'base64');
 
   if (!masterKey) {
     throw new Error('Master key not found');
   }
 
-  let profile;
   try {
-    profile = await getData(ASYNC_STORAGE_KEYS.PROFILE);
-  } catch (error) {
-    console.error('Error fetching profile:', error);
-  }
+    const manualBackup: { [key: string]: any } = {};
+    realm.schema.forEach(schema => {
+      if (!schema.embedded) {
+        const objects = realm.objects(schema.name);
+        manualBackup[schema.name] = objects.map(obj => Object.assign({}, obj));
+      }
+    });
 
-  const backupData: RestoreBackupData = {
-    realmData: realmData,
-    masterKey: Array.from(masterKey),
-    profile,
-  };
-
-  const jsonData = JSON.stringify(backupData);
-
-  const encryptedData = await encryptDatabase(jsonData, key);
-
-  await RNFS.writeFile(path, encryptedData, {
-    encoding: 'utf8',
-    progressDivider: 10,
-    progress: (written: number, total: number) => {
-      const progress = written / total;
-      progressCallback(progress);
-    },
-  });
-}
-
-export async function restoreUserData(
-  mnemonic: string,
-  backupPath: string,
-  setRealmPath: (path: string) => void,
-) {
-  const key = deriveKey(mnemonic);
-  const encryptedData = await RNFS.readFile(backupPath, 'utf8');
-
-  const [metadataString, data, storedHash] = encryptedData.split('|');
-
-  if (!metadataString || !data || !storedHash) {
-    throw new Error('Invalid backup format');
-  }
-
-  const ivSize = 32;
-  const iv = CryptoJS.enc.Hex.parse(data.slice(0, ivSize));
-  const encrypted = data.slice(ivSize);
-
-  const calculatedHash = CryptoJS.SHA256(encrypted).toString();
-
-  if (calculatedHash !== storedHash) {
-    throw new Error('Backup integrity check failed');
-  }
-
-  const decrypted = CryptoJS.AES.decrypt(encrypted, key, {
-    iv: iv,
-    mode: CryptoJS.mode.CBC,
-    padding: CryptoJS.pad.Pkcs7,
-  });
-
-  const decryptedString = decrypted.toString(CryptoJS.enc.Utf8);
-
-  let decompressedData;
-  try {
-    decompressedData = await decompressData(
-      Buffer.from(decryptedString, 'base64'),
+    const realmData = Buffer.from(JSON.stringify(manualBackup)).toString(
+      'base64',
     );
+
+    const profile = await getData(ASYNC_STORAGE_KEYS.PROFILE);
+
+    const backupData = {
+      realmData: realmData,
+      masterKey: Array.from(masterKey),
+      profile,
+    };
+
+    const jsonData = JSON.stringify(backupData);
+    const encryptedData = await encryptDatabase(jsonData, key);
+
+    await FileSystem.writeAsStringAsync(path, encryptedData, {
+      encoding: FileSystem.EncodingType.UTF8,
+    });
   } catch (error) {
-    console.error('Decompression error:', error);
-    throw new Error('Failed to decompress data');
+    console.error('Error during backup process:', error);
+    throw error;
   }
+};
 
-  let backupData;
+export const restoreUserData = async (mnemonic: string, backupPath: string) => {
   try {
-    backupData = JSON.parse(decompressedData);
-  } catch (error) {
-    throw new Error('Failed to parse backup data');
-  }
+    const key = Buffer.from(deriveKey(mnemonic));
+    const encryptedData = await FileSystem.readAsStringAsync(backupPath, {
+      encoding: FileSystem.EncodingType.UTF8,
+    });
 
-  if (!backupData.realmData || !backupData.masterKey) {
-    throw new Error('Invalid backup data structure');
-  }
+    if (!encryptedData) {
+      throw new Error('Backup file is empty or could not be read');
+    }
 
-  try {
+    const parts = encryptedData.split('|');
+    if (parts.length !== 3) {
+      throw new Error('Invalid backup format: incorrect number of parts');
+    }
+
+    const [metadataString, data, storedHash] = parts;
+
+    if (!metadataString || !data || !storedHash) {
+      throw new Error('Invalid backup format: missing required parts');
+    }
+
+    const ivSize = 32;
+    if (data.length <= ivSize) {
+      throw new Error(
+        'Invalid data: too short to contain IV and encrypted data',
+      );
+    }
+
+    const iv = Buffer.from(data.slice(0, ivSize), 'hex');
+    const encrypted = Buffer.from(data.slice(ivSize), 'hex');
+
+    const calculatedHash = Crypto.createHash('sha256')
+      .update(encrypted)
+      .digest('hex');
+
+    if (calculatedHash !== storedHash) {
+      throw new Error('Backup integrity check failed');
+    }
+
+    const decipher = Crypto.createDecipheriv('aes-256-cbc', key, iv);
+    const decryptedParts = [
+      toBuffer(decipher.update(encrypted)),
+      toBuffer(decipher.final()),
+    ];
+    const decrypted = Buffer.concat(decryptedParts);
+
+    let decompressedData;
+    try {
+      decompressedData = await decompressData(decrypted);
+    } catch (error) {
+      console.error('Decompression error:', error);
+      throw new Error('Failed to decompress data');
+    }
+
+    let backupData;
+    try {
+      backupData = JSON.parse(decompressedData);
+    } catch (error) {
+      throw new Error('Failed to parse backup data');
+    }
+
+    if (!backupData || !backupData.realmData || !backupData.masterKey) {
+      throw new Error('Invalid backup data structure');
+    }
+
     const {
       realmData: realmDataString,
       masterKey: masterKeyArray,
       profile,
     } = backupData;
 
-    const realmData = realmDataString;
     const masterKey = new Uint8Array(masterKeyArray);
-    const defaultRealmPath = `${RNFS.DocumentDirectoryPath}/default.realm`;
-
-    await RNFS.writeFile(defaultRealmPath, realmData, 'base64');
     await writeMasterKey(masterKey);
 
-    setRealmPath(defaultRealmPath);
-    setData(ASYNC_STORAGE_KEYS.PROFILE, profile);
+    const realmDataJSON = Buffer.from(realmDataString, 'base64').toString(
+      'utf-8',
+    );
+    const realmDataObj = JSON.parse(realmDataJSON);
+
+    const realmConfig = {
+      schema: [
+        Message,
+        Chat,
+        Group,
+        Contact,
+        Profile,
+        Attachment,
+        Body,
+        DidCommMessage,
+        AttachmentData,
+        DidData,
+        RepliedToMessage,
+        Reaction,
+      ],
+      encryptionKey: masterKey,
+    };
+
+    const realm = await Realm.open(realmConfig);
+
+    realm.write(() => {
+      realm.deleteAll();
+    });
+
+    realm.write(() => {
+      Object.keys(realmDataObj).forEach(schemaName => {
+        const objects = realmDataObj[schemaName];
+        if (objects && objects.length > 0) {
+          objects.forEach((obj: any) => {
+            realm.create(schemaName, obj, Realm.UpdateMode.All);
+          });
+        }
+      });
+    });
+
+    realm.close();
+
+    await setData(ASYNC_STORAGE_KEYS.PROFILE, profile);
   } catch (error) {
     console.error('Error restoring backup:', error);
     throw error;
   }
-}
-export async function getBackupSize(realm: Realm): Promise<number> {
-  const stats = await RNFS.stat(realm.path);
-  return stats.size;
-}
+};
 
-function logObject(obj: Realm.Object, indent: string = '') {
+export const getBackupSize = async (realm: Realm): Promise<number> => {
+  const fileInfo = await FileSystem.getInfoAsync(realm.path, { size: true });
+  if (fileInfo.exists && 'size' in fileInfo) {
+    return fileInfo.size;
+  }
+  throw new Error('Unable to get file size');
+};
+
+const logObject = (obj: Realm.Object, indent: string = '') => {
   Object.keys(obj).forEach(key => {
     const value = (obj as any)[key];
     if (value instanceof Realm.Object) {
@@ -234,9 +277,9 @@ function logObject(obj: Realm.Object, indent: string = '') {
       console.log(`${indent}${key}: ${JSON.stringify(value)}`);
     }
   });
-}
+};
 
-export function logRealmData(realm: Realm) {
+export const logRealmData = (realm: Realm) => {
   console.log('--- Realm Data Log ---');
 
   realm.schema.forEach(schema => {
@@ -258,4 +301,4 @@ export function logRealmData(realm: Realm) {
   });
 
   console.log('\n--- End of Realm Data Log ---');
-}
+};

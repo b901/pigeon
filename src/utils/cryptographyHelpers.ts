@@ -1,9 +1,8 @@
 import { Platform } from 'react-native';
 import Crypto from 'react-native-quick-crypto';
-import CryptoJS from 'crypto-js';
+import * as bip39 from 'bip39';
 import { x25519 } from '@noble/curves/ed25519';
 import Realm from 'realm';
-import * as bip39 from 'bip39';
 import { encode as encodeMultihash } from 'multihashes';
 import bs58 from 'bs58';
 import { btoa, atob } from 'react-native-quick-base64';
@@ -271,7 +270,7 @@ export const reactToMessage = async (
 
               if (reactionToUpdate && !emojiCode) {
                 realm.delete(reactionToUpdate);
-              } else if (reactionToUpdate) {
+              } else if (reactionToUpdate && emojiCode) {
                 reactionToUpdate.emoji = emojiCode;
               } else {
                 messageToUpdate.didCommMessage.body.reactions.push(reaction);
@@ -438,10 +437,11 @@ export function generateMnemonic(): string {
   return bip39.generateMnemonic(128);
 }
 
-export function deriveKey(mnemonic: string): CryptoJS.lib.WordArray {
+export function deriveKey(mnemonic: string): Uint8Array {
   const seed = bip39.mnemonicToSeedSync(mnemonic);
-  const hash = Crypto.createHash('sha256').update(seed).digest();
-  const hashArray = Array.from(new Uint8Array(hash));
+  return Crypto.createHash('sha256').update(Buffer.from(seed)).digest();
+}
 
-  return CryptoJS.lib.WordArray.create(hashArray);
+export function validateMnemonic(mnemonic: string): boolean {
+  return bip39.validateMnemonic(mnemonic);
 }

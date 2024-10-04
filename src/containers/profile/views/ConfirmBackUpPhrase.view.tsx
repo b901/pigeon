@@ -1,16 +1,22 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useRef,
+  useCallback,
+} from 'react';
 import {
   View,
   StyleSheet,
   TextInput,
   Alert,
-  Share,
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
 import { useNavigation, RouteProp } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
-import RNFS from 'react-native-fs';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import { useRealm } from '@realm/react';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
@@ -18,13 +24,13 @@ import normalizeSize from '~utils/normalizeSize';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
 import CustomText from '~components/CustomText';
-import ProgressBar from '~components/ProgressBar';
 import BubbleTextInput from '~components/BubbleTextInput';
 import { ProfileStackParamListStackNavigationProp } from '~types/navigation/profile';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
-import { backupUserData, logRealmData } from '~utils/backup';
+import { backupUserData } from '~utils/backup';
 import { CopyIcon } from '~assets/svg/icons';
+import { LargeBlueCheckmark } from '~assets/icons';
 
 type ConfirmBackUpPhraseRouteProps = RouteProp<
   any,
@@ -38,8 +44,8 @@ interface ConfirmBackUpPhraseRoutePropsViewProps {
 const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
   route,
 }) => {
-  const navigation = useNavigation<ProfileStackParamListStackNavigationProp>();
   useChangeAndroidNavBarColor();
+  const navigation = useNavigation<ProfileStackParamListStackNavigationProp>();
   const { mnemonicPhrase } = route.params as any;
   const { t } = useTranslation();
   const realm = useRealm();
@@ -48,9 +54,7 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
   const [incorrectWords, setIncorrectWords] = useState(Array(12).fill(false));
   const [phraseErrorMessage, setPhraseErrorMessage] = useState('');
   const [isCreatingBackup, setIsCreatingBackup] = useState(false);
-  const [backupProgress, setBackupProgress] = useState(0);
   const [isBackupSuccessful, setBackupSuccessful] = useState(false);
-  const [_, setBackupStatus] = useState('');
 
   const inputRefs = useRef(
     Array(12)
@@ -65,40 +69,46 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
     );
   }, [phraseWords, mnemonicPhrase]);
 
-  const handleWordChange = (index: number, text: string) => {
-    const newPhraseWords = [...phraseWords];
+  const handleWordChange = useCallback(
+    (index: number, text: string) => {
+      const newPhraseWords = [...phraseWords];
 
-    if (text.includes(' ')) {
-      const pastedWords = text.trim().split(/\s+/);
-      for (let i = 0; i < pastedWords.length && index + i < 12; i++) {
-        newPhraseWords[index + i] = pastedWords[i];
+      if (text.includes(' ')) {
+        const pastedWords = text.trim().split(/\s+/);
+        for (let i = 0; i < pastedWords.length && index + i < 12; i++) {
+          newPhraseWords[index + i] = pastedWords[i];
+        }
+
+        const nextEmptyIndex = newPhraseWords.findIndex(
+          (word, idx) => idx > index && word === '',
+        );
+        const focusIndex = nextEmptyIndex !== -1 ? nextEmptyIndex : 11;
+        setTimeout(() => inputRefs.current[focusIndex].current?.focus(), 0);
+      } else {
+        newPhraseWords[index] = text;
       }
 
-      const nextEmptyIndex = newPhraseWords.findIndex(
-        (word, idx) => idx > index && word === '',
-      );
-      const focusIndex = nextEmptyIndex !== -1 ? nextEmptyIndex : 11;
-      setTimeout(() => inputRefs.current[focusIndex].current?.focus(), 0);
-    } else {
-      newPhraseWords[index] = text;
-    }
+      setPhraseWords(newPhraseWords);
+    },
+    [phraseWords],
+  );
 
-    setPhraseWords(newPhraseWords);
-  };
+  const handleKeyPress = useCallback(
+    (index: number, e: any) => {
+      if (e.nativeEvent.key === ' ' && index < 11) {
+        inputRefs.current[index + 1].current?.focus();
+      } else if (
+        e.nativeEvent.key === 'Backspace' &&
+        phraseWords[index] === '' &&
+        index > 0
+      ) {
+        inputRefs.current[index - 1].current?.focus();
+      }
+    },
+    [phraseWords],
+  );
 
-  const handleKeyPress = (index: number, e: any) => {
-    if (e.nativeEvent.key === ' ' && index < 11) {
-      inputRefs.current[index + 1].current?.focus();
-    } else if (
-      e.nativeEvent.key === 'Backspace' &&
-      phraseWords[index] === '' &&
-      index > 0
-    ) {
-      inputRefs.current[index - 1].current?.focus();
-    }
-  };
-
-  const handlePaste = async () => {
+  const handlePaste = useCallback(async () => {
     try {
       const clipboardContent = await Clipboard.getStringAsync();
       const pastedWords = clipboardContent.trim().split(/\s+/);
@@ -110,62 +120,43 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
 
       setPhraseWords(newPhraseWords);
 
-      const lastFilledIndex = newPhraseWords.lastIndexOf(
-        newPhraseWords.find(Boolean),
+      const currentFocusedInput = inputRefs.current.find(
+        ref => ref.current && ref.current.isFocused(),
       );
-      const focusIndex = lastFilledIndex !== -1 ? lastFilledIndex : 11;
-      setTimeout(() => inputRefs.current[focusIndex].current?.focus(), 0);
+
+      if (currentFocusedInput) {
+        currentFocusedInput.current?.blur();
+      }
     } catch (error) {
       console.error('Failed to paste from clipboard:', error);
       Alert.alert('Error', 'Failed to paste from clipboard. Please try again.');
     }
-  };
+  }, []);
 
-  const handleCreateAndShareBackup = async () => {
-    setIsCreatingBackup(true);
-    setBackupProgress(0);
-    setBackupStatus('Preparing backup...');
-
+  const handleCreateAndShareBackup = useCallback(async () => {
     try {
-      logRealmData(realm);
-
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const backupFilename = `backup-${timestamp}.enc`;
-      const backupPath = `${RNFS.CachesDirectoryPath}/${backupFilename}`;
+      const backupPath = `${FileSystem.cacheDirectory}${backupFilename}`;
 
-      await backupUserData(realm, mnemonicPhrase, backupPath, progress => {
-        setBackupProgress(progress);
-        setBackupStatus('Creating backup...');
-      });
+      await backupUserData(realm, mnemonicPhrase, backupPath);
 
-      setBackupStatus('Backup created. Preparing to share...');
-
-      const result = await Share.share({
-        title: 'My App Backup',
-        url: `file://${backupPath}`,
-      });
-
-      if (result.action === Share.sharedAction) {
-        setBackupStatus('Backup shared successfully.');
-        setBackupSuccessful(true);
-        Alert.alert(
-          'Success',
-          'Your backup has been created and shared successfully.',
-        );
-      } else if (result.action === Share.dismissedAction) {
-        setBackupStatus('Backup sharing cancelled.');
-        setBackupSuccessful(false);
-        Alert.alert(
-          'Cancelled',
-          'Backup sharing was cancelled. Please ensure you save your backup securely.',
-        );
+      if (!(await Sharing.isAvailableAsync())) {
+        Alert.alert('Uh oh', "Sharing isn't available on your platform");
+        return;
       }
 
-      await RNFS.unlink(backupPath);
+      await Sharing.shareAsync(backupPath, {
+        mimeType: 'application/octet-stream',
+        dialogTitle: 'Share your backup file',
+      });
+
+      setBackupSuccessful(true);
+
+      await FileSystem.deleteAsync(backupPath, { idempotent: true });
     } catch (error) {
       console.error('Backup creation or sharing failed:', error);
       setBackupSuccessful(false);
-      setBackupStatus('Error occurred during backup.');
       Alert.alert(
         'Error',
         'An error occurred while creating or sharing the backup. Please try again.',
@@ -173,21 +164,22 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
     } finally {
       setIsCreatingBackup(false);
     }
-  };
+  }, [realm, mnemonicPhrase]);
 
-  const handleNavigation = () => {
+  const handleNavigation = useCallback(() => {
     if (isBackupSuccessful) {
       navigation.navigate(SCREENS.PROFILE);
     } else {
+      setIsCreatingBackup(true);
       handleCreateAndShareBackup();
     }
-  };
+  }, [isBackupSuccessful, navigation, handleCreateAndShareBackup]);
 
-  const getOrdinal = (n: number): string => {
+  const getOrdinal = useCallback((n: number): string => {
     const s = ['th', 'st', 'nd', 'rd'];
     const v = n % 100;
     return n + (s[(v - 20) % 10] || s[v] || s[0]);
-  };
+  }, []);
 
   useEffect(() => {
     if (mnemonicPhrase) {
@@ -224,34 +216,46 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
 
       setIncorrectWords(newIncorrectWords);
     }
-  }, [phraseWords, mnemonicPhrase, isPhraseCorrect]);
+  }, [phraseWords, mnemonicPhrase, isPhraseCorrect, getOrdinal]);
+
+  const mappedPhraseWords = useMemo(
+    () =>
+      phraseWords.map((word, index) => (
+        <BubbleTextInput
+          key={index}
+          index={index}
+          value={word}
+          onChangeText={handleWordChange}
+          onKeyPress={e => handleKeyPress(index, e)}
+          inputRef={inputRefs.current[index]}
+          isIncorrect={incorrectWords[index]}
+        />
+      )),
+    [handleKeyPress],
+  );
+
+  const renderSuccess = useCallback(() => {
+    if (isBackupSuccessful && !phraseErrorMessage && !isCreatingBackup) {
+      return <LargeBlueCheckmark />;
+    }
+  }, [isBackupSuccessful, phraseErrorMessage, isCreatingBackup]);
 
   return (
     <View style={styles.container}>
-      <View style={styles.innerContainer}>
-        <View style={styles.infoTextContainer}>
-          <CustomText
-            text={t('backup.confirmInstructions')}
-            variant={'h6'}
-            weight={'regular'}
-            color={colors.darkGray}
-            textAlign={'center'}
-          />
-        </View>
-        <View style={styles.phraseContainer}>
-          {phraseWords.map((word, index) => (
-            <BubbleTextInput
-              key={index}
-              index={index}
-              value={word}
-              onChangeText={handleWordChange}
-              onKeyPress={e => handleKeyPress(index, e)}
-              inputRef={inputRefs.current[index]}
-              isIncorrect={incorrectWords[index]}
-            />
-          ))}
-        </View>
-        <TouchableOpacity onPress={() => handlePaste()}>
+      <View style={styles.phraseContainer}>
+        <Spacer distance={'h6'} vertical />
+        <CustomText
+          text={t('backup.confirmInstructions')}
+          variant={'h6'}
+          weight={'regular'}
+          color={colors.darkGray}
+          textAlign={'center'}
+          customStyle={styles.instructionsText}
+        />
+        <Spacer distance={'h3'} vertical />
+        {mappedPhraseWords}
+        <Spacer distance={'h3'} vertical />
+        <TouchableOpacity onPress={handlePaste}>
           <View style={styles.copyBtn}>
             <CustomText
               variant={'h6'}
@@ -259,29 +263,24 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
               weight={'medium'}
               color={colors.primaryBlue}
             />
-            <View style={styles.iconContainer}>
-              <CopyIcon width={24} height={24} fill={colors.primaryBlue} />
-            </View>
+            <Spacer distance={'h6'} />
+            <CopyIcon width={24} height={24} fill={colors.primaryBlue} />
           </View>
         </TouchableOpacity>
-        {phraseErrorMessage !== '' && (
-          <View style={styles.errorTextContainer}>
-            <CustomText
-              text={phraseErrorMessage}
-              variant={'h6'}
-              weight={'regular'}
-              color={colors.red}
-              textAlign={'center'}
-            />
-          </View>
-        )}
       </View>
+      {phraseErrorMessage && (
+        <View style={styles.errorTextContainer}>
+          <CustomText
+            text={phraseErrorMessage}
+            variant={'h6'}
+            weight={'regular'}
+            color={colors.red}
+            textAlign={'center'}
+          />
+        </View>
+      )}
+      {renderSuccess()}
       <View style={styles.buttonContainer}>
-        {backupProgress !== 0 && (
-          <View style={styles.backupProgressContainer}>
-            <ProgressBar progress={backupProgress} />
-          </View>
-        )}
         <Button
           onPress={handleNavigation}
           label={
@@ -293,8 +292,8 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
           disabled={!isPhraseCorrect}
           loading={isCreatingBackup}
         />
+        <Spacer distance={'h4'} vertical />
       </View>
-      <Spacer distance={'h2'} vertical />
     </View>
   );
 };
@@ -308,20 +307,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.white,
     alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  innerContainer: {
-    flex: 1,
-    alignItems: 'center',
-    width: '100%',
-    paddingHorizontal: normalizeSize(20),
-  },
-  buttonContainer: {
-    flexDirection: 'column',
-    alignItems: 'center',
-    width: '100%',
-  },
-  infoTextContainer: {
-    marginBottom: normalizeSize(20),
+  instructionsText: {
+    maxWidth: SCREEN_WIDTH * 0.8,
   },
   errorTextContainer: {
     paddingHorizontal: normalizeSize(20),
@@ -332,18 +321,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: normalizeSize(20),
     width: PHRASE_CONTAINER_WIDTH,
     padding: PHRASE_CONTAINER_PADDING,
     borderRadius: 12,
   },
-  iconContainer: {
-    marginLeft: normalizeSize(15),
-  },
   copyBtn: {
-    width: normalizeSize(200),
+    paddingHorizontal: normalizeSize(15),
     height: normalizeSize(40),
-    borderRadius: 12,
+    borderRadius: normalizeSize(12),
     borderWidth: 1,
     borderColor: colors.bluishWhiteDark,
     backgroundColor: colors.bluishWhiteLight,
@@ -351,10 +336,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backupProgressContainer: {
+  buttonContainer: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
     width: '100%',
-    paddingHorizontal: normalizeSize(50),
-    marginBottom: normalizeSize(20),
   },
 });
 
