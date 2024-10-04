@@ -7,8 +7,8 @@ import RoundButton from '~components/RoundButton';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
-import { ASYNC_STORAGE_KEYS } from '~constants/keys.ts';
-import { getData } from '~utils/asyncStorage.ts';
+import { ASYNC_STORAGE_KEYS } from '~constants/keys';
+import { getData } from '~utils/asyncStorage';
 
 const PinCodeTitle = () => (
   <CustomText
@@ -182,6 +182,15 @@ const CustomChatTitle = (title: string) => {
   );
 };
 
+const ChatSubtitle = () => (
+  <CustomText
+    text={'online'}
+    variant={'h6'}
+    color={colors.green}
+    weight={'regular'}
+  />
+);
+
 const ShareTitle = () => {
   return (
     <CustomText
@@ -294,14 +303,6 @@ const GroupsHeader = () => {
   );
 };
 
-const BackupsHeader = () => (
-  <Header title={BackupsTitle} leftButton={BackButton} titleCenter />
-);
-
-const CreateBackupHeader = () => (
-  <Header title={CreateBackupTitle} leftButton={BackButton} titleCenter />
-);
-
 const OnboardingBackupHeader = () => (
   <Header title={OnboardingBackupTitle} leftButton={BackButton} titleCenter />
 );
@@ -310,7 +311,7 @@ const RestoreBackupHeader = () => (
   <Header title={RestoreBackupTitle} leftButton={BackButton} titleCenter />
 );
 
-const ChatHeader = React.memo(({ avatar, title }: any) => {
+const ChatHeader = React.memo(({ avatar, title, customGoBackHandler }: any) => {
   return (
     <Header
       leftButton={BackButton}
@@ -352,8 +353,6 @@ export {
   GroupsHeader,
   ChatHeader,
   GroupChatHeader,
-  BackupsHeader,
-  CreateBackupHeader,
   OnboardingBackupHeader,
   NewChatHeader,
   ShareHeader,

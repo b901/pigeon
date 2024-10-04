@@ -37,9 +37,13 @@ type ReactionBoxProps = {
 };
 
 const ReactionBox = ({ reactions, variant }: ReactionBoxProps) => {
+  const validReactions = reactions.filter(reaction => reaction.emoji);
+
+  console.log('Valid reactions', validReactions);
+
   return (
-    <View style={styles(variant).container}>
-      {reactions.map((reaction, index) => (
+    <View style={styles(variant, validReactions.length).container}>
+      {validReactions.map((reaction, index) => (
         <CustomText
           key={reaction.emoji + index}
           variant={variant}
@@ -51,24 +55,36 @@ const ReactionBox = ({ reactions, variant }: ReactionBoxProps) => {
   );
 };
 
-const styles = (variant: ReactionBoxVariants = 'h8') =>
-  StyleSheet.create({
+const styles = (
+  variant: ReactionBoxVariants = 'h8',
+  reactionsLength: number = 0,
+) => {
+  const emojiWidth = fontSizes[variant];
+  const totalEmojiWidth = reactionsLength * emojiWidth;
+  const multiplier = reactionsLength > 1 ? 10 : 7;
+  const totalPadding = normalizeSize(2) * multiplier;
+  const calculatedWidth = totalEmojiWidth + totalPadding;
+
+  return StyleSheet.create({
     container: {
       position: 'absolute',
       flexDirection: 'row',
-      justifyContent: 'space-between',
+      justifyContent: reactionsLength > 1 ? 'space-between' : 'center',
       alignItems: 'center',
-      paddingHorizontal: normalizeSize(4),
       borderRadius: 100,
       backgroundColor: colors.gray,
       bottom: -fontSizes[variant],
       right: 0,
       borderWidth: 1,
+      width: calculatedWidth,
       borderColor: colors.white,
+      paddingHorizontal: normalizeSize(4),
     },
     emoji: {
-      color: colors.black, // Hack to make the emoji solid color on Android
+      color: colors.black,
+      marginBottom: normalizeSize(2),
     },
   });
+};
 
 export default ReactionBox;

@@ -30,8 +30,6 @@ import ShareMenu from '~containers/shareMenu/views/ShareMenu.view';
 import ScanQrCodeView from '~containers/qrCode/views/ScanQrCode.view';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import SCREENS from '~constants/screens';
-import BackupsView from '~containers/profile/views/Backups.view';
-import CreateBackupView from '~containers/profile/views/CreateBackup.view';
 import OnboardingBackup from '~containers/profile/views/OnboardingBackup.view';
 import BackupPhrase from '~containers/profile/views/BackUpPhrase.view';
 import ConfirmBackupPhrase from '~containers/profile/views/ConfirmBackUpPhrase.view';
@@ -49,8 +47,6 @@ import {
   ChatsHeader,
   GroupsHeader,
   GroupChatHeader,
-  BackupsHeader,
-  CreateBackupHeader,
   NewChatHeader,
   SearchHeader,
   OnboardingBackupHeader,
@@ -84,32 +80,24 @@ import {
 import { RealmProvider } from '@realm/react';
 import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
 import { navigationRef } from './utils/navigationHelpers';
-import {
-  useFonts,
-  Inter_300Light,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-} from '@expo-google-fonts/inter';
 
 const getRealmConfig = (encryptionKey?: Uint8Array, path?: string) => {
   return {
     schema: [
-      Message,
-      Chat,
-      Group,
-      Contact,
-      Profile,
       Attachment,
-      Body,
-      DidCommMessage,
       AttachmentData,
+      Body,
+      Chat,
+      Contact,
+      DidCommMessage,
       DidData,
+      Group,
+      Message,
+      Profile,
       RepliedToMessage,
       Reaction,
     ],
     encryptionKey,
-    path,
   };
 };
 
@@ -168,50 +156,13 @@ const ProfileStackNavigator = () => {
           headerShown: false,
         }}
       />
-      <ProfileStack.Screen
-        name={SCREENS.BACKUPS}
-        component={BackupsView}
-        options={{
-          header: BackupsHeader,
-        }}
-      />
-      <ProfileStack.Screen
-        name={SCREENS.CREATE_BACKUP}
-        component={CreateBackupView}
-        options={{
-          header: CreateBackupHeader,
-        }}
-      />
-      <ProfileStack.Screen
-        name={SCREENS.ONBOARDING_BACKUP}
-        component={OnboardingBackup}
-        options={{
-          header: OnboardingBackupHeader,
-        }}
-      />
-      <ProfileStack.Screen
-        name={SCREENS.BACKUP_PHRASE}
-        component={BackupPhrase}
-        options={{
-          header: OnboardingBackupHeader,
-        }}
-      />
-      <ProfileStack.Screen
-        name={SCREENS.CONFIRM_BACKUP_PHRASE}
-        component={ConfirmBackupPhrase}
-        options={{
-          header: OnboardingBackupHeader,
-        }}
-      />
     </ProfileStack.Navigator>
   );
 };
 
 const SetUpStackNavigator = ({
-  setRealmPath,
   onBackupRestored,
 }: {
-  setRealmPath: (path: string) => void;
   onBackupRestored: () => void;
 }) => {
   // TODO: Prevent back button on Android as well.
@@ -262,7 +213,6 @@ const SetUpStackNavigator = ({
             navigation={navigation}
             route={route}
             onBackupRestored={onBackupRestored}
-            setRealmPath={setRealmPath}
           />
         )}
       </SetUpStack.Screen>
@@ -347,6 +297,27 @@ const MainStackNavigator = () => {
         }}
       />
       <MainStack.Screen name={SCREENS.SHARE} component={ShareMenu} />
+      <ProfileStack.Screen
+        name={SCREENS.ONBOARDING_BACKUP}
+        component={OnboardingBackup}
+        options={{
+          header: OnboardingBackupHeader,
+        }}
+      />
+      <ProfileStack.Screen
+        name={SCREENS.BACKUP_PHRASE}
+        component={BackupPhrase}
+        options={{
+          header: OnboardingBackupHeader,
+        }}
+      />
+      <ProfileStack.Screen
+        name={SCREENS.CONFIRM_BACKUP_PHRASE}
+        component={ConfirmBackupPhrase}
+        options={{
+          header: OnboardingBackupHeader,
+        }}
+      />
     </MainStack.Navigator>
   );
 };
@@ -392,12 +363,7 @@ const Navigator = () => {
 
   const renderCorrectNavigator = () => {
     if (!setUpCompleted && !isValidSession) {
-      return (
-        <SetUpStackNavigator
-          setRealmPath={setRealmPath}
-          onBackupRestored={handleBackupRestored}
-        />
-      );
+      return <SetUpStackNavigator onBackupRestored={handleBackupRestored} />;
     } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
     } else if (setUpCompleted && isValidSession && masterKey) {
