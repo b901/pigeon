@@ -245,7 +245,11 @@ const ChatView = () => {
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
       keyboardVerticalOffset={normalizeSize(
-        selectedMessages.length > 0 ? normalizeSize(170) : normalizeSize(120),
+        selectedMessages.length > 0
+          ? normalizeSize(170)
+          : Platform.OS === 'ios'
+          ? normalizeSize(120)
+          : normalizeSize(130),
       )}>
       <MessagesList
         setRepliedToMessage={setRepliedToMessage}

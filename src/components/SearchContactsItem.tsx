@@ -33,8 +33,43 @@ const SearchContactsItem: React.FC<ISearchContactsItemProps> = ({
     return <WhiteCheckmark />;
   }, [loading]);
 
+  const renderDisplayName = useCallback(() => {
+    if (!searchedSubstring) {
+      return (
+        <CustomText
+          variant={'h4'}
+          color={colors.black}
+          weight={'medium'}
+          text={data.displayName}
+        />
+      );
+    }
+
+    const parts = data.displayName.split(
+      new RegExp(`(${searchedSubstring})`, 'gi'),
+    );
+
+    return (
+      <View style={styles.textContainer}>
+        {parts.map((part, index) => (
+          <CustomText
+            key={index}
+            variant={'h4'}
+            color={
+              part.toLowerCase() === searchedSubstring.toLowerCase()
+                ? colors.primaryBlue
+                : colors.black
+            }
+            weight={'medium'}
+            text={part}
+          />
+        ))}
+      </View>
+    );
+  }, [data.displayName, searchedSubstring]);
+
   return (
-    <Pressable onPress={onPress} style={styles.container}>
+    <Pressable onPress={() => onPress(data)} style={styles.container}>
       <View style={styles.avatarContainer}>
         <Avatar
           avatar={data.avatar}
@@ -46,12 +81,7 @@ const SearchContactsItem: React.FC<ISearchContactsItemProps> = ({
         )}
       </View>
       <Spacer distance={'h6'} vertical />
-      <CustomText
-        variant={'h4'}
-        color={colors.black}
-        weight={'medium'}
-        text={data.displayName}
-      />
+      {renderDisplayName()}
     </Pressable>
   );
 };
@@ -72,6 +102,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(46,99,200,0.7)',
     borderRadius: normalizeSize(80 / 2),
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
   },
 });

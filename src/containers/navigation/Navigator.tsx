@@ -81,7 +81,7 @@ import { RealmProvider } from '@realm/react';
 import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
 import { navigationRef } from './utils/navigationHelpers';
 
-const getRealmConfig = (encryptionKey?: Uint8Array, path?: string) => {
+const getRealmConfig = (encryptionKey: Uint8Array) => {
   return {
     schema: [
       Attachment,
@@ -367,7 +367,7 @@ const Navigator = () => {
     } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
     } else if (setUpCompleted && isValidSession && masterKey) {
-      const realmConfig = getRealmConfig(masterKey, realmPath);
+      const realmConfig = getRealmConfig(masterKey);
 
       return (
         <RealmProvider key={realmKey} {...realmConfig}>
