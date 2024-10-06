@@ -76,10 +76,8 @@ const Header: React.FC<HeaderProps> = ({
   const handleRightButtonPress = useCallback(() => {
     if (lastTabRouteName && !screenToNavigate) {
       navigation.navigate(lastTabRouteName);
-    } else if (screenToNavigate && screenToNavigate !== 'back') {
+    } else if (screenToNavigate) {
       navigation.navigate(screenToNavigate);
-    } else if (screenToNavigate === 'back') {
-      navigation.goBack();
     }
   }, [lastTabRouteName, screenToNavigate, navigation]);
 

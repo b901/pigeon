@@ -36,7 +36,6 @@ import ConfirmBackupPhrase from '~containers/profile/views/ConfirmBackUpPhrase.v
 import RestoreBackup from '~containers/profile/views/RestoreBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
-import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
 import {
   WelcomeHeader,
   PinCodeHeader,
@@ -47,7 +46,6 @@ import {
   ChatsHeader,
   GroupsHeader,
   GroupChatHeader,
-  NewChatHeader,
   SearchHeader,
   OnboardingBackupHeader,
   RestoreBackupHeader,
@@ -290,20 +288,7 @@ const MainStackNavigator = () => {
           header: GroupChatHeader,
         }}
       />
-      <MainStack.Screen
-        name={SCREENS.SEARCH}
-        component={SearchView}
-        options={{
-          header: SearchHeader,
-        }}
-      />
-      <MainStack.Screen
-        name={SCREENS.CONTACTS_SEARCH}
-        component={ContactsSearchView}
-        options={{
-          header: SearchHeader,
-        }}
-      />
+      <MainStack.Screen name={SCREENS.SEARCH} component={SearchView} />
       <MainStack.Screen name={SCREENS.SHARE} component={ShareMenu} />
       <ProfileStack.Screen
         name={SCREENS.ONBOARDING_BACKUP}

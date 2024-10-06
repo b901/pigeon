@@ -9,8 +9,7 @@ import Avatar from '~components/Avatar';
 interface ISearchChatsCardProps {
   data: {
     id: number;
-    firstName: string;
-    lastName: string;
+    displayName: string;
     avatar: any;
   };
   onPress: () => void;
@@ -22,17 +21,15 @@ const SearchChatsCard: React.FC<ISearchChatsCardProps> = ({
   onPress,
   searchedSubstring,
 }) => {
-  let itemName = data.firstName;
   if (searchedSubstring) {
-    itemName = itemName.replace(searchedSubstring, '');
+    data.displayName = data.displayName.replace(searchedSubstring, '');
   }
 
   return (
     <Pressable onPress={onPress} style={styles.container}>
       <Avatar
         avatar={data.avatar}
-        firstName={data.firstName}
-        lastName={data.lastName}
+        displayName={data.displayName}
         variant={'h4'}
       />
       <Spacer distance={'h5'} />
@@ -48,7 +45,7 @@ const SearchChatsCard: React.FC<ISearchChatsCardProps> = ({
         variant={'h4'}
         color={colors.black}
         weight={'medium'}
-        text={data.firstName}
+        text={data.displayName}
       />
     </Pressable>
   );

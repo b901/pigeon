@@ -117,37 +117,10 @@ const ChatsTitle = () => (
   />
 );
 
-const NewChatTitle = () => (
-  <CustomText
-    text={'New Chat'}
-    variant={'h1'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
-
 const GroupsTitle = () => (
   <CustomText
     text={'Groups'}
     variant={'h1'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
-
-const BackupsTitle = () => (
-  <CustomText
-    text={'Backups'}
-    variant={'h2.5'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
-
-const CreateBackupTitle = () => (
-  <CustomText
-    text={'Create a backup'}
-    variant={'h2.5'}
     color={colors.black}
     weight={'regular'}
   />
@@ -259,24 +232,14 @@ const LocalSearchHeader = React.memo(
   },
 );
 
-const SearchHeader = React.memo(() => {
+const SearchHeader = () => {
   return <Header rightButton={SearchButton} hasSearch />;
-});
+};
 
 const ChatsHeader = () => {
   return (
     <Header
       title={ChatsTitle}
-      rightButton={SearchButton}
-      screenToNavigate={SCREENS.SEARCH}
-    />
-  );
-};
-
-const NewChatHeader = () => {
-  return (
-    <Header
-      title={NewChatTitle}
       rightButton={SearchButton}
       screenToNavigate={SCREENS.SEARCH}
     />
@@ -344,7 +307,6 @@ export {
   ChatHeader,
   GroupChatHeader,
   OnboardingBackupHeader,
-  NewChatHeader,
   LocalSearchHeader,
   SearchHeader,
   RestoreBackupHeader,
