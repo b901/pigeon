@@ -5,63 +5,98 @@ import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
 import SearchChatsCard from '~components/SearchChatCard';
-import RecentItem from '~components/RecentSearchItem';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, ListRenderItemInfo } from '@shopify/flash-list';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { LocalSearchHeader } from '~containers/navigation/components/headers';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import SCREENS from '~constants/screens';
 
-const HeaderTitle = () => {
-  return (
-    <CustomText
-      text={'Search'}
-      variant={'h4'}
-      color={colors.black}
-      weight={'medium'}
-    />
-  );
-};
+interface Chat {
+  _id: string;
+  members: string[];
+}
 
-const SearchView = () => {
+interface Contact {
+  _id: string;
+  displayName?: string;
+  avatar?: string;
+}
+
+interface FilteredChat {
+  chat: Chat;
+  contact?: Contact;
+}
+
+const HeaderTitle: React.FC = () => (
+  <CustomText
+    text={'Search'}
+    variant={'h4'}
+    color={colors.black}
+    weight={'medium'}
+  />
+);
+
+const SearchView: React.FC = () => {
   useChangeAndroidNavBarColor();
   const realm = useRealm();
-  const navigation = useNavigation();
-  const [searchValue, setSearchValue] = useState('');
-  const [buttonSelected, setButtonSelected] = useState(0);
+  const navigation = useNavigation<NavigationProp<any>>();
+  const [searchValue, setSearchValue] = useState<string>('');
+  const [buttonSelected, setButtonSelected] = useState<number>(0);
   const { t } = useTranslation();
-  const { chats, chatMessages } = useChatsAndGroups();
+  const { chats } = useChatsAndGroups();
 
-  const contacts = useMemo(() => {
-    return realm
-      .objects(REALM_SCHEMA_NAMES.CONTACT)
-      .filtered(`_id == "${chats.members?.[0]}"`);
-  }, [chats.members, realm]);
+  const handleSearch = useCallback((value: string) => {
+    setSearchValue(value);
+  }, []);
 
-  const handleSearch = useCallback(() => {}, []);
-  const resetSearch = useCallback(() => {}, []);
-  const handleReset = useCallback(() => {}, []);
+  const resetSearch = useCallback(() => {
+    setSearchValue('');
+  }, []);
 
-  const memoizedHeader = useCallback(() => {
-    return (
+  const memoizedHeader = useCallback(
+    () => (
       <LocalSearchHeader
         title={HeaderTitle}
         handleSearch={handleSearch}
         searchValue={searchValue}
-        additionalLeftButtonHandler={handleReset}
+        additionalLeftButtonHandler={resetSearch}
         inputSearchLeftButtonHandler={resetSearch}
       />
-    );
-  }, [handleReset, searchValue, resetSearch, handleSearch]);
+    ),
+    [handleSearch, searchValue, resetSearch],
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
       header: memoizedHeader,
     });
   }, [memoizedHeader, navigation]);
+
+  const filteredChats: FilteredChat[] = useMemo(() => {
+    if (buttonSelected !== 0 || !searchValue) {
+      return [];
+    }
+
+    return chats
+      .map((chat: Chat) => {
+        const memberId = chat.members[0];
+        const contact = realm.objectForPrimaryKey<Contact>(
+          REALM_SCHEMA_NAMES.CONTACT,
+          memberId,
+        );
+        return { chat, contact };
+      })
+      .filter((item: FilteredChat) => {
+        const { contact } = item;
+        return contact?.displayName
+          ?.toLowerCase()
+          .includes(searchValue.toLowerCase());
+      });
+  }, [searchValue, chats, realm, buttonSelected]);
 
   const renderSelectionButtons = useCallback(() => {
     return (
@@ -94,61 +129,71 @@ const SearchView = () => {
         </Pressable>
       </View>
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [buttonSelected]);
+  }, [buttonSelected, t]);
 
-  const renderRecentSearches = useCallback(() => {
-    return (
-      <View style={styles.container}>
-        <CustomText
-          variant={'h5.5'}
-          text={t('search.recent')}
-          weight={'regular'}
-          color={colors.darkGray}
-          customStyle={styles.recentText}
+  const renderItem = useCallback(
+    ({ item }: ListRenderItemInfo<FilteredChat>) => {
+      const handleNavigateToChat = () => {
+        navigation.navigate(SCREENS.CHAT, { chatId: item.chat._id });
+      };
+
+      return (
+        <SearchChatsCard
+          data={{
+            id: item.chat._id,
+            displayName: item.contact?.displayName || '',
+            avatar: item.contact?.avatar || null,
+          }}
+          onPress={handleNavigateToChat}
+          searchedSubstring={searchValue}
         />
-        <Spacer distance={'h6'} vertical />
-        {/* <FlashList
-          estimatedItemSize={normalizeSize(55)}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.contentContainer}
-          data={[...PROFILE.contacts]}
-          renderItem={({ item }) => (
-            <RecentItem data={item} onPress={() => {}} />
-          )}
-        /> */}
-        {renderSelectionButtons()}
-        <Spacer distance={'h5'} vertical />
-        {/* <FlashList
+      );
+    },
+    [navigation, searchValue],
+  );
+
+  const renderContent = useCallback(() => {
+    if (buttonSelected === 0) {
+      return (
+        <FlashList
           numColumns={1}
           estimatedItemSize={normalizeSize(55)}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.contentContainer}
-          data={[...PROFILE.contacts]}
-          renderItem={({ item }) => (
-            <SearchChatsCard
-              data={item}
-              onPress={() => {}}
-              searchedSubstring={'Sar'}
-            />
-          )}
-        /> */}
-      </View>
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [renderSelectionButtons]);
+          data={filteredChats}
+          renderItem={renderItem}
+          keyExtractor={(item: FilteredChat) => item.chat._id}
+        />
+      );
+    } else if (buttonSelected === 1) {
+      return (
+        <View style={styles.placeholderContainer}>
+          <CustomText
+            text={t('search.messagesComingSoon')}
+            variant="h5"
+            color={colors.darkGray}
+            weight="regular"
+          />
+        </View>
+      );
+    }
+    return null;
+  }, [filteredChats, buttonSelected, t, renderItem]);
 
-  return <View style={styles.container}>{renderRecentSearches()}</View>;
+  return (
+    <View style={styles.container}>
+      {renderSelectionButtons()}
+      <Spacer distance={'h5'} vertical />
+      {renderContent()}
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
-  },
-  recentListContainer: {
-    paddingBottom: normalizeSize(10),
+    paddingTop: normalizeSize(10),
   },
   selectionButtonsContainer: {
     flexDirection: 'row',
@@ -158,7 +203,7 @@ const styles = StyleSheet.create({
   selectionButton: {
     width: normalizeSize(150),
     height: normalizeSize(40),
-    borderRadius: normalizeSize(40 / 2),
+    borderRadius: normalizeSize(20),
     backgroundColor: colors.bluishWhiteLight,
     borderColor: colors.bluishWhiteDark,
     borderWidth: 1,
@@ -167,13 +212,17 @@ const styles = StyleSheet.create({
   },
   buttonSelected: {
     borderColor: colors.primaryBlue,
-  },
-  recentText: {
-    paddingHorizontal: normalizeSize(30),
+    backgroundColor: colors.bluishWhiteLight, // Retain background color
   },
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
     paddingBottom: normalizeSize(20),
+  },
+  placeholderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: normalizeSize(30),
   },
 });
 

@@ -98,9 +98,12 @@ const SearchInput: React.FC<SearchInputProps> = ({
   }, [animatedWidth, focusInput, leftButtonHandler]);
 
   const toggleSearch = useCallback(() => {
+    const shouldFirstJumpToContacts =
+      currentTopTabRouteName === 'Share code' ||
+      currentTopTabRouteName === 'Scan code';
     const delay = currentTopTabRouteName === 'Share code' ? 200 : 400;
 
-    if (currentTopTabRouteName !== SCREENS.CONTACTS) {
+    if (shouldFirstJumpToContacts) {
       navigation.jumpTo(SCREENS.CONTACTS);
       setTimeout(() => {
         expandSearch();
