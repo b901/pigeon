@@ -72,7 +72,7 @@ const CustomTabBar: React.FC<ICustomTabBarProps> = ({
   navigation,
 }: ICustomTabBarProps) => {
   const [onScanQRCodeScreen, setOnScanQRCodeScreen] = useState(false);
-  const [lastTabRouteName] = useTabNavigationHistory();
+  const { lastTabRouteName } = useTabNavigationHistory();
 
   const handleBackButton = () => {
     if (onScanQRCodeScreen) {

@@ -1,14 +1,34 @@
 import React, { createContext, useContext, useState } from 'react';
 
-const TabNavigatorHistoryContext = createContext<
-  [string, React.Dispatch<React.SetStateAction<string>>]
->(['', () => {}]);
+type TabNavigatorHistoryContextType = {
+  lastTabRouteName: string;
+  setLastTabRouteName: React.Dispatch<React.SetStateAction<string>>;
+  currentTopTabRouteName: string;
+  setCurrentTopTabRouteName: React.Dispatch<React.SetStateAction<string>>;
+};
 
-const TabNavigatorHistoryProvider: React.FC<any> = ({ children }) => {
-  const lastTabRouteNameState = useState('');
+const TabNavigatorHistoryContext =
+  createContext<TabNavigatorHistoryContextType>({
+    lastTabRouteName: '',
+    setLastTabRouteName: () => {},
+    currentTopTabRouteName: '',
+    setCurrentTopTabRouteName: () => {},
+  });
+
+const TabNavigatorHistoryProvider: React.FC<React.PropsWithChildren<{}>> = ({
+  children,
+}) => {
+  const [lastTabRouteName, setLastTabRouteName] = useState('');
+  const [currentTopTabRouteName, setCurrentTopTabRouteName] = useState('');
 
   return (
-    <TabNavigatorHistoryContext.Provider value={lastTabRouteNameState}>
+    <TabNavigatorHistoryContext.Provider
+      value={{
+        lastTabRouteName,
+        setLastTabRouteName,
+        currentTopTabRouteName,
+        setCurrentTopTabRouteName,
+      }}>
       {children}
     </TabNavigatorHistoryContext.Provider>
   );

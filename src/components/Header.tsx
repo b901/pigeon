@@ -9,7 +9,7 @@ import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider'
 import SearchInput from '~components/SearchInput';
 import SCREENS from '~constants/screens';
 import Avatar from '~components/Avatar';
-import { distances } from '~constants/distances.ts';
+import { distances } from '~constants/distances';
 
 type HeaderProps = {
   handleSearch?: (event: string | ChangeEvent<Element>) => void;
@@ -44,6 +44,7 @@ const NO_BOTTOM_BORDER_ON_HEADER_SCREENS = [
   SCREENS.BACKUP_PHRASE,
   SCREENS.CONFIRM_BACKUP_PHRASE,
   SCREENS.RESTORE_BACKUP,
+  SCREENS.CONTACTS_STACK_NAVIGATOR,
 ];
 
 const Header: React.FC<HeaderProps> = ({
@@ -66,31 +67,21 @@ const Header: React.FC<HeaderProps> = ({
 }) => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const [lastTabRouteName] = useTabNavigationHistory();
-
-  const isOnNewChatScreen = route.name === SCREENS.CONTACTS_TAB_NAVIGATOR;
+  const { lastTabRouteName } = useTabNavigationHistory();
 
   const hasBottomBorder = !NO_BOTTOM_BORDER_ON_HEADER_SCREENS.includes(
     route.name,
   );
 
   const handleRightButtonPress = useCallback(() => {
-    if (isOnNewChatScreen) {
-      navigation.jumpTo(SCREENS.CONTACTS_TAB_NAVIGATOR, {
-        screen: SCREENS.CONTACTS,
-      });
-      navigation.navigate(SCREENS.CONTACTS_SEARCH);
-    } else {
-      if (lastTabRouteName && !screenToNavigate) {
-        navigation.navigate(lastTabRouteName);
-      } else if (screenToNavigate && screenToNavigate !== 'back') {
-        navigation.navigate(screenToNavigate);
-      } else if (screenToNavigate === 'back') {
-        navigation.goBack();
-      }
+    if (lastTabRouteName && !screenToNavigate) {
+      navigation.navigate(lastTabRouteName);
+    } else if (screenToNavigate && screenToNavigate !== 'back') {
+      navigation.navigate(screenToNavigate);
+    } else if (screenToNavigate === 'back') {
+      navigation.goBack();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastTabRouteName, screenToNavigate, isOnNewChatScreen]);
+  }, [lastTabRouteName, screenToNavigate, navigation]);
 
   const handleLeftButtonPress = useCallback(() => {
     if (additionalLeftButtonHandler) {
@@ -99,8 +90,7 @@ const Header: React.FC<HeaderProps> = ({
     } else {
       customGoBackHandler ? customGoBackHandler() : navigation.goBack();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [additionalLeftButtonHandler]);
+  }, [additionalLeftButtonHandler, customGoBackHandler, navigation]);
 
   return (
     <View

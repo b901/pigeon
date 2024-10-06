@@ -21,6 +21,8 @@ import Animated, {
   interpolate,
   runOnJS,
 } from 'react-native-reanimated';
+import SCREENS from '~constants/screens';
+import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const EXPANDED_WIDTH = SCREEN_WIDTH - normalizeSize(60);
@@ -47,6 +49,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
   const inputRef = useRef<TextInput>(null);
   const navigation = useNavigation<any>();
   const animatedWidth = useSharedValue(0);
+  const { currentTopTabRouteName } = useTabNavigationHistory();
 
   const animatedStyle = useAnimatedStyle(() => ({
     width: animatedWidth.value,
@@ -77,7 +80,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
     inputRef.current?.focus();
   }, []);
 
-  const toggleSearch = useCallback(() => {
+  const expandSearch = useCallback(() => {
     const isExpanding = animatedWidth.value === 0;
     animatedWidth.value = withTiming(
       isExpanding ? EXPANDED_WIDTH : 0,
@@ -92,7 +95,20 @@ const SearchInput: React.FC<SearchInputProps> = ({
       },
     );
     leftButtonHandler?.();
-  }, [animatedWidth, leftButtonHandler, focusInput]);
+  }, [animatedWidth, focusInput, leftButtonHandler]);
+
+  const toggleSearch = useCallback(() => {
+    const delay = currentTopTabRouteName === 'Share code' ? 200 : 400;
+
+    if (currentTopTabRouteName !== SCREENS.CONTACTS) {
+      navigation.jumpTo(SCREENS.CONTACTS);
+      setTimeout(() => {
+        expandSearch();
+      }, delay);
+    } else {
+      expandSearch();
+    }
+  }, [expandSearch, navigation, currentTopTabRouteName]);
 
   const renderLeftComponents = useCallback(() => {
     return (

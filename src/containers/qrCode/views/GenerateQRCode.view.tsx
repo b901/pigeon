@@ -22,9 +22,9 @@ import {
 import { useIsFocused } from '@react-navigation/native';
 import IconButton from '~components/IconButton';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
-import { getData } from '~utils/asyncStorage.ts';
+import { getData } from '~utils/asyncStorage';
 import { useQuery, useRealm } from '@realm/react';
-import { Contact } from '~constants/schemas.ts';
+import { Contact } from '~constants/schemas';
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();

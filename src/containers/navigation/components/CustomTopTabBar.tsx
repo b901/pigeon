@@ -1,16 +1,31 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, StyleSheet, TouchableWithoutFeedback } from 'react-native';
 import { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import CustomText from '~components/CustomText';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider';
 
 const CustomTopTabBar: React.FC<MaterialTopTabBarProps> = ({
   state,
   descriptors,
   navigation,
 }) => {
+  const { setCurrentTopTabRouteName } = useTabNavigationHistory();
+
+  useEffect(() => {
+    const focusedRoute = state.routes[state.index];
+    const { options } = descriptors[focusedRoute.key];
+    const label =
+      options.tabBarLabel !== undefined
+        ? options.tabBarLabel
+        : options.title !== undefined
+        ? options.title
+        : focusedRoute.name;
+
+    setCurrentTopTabRouteName(label as string);
+  }, [state.index, state.routes, descriptors, setCurrentTopTabRouteName]);
+
   return (
     <View style={styles.container}>
       {state.routes.map((route, index) => {
@@ -50,7 +65,7 @@ const CustomTopTabBar: React.FC<MaterialTopTabBarProps> = ({
                 isLast && styles.tabLast,
               ]}>
               <CustomText
-                text={label}
+                text={label as string}
                 color={isFocused ? colors.white : colors.shadowBlue}
                 weight={'medium'}
                 variant={'h6'}

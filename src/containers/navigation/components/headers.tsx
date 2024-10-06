@@ -191,17 +191,6 @@ const ChatSubtitle = () => (
   />
 );
 
-const ShareTitle = () => {
-  return (
-    <CustomText
-      text={'Share to'}
-      variant={'h4'}
-      color={colors.black}
-      weight={'medium'}
-    />
-  );
-};
-
 const BackButton = ({ onPress }: { onPress: () => void }) => (
   <IconButton icon={ChevronLeft} onPress={onPress} />
 );
@@ -248,8 +237,9 @@ const HomeHeader = () => {
   );
 };
 
-const ShareHeader = React.memo(
+const LocalSearchHeader = React.memo(
   ({
+    title,
     handleSearch,
     searchValue,
     additionalLeftButtonHandler,
@@ -257,7 +247,7 @@ const ShareHeader = React.memo(
   }: any) => {
     return (
       <Header
-        title={ShareTitle}
+        title={title}
         rightButton={SearchButton}
         hasSearch
         handleSearch={handleSearch}
@@ -355,7 +345,7 @@ export {
   GroupChatHeader,
   OnboardingBackupHeader,
   NewChatHeader,
-  ShareHeader,
+  LocalSearchHeader,
   SearchHeader,
   RestoreBackupHeader,
 };

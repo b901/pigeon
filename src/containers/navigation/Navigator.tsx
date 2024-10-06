@@ -107,16 +107,13 @@ const LogInStack = createNativeStackNavigator<ProfileStackParamList>();
 const ProfileStack = createNativeStackNavigator<any>();
 const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
+const ContactsStack = createNativeStackNavigator();
 
 const TopTabBar = (props: any) => <CustomTopTabBar {...props} />;
 
 const ContactsTopTabNavigator = () => {
   return (
-    <ContactsTopTab.Navigator
-      tabBar={TopTabBar}
-      screenOptions={{
-        lazy: true,
-      }}>
+    <ContactsTopTab.Navigator tabBar={TopTabBar}>
       <ContactsTopTab.Screen name={SCREENS.CONTACTS} component={ContactsView} />
       <ContactsTopTab.Screen
         name={SCREENS.GENERATE_QR_CODE}
@@ -129,6 +126,17 @@ const ContactsTopTabNavigator = () => {
         options={{ title: 'Scan code' }}
       />
     </ContactsTopTab.Navigator>
+  );
+};
+
+const ContactsStackNavigator = () => {
+  return (
+    <ContactsStack.Navigator>
+      <ContactsStack.Screen
+        name={SCREENS.CONTACTS_STACK_NAVIGATOR}
+        component={ContactsTopTabNavigator}
+      />
+    </ContactsStack.Navigator>
   );
 };
 
@@ -253,8 +261,8 @@ const TabNavigator = () => {
       />
       <Tab.Screen
         name={SCREENS.CONTACTS_TAB_NAVIGATOR}
-        component={ContactsTopTabNavigator}
-        options={{ header: NewChatHeader }}
+        component={ContactsStackNavigator}
+        options={{ headerShown: false }} // Header is managed by the stack
       />
     </Tab.Navigator>
   );
@@ -325,7 +333,6 @@ const MainStackNavigator = () => {
 const Navigator = () => {
   const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
   const [realmKey, setRealmKey] = useState(0);
-  const [realmPath, setRealmPath] = useState<string | undefined>();
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
   useFonts({
