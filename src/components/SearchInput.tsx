@@ -7,7 +7,7 @@ import {
   Keyboard,
 } from 'react-native';
 import Spacer from './Spacer';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import { fontSizes } from '~constants/fonts';
@@ -48,6 +48,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
 }) => {
   const inputRef = useRef<TextInput>(null);
   const navigation = useNavigation<any>();
+  const route = useRoute();
   const animatedWidth = useSharedValue(0);
   const { currentTopTabRouteName } = useTabNavigationHistory();
 
@@ -99,8 +100,9 @@ const SearchInput: React.FC<SearchInputProps> = ({
 
   const toggleSearch = useCallback(() => {
     const shouldFirstJumpToContacts =
-      currentTopTabRouteName === 'Share code' ||
-      currentTopTabRouteName === 'Scan code';
+      (currentTopTabRouteName === 'Share code' ||
+        currentTopTabRouteName === 'Scan code') &&
+      route.name !== SCREENS.SEARCH;
     const delay = currentTopTabRouteName === 'Share code' ? 200 : 400;
 
     if (shouldFirstJumpToContacts) {
@@ -111,7 +113,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
     } else {
       expandSearch();
     }
-  }, [expandSearch, navigation, currentTopTabRouteName]);
+  }, [expandSearch, navigation, currentTopTabRouteName, route.name]);
 
   const renderLeftComponents = useCallback(() => {
     return (

@@ -4,7 +4,7 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
-import SearchChatsCard from '~components/SearchChatCard';
+import SearchCard from '~components/SearchCard';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { FlashList, ListRenderItemInfo } from '@shopify/flash-list';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
@@ -26,9 +26,24 @@ interface Contact {
   avatar?: string;
 }
 
-interface FilteredChat {
-  chat: Chat;
-  contact?: Contact;
+interface Message {
+  _id: string;
+  chatId: string;
+  didCommMessage: {
+    body: {
+      textMessage: string;
+    };
+    created_time: number;
+  };
+}
+
+interface FilteredItem {
+  id: string;
+  chatId: string;
+  displayName: string;
+  avatar?: string;
+  message?: string;
+  createdTime?: number;
 }
 
 const HeaderTitle: React.FC = () => (
@@ -48,6 +63,10 @@ const SearchView: React.FC = () => {
   const [buttonSelected, setButtonSelected] = useState<number>(0);
   const { t } = useTranslation();
   const { chats } = useChatsAndGroups();
+
+  const messages = realm
+    .objects<Message>(REALM_SCHEMA_NAMES.MESSAGE)
+    .sorted('didCommMessage.created_time', true);
 
   const handleSearch = useCallback((value: string) => {
     setSearchValue(value);
@@ -76,27 +95,51 @@ const SearchView: React.FC = () => {
     });
   }, [memoizedHeader, navigation]);
 
-  const filteredChats: FilteredChat[] = useMemo(() => {
-    if (buttonSelected !== 0 || !searchValue) {
+  const filteredItems: FilteredItem[] = useMemo(() => {
+    if (!searchValue) {
       return [];
     }
 
-    return chats
-      .map((chat: Chat) => {
-        const memberId = chat.members[0];
-        const contact = realm.objectForPrimaryKey<Contact>(
-          REALM_SCHEMA_NAMES.CONTACT,
-          memberId,
+    if (buttonSelected === 0) {
+      return chats
+        .map((chat: Chat) => {
+          const memberId = chat.members[0];
+          const contact = realm.objectForPrimaryKey<Contact>(
+            REALM_SCHEMA_NAMES.CONTACT,
+            memberId,
+          );
+          return {
+            id: chat._id,
+            chatId: chat._id,
+            displayName: contact?.displayName || '',
+            avatar: contact?.avatar,
+          };
+        })
+        .filter((item: FilteredItem) =>
+          item.displayName.toLowerCase().includes(searchValue.toLowerCase()),
         );
-        return { chat, contact };
-      })
-      .filter((item: FilteredChat) => {
-        const { contact } = item;
-        return contact?.displayName
-          ?.toLowerCase()
-          .includes(searchValue.toLowerCase());
-      });
-  }, [searchValue, chats, realm, buttonSelected]);
+    } else {
+      return messages
+        .filtered('didCommMessage.body.textMessage CONTAINS[c] $0', searchValue)
+        .map((message: Message) => {
+          const chat = chats.find((c: Chat) => c._id === message.chatId);
+          const contact = chat
+            ? realm.objectForPrimaryKey<Contact>(
+                REALM_SCHEMA_NAMES.CONTACT,
+                chat.members[0],
+              )
+            : null;
+          return {
+            id: message._id,
+            chatId: message.chatId,
+            displayName: contact?.displayName || '',
+            avatar: contact?.avatar,
+            message: message.didCommMessage.body.textMessage,
+            createdTime: message.didCommMessage.created_time,
+          };
+        });
+    }
+  }, [searchValue, chats, messages, realm, buttonSelected]);
 
   const renderSelectionButtons = useCallback(() => {
     return (
@@ -132,17 +175,19 @@ const SearchView: React.FC = () => {
   }, [buttonSelected, t]);
 
   const renderItem = useCallback(
-    ({ item }: ListRenderItemInfo<FilteredChat>) => {
+    ({ item }: ListRenderItemInfo<FilteredItem>) => {
       const handleNavigateToChat = () => {
-        navigation.navigate(SCREENS.CHAT, { chatId: item.chat._id });
+        navigation.navigate(SCREENS.CHAT, { chatId: item.chatId });
       };
 
       return (
-        <SearchChatsCard
+        <SearchCard
           data={{
-            id: item.chat._id,
-            displayName: item.contact?.displayName || '',
-            avatar: item.contact?.avatar || null,
+            id: item.id,
+            displayName: item.displayName,
+            avatar: item.avatar || null,
+            message: item.message,
+            createdTime: item.createdTime,
           }}
           onPress={handleNavigateToChat}
           searchedSubstring={searchValue}
@@ -152,39 +197,19 @@ const SearchView: React.FC = () => {
     [navigation, searchValue],
   );
 
-  const renderContent = useCallback(() => {
-    if (buttonSelected === 0) {
-      return (
-        <FlashList
-          numColumns={1}
-          estimatedItemSize={normalizeSize(55)}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.contentContainer}
-          data={filteredChats}
-          renderItem={renderItem}
-          keyExtractor={(item: FilteredChat) => item.chat._id}
-        />
-      );
-    } else if (buttonSelected === 1) {
-      return (
-        <View style={styles.placeholderContainer}>
-          <CustomText
-            text={t('search.messagesComingSoon')}
-            variant="h5"
-            color={colors.darkGray}
-            weight="regular"
-          />
-        </View>
-      );
-    }
-    return null;
-  }, [filteredChats, buttonSelected, t, renderItem]);
-
   return (
     <View style={styles.container}>
       {renderSelectionButtons()}
       <Spacer distance={'h5'} vertical />
-      {renderContent()}
+      <FlashList
+        numColumns={1}
+        estimatedItemSize={normalizeSize(55)}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.contentContainer}
+        data={filteredItems}
+        renderItem={renderItem}
+        keyExtractor={(item: FilteredItem) => item.id}
+      />
     </View>
   );
 };
@@ -212,17 +237,11 @@ const styles = StyleSheet.create({
   },
   buttonSelected: {
     borderColor: colors.primaryBlue,
-    backgroundColor: colors.bluishWhiteLight, // Retain background color
+    backgroundColor: colors.bluishWhiteLight,
   },
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
     paddingBottom: normalizeSize(20),
-  },
-  placeholderContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: normalizeSize(30),
   },
 });
 
