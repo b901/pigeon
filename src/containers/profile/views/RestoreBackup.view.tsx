@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -258,31 +258,37 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({ onBackupRestored }) => {
     }
   }, [selectedBackupFile, handleClearBackup]);
 
+  const mappedPhraseWords = useMemo(
+    () =>
+      phraseWords.map((word, index) => (
+        <BubbleTextInput
+          key={index}
+          index={index}
+          value={word}
+          onChangeText={handleWordChange}
+          onKeyPress={e => handleKeyPress(index, e)}
+          inputRef={inputRefs.current[index]}
+        />
+      )),
+    [phraseWords, handleWordChange, handleKeyPress],
+  );
+
   return (
     <View style={styles.container}>
-      <View style={styles.innerContainer}>
-        <View style={styles.infoTextContainer}>
-          <CustomText
-            text={t('backup.restoreInstructions')}
-            variant={'h6'}
-            weight={'regular'}
-            color={colors.darkGray}
-            textAlign={'center'}
-          />
-        </View>
-        <View style={styles.phraseContainer}>
-          {phraseWords.map((word, index) => (
-            <BubbleTextInput
-              key={index}
-              index={index}
-              value={word}
-              onChangeText={handleWordChange}
-              onKeyPress={e => handleKeyPress(index, e)}
-              inputRef={inputRefs.current[index]}
-            />
-          ))}
-        </View>
-        <TouchableOpacity onPress={() => handlePaste()}>
+      <View style={styles.phraseContainer}>
+        <Spacer distance={'h6'} vertical />
+        <CustomText
+          text={t('backup.restoreInstructions')}
+          variant={'h6'}
+          weight={'regular'}
+          color={colors.darkGray}
+          textAlign={'center'}
+          customStyle={styles.instructionsText}
+        />
+        <Spacer distance={'h3'} vertical />
+        {mappedPhraseWords}
+        <Spacer distance={'h3'} vertical />
+        <TouchableOpacity onPress={handlePaste}>
           <View style={styles.copyBtn}>
             <CustomText
               variant={'h6'}
@@ -290,24 +296,22 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({ onBackupRestored }) => {
               weight={'medium'}
               color={colors.primaryBlue}
             />
-            <View style={styles.iconContainer}>
-              <CopyIcon width={24} height={24} fill={colors.primaryBlue} />
-            </View>
+            <Spacer distance={'h6'} />
+            <CopyIcon width={24} height={24} fill={colors.primaryBlue} />
           </View>
         </TouchableOpacity>
-        {phraseErrorMessage !== '' && (
-          <View style={styles.errorTextContainer}>
-            <CustomText
-              text={phraseErrorMessage}
-              variant={'h6'}
-              weight={'regular'}
-              color={colors.red}
-              textAlign={'center'}
-            />
-          </View>
-        )}
       </View>
-
+      {phraseErrorMessage && (
+        <View style={styles.errorTextContainer}>
+          <CustomText
+            text={phraseErrorMessage}
+            variant={'h6'}
+            weight={'regular'}
+            color={colors.red}
+            textAlign={'center'}
+          />
+        </View>
+      )}
       <View style={styles.buttonContainer}>
         {renderSelectedBackup()}
         <Button
@@ -320,8 +324,8 @@ const RestoreBackup: React.FC<RestoreBackupProps> = ({ onBackupRestored }) => {
           ternary
           loading={isRestoringBackup}
         />
+        <Spacer distance={'h4'} vertical />
       </View>
-      <Spacer distance={'h2'} vertical />
     </View>
   );
 };
@@ -335,21 +339,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.white,
     alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  innerContainer: {
-    flex: 1,
-    alignItems: 'center',
-    width: '100%',
-    paddingHorizontal: normalizeSize(20),
-  },
-  buttonContainer: {
-    flexDirection: 'column',
-    alignItems: 'center',
-    width: '100%',
-    paddingHorizontal: normalizeSize(20),
-  },
-  infoTextContainer: {
-    marginBottom: normalizeSize(20),
+  instructionsText: {
+    maxWidth: SCREEN_WIDTH * 0.8,
   },
   errorTextContainer: {
     paddingHorizontal: normalizeSize(20),
@@ -360,18 +353,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: normalizeSize(20),
     width: PHRASE_CONTAINER_WIDTH,
     padding: PHRASE_CONTAINER_PADDING,
     borderRadius: 12,
   },
-  iconContainer: {
-    marginLeft: normalizeSize(15),
-  },
   copyBtn: {
-    width: normalizeSize(200),
+    paddingHorizontal: normalizeSize(15),
     height: normalizeSize(40),
-    borderRadius: 12,
+    borderRadius: normalizeSize(12),
     borderWidth: 1,
     borderColor: colors.bluishWhiteDark,
     backgroundColor: colors.bluishWhiteLight,
@@ -379,30 +368,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backupProgressContainer: {
-    width: '100%',
-    paddingHorizontal: normalizeSize(50),
-    marginBottom: normalizeSize(20),
-  },
-  selectedBackupContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primaryBlue,
-    borderRadius: 8,
-    paddingHorizontal: normalizeSize(10),
-    paddingVertical: normalizeSize(15),
-    marginBottom: normalizeSize(20),
-    width: '90%',
-  },
-  fileIcon: {
-    width: normalizeSize(30),
-    height: normalizeSize(30),
-    marginRight: normalizeSize(10),
-    alignItems: 'center',
+  buttonContainer: {
+    flexDirection: 'column',
     justifyContent: 'center',
-  },
-  fileInfoContainer: {
-    flex: 1,
+    alignItems: 'center',
+    width: '100%',
   },
 });
 

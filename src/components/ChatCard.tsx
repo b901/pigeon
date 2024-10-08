@@ -9,7 +9,7 @@ import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { useRealm } from '@realm/react';
-import { REALM_SCHEMA_NAMES } from '~constants/keys.ts';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { formatDate } from '~utils/strings';
 
 type ChatCardProps = {

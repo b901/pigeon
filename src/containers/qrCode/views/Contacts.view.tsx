@@ -1,15 +1,27 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import ContactsList from '~components/ContactsList';
+import CustomText from '~components/CustomText';
+
+const HeaderTitle = () => {
+  return (
+    <CustomText
+      text={'New Chat'}
+      variant={'h4'}
+      color={colors.black}
+      weight={'medium'}
+    />
+  );
+};
 
 const ContactsView = () => {
   useChangeAndroidNavBarColor();
 
   return (
     <View style={styles.container}>
-      <ContactsList />
+      <ContactsList HeaderTitle={HeaderTitle} />
     </View>
   );
 };

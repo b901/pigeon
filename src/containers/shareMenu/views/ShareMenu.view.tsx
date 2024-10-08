@@ -3,7 +3,7 @@ import { Platform, StyleSheet, KeyboardAvoidingView, View } from 'react-native';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { colors } from '~constants/colors';
 import ContactsList from '~components/ContactsList';
-import normalizeSize from '~utils/normalizeSize.ts';
+import normalizeSize from '~utils/normalizeSize';
 
 const ShareMenu = () => {
   useChangeAndroidNavBarColor();
@@ -12,7 +12,9 @@ const ShareMenu = () => {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={normalizeSize(120)}>
+      keyboardVerticalOffset={
+        Platform.OS === 'ios' ? normalizeSize(120) : normalizeSize(130)
+      }>
       <View style={styles.contentContainer}>
         <ContactsList showSendCaption />
       </View>

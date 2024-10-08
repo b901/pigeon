@@ -3,7 +3,7 @@ import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider'
 import SCREENS from '~constants/screens';
 
 const useTabStateChangeListener = () => {
-  const [lastTabRouteName, setLastTabRouteName] = useTabNavigationHistory();
+  const { lastTabRouteName, setLastTabRouteName } = useTabNavigationHistory();
 
   const onTabStateChange = useCallback(
     (outerState: any) => {

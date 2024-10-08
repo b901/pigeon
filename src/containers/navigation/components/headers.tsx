@@ -117,37 +117,10 @@ const ChatsTitle = () => (
   />
 );
 
-const NewChatTitle = () => (
-  <CustomText
-    text={'New Chat'}
-    variant={'h1'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
-
 const GroupsTitle = () => (
   <CustomText
     text={'Groups'}
     variant={'h1'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
-
-const BackupsTitle = () => (
-  <CustomText
-    text={'Backups'}
-    variant={'h2.5'}
-    color={colors.black}
-    weight={'regular'}
-  />
-);
-
-const CreateBackupTitle = () => (
-  <CustomText
-    text={'Create a backup'}
-    variant={'h2.5'}
     color={colors.black}
     weight={'regular'}
   />
@@ -190,17 +163,6 @@ const ChatSubtitle = () => (
     weight={'regular'}
   />
 );
-
-const ShareTitle = () => {
-  return (
-    <CustomText
-      text={'Share to'}
-      variant={'h4'}
-      color={colors.black}
-      weight={'medium'}
-    />
-  );
-};
 
 const BackButton = ({ onPress }: { onPress: () => void }) => (
   <IconButton icon={ChevronLeft} onPress={onPress} />
@@ -248,8 +210,9 @@ const HomeHeader = () => {
   );
 };
 
-const ShareHeader = React.memo(
+const LocalSearchHeader = React.memo(
   ({
+    title,
     handleSearch,
     searchValue,
     additionalLeftButtonHandler,
@@ -257,7 +220,7 @@ const ShareHeader = React.memo(
   }: any) => {
     return (
       <Header
-        title={ShareTitle}
+        title={title}
         rightButton={SearchButton}
         hasSearch
         handleSearch={handleSearch}
@@ -269,24 +232,14 @@ const ShareHeader = React.memo(
   },
 );
 
-const SearchHeader = React.memo(() => {
+const SearchHeader = () => {
   return <Header rightButton={SearchButton} hasSearch />;
-});
+};
 
 const ChatsHeader = () => {
   return (
     <Header
       title={ChatsTitle}
-      rightButton={SearchButton}
-      screenToNavigate={SCREENS.SEARCH}
-    />
-  );
-};
-
-const NewChatHeader = () => {
-  return (
-    <Header
-      title={NewChatTitle}
       rightButton={SearchButton}
       screenToNavigate={SCREENS.SEARCH}
     />
@@ -354,8 +307,7 @@ export {
   ChatHeader,
   GroupChatHeader,
   OnboardingBackupHeader,
-  NewChatHeader,
-  ShareHeader,
+  LocalSearchHeader,
   SearchHeader,
   RestoreBackupHeader,
 };

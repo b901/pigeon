@@ -36,7 +36,6 @@ import ConfirmBackupPhrase from '~containers/profile/views/ConfirmBackUpPhrase.v
 import RestoreBackup from '~containers/profile/views/RestoreBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
-import ContactsSearchView from '~containers/search/views/ContactsSearch.view';
 import {
   WelcomeHeader,
   PinCodeHeader,
@@ -47,7 +46,6 @@ import {
   ChatsHeader,
   GroupsHeader,
   GroupChatHeader,
-  NewChatHeader,
   SearchHeader,
   OnboardingBackupHeader,
   RestoreBackupHeader,
@@ -81,7 +79,7 @@ import { RealmProvider } from '@realm/react';
 import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
 import { navigationRef } from './utils/navigationHelpers';
 
-const getRealmConfig = (encryptionKey?: Uint8Array, path?: string) => {
+const getRealmConfig = (encryptionKey: Uint8Array) => {
   return {
     schema: [
       Attachment,
@@ -107,16 +105,13 @@ const LogInStack = createNativeStackNavigator<ProfileStackParamList>();
 const ProfileStack = createNativeStackNavigator<any>();
 const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
+const ContactsStack = createNativeStackNavigator();
 
 const TopTabBar = (props: any) => <CustomTopTabBar {...props} />;
 
 const ContactsTopTabNavigator = () => {
   return (
-    <ContactsTopTab.Navigator
-      tabBar={TopTabBar}
-      screenOptions={{
-        lazy: true,
-      }}>
+    <ContactsTopTab.Navigator tabBar={TopTabBar}>
       <ContactsTopTab.Screen name={SCREENS.CONTACTS} component={ContactsView} />
       <ContactsTopTab.Screen
         name={SCREENS.GENERATE_QR_CODE}
@@ -129,6 +124,17 @@ const ContactsTopTabNavigator = () => {
         options={{ title: 'Scan code' }}
       />
     </ContactsTopTab.Navigator>
+  );
+};
+
+const ContactsStackNavigator = () => {
+  return (
+    <ContactsStack.Navigator>
+      <ContactsStack.Screen
+        name={SCREENS.CONTACTS_STACK_NAVIGATOR}
+        component={ContactsTopTabNavigator}
+      />
+    </ContactsStack.Navigator>
   );
 };
 
@@ -253,8 +259,8 @@ const TabNavigator = () => {
       />
       <Tab.Screen
         name={SCREENS.CONTACTS_TAB_NAVIGATOR}
-        component={ContactsTopTabNavigator}
-        options={{ header: NewChatHeader }}
+        component={ContactsStackNavigator}
+        options={{ headerShown: false }} // Header is managed by the stack
       />
     </Tab.Navigator>
   );
@@ -282,20 +288,7 @@ const MainStackNavigator = () => {
           header: GroupChatHeader,
         }}
       />
-      <MainStack.Screen
-        name={SCREENS.SEARCH}
-        component={SearchView}
-        options={{
-          header: SearchHeader,
-        }}
-      />
-      <MainStack.Screen
-        name={SCREENS.CONTACTS_SEARCH}
-        component={ContactsSearchView}
-        options={{
-          header: SearchHeader,
-        }}
-      />
+      <MainStack.Screen name={SCREENS.SEARCH} component={SearchView} />
       <MainStack.Screen name={SCREENS.SHARE} component={ShareMenu} />
       <ProfileStack.Screen
         name={SCREENS.ONBOARDING_BACKUP}
@@ -325,7 +318,6 @@ const MainStackNavigator = () => {
 const Navigator = () => {
   const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
   const [realmKey, setRealmKey] = useState(0);
-  const [realmPath, setRealmPath] = useState<string | undefined>();
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
   useFonts({
@@ -367,7 +359,7 @@ const Navigator = () => {
     } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
     } else if (setUpCompleted && isValidSession && masterKey) {
-      const realmConfig = getRealmConfig(masterKey, realmPath);
+      const realmConfig = getRealmConfig(masterKey);
 
       return (
         <RealmProvider key={realmKey} {...realmConfig}>

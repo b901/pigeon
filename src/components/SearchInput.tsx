@@ -7,7 +7,7 @@ import {
   Keyboard,
 } from 'react-native';
 import Spacer from './Spacer';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import normalizeSize from '~utils/normalizeSize';
 import { colors } from '~constants/colors';
 import { fontSizes } from '~constants/fonts';
@@ -21,6 +21,8 @@ import Animated, {
   interpolate,
   runOnJS,
 } from 'react-native-reanimated';
+import SCREENS from '~constants/screens';
+import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const EXPANDED_WIDTH = SCREEN_WIDTH - normalizeSize(60);
@@ -46,7 +48,9 @@ const SearchInput: React.FC<SearchInputProps> = ({
 }) => {
   const inputRef = useRef<TextInput>(null);
   const navigation = useNavigation<any>();
+  const route = useRoute();
   const animatedWidth = useSharedValue(0);
+  const { currentTopTabRouteName } = useTabNavigationHistory();
 
   const animatedStyle = useAnimatedStyle(() => ({
     width: animatedWidth.value,
@@ -77,7 +81,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
     inputRef.current?.focus();
   }, []);
 
-  const toggleSearch = useCallback(() => {
+  const expandSearch = useCallback(() => {
     const isExpanding = animatedWidth.value === 0;
     animatedWidth.value = withTiming(
       isExpanding ? EXPANDED_WIDTH : 0,
@@ -92,7 +96,24 @@ const SearchInput: React.FC<SearchInputProps> = ({
       },
     );
     leftButtonHandler?.();
-  }, [animatedWidth, leftButtonHandler, focusInput]);
+  }, [animatedWidth, focusInput, leftButtonHandler]);
+
+  const toggleSearch = useCallback(() => {
+    const shouldFirstJumpToContacts =
+      (currentTopTabRouteName === 'Share code' ||
+        currentTopTabRouteName === 'Scan code') &&
+      route.name !== SCREENS.SEARCH;
+    const delay = currentTopTabRouteName === 'Share code' ? 200 : 400;
+
+    if (shouldFirstJumpToContacts) {
+      navigation.jumpTo(SCREENS.CONTACTS);
+      setTimeout(() => {
+        expandSearch();
+      }, delay);
+    } else {
+      expandSearch();
+    }
+  }, [expandSearch, navigation, currentTopTabRouteName, route.name]);
 
   const renderLeftComponents = useCallback(() => {
     return (

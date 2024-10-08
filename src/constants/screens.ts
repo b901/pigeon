@@ -27,6 +27,7 @@ enum SCREENS {
   CONTACTS_SEARCH = 'Contacts Search',
   CONNECTION_ESTABLISHED = 'Connection Established',
   SHARE = 'Share',
+  CONTACTS_STACK_NAVIGATOR = 'CONTACTS_STACK_NAVIGATOR',
 }
 
 export default SCREENS;

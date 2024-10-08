@@ -231,7 +231,7 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
           isIncorrect={incorrectWords[index]}
         />
       )),
-    [handleKeyPress],
+    [handleKeyPress, handleWordChange, incorrectWords, phraseWords],
   );
 
   const renderSuccess = useCallback(() => {

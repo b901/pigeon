@@ -47,10 +47,11 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
 
       setIsFetching(true);
 
+      // Latest to oldest
       const messages = realm
         .objects(REALM_SCHEMA_NAMES.MESSAGE)
         .filtered(`chatId == "${chatId}"`)
-        .sorted('didCommMessage.created_time', true); // Latest to oldest
+        .sorted('didCommMessage.created_time', true);
 
       const totalLoaded = chatMessages.length;
       const totalMessages = messages.length;
@@ -66,7 +67,8 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
 
       const newMessages = messages.slice(startIndex, endIndex);
 
-      setChatMessages(currentMessages => [...currentMessages, ...newMessages]); // Append older messages
+      // Append older messages
+      setChatMessages(currentMessages => [...currentMessages, ...newMessages]);
 
       setIsFetching(false);
     },
@@ -74,8 +76,9 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   );
 
   const onChatMessagesChange = useCallback((objects: any, changes: any) => {
-    // Handle deletions
+    // Handle deletions first, per documentation
     const deletedIds = new Set(changes.deletions);
+
     if (deletedIds) {
       setChatMessages(currentChatMessages => {
         return currentChatMessages.filter(
@@ -109,17 +112,19 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
 
   const findMessage = useCallback(
     async (chatId: string, messageId: string) => {
+      // Latest to oldest
       const messages = realm
         .objects(REALM_SCHEMA_NAMES.MESSAGE)
         .filtered(`chatId == "${chatId}"`)
-        .sorted('didCommMessage.created_time', true); // Latest to oldest
+        .sorted('didCommMessage.created_time', true);
 
       const messageIndexInAllMessages = messages.findIndex(
         msg => msg._id === messageId,
       );
 
       if (messageIndexInAllMessages === -1) {
-        return null; // Message not found
+        // Message not found
+        return null;
       }
 
       const indexInChatMessages = chatMessages.findIndex(
@@ -146,7 +151,8 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
           const mergedMessages = [...currentMessages];
 
           messagesToLoad.forEach(msg => {
-            mergedMessages.push(msg); // Append older messages at the end
+            // Append older messages at the end
+            mergedMessages.push(msg);
           });
 
           const newIndexInChatMessages = mergedMessages.findIndex(
