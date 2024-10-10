@@ -67,6 +67,7 @@ type BalloonProps = {
   shouldOpenReactionBox: boolean;
   messageIdToOpenReactionBox: string;
   onLayout?: (height: number) => void;
+  handleOpenImageViewModal: ([{ uri }]: [{ uri: string }]) => void;
 };
 
 const SWIPE_THRESHOLD = 100;
@@ -85,6 +86,7 @@ const Balloon: React.FC<BalloonProps> = ({
   shouldOpenReactionBox,
   messageIdToOpenReactionBox,
   onLayout,
+  handleOpenImageViewModal,
 }) => {
   const realm = useRealm();
   const [activeSlide, setActiveSlide] = useState(0);
@@ -291,34 +293,45 @@ const Balloon: React.FC<BalloonProps> = ({
     [audioId, playingAudioId, audioRecorderPlayer],
   );
 
+  const openImageModal = useCallback(() => {
+    const imageAttachments = attachmentsWithMetadata.filter(
+      (att: any) =>
+        checkFileType(att.attachmentMetadata.type || '') === 'image',
+    );
+    const images = imageAttachments.map((att: any) => ({
+      uri: att.data.base64,
+    }));
+    handleOpenImageViewModal(images);
+  }, [attachmentsWithMetadata, handleOpenImageViewModal]);
+
   const renderAttachmentFileIcon = useCallback(
     (attachmentType: string, lengthIsOne?: boolean) => {
       if (attachmentType === 'document') {
         return (
           <DocumentAttachment
-            width={lengthIsOne ? 57 : 37.6}
-            height={lengthIsOne ? 70 : 47}
+            width={lengthIsOne ? normalizeSize(57) : normalizeSize(37.6)}
+            height={lengthIsOne ? normalizeSize(70) : normalizeSize(47)}
           />
         );
       } else if (attachmentType === 'video') {
         return (
           <VideoAttachment
-            width={lengthIsOne ? 57 : 37.6}
-            height={lengthIsOne ? 70 : 47}
+            width={lengthIsOne ? normalizeSize(57) : normalizeSize(37.6)}
+            height={lengthIsOne ? normalizeSize(70) : normalizeSize(47)}
           />
         );
       } else if (attachmentType === 'audio') {
         return (
           <AudioAttachment
-            width={lengthIsOne ? 57 : 37.6}
-            height={lengthIsOne ? 70 : 47}
+            width={lengthIsOne ? normalizeSize(57) : normalizeSize(37.6)}
+            height={lengthIsOne ? normalizeSize(70) : normalizeSize(47)}
           />
         );
       } else if (attachmentType === 'archive') {
         return (
           <ArchiveAttachment
-            width={lengthIsOne ? 57 : 37.6}
-            height={lengthIsOne ? 70 : 47}
+            width={lengthIsOne ? normalizeSize(57) : normalizeSize(37.6)}
+            height={lengthIsOne ? normalizeSize(70) : normalizeSize(47)}
           />
         );
       }
@@ -331,6 +344,7 @@ const Balloon: React.FC<BalloonProps> = ({
       attachment: AttachmentWithMetadata,
       size?: { width: number; height: number },
       lengthIsOne?: boolean,
+      index?: number,
     ) => {
       const { attachmentMetadata, data } = attachment;
       const attachmentDimensions = size || { width: 250, height: 250 };
@@ -339,10 +353,12 @@ const Balloon: React.FC<BalloonProps> = ({
 
       if (fileType === 'image') {
         return (
-          <Image
-            source={{ uri: data.base64 }}
-            style={styles(attachmentDimensions).imageAttachment}
-          />
+          <Pressable onPress={() => openImageModal(index || 0)}>
+            <Image
+              source={{ uri: data.base64 }}
+              style={styles(attachmentDimensions).imageAttachment}
+            />
+          </Pressable>
         );
       } else {
         return (
@@ -361,7 +377,7 @@ const Balloon: React.FC<BalloonProps> = ({
         );
       }
     },
-    [renderAttachmentFileIcon],
+    [renderAttachmentFileIcon, openImageModal],
   );
 
   const renderIcon = useCallback(() => {
@@ -413,7 +429,12 @@ const Balloon: React.FC<BalloonProps> = ({
               (index >= 2 || attachments.length === 2) &&
                 styles().attachmentCellMarginBottomZero,
             ]}>
-            {renderAttachment(attachment, { width: 120, height: 120 })}
+            {renderAttachment(
+              attachment,
+              { width: 120, height: 120 },
+              false,
+              index,
+            )}
           </View>
         ))}
       </View>
@@ -422,7 +443,7 @@ const Balloon: React.FC<BalloonProps> = ({
     if (!attachmentsPresent || attachmentIsAudioRecording) {
       return null;
     } else if (attachments.length === 1 && !attachmentIsAudioRecording) {
-      return renderAttachment(attachmentsWithMetadata[0], undefined, true);
+      return renderAttachment(attachmentsWithMetadata[0], undefined, true, 0);
     } else if (attachments.length <= 4 && !attachmentIsAudioRecording) {
       return renderGroup(attachmentsWithMetadata);
     } else {
@@ -571,14 +592,12 @@ const Balloon: React.FC<BalloonProps> = ({
             scrollToMessage={scrollToMessage}
           />
         )}
-        <Pressable
+        <View
           style={[
             styles().container,
             isSelected && styles().selectedContainer,
             shouldHighlight && styles().highlightedContainer,
-          ]}
-          delayLongPress={switchedToRegularPress ? 0 : 500}
-          onLongPress={handleSelectMessage}>
+          ]}>
           {isMyBalloon && (
             <View style={styles().dateContainer}>
               {renderMessageStatus()}
@@ -590,14 +609,16 @@ const Balloon: React.FC<BalloonProps> = ({
               />
             </View>
           )}
-          <View
+          <Pressable
             style={[
               styles().balloon,
               isAttachmentBalloonButNotAudioMessage &&
                 styles().balloonWithAttachments,
               isTextBalloon && styles().balloonTextContainer,
               isMyBalloon ? null : styles().theirBalloon,
-            ]}>
+            ]}
+            delayLongPress={switchedToRegularPress ? 0 : 500}
+            onLongPress={handleSelectMessage}>
             {renderAttachments()}
             {attachments.length > 4 &&
               renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
@@ -605,7 +626,7 @@ const Balloon: React.FC<BalloonProps> = ({
             {reactions.length > 0 && (
               <ReactionBox reactions={reactions} variant={'h8'} />
             )}
-          </View>
+          </Pressable>
           {!isMyBalloon && (
             <View style={styles().dateContainer}>
               <CustomText
@@ -616,7 +637,7 @@ const Balloon: React.FC<BalloonProps> = ({
               />
             </View>
           )}
-        </Pressable>
+        </View>
         {shouldOpenReactionBox && (
           <ReactionSelector
             messageId={messageIdToOpenReactionBox}

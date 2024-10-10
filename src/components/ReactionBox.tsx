@@ -39,8 +39,6 @@ type ReactionBoxProps = {
 const ReactionBox = ({ reactions, variant }: ReactionBoxProps) => {
   const validReactions = reactions.filter(reaction => reaction.emoji);
 
-  console.log('Valid reactions', validReactions);
-
   return (
     <View style={styles(variant, validReactions.length).container}>
       {validReactions.map((reaction, index) => (
