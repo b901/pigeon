@@ -164,6 +164,15 @@ const ChatSubtitle = () => (
   />
 );
 
+const PrivacyTitle = () => (
+  <CustomText
+    text={'Privacy'}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+
 const BackButton = ({ onPress }: { onPress: () => void }) => (
   <IconButton icon={ChevronLeft} onPress={onPress} />
 );
@@ -264,6 +273,10 @@ const RestoreBackupHeader = () => (
   <Header title={RestoreBackupTitle} leftButton={BackButton} titleCenter />
 );
 
+const PrivacyHeader = () => (
+  <Header title={PrivacyTitle} leftButton={BackButton} titleCenter />
+);
+
 const ChatHeader = React.memo(({ avatar, title, customGoBackHandler }: any) => {
   return (
     <Header
@@ -310,4 +323,5 @@ export {
   LocalSearchHeader,
   SearchHeader,
   RestoreBackupHeader,
+  PrivacyHeader,
 };

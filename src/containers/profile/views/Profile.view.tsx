@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SvgProps } from 'react-native-svg';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
@@ -7,18 +8,16 @@ import CustomText from '~components/CustomText';
 import ProfileListItem from '~components/ProfileListItem';
 import Spacer from '~components/Spacer';
 import ProfileImageSetter from '~components/ProfileImageSetter';
+import { Cloud, LogOut, LockProfile } from '~assets/icons';
+11;
 import {
-  Cloud,
-  QRCode,
-  LogOut,
-  Bell,
-  Help,
-  ChatBlurred,
-  Trash,
-  Gift,
-  InviteFriend,
-  LockProfile,
-} from '~assets/icons';
+  GiftIcon,
+  InternetIcon,
+  NotificationsIcon,
+  ChatIcon,
+  HelpIcon,
+  ProfileHighlightIcon,
+} from '~assets/svg/icons';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import normalizeSize from '~utils/normalizeSize';
@@ -38,8 +37,40 @@ interface IListItem {
   isLast?: boolean;
   routeName?: string;
 }
-
+export const Gift = (props: SvgProps) => (
+  <GiftIcon width={24} height={24} color={colors.black} {...props} />
+);
 const LIST_ITEMS = [
+  {
+    itemName: 'profile',
+    icon: ProfileHighlightIcon,
+    text: 'Profile',
+    routeName: '',
+  },
+  {
+    itemName: 'privacy',
+    icon: LockProfile,
+    text: 'Privacy',
+    routeName: SCREENS.PRIVACY,
+  },
+  {
+    itemName: 'conversations',
+    icon: ChatIcon,
+    text: 'Conversations',
+    routeName: '',
+  },
+  {
+    itemName: 'notifications',
+    icon: NotificationsIcon,
+    text: 'Notifications',
+    routeName: '',
+  },
+  {
+    itemName: 'data-and-storage',
+    icon: Gift,
+    text: 'Data and Storage',
+    routeName: '',
+  },
   {
     itemName: 'backups',
     icon: Cloud,
@@ -47,51 +78,15 @@ const LIST_ITEMS = [
     routeName: SCREENS.ONBOARDING_BACKUP,
   },
   {
-    itemName: 'generateqrcode',
-    icon: QRCode,
-    text: 'Generate QR Code',
-    routeName: SCREENS.GENERATE_QR_CODE,
-  },
-  {
-    itemName: 'privacy',
-    icon: LockProfile,
-    text: 'Privacy',
-    routeName: '',
-  },
-  {
-    itemName: 'notifications',
-    icon: Bell,
-    text: 'Notifications',
-    routeName: '',
-  },
-  {
-    itemName: 'conversations',
-    icon: ChatBlurred,
-    text: 'Conversations',
-    routeName: '',
-  },
-  {
-    itemName: 'inviteafriend',
-    icon: InviteFriend,
-    text: 'Invite a friend',
+    itemName: 'language',
+    icon: InternetIcon,
+    text: 'Language',
     routeName: '',
   },
   {
     itemName: 'help',
-    icon: Help,
+    icon: HelpIcon,
     text: 'Help',
-    routeName: '',
-  },
-  {
-    itemName: 'deletedata',
-    icon: Trash,
-    text: 'Delete data',
-    routeName: '',
-  },
-  {
-    itemName: 'gift',
-    icon: Gift,
-    text: 'Donate',
     routeName: '',
   },
   {

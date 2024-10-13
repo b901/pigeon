@@ -8,6 +8,7 @@ enum SCREENS {
   CHATS = 'Chats',
   GROUPS = 'Groups',
   PROFILE = 'Profile View',
+  PRIVACY = 'Privacy',
   CHAT = 'Chat',
   GROUP_CHAT = 'Group Chat',
   TAB_NAVIGATOR = 'TAB_NAVIGATOR',

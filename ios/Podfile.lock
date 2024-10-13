@@ -1466,7 +1466,7 @@ PODS:
     - RNNotifee/NotifeeCore (= 7.9.0)
   - RNNotifee/NotifeeCore (7.9.0):
     - React-Core
-  - RNPermissions (4.1.5):
+  - RNPermissions (3.10.1):
     - React-Core
   - RNReanimated (3.15.3):
     - DoubleConversion
@@ -1975,7 +1975,7 @@ SPEC CHECKSUMS:
   RNGestureHandler: 83fd202dbc0b8971414c5c7c56ddd9f5cde05911
   RNKeychain: bfe3d12bf4620fe488771c414530bf16e88f3678
   RNNotifee: 935f3ea8c134c88cbf8b13ea0c97c72c09ad2116
-  RNPermissions: 8e5f8de95db3a4345df798a41c3633dc93143207
+  RNPermissions: 2c0eec471f4de66d04d226c339898d10a6e123c4
   RNReanimated: e2b3ca09939e02ff62c1d8f408f0d93209c07717
   RNScreens: db442e7b8c7bc8befec2ce057927305ff8598cc8
   RNShareMenu: cb9dac548c8bf147d06f0bf07296ad51ea9f5fc3

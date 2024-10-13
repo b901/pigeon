@@ -22,6 +22,7 @@ import HomeView from '~containers/home/views/Home.view';
 import ChatsView from '~containers/chats/views/Chats.view';
 import GroupsView from '~containers/groups/views/Groups.view';
 import ProfileView from '~containers/profile/views/Profile.view';
+import PrivacyView from '~containers/profile/views/Privacy.view';
 import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import CustomTopTabBar from '~containers/navigation/components/CustomTopTabBar';
 import ChatView from '~containers/chat/views/Chat.view';
@@ -46,9 +47,9 @@ import {
   ChatsHeader,
   GroupsHeader,
   GroupChatHeader,
-  SearchHeader,
   OnboardingBackupHeader,
   RestoreBackupHeader,
+  PrivacyHeader,
 } from './components/headers';
 import { SetUpStackParamList } from '~types/navigation';
 import { ProfileStackParamList } from '~types/navigation/profile';
@@ -160,6 +161,13 @@ const ProfileStackNavigator = () => {
         component={ProfileView}
         options={{
           headerShown: false,
+        }}
+      />
+      <ProfileStack.Screen
+        name={SCREENS.PRIVACY}
+        component={PrivacyView}
+        options={{
+          header: PrivacyHeader,
         }}
       />
     </ProfileStack.Navigator>
