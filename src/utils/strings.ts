@@ -46,13 +46,10 @@ export const formatDate = (date: string) => {
   const now = dayjs();
   const inputDate = dayjs(date);
   const diffHours = now.diff(inputDate, 'hour');
-  const diffDays = now.diff(inputDate, 'day');
 
   if (diffHours < 24) {
     return inputDate.format('h:mm A');
-  } else if (diffDays === 1) {
-    return 'Yesterday';
   } else {
-    return inputDate.format('DD-MM-YYYY');
+    return inputDate.format('D.M.YY');
   }
 };

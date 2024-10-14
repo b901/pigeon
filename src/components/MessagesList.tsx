@@ -219,7 +219,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
 
   const ChatFooterComponent = useCallback(() => {
     if (isFetching) {
-      return <ActivityIndicator size="large" color={colors.gray} />;
+      return <ActivityIndicator size={'large'} color={colors.gray} />;
     }
 
     return null;

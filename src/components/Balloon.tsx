@@ -602,9 +602,9 @@ const Balloon: React.FC<BalloonProps> = ({
             <View style={styles().dateContainer}>
               {renderMessageStatus()}
               <CustomText
-                variant={'h5'}
+                variant={'h8'}
                 text={formatDate(createdTime)}
-                weight={'medium'}
+                weight={'regular'}
                 color={colors.shadowBlue}
               />
             </View>
@@ -630,9 +630,9 @@ const Balloon: React.FC<BalloonProps> = ({
           {!isMyBalloon && (
             <View style={styles().dateContainer}>
               <CustomText
-                variant={'h5'}
+                variant={'h8'}
                 text={formatDate(createdTime)}
-                weight={'medium'}
+                weight={'regular'}
                 color={colors.shadowBlue}
               />
             </View>
