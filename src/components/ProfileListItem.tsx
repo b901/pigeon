@@ -22,7 +22,7 @@ const ProfileListItem: React.FC<IProfileListItemProps> = ({
     <Pressable onPress={onPress}>
       <View style={styles.container}>
         <View style={styles.innerContainer}>
-          <Icon width={24} height={24} />
+          <Icon width={24} height={24} color={colors.black} />
           <Spacer distance={'h5.5'} />
           <CustomText
             text={text}

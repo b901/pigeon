@@ -1,34 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import { SvgProps } from 'react-native-svg';
+import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
-import { launchImageLibrary, MediaType } from 'react-native-image-picker';
-import CustomText from '~components/CustomText';
 import ProfileListItem from '~components/ProfileListItem';
 import Spacer from '~components/Spacer';
-import ProfileImageSetter from '~components/ProfileImageSetter';
-import { Cloud, LogOut, LockProfile } from '~assets/icons';
-11;
 import {
-  GiftIcon,
-  InternetIcon,
-  NotificationsIcon,
+  Cloud,
+  LogOut,
+  LockProfile,
+  ProfileIcon,
   ChatIcon,
-  HelpIcon,
-  ProfileHighlightIcon,
-} from '~assets/svg/icons';
+  NotificationsIcon,
+  DatabaseIcon,
+  Help,
+  InternetIcon,
+} from '~assets/icons';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import normalizeSize from '~utils/normalizeSize';
-import { getData, setData } from '~utils/asyncStorage';
-import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-
-const imageOptions = {
-  mediaType: 'photo' as MediaType,
-  includeBase64: true,
-};
 
 interface IListItem {
   itemName: string;
@@ -37,15 +27,13 @@ interface IListItem {
   isLast?: boolean;
   routeName?: string;
 }
-export const Gift = (props: SvgProps) => (
-  <GiftIcon width={24} height={24} color={colors.black} {...props} />
-);
+
 const LIST_ITEMS = [
   {
     itemName: 'profile',
-    icon: ProfileHighlightIcon,
+    icon: ProfileIcon,
     text: 'Profile',
-    routeName: '',
+    routeName: SCREENS.PROFILE,
   },
   {
     itemName: 'privacy',
@@ -67,7 +55,7 @@ const LIST_ITEMS = [
   },
   {
     itemName: 'data-and-storage',
-    icon: Gift,
+    icon: DatabaseIcon,
     text: 'Data and Storage',
     routeName: '',
   },
@@ -85,7 +73,7 @@ const LIST_ITEMS = [
   },
   {
     itemName: 'help',
-    icon: HelpIcon,
+    icon: Help,
     text: 'Help',
     routeName: '',
   },
@@ -98,11 +86,9 @@ const LIST_ITEMS = [
   },
 ];
 
-const ProfileView = () => {
+const SettingsView = () => {
   useChangeAndroidNavBarColor();
   const navigation = useNavigation<any>();
-  const [avatar, setAvatar] = useState<any>('');
-  const [displayName, setDisplayName] = useState('');
 
   const renderItem = ({ item, index }: { item: IListItem; index: number }) => {
     const onPress = () =>
@@ -118,46 +104,8 @@ const ProfileView = () => {
     );
   };
 
-  const handleSetAvatarImage = async () => {
-    const result = await launchImageLibrary(imageOptions);
-    if (result.assets) {
-      const imageUrl = `data:${result.assets[0].type};base64,${result.assets[0].base64}`;
-      setAvatar(imageUrl);
-      await setData(ASYNC_STORAGE_KEYS.PROFILE, {
-        displayName,
-        avatar: imageUrl,
-      });
-    }
-  };
-
-  useEffect(() => {
-    const fetchProfile = async () => {
-      const profileData = await getData(ASYNC_STORAGE_KEYS.PROFILE);
-      setAvatar(profileData?.avatar);
-      setDisplayName(profileData?.displayName);
-    };
-
-    fetchProfile();
-  }, []);
-
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <View style={styles.avatarContainer}>
-        <ProfileImageSetter
-          handleSetAvatarImage={handleSetAvatarImage}
-          avatar={avatar}
-        />
-      </View>
-
-      <Spacer distance={'h5'} vertical />
-      <View style={styles.textCenter}>
-        <CustomText
-          text={displayName}
-          variant={'h2'}
-          color={colors.black}
-          weight={'medium'}
-        />
-      </View>
       <Spacer distance={'h2'} vertical />
       <View style={styles.listStyle}>
         <FlashList
@@ -190,14 +138,6 @@ const styles = StyleSheet.create({
   contentContainer: {
     paddingHorizontal: normalizeSize(30),
   },
-  textCenter: {
-    alignItems: 'center',
-  },
-  avatarContainer: {
-    marginTop: normalizeSize(60),
-    alignContent: 'center',
-    alignItems: 'center',
-  },
 });
 
-export default ProfileView;
+export default SettingsView;

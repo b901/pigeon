@@ -21,8 +21,10 @@ import TermsAndConditionsView from '~containers/termsAndConditions/views/TermsAn
 import HomeView from '~containers/home/views/Home.view';
 import ChatsView from '~containers/chats/views/Chats.view';
 import GroupsView from '~containers/groups/views/Groups.view';
-import ProfileView from '~containers/profile/views/Profile.view';
-import PrivacyView from '~containers/profile/views/Privacy.view';
+import SettingsView from '~containers/settings/views/Settings.view';
+import ProfileView from '~containers/settings/views/Profile.view';
+import PrivacyView from '~containers/settings/views/Privacy.view';
+import DisplayName from '~containers/settings/views/DisplayName.view';
 import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import CustomTopTabBar from '~containers/navigation/components/CustomTopTabBar';
 import ChatView from '~containers/chat/views/Chat.view';
@@ -31,10 +33,10 @@ import ShareMenu from '~containers/shareMenu/views/ShareMenu.view';
 import ScanQrCodeView from '~containers/qrCode/views/ScanQrCode.view';
 import GenerateQRCodeView from '~containers/qrCode/views/GenerateQRCode.view';
 import SCREENS from '~constants/screens';
-import OnboardingBackup from '~containers/profile/views/OnboardingBackup.view';
-import BackupPhrase from '~containers/profile/views/BackUpPhrase.view';
-import ConfirmBackupPhrase from '~containers/profile/views/ConfirmBackUpPhrase.view';
-import RestoreBackup from '~containers/profile/views/RestoreBackup.view';
+import OnboardingBackup from '~containers/settings/views/OnboardingBackup.view';
+import BackupPhrase from '~containers/settings/views/BackUpPhrase.view';
+import ConfirmBackupPhrase from '~containers/settings/views/ConfirmBackUpPhrase.view';
+import RestoreBackup from '~containers/settings/views/RestoreBackup.view';
 import LogInView from '~containers/auth/logIn/views/LogIn.view';
 import SearchView from '~containers/search/views/Search.view';
 import {
@@ -50,6 +52,8 @@ import {
   OnboardingBackupHeader,
   RestoreBackupHeader,
   PrivacyHeader,
+  ProfileHeader,
+  DisplayNameHeader,
 } from './components/headers';
 import { SetUpStackParamList } from '~types/navigation';
 import { ProfileStackParamList } from '~types/navigation/profile';
@@ -103,7 +107,7 @@ const getRealmConfig = (encryptionKey: Uint8Array) => {
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
 const LogInStack = createNativeStackNavigator<ProfileStackParamList>();
-const ProfileStack = createNativeStackNavigator<any>();
+const SettingsStack = createNativeStackNavigator<any>();
 const ContactsTopTab = createMaterialTopTabNavigator<any>();
 const Tab = createBottomTabNavigator<any>();
 const ContactsStack = createNativeStackNavigator();
@@ -153,24 +157,38 @@ const LogInStackNavigator = () => {
   );
 };
 
-const ProfileStackNavigator = () => {
+const SettingsStackNavigator = () => {
   return (
-    <ProfileStack.Navigator>
-      <ProfileStack.Screen
-        name={SCREENS.PROFILE}
-        component={ProfileView}
+    <SettingsStack.Navigator>
+      <SettingsStack.Screen
+        name={SCREENS.SETTINGS_TAB_NAVIGATOR}
+        component={SettingsView}
         options={{
           headerShown: false,
         }}
       />
-      <ProfileStack.Screen
+      <SettingsStack.Screen
+        name={SCREENS.PROFILE}
+        component={ProfileView}
+        options={{
+          header: ProfileHeader,
+        }}
+      />
+      <SettingsStack.Screen
+        name={SCREENS.UPDATE_DISPLAY_NAME}
+        component={DisplayName}
+        options={{
+          header: DisplayNameHeader,
+        }}
+      />
+      <SettingsStack.Screen
         name={SCREENS.PRIVACY}
         component={PrivacyView}
         options={{
           header: PrivacyHeader,
         }}
       />
-    </ProfileStack.Navigator>
+    </SettingsStack.Navigator>
   );
 };
 
@@ -260,8 +278,8 @@ const TabNavigator = () => {
         listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
-        name={SCREENS.PROFILE_STACK_NAVIGATOR}
-        component={ProfileStackNavigator}
+        name={SCREENS.SETTINGS}
+        component={SettingsStackNavigator}
         options={{ headerShown: false }}
         listeners={{ state: onTabStateChange }}
       />
@@ -298,21 +316,21 @@ const MainStackNavigator = () => {
       />
       <MainStack.Screen name={SCREENS.SEARCH} component={SearchView} />
       <MainStack.Screen name={SCREENS.SHARE} component={ShareMenu} />
-      <ProfileStack.Screen
+      <SettingsStack.Screen
         name={SCREENS.ONBOARDING_BACKUP}
         component={OnboardingBackup}
         options={{
           header: OnboardingBackupHeader,
         }}
       />
-      <ProfileStack.Screen
+      <SettingsStack.Screen
         name={SCREENS.BACKUP_PHRASE}
         component={BackupPhrase}
         options={{
           header: OnboardingBackupHeader,
         }}
       />
-      <ProfileStack.Screen
+      <SettingsStack.Screen
         name={SCREENS.CONFIRM_BACKUP_PHRASE}
         component={ConfirmBackupPhrase}
         options={{

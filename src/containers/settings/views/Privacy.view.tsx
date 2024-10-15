@@ -1,37 +1,12 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import ListItem from '~components/ListItem';
-import Button from '~components/Button';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
-import Spacer from '~components/Spacer';
-import SCREENS from '~constants/screens';
 import CustomText from '~components/CustomText';
-import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { FlashList } from '@shopify/flash-list';
 import ReusableSwitch from '~components/Switch';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 
-interface IItem {
-  text: string;
-  date: string;
-}
-
-const LIST_ITEMS = [
-  {
-    text: 'Backup 01',
-    date: '28.5.2023 / 14:22 PM',
-  },
-  {
-    text: 'Backup 02',
-    date: '28.5.2023 / 14:22 PM',
-  },
-];
-
 const PrivacyView = () => {
-  //  useChangeAndroidNavBarColor();
-  //  const navigation = useNavigation<any>();
   const [switchValues, setSwitchValues] = useState<{ [key: string]: boolean }>({
     switch1: false,
     switch2: false,
@@ -54,7 +29,7 @@ const PrivacyView = () => {
           <CustomText
             text={t('privacy.screenSecurity')}
             variant={'h4'}
-            color={colors.black}
+            color={colors.darkGray}
             weight={'regular'}
           />
         </View>
@@ -67,7 +42,7 @@ const PrivacyView = () => {
               weight={'semiBold'}
             />
           </View>
-          <View style={styles.switchSection}>
+          <View style={[styles.switchSection, styles.borderBottom]}>
             <ReusableSwitch
               value={switchValues.switch1}
               onValueChange={value => handleSwitchChange(value, 'switch1')}
@@ -75,7 +50,6 @@ const PrivacyView = () => {
               switchKey="switch1"
             />
           </View>
-          <View style={styles.border}></View>
           <View style={styles.boxTextContainer}>
             <CustomText
               text={t('privacy.screenSecurityBig')}
@@ -98,7 +72,7 @@ const PrivacyView = () => {
           <CustomText
             text={t('privacy.readReceipts')}
             variant={'h4'}
-            color={colors.black}
+            color={colors.darkGray}
             weight={'regular'}
           />
         </View>
@@ -124,7 +98,7 @@ const PrivacyView = () => {
           <CustomText
             text={t('privacy.typingIndicators')}
             variant={'h4'}
-            color={colors.black}
+            color={colors.darkGray}
             weight={'regular'}
           />
         </View>
@@ -154,22 +128,18 @@ const PrivacyView = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
-    padding: 30,
-    paddingBottom: 60,
+    paddingHorizontal: normalizeSize(20),
+    paddingBottom: normalizeSize(60),
   },
   boxTextContainer: {
-    paddingTop: 13,
-    paddingBottom: 9,
+    paddingVertical: normalizeSize(15),
   },
   textContainer: {
-    paddingTop: 43,
-    paddingBottom: 15,
+    marginTop: normalizeSize(30),
+    marginBottom: normalizeSize(10),
   },
   switchSection: {},
-  scrollContainer: {
-    backgroundColor: colors.white,
-  },
+  scrollContainer: {},
   border: {
     borderBottomWidth: 1,
     borderBottomColor: '#DEE5F5',
@@ -181,17 +151,17 @@ const styles = StyleSheet.create({
   },
   boxContainer: {
     width: '100%',
-
-    backgroundColor: '#ECF1FB',
+    backgroundColor: colors.white,
     borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#ECF1FB',
-    paddingLeft: 16,
-    paddingRight: 16,
+    paddingHorizontal: normalizeSize(16),
   },
   buttonContainer: {
     alignItems: 'center',
     width: '100%',
+  },
+  borderBottom: {
+    borderColor: colors.gray,
+    borderBottomWidth: 1,
   },
 });
 

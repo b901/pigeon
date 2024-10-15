@@ -21,8 +21,8 @@ import {
   GroupsFocused,
   HomeBlurred,
   HomeFocused,
-  ProfileBlurred,
-  ProfileFocused,
+  SettingsUnfocused,
+  SettingsFocused,
   WhiteClose,
 } from '~assets/icons';
 import { useTabNavigationHistory } from '~providers/TabNavigatorHistoryProvider';
@@ -58,9 +58,9 @@ const tabBarOptions = ({ route }: { route: { name: string } }) => {
         }
       } else {
         if (focused) {
-          return <ProfileFocused />;
+          return <SettingsFocused />;
         } else {
-          return <ProfileBlurred />;
+          return <SettingsUnfocused />;
         }
       }
     },

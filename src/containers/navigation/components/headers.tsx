@@ -86,6 +86,26 @@ const TermsAndConditionsSubtitle = () => (
   />
 );
 
+const ProfileTitle = () => {
+  return (
+    <CustomText
+      text={'Profile'}
+      variant={'h2.5'}
+      color={colors.black}
+      weight={'regular'}
+    />
+  );
+};
+
+const UpdateDisplayNameTitle = () => (
+  <CustomText
+    text={'Display Name'}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+
 const HomeTitle = () => {
   const [profile, setProfile] = useState({
     displayName: '',
@@ -277,6 +297,14 @@ const PrivacyHeader = () => (
   <Header title={PrivacyTitle} leftButton={BackButton} titleCenter />
 );
 
+const ProfileHeader = () => (
+  <Header title={ProfileTitle} leftButton={BackButton} titleCenter />
+);
+
+const DisplayNameHeader = () => (
+  <Header title={UpdateDisplayNameTitle} leftButton={BackButton} titleCenter />
+);
+
 const ChatHeader = React.memo(({ avatar, title, customGoBackHandler }: any) => {
   return (
     <Header
@@ -324,4 +352,6 @@ export {
   SearchHeader,
   RestoreBackupHeader,
   PrivacyHeader,
+  ProfileHeader,
+  DisplayNameHeader,
 };

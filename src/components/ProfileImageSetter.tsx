@@ -45,11 +45,11 @@ const styles = StyleSheet.create({
     right:
       avatarRadius -
       buttonRadius -
-      (avatarRadius - buttonRadius / 2) * Math.cos(angle),
+      (avatarRadius - buttonRadius / 15) * Math.cos(angle),
     bottom:
       avatarRadius -
       buttonRadius -
-      (avatarRadius - buttonRadius / 2) * Math.sin(angle),
+      (avatarRadius - buttonRadius / 15) * Math.sin(angle),
     zIndex: 1,
   },
 });
