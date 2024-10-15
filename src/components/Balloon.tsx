@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { View, StyleSheet, Image, Pressable, Platform } from 'react-native';
+import BouncyCheckbox from 'react-native-bouncy-checkbox';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
@@ -609,24 +610,49 @@ const Balloon: React.FC<BalloonProps> = ({
               />
             </View>
           )}
-          <Pressable
-            style={[
-              styles().balloon,
-              isAttachmentBalloonButNotAudioMessage &&
-                styles().balloonWithAttachments,
-              isTextBalloon && styles().balloonTextContainer,
-              isMyBalloon ? null : styles().theirBalloon,
-            ]}
-            delayLongPress={switchedToRegularPress ? 0 : 500}
-            onLongPress={handleSelectMessage}>
-            {renderAttachments()}
-            {attachments.length > 4 &&
-              renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
-            {renderTextOrAudioRecording()}
-            {reactions.length > 0 && (
-              <ReactionBox reactions={reactions} variant={'h8'} />
+          <View style={styles().balloonContainer}>
+            {isMyBalloon && (
+              <BouncyCheckbox
+                onPress={handleSelectMessage}
+                unFillColor="transparent"
+                size={normalizeSize(18)}
+                fillColor={colors.primaryBlue}
+                innerIconStyle={{
+                  borderColor: colors.primaryBlue,
+                }}
+              />
             )}
-          </Pressable>
+            <View
+              style={[
+                styles().balloon,
+                isAttachmentBalloonButNotAudioMessage &&
+                  styles().balloonWithAttachments,
+                isTextBalloon && styles().balloonTextContainer,
+                isMyBalloon ? null : styles().theirBalloon,
+              ]}>
+              {renderAttachments()}
+              {attachments.length > 4 &&
+                renderPagination(
+                  Math.ceil(attachments.length / 4),
+                  activeSlide,
+                )}
+              {renderTextOrAudioRecording()}
+              {reactions.length > 0 && (
+                <ReactionBox reactions={reactions} variant={'h8'} />
+              )}
+            </View>
+            {!isMyBalloon && (
+              <BouncyCheckbox
+                onPress={handleSelectMessage}
+                unFillColor="transparent"
+                size={normalizeSize(18)}
+                fillColor={colors.primaryBlue}
+                innerIconStyle={{
+                  borderColor: colors.primaryBlue,
+                }}
+              />
+            )}
+          </View>
           {!isMyBalloon && (
             <View style={styles().dateContainer}>
               <CustomText
@@ -683,8 +709,18 @@ const styles = (imageSize?: { width: number; height: number }) =>
       paddingVertical: Platform.select({ ios: 0, android: normalizeSize(10) }),
       paddingHorizontal: normalizeSize(20),
     },
+    checkbox: {
+      borderRadius: normalizeSize(10),
+      borderWidth: 1,
+      borderColor: colors.primaryBlue,
+      width: normalizeSize(30),
+      height: normalizeSize(30),
+    },
     balloonTextContainer: {
       paddingVertical: normalizeSize(10),
+    },
+    balloonContainer: {
+      flexDirection: 'row',
     },
     theirBalloon: {
       borderTopLeftRadius: 0,
