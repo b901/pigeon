@@ -5,7 +5,6 @@ import {
   Image,
   Pressable,
   Platform,
-  Linking,
   Alert,
 } from 'react-native';
 import * as FileSystem from 'expo-file-system';
@@ -234,45 +233,42 @@ const Balloon: React.FC<BalloonProps> = ({
     async (attachment: AttachmentWithMetadata) => {
       try {
         const { attachmentMetadata, data } = attachment;
-        const base64Data = data.base64.split(',')[1];
-        const fileType = attachmentMetadata.type || 'application/octet-stream';
+
+        if (!data.base64) {
+          Alert.alert('Error', 'Invalid file format.');
+          return;
+        }
+
+        let base64Data = data.base64;
+        if (base64Data.includes(',')) {
+          base64Data = base64Data.split(',')[1];
+        }
+
+        if (!base64Data) {
+          Alert.alert('Error', 'Invalid file format.');
+          return;
+        }
+
+        const fileType = attachmentMetadata.type;
         const fileName = attachmentMetadata.fileName || `file_${Date.now()}`;
         const fileExtension = fileName.includes('.')
           ? ''
-          : `.${fileType.split('/')[1] || 'bin'}`;
+          : `.${fileType?.split('/')[1]}`;
         const fullFileName = `${fileName}${fileExtension}`;
         const fileUri = `${FileSystem.cacheDirectory}${fullFileName}`;
 
-        console.log('Writing file to cache directory...');
         await FileSystem.writeAsStringAsync(fileUri, base64Data, {
           encoding: FileSystem.EncodingType.Base64,
         });
-        console.log('File written successfully');
 
-        if (Platform.OS === 'android' && fileType === 'video/mp4') {
-          console.log('Attempting to open MP4 file with VLC...');
-          const vlcUrl = `vlc://${fileUri}`;
-          const canOpenVLC = await Linking.canOpenURL(vlcUrl);
-          if (canOpenVLC) {
-            await Linking.openURL(vlcUrl);
-          } else {
-            console.log('VLC not installed or not set as default');
-            await FileViewer.open(fileUri, { showOpenWithDialog: true });
-          }
-        } else {
-          console.log('Attempting to open file...');
-          await FileViewer.open(fileUri, { showOpenWithDialog: true });
-        }
-        console.log('File opened successfully');
+        await FileViewer.open(fileUri, { showOpenWithDialog: true });
       } catch (error) {
         console.error('Error in downloadAndOpenFile:', error);
-        if (error instanceof Error) {
-          console.error('Error message:', error.message);
-          console.error('Error stack:', error.stack);
-        }
         Alert.alert(
           'Error',
-          'Failed to open the file. Please make sure you have a video player app installed and set as default.',
+          `Failed to open the file. ${
+            error instanceof Error ? error.message : 'Unknown error occurred.'
+          }`,
         );
       }
     },
@@ -491,12 +487,7 @@ const Balloon: React.FC<BalloonProps> = ({
               (index >= 2 || attachments.length === 2) &&
                 styles().attachmentCellMarginBottomZero,
             ]}>
-            {renderAttachment(
-              attachment,
-              { width: 120, height: 120 },
-              false,
-              index,
-            )}
+            {renderAttachment(attachment, { width: 120, height: 120 }, false)}
           </View>
         ))}
       </View>
@@ -505,7 +496,7 @@ const Balloon: React.FC<BalloonProps> = ({
     if (!attachmentsPresent || attachmentIsAudioRecording) {
       return null;
     } else if (attachments.length === 1 && !attachmentIsAudioRecording) {
-      return renderAttachment(attachmentsWithMetadata[0], undefined, true, 0);
+      return renderAttachment(attachmentsWithMetadata[0], undefined, true);
     } else if (attachments.length <= 4 && !attachmentIsAudioRecording) {
       return renderGroup(attachmentsWithMetadata);
     } else {

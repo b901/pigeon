@@ -37,6 +37,8 @@ const SendCaption = ({
   const { sharedData, handleReset } = useShareMenu();
   const { compressMedia, isLoading, error } = useMediaCompressor();
 
+  console.log(sharedData);
+
   const handleSendMessages = useCallback(async () => {
     try {
       setSendingMessagesLoading(true);
@@ -46,6 +48,7 @@ const SendCaption = ({
       for (let data of sharedData) {
         let fileBase64: string | null = null;
         let fileUri = data.data;
+        let newFileName;
 
         // Handle Android 'content://' URIs
         if (Platform.OS === 'android' && fileUri.startsWith('content://')) {
@@ -53,8 +56,8 @@ const SendCaption = ({
             const originalFileName =
               fileUri.split('/').pop() || `temp_${Date.now()}`;
             const mimeType = data.mimeType;
-            const extension = mimeType.split('/')[1] || 'jpg';
-            const newFileName = originalFileName.includes('.')
+            const extension = mimeType.split('/')[1];
+            newFileName = originalFileName.includes('.')
               ? originalFileName
               : `${originalFileName}.${extension}`;
             const newPath = `${FileSystem.cacheDirectory}${newFileName}`;
@@ -106,6 +109,7 @@ const SendCaption = ({
         if (fileBase64) {
           const attachmentMetadata = JSON.stringify({
             type: data.mimeType,
+            fileName: newFileName,
           });
 
           const attachment = {

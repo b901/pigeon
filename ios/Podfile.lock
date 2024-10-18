@@ -1413,6 +1413,8 @@ PODS:
     - FirebaseCoreExtension
     - React-Core
     - RNFBApp
+  - RNFileViewer (2.1.5):
+    - React-Core
   - RNFlashList (1.7.1):
     - DoubleConversion
     - glog
@@ -1457,8 +1459,27 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNKeychain (8.2.0):
+  - RNKeychain (9.0.0):
+    - DoubleConversion
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.01.01.00)
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Codegen
     - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-rendererdebug
+    - React-utils
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - Yoga
   - RNNotifee (7.9.0):
     - React-Core
     - RNNotifee/NotifeeCore (= 7.9.0)
@@ -1995,7 +2016,7 @@ SPEC CHECKSUMS:
   RNFlashList: d12fc0b6c10ebd40f3485f1662c16d294432b6e6
   RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
   RNGestureHandler: 83fd202dbc0b8971414c5c7c56ddd9f5cde05911
-  RNKeychain: bfe3d12bf4620fe488771c414530bf16e88f3678
+  RNKeychain: 2fbd0d0c1edf9b2859d47e9784d4a3f321690adc
   RNNotifee: 935f3ea8c134c88cbf8b13ea0c97c72c09ad2116
   RNPermissions: 8e5f8de95db3a4345df798a41c3633dc93143207
   RNReanimated: e2b3ca09939e02ff62c1d8f408f0d93209c07717
