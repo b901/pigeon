@@ -1667,6 +1667,7 @@ DEPENDENCIES:
   - "RNCPicker (from `../node_modules/@react-native-picker/picker`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
+  - RNFileViewer (from `../node_modules/react-native-file-viewer`)
   - "RNFlashList (from `../node_modules/@shopify/flash-list`)"
   - RNFS (from `../node_modules/react-native-fs`)
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
@@ -1866,6 +1867,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-firebase/app"
   RNFBMessaging:
     :path: "../node_modules/@react-native-firebase/messaging"
+  RNFileViewer:
+    :path: "../node_modules/react-native-file-viewer"
   RNFlashList:
     :path: "../node_modules/@shopify/flash-list"
   RNFS:
@@ -1988,6 +1991,7 @@ SPEC CHECKSUMS:
   RNCPicker: 0b6860a6b208d4046227d2f626ad0722f99a969c
   RNFBApp: 017499cd7ea340963bfac43b4fcb28d2b0b21a09
   RNFBMessaging: 81f9447a3790df25c72753b446247ebeba95b182
+  RNFileViewer: ce7ca3ac370e18554d35d6355cffd7c30437c592
   RNFlashList: d12fc0b6c10ebd40f3485f1662c16d294432b6e6
   RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
   RNGestureHandler: 83fd202dbc0b8971414c5c7c56ddd9f5cde05911

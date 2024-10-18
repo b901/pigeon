@@ -6,6 +6,7 @@ import {
   Platform,
   Pressable,
   Linking,
+  Alert,
 } from 'react-native';
 import IconButton from '~components/IconButton';
 import RoundButton from '~components/RoundButton';
@@ -34,6 +35,14 @@ import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
 import { useRealm } from '@realm/react';
 import ReplyBox from './ReplyBox';
 import useMediaCompressor from '~hooks/useMediaCompressor';
+import { checkFileType } from '~utils/strings';
+import {
+  imageMimeTypes,
+  videoMimeTypes,
+  audioMimeTypes,
+  archiveMimeTypes,
+  documentMimeTypes,
+} from '~constants/mimeTypes';
 
 interface ISendMessageFooterProps {
   audioRecorderPlayer: AudioRecorderPlayer;
@@ -225,9 +234,17 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
 
   const handleOpenDocumentPicker = useCallback(async () => {
     try {
+      const supportedMimeTypes = [
+        ...imageMimeTypes,
+        ...videoMimeTypes,
+        ...audioMimeTypes,
+        ...archiveMimeTypes,
+        ...documentMimeTypes,
+      ];
+
       const result = await DocumentPicker.getDocumentAsync({
-        type: '*/*', // Supports all file types
-        copyToCacheDirectory: true, // Ensures file is accessible
+        type: supportedMimeTypes,
+        copyToCacheDirectory: true,
       });
 
       if (result.canceled) {
@@ -254,17 +271,19 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
 
       setAttachmentAddingLoading(true);
 
+      const fileType = checkFileType(fileMimeType);
+
       if (
-        fileMimeType.startsWith('audio/') ||
-        fileMimeType.startsWith('video/') ||
-        fileMimeType.startsWith('image/')
+        fileType === 'image' ||
+        fileType === 'video' ||
+        fileType === 'audio'
       ) {
         const compressedFile = await compressMedia(fileUri, fileMimeType);
 
         if (compressedFile.success && compressedFile.base64) {
           const fileMetadata = JSON.stringify({
-            fileSize: fileSize,
-            fileName: fileName,
+            fileSize,
+            fileName,
             type: fileMimeType,
           });
 
@@ -280,15 +299,15 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
         } else {
           console.log('Media compression failed.');
         }
-      } else {
+      } else if (fileType === 'document' || fileType === 'archive') {
         try {
           const fileBase64 = await FileSystem.readAsStringAsync(fileUri, {
             encoding: FileSystem.EncodingType.Base64,
           });
 
           const fileMetadata = JSON.stringify({
-            fileSize: fileSize,
-            fileName: fileName,
+            fileSize,
+            fileName,
             type: fileMimeType,
           });
 
@@ -302,8 +321,13 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
 
           setAttachments([...attachments, fileAttachment]);
         } catch (readError) {
-          console.log('Error reading non-media file as base64:', readError);
+          console.log('Error reading file as base64:', readError);
         }
+      } else {
+        Alert.alert(
+          'Unsupported File Type',
+          'The selected file type is not supported. Please select a different file.',
+        );
       }
     } catch (e) {
       console.log('Error in handleOpenDocumentPicker:', e);

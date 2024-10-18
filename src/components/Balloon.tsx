@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
-import { View, StyleSheet, Image, Pressable, Platform } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Image,
+  Pressable,
+  Platform,
+  Linking,
+  Alert,
+} from 'react-native';
+import * as FileSystem from 'expo-file-system';
 import BouncyCheckbox from 'react-native-bouncy-checkbox';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
@@ -7,6 +16,7 @@ import CustomText from '~components/CustomText';
 import ReactionBox from '~components/ReactionBox';
 import ReactionSelector from '~components/ReactionSelector';
 import ReplyBalloon from '~components/ReplyBalloon';
+import FileViewer from 'react-native-file-viewer';
 import Carousel from 'react-native-reanimated-carousel';
 import { checkFileType } from '~utils/strings';
 import {
@@ -20,7 +30,6 @@ import {
   MessageReceivedTicks,
 } from '~assets/icons';
 import Spacer from '~components/Spacer';
-import * as FileSystem from 'expo-file-system';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider';
 import AudioMessageTimer from '~components/AudioMessageTimer';
@@ -194,11 +203,6 @@ const Balloon: React.FC<BalloonProps> = ({
     setActiveSlide(idx);
   }, []);
 
-  const switchedToRegularPress = useMemo(
-    () => selectedMessages.length > 0,
-    [selectedMessages],
-  );
-
   useEffect(() => {
     if (playingAudioId === audioId) {
       const listener = (e: any) => {
@@ -225,6 +229,55 @@ const Balloon: React.FC<BalloonProps> = ({
     setAudioPaused,
     setPlayingAudioId,
   ]);
+
+  const downloadAndOpenFile = useCallback(
+    async (attachment: AttachmentWithMetadata) => {
+      try {
+        const { attachmentMetadata, data } = attachment;
+        const base64Data = data.base64.split(',')[1];
+        const fileType = attachmentMetadata.type || 'application/octet-stream';
+        const fileName = attachmentMetadata.fileName || `file_${Date.now()}`;
+        const fileExtension = fileName.includes('.')
+          ? ''
+          : `.${fileType.split('/')[1] || 'bin'}`;
+        const fullFileName = `${fileName}${fileExtension}`;
+        const fileUri = `${FileSystem.cacheDirectory}${fullFileName}`;
+
+        console.log('Writing file to cache directory...');
+        await FileSystem.writeAsStringAsync(fileUri, base64Data, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        console.log('File written successfully');
+
+        if (Platform.OS === 'android' && fileType === 'video/mp4') {
+          console.log('Attempting to open MP4 file with VLC...');
+          const vlcUrl = `vlc://${fileUri}`;
+          const canOpenVLC = await Linking.canOpenURL(vlcUrl);
+          if (canOpenVLC) {
+            await Linking.openURL(vlcUrl);
+          } else {
+            console.log('VLC not installed or not set as default');
+            await FileViewer.open(fileUri, { showOpenWithDialog: true });
+          }
+        } else {
+          console.log('Attempting to open file...');
+          await FileViewer.open(fileUri, { showOpenWithDialog: true });
+        }
+        console.log('File opened successfully');
+      } catch (error) {
+        console.error('Error in downloadAndOpenFile:', error);
+        if (error instanceof Error) {
+          console.error('Error message:', error.message);
+          console.error('Error stack:', error.stack);
+        }
+        Alert.alert(
+          'Error',
+          'Failed to open the file. Please make sure you have a video player app installed and set as default.',
+        );
+      }
+    },
+    [],
+  );
 
   const startPlayingAudio = useCallback(async () => {
     audioRecorderPlayer.setSubscriptionDuration(0.01);
@@ -296,8 +349,7 @@ const Balloon: React.FC<BalloonProps> = ({
 
   const openImageModal = useCallback(() => {
     const imageAttachments = attachmentsWithMetadata.filter(
-      (att: any) =>
-        checkFileType(att.attachmentMetadata.type || '') === 'image',
+      (att: any) => checkFileType(att.attachmentMetadata.type) === 'image',
     );
     const images = imageAttachments.map((att: any) => ({
       uri: att.data.base64,
@@ -306,7 +358,7 @@ const Balloon: React.FC<BalloonProps> = ({
   }, [attachmentsWithMetadata, handleOpenImageViewModal]);
 
   const renderAttachmentFileIcon = useCallback(
-    (attachmentType: string, lengthIsOne?: boolean) => {
+    (attachmentType?: string, lengthIsOne?: boolean) => {
       if (attachmentType === 'document') {
         return (
           <DocumentAttachment
@@ -345,16 +397,23 @@ const Balloon: React.FC<BalloonProps> = ({
       attachment: AttachmentWithMetadata,
       size?: { width: number; height: number },
       lengthIsOne?: boolean,
-      index?: number,
     ) => {
       const { attachmentMetadata, data } = attachment;
       const attachmentDimensions = size || { width: 250, height: 250 };
 
-      const fileType = checkFileType(attachmentMetadata.type || '');
+      let fileType;
+
+      if (attachmentMetadata.type) {
+        fileType = checkFileType(attachmentMetadata.type);
+      }
+
+      if (fileType === 'unknown') {
+        return null;
+      }
 
       if (fileType === 'image') {
         return (
-          <Pressable onPress={() => openImageModal(index || 0)}>
+          <Pressable onPress={openImageModal}>
             <Image
               source={{ uri: data.base64 }}
               style={styles(attachmentDimensions).imageAttachment}
@@ -363,22 +422,24 @@ const Balloon: React.FC<BalloonProps> = ({
         );
       } else {
         return (
-          <View style={styles(attachmentDimensions).fileAttachment}>
-            {renderAttachmentFileIcon(fileType, lengthIsOne)}
-            <Spacer distance={'h7'} vertical />
-            <CustomText
-              text={attachmentMetadata.fileName || ''}
-              color={colors.white}
-              variant={'h7'}
-              weight={'regular'}
-              ellipsizeMode={'middle'}
-              numberOfLines={1}
-            />
-          </View>
+          <Pressable onPress={() => downloadAndOpenFile(attachment)}>
+            <View style={styles(attachmentDimensions).fileAttachment}>
+              {renderAttachmentFileIcon(fileType, lengthIsOne)}
+              <Spacer distance={'h7'} vertical />
+              <CustomText
+                text={attachmentMetadata.fileName || ''}
+                color={colors.white}
+                variant={'h7'}
+                weight={'regular'}
+                ellipsizeMode={'middle'}
+                numberOfLines={1}
+              />
+            </View>
+          </Pressable>
         );
       }
     },
-    [renderAttachmentFileIcon, openImageModal],
+    [renderAttachmentFileIcon, openImageModal, downloadAndOpenFile],
   );
 
   const renderIcon = useCallback(() => {
@@ -613,13 +674,16 @@ const Balloon: React.FC<BalloonProps> = ({
           <View style={styles().balloonContainer}>
             {isMyBalloon && (
               <BouncyCheckbox
+                isChecked={isSelected}
+                useBuiltInState={false}
                 onPress={handleSelectMessage}
-                unFillColor="transparent"
+                unFillColor={'transparent'}
                 size={normalizeSize(18)}
                 fillColor={colors.primaryBlue}
                 innerIconStyle={{
                   borderColor: colors.primaryBlue,
                 }}
+                style={styles().myBalloonsCheckbox}
               />
             )}
             <View
@@ -643,13 +707,16 @@ const Balloon: React.FC<BalloonProps> = ({
             </View>
             {!isMyBalloon && (
               <BouncyCheckbox
+                isChecked={isSelected}
+                useBuiltInState={false}
                 onPress={handleSelectMessage}
-                unFillColor="transparent"
+                unFillColor={'transparent'}
                 size={normalizeSize(18)}
-                fillColor={colors.primaryBlue}
+                fillColor={colors.tertiaryBlue}
                 innerIconStyle={{
-                  borderColor: colors.primaryBlue,
+                  borderColor: colors.tertiaryBlue,
                 }}
+                style={styles().theirBalloonsCheckbox}
               />
             )}
           </View>
@@ -685,7 +752,7 @@ const styles = (imageSize?: { width: number; height: number }) =>
       backgroundColor: colors.white,
       flexDirection: 'row',
       marginTop: normalizeSize(10),
-      paddingHorizontal: normalizeSize(30),
+      paddingHorizontal: normalizeSize(20),
       paddingVertical: normalizeSize(5),
       justifyContent: 'space-between',
     },
@@ -715,6 +782,12 @@ const styles = (imageSize?: { width: number; height: number }) =>
       borderColor: colors.primaryBlue,
       width: normalizeSize(30),
       height: normalizeSize(30),
+    },
+    myBalloonsCheckbox: {
+      marginRight: normalizeSize(-10),
+    },
+    theirBalloonsCheckbox: {
+      marginLeft: normalizeSize(6),
     },
     balloonTextContainer: {
       paddingVertical: normalizeSize(10),

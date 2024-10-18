@@ -1,37 +1,25 @@
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
+import {
+  imageMimeTypes,
+  videoMimeTypes,
+  audioMimeTypes,
+  archiveMimeTypes,
+  documentMimeTypes,
+} from '~constants/mimeTypes';
 
 dayjs.extend(relativeTime);
 
 export const checkFileType = (mimeType: string): string => {
-  if (mimeType.startsWith('image/')) {
+  if (imageMimeTypes.includes(mimeType)) {
     return 'image';
-  } else if (mimeType.startsWith('video/')) {
+  } else if (videoMimeTypes.includes(mimeType)) {
     return 'video';
-  } else if (mimeType.startsWith('audio/')) {
+  } else if (audioMimeTypes.includes(mimeType)) {
     return 'audio';
-  } else if (
-    [
-      'application/zip',
-      'application/x-rar-compressed',
-      'application/x-7z-compressed',
-      'application/x-tar',
-      'application/x-bzip',
-      'application/x-bzip2',
-    ].includes(mimeType)
-  ) {
+  } else if (archiveMimeTypes.includes(mimeType)) {
     return 'archive';
-  } else if (
-    [
-      'application/pdf',
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.ms-excel',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'application/vnd.ms-powerpoint',
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    ].includes(mimeType)
-  ) {
+  } else if (documentMimeTypes.includes(mimeType)) {
     return 'document';
   } else {
     return 'unknown';
@@ -48,7 +36,7 @@ export const formatDate = (date: string) => {
   const diffHours = now.diff(inputDate, 'hour');
 
   if (diffHours < 24) {
-    return inputDate.format('h:mm A');
+    return inputDate.format('HH:mm');
   } else {
     return inputDate.format('D.M.YY');
   }
