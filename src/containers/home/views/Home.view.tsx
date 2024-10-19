@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   contentContainer: {
-    paddingTop: normalizeSize(20),
+    paddingTop: normalizeSize(10),
     paddingBottom: Platform.select({
       ios: normalizeSize(80),
       android: normalizeSize(60),

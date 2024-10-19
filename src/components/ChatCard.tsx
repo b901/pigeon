@@ -20,16 +20,17 @@ import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeabl
 type ChatCardProps = {
   isLast?: boolean;
   data?: any;
+  setChatIdToDelete: () => void;
 };
 
 interface RightActionsProps {
   dragX: SharedValue<number>;
   handleMarkAsUnread: () => void;
-  handleDelete: () => void;
+  setChatIdToDelete: () => void;
 }
 
 const RightActions: React.FC<RightActionsProps> = React.memo(
-  ({ dragX, handleMarkAsUnread, handleDelete }) => {
+  ({ dragX, handleMarkAsUnread, setChatIdToDelete }) => {
     const { t } = useTranslation();
 
     const animatedStyle = useAnimatedStyle(() => ({
@@ -51,7 +52,7 @@ const RightActions: React.FC<RightActionsProps> = React.memo(
         </Pressable>
         <Pressable
           style={styles.deleteButton}
-          onPress={handleDelete}
+          onPress={setChatIdToDelete}
           accessibilityLabel={t('Delete')}
           accessibilityRole="button">
           <CustomText
@@ -65,7 +66,10 @@ const RightActions: React.FC<RightActionsProps> = React.memo(
   },
 );
 
-export const ChatCard: React.FC<ChatCardProps> = ({ data }) => {
+export const ChatCard: React.FC<ChatCardProps> = ({
+  data,
+  setChatIdToDelete,
+}) => {
   const realm = useRealm();
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
@@ -77,27 +81,6 @@ export const ChatCard: React.FC<ChatCardProps> = ({ data }) => {
   const handleMarkAsUnread = useCallback(() => {
     console.log('Mark as unread pressed');
   }, []);
-
-  const handleDelete = useCallback(() => {
-    realm.write(() => {
-      const chatToDelete = realm.objectForPrimaryKey(
-        REALM_SCHEMA_NAMES.CHAT,
-        chatData?._id,
-      );
-
-      const messagesToDelete = realm
-        .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatData?._id}"`);
-
-      if (chatToDelete) {
-        realm.delete(chatToDelete);
-      }
-
-      if (messagesToDelete.length > 0) {
-        realm.delete(messagesToDelete);
-      }
-    });
-  }, [realm, chatData?._id]);
 
   const messagesData: any = useMemo(() => {
     return realm
@@ -197,11 +180,11 @@ export const ChatCard: React.FC<ChatCardProps> = ({ data }) => {
     (_: SharedValue<number>, dragX: SharedValue<number>) => (
       <RightActions
         dragX={dragX}
-        handleDelete={handleDelete}
+        setChatIdToDelete={setChatIdToDelete}
         handleMarkAsUnread={handleMarkAsUnread}
       />
     ),
-    [handleDelete, handleMarkAsUnread],
+    [setChatIdToDelete, handleMarkAsUnread],
   );
 
   return (
