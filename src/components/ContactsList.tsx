@@ -10,6 +10,10 @@ import SendCaption from '~components/SendCaption';
 import { useShareMenu } from '~providers/ShareMenuProvider';
 import { useNavigation } from '@react-navigation/native';
 import { LocalSearchHeader } from '~containers/navigation/components/headers';
+import { useRealm } from '@realm/react';
+import { generateNewUUID } from '~utils/cryptographyHelpers';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import SCREENS from '~constants/screens';
 
 type Contact = {
   _id: string;
@@ -26,10 +30,11 @@ const ContactsList = ({
   showSendCaption = false,
   HeaderTitle,
 }: ContactsListProps) => {
+  const realm = useRealm();
   const { contacts } = useContacts();
   const [sendingMessagesLoading, setSendingMessagesLoading] = useState(false);
-  const [selectedContacts, setSelectedContacts] = useState<Contact[]>([]);
-  const navigation = useNavigation();
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const navigation = useNavigation<any>();
   const parentNavigation = navigation.getParent();
   const { handleReset } = useShareMenu();
   const [searchValue, setSearchValue] = useState('');
@@ -64,14 +69,11 @@ const ContactsList = ({
   }, [handleReset, searchValue, resetSearch, handleSearch, HeaderTitle]);
 
   useLayoutEffect(() => {
-    // NOTE: This is a workaround to set the header on the parent navigator because Material Top Tab Navigator doesn't support headers
-    // Use parentNavigation to set the header on the parent navigator
     if (parentNavigation) {
       parentNavigation.setOptions({
         header: memoizedHeader,
       });
     } else {
-      // If there's no parent, set options on the current navigator
       navigation.setOptions({
         header: memoizedHeader,
       });
@@ -79,26 +81,17 @@ const ContactsList = ({
   }, [parentNavigation, navigation, memoizedHeader]);
 
   const handleSelectItem = useCallback((contact: Contact) => {
-    setSelectedContacts(prevSelectedContacts => {
-      const isAlreadySelected = prevSelectedContacts.some(
-        selectedContact => selectedContact._id === contact._id,
-      );
-
-      if (isAlreadySelected) {
-        return prevSelectedContacts.filter(
-          selectedContact => selectedContact._id !== contact._id,
-        );
-      } else {
-        return [...prevSelectedContacts, contact];
-      }
-    });
+    setSelectedContact(prevSelectedContact =>
+      prevSelectedContact && prevSelectedContact._id === contact._id
+        ? null
+        : contact,
+    );
   }, []);
 
   const renderItem = useCallback(
     ({ item }: { item: Contact }) => {
-      const isSelectedContact = selectedContacts.some(
-        selectedItem => selectedItem._id === item._id,
-      );
+      const isSelectedContact =
+        (selectedContact && selectedContact._id === item._id) || undefined;
 
       const selectItem = () => handleSelectItem(item);
 
@@ -112,8 +105,43 @@ const ContactsList = ({
         />
       );
     },
-    [handleSelectItem, selectedContacts, sendingMessagesLoading, searchValue],
+    [handleSelectItem, selectedContact, sendingMessagesLoading, searchValue],
   );
+
+  const startNewChat = useCallback(() => {
+    if (selectedContact) {
+      const existingChat = realm
+        .objects(REALM_SCHEMA_NAMES.CHAT)
+        .filtered(`ANY members == '${selectedContact?._id}'`);
+
+      if (existingChat.length > 0) {
+        navigation.navigate(SCREENS.CHAT, {
+          chatId: existingChat[0]._id,
+        });
+        return;
+      } else {
+        const newChat = {
+          _id: generateNewUUID(),
+          members: [selectedContact._id],
+          isNew: false,
+          isMuted: false,
+          isHidden: false,
+          isPinned: false,
+          isMarkedAsUnread: false,
+        };
+
+        const writtenNewChat = realm.write(() => {
+          return realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
+        });
+
+        if (writtenNewChat) {
+          navigation.navigate(SCREENS.CHAT, {
+            chatId: newChat._id,
+          });
+        }
+      }
+    }
+  }, [selectedContact, realm, navigation]);
 
   return (
     <>
@@ -124,23 +152,21 @@ const ContactsList = ({
         contentContainerStyle={styles.contentContainer}
         data={filteredContacts}
         renderItem={renderItem}
-        extraData={selectedContacts}
+        extraData={selectedContact}
       />
-      {!showSendCaption && selectedContacts.length > 0 && (
+      {!showSendCaption && selectedContact && (
         <Button
           overlay
-          label={
-            selectedContacts.length > 1 ? 'Start group chat' : 'Start chat'
-          }
-          onPress={() => {}}
+          label="Start chat"
+          onPress={startNewChat}
           style={styles.button}
         />
       )}
-      {showSendCaption && (
+      {showSendCaption && selectedContact && (
         <SendCaption
           setSendingMessagesLoading={setSendingMessagesLoading}
-          setSelectedContacts={setSelectedContacts}
-          selectedContacts={selectedContacts}
+          setSelectedContact={setSelectedContact}
+          selectedContact={selectedContact}
           sendingMessagesLoading={sendingMessagesLoading}
         />
       )}
