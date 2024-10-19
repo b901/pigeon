@@ -21,6 +21,7 @@ import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
 import { colors } from '~constants/colors';
+import ImageViewModal from '~components/ImageViewModal';
 
 type MessagesListProps = {
   chatMember: any;
@@ -62,6 +63,10 @@ const MessagesList: React.FC<MessagesListProps> = ({
     reset,
     findMessage,
   } = useChatsAndGroups();
+  const [imagesToOpenInViewModal, setImagesToOpenInViewModal] = useState<
+    { uri: string }[]
+  >([]);
+  const [isImageViewModalVisible, setIsImageViewModalVisible] = useState(false);
   const isFocused = useIsFocused();
 
   const handleFetchPaginatedMessages = useCallback(() => {
@@ -97,10 +102,8 @@ const MessagesList: React.FC<MessagesListProps> = ({
           setScrollToIndex(result.index);
           setHighlightedMessageId(messageId);
 
-          // This function will retry scrolling until the message is fully rendered
           const ensureMessageRendered = (retryCount = 0) => {
             if (balloonHeightCache.current[messageId] || retryCount > 10) {
-              // Message is rendered or max retries reached, do nothing
               return;
             } else {
               // Retry scrolling to the index after a short delay
@@ -110,8 +113,8 @@ const MessagesList: React.FC<MessagesListProps> = ({
                   animated: false,
                   viewPosition: 0.5,
                 });
-                ensureMessageRendered(retryCount + 1); // Retry
-              }, 100); // Adjust delay as needed
+                ensureMessageRendered(retryCount + 1);
+              }, 100);
             }
           };
 
@@ -134,7 +137,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
         animated: false,
         viewPosition: 0.5,
       });
-      setScrollToIndex(null); // Reset after scrolling
+      setScrollToIndex(null);
     }
   }, [scrollToIndex]);
 
@@ -164,6 +167,15 @@ const MessagesList: React.FC<MessagesListProps> = ({
     }
   }, []);
 
+  const handleOpenImageViewModal = useCallback((images: { uri: string }[]) => {
+    setImagesToOpenInViewModal(images);
+    setIsImageViewModalVisible(true);
+  }, []);
+
+  const handleCloseImageViewModal = useCallback(() => {
+    setIsImageViewModalVisible(false);
+  }, []);
+
   const renderBalloon = useCallback(
     ({ item }: { item: any }) => {
       arrivedMessageRendered.current = true;
@@ -186,6 +198,7 @@ const MessagesList: React.FC<MessagesListProps> = ({
           selectMessages={selectMessages}
           selectedMessages={selectedMessages}
           onLayout={onLayout}
+          handleOpenImageViewModal={handleOpenImageViewModal}
         />
       );
     },
@@ -200,12 +213,13 @@ const MessagesList: React.FC<MessagesListProps> = ({
       highlightedMessageId,
       handleBalloonLayout,
       messageIdToOpenReactionBox,
+      handleOpenImageViewModal,
     ],
   );
 
   const ChatFooterComponent = useCallback(() => {
     if (isFetching) {
-      return <ActivityIndicator size="large" color={colors.gray} />;
+      return <ActivityIndicator size={'large'} color={colors.gray} />;
     }
 
     return null;
@@ -218,31 +232,38 @@ const MessagesList: React.FC<MessagesListProps> = ({
   const validMessages = chatMessages.filter((msg: any) => msg.isValid());
 
   return (
-    <TouchableWithoutFeedback onPress={handleCloseReactionBox}>
-      <View style={styles.container}>
-        <FlashList
-          ref={messagesListRef}
-          overrideItemLayout={overrideItemLayout}
-          ListFooterComponent={ChatHeaderComponent}
-          ListHeaderComponent={ChatFooterComponent}
-          keyExtractor={(item: any) => item._id}
-          inverted
-          refreshing={isFetching}
-          onEndReachedThreshold={0.01}
-          onEndReached={handleFetchPaginatedMessages}
-          estimatedItemSize={normalizeSize(100)}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.contentContainer}
-          data={validMessages}
-          renderItem={renderBalloon}
-          extraData={[
-            selectedMessages.length,
-            chatMember?.status,
-            highlightedMessageId,
-          ]}
-        />
-      </View>
-    </TouchableWithoutFeedback>
+    <>
+      <TouchableWithoutFeedback onPress={handleCloseReactionBox}>
+        <View style={styles.container}>
+          <FlashList
+            ref={messagesListRef}
+            overrideItemLayout={overrideItemLayout}
+            ListFooterComponent={ChatHeaderComponent}
+            ListHeaderComponent={ChatFooterComponent}
+            keyExtractor={(item: any) => item._id}
+            inverted
+            refreshing={isFetching}
+            onEndReachedThreshold={0.01}
+            onEndReached={handleFetchPaginatedMessages}
+            estimatedItemSize={normalizeSize(100)}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.contentContainer}
+            data={validMessages}
+            renderItem={renderBalloon}
+            extraData={[
+              selectedMessages.length,
+              chatMember?.status,
+              highlightedMessageId,
+            ]}
+          />
+        </View>
+      </TouchableWithoutFeedback>
+      <ImageViewModal
+        images={imagesToOpenInViewModal}
+        visible={isImageViewModalVisible}
+        handleClose={handleCloseImageViewModal}
+      />
+    </>
   );
 };
 

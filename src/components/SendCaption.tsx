@@ -15,6 +15,7 @@ import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import useMediaCompressor from '~hooks/useMediaCompressor';
 import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens';
+import { checkFileType } from '~utils/strings';
 
 type SendCaptionProps = {
   setSendingMessagesLoading: (loading: boolean) => void;
@@ -36,6 +37,8 @@ const SendCaption = ({
   const { sharedData, handleReset } = useShareMenu();
   const { compressMedia, isLoading, error } = useMediaCompressor();
 
+  console.log(sharedData);
+
   const handleSendMessages = useCallback(async () => {
     try {
       setSendingMessagesLoading(true);
@@ -45,15 +48,16 @@ const SendCaption = ({
       for (let data of sharedData) {
         let fileBase64: string | null = null;
         let fileUri = data.data;
+        let newFileName;
 
         // Handle Android 'content://' URIs
         if (Platform.OS === 'android' && fileUri.startsWith('content://')) {
           try {
             const originalFileName =
               fileUri.split('/').pop() || `temp_${Date.now()}`;
-            const mimeType = data.mimeType || 'image/jpeg'; // Default to 'image/jpeg' if MIME type is unavailable
-            const extension = mimeType.split('/')[1] || 'jpg'; // Extract extension from MIME type
-            const newFileName = originalFileName.includes('.')
+            const mimeType = data.mimeType;
+            const extension = mimeType.split('/')[1];
+            newFileName = originalFileName.includes('.')
               ? originalFileName
               : `${originalFileName}.${extension}`;
             const newPath = `${FileSystem.cacheDirectory}${newFileName}`;
@@ -77,17 +81,35 @@ const SendCaption = ({
           continue;
         }
 
-        const compressed = await compressMedia(fileUri, data.mimeType);
-        if (compressed.success && compressed.base64) {
-          fileBase64 = compressed.base64;
+        const fileType = checkFileType(data.mimeType);
+
+        if (
+          fileType === 'audio' ||
+          fileType === 'video' ||
+          fileType === 'image'
+        ) {
+          const compressed = await compressMedia(fileUri, data.mimeType);
+          if (compressed.success && compressed.base64) {
+            fileBase64 = compressed.base64;
+          } else {
+            console.warn(`Compression failed for file: ${fileUri}`);
+            continue; // Skip this attachment
+          }
         } else {
-          console.warn(`Compression failed for file: ${fileUri}`);
-          continue; // Skip this attachment
+          try {
+            fileBase64 = await FileSystem.readAsStringAsync(fileUri, {
+              encoding: FileSystem.EncodingType.Base64,
+            });
+          } catch (readError) {
+            console.warn(`Read error for file: ${fileUri}`);
+            continue;
+          }
         }
 
         if (fileBase64) {
           const attachmentMetadata = JSON.stringify({
             type: data.mimeType,
+            fileName: newFileName,
           });
 
           const attachment = {
