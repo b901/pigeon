@@ -7,14 +7,14 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
+import ChatCardSeparator from '~components/ChatCardSeparator';
 
 const ChatsView = () => {
   useChangeAndroidNavBarColor();
   const { chats } = useChatsAndGroups();
 
-  const renderItem = ({ item, index }: { item: any; index: number }) => {
-    const isLast = index === chats?.length - 1;
-    return <ChatCard data={item} isLast={isLast} />;
+  const renderItem = ({ item }: { item: any }) => {
+    return <ChatCard data={item} />;
   };
 
   return (
@@ -27,17 +27,7 @@ const ChatsView = () => {
         contentContainerStyle={styles.contentContainer}
         data={chats}
         renderItem={renderItem}
-        ItemSeparatorComponent={() => (
-          <View
-            style={{
-              height: 1,
-              width: 100,
-              backgroundColor: 'black',
-              alignSelf: 'center',
-              marginVertical: normalizeSize(10),
-            }}
-          />
-        )}
+        ItemSeparatorComponent={ChatCardSeparator}
       />
     </View>
   );

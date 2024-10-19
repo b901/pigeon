@@ -23,30 +23,18 @@ type ChatCardProps = {
 };
 
 interface RightActionsProps {
-  progress: SharedValue<number>;
   dragX: SharedValue<number>;
+  handleMarkAsUnread: () => void;
+  handleDelete: () => void;
 }
 
-// Separate component for Right Actions
 const RightActions: React.FC<RightActionsProps> = React.memo(
-  ({ progress, dragX }) => {
+  ({ dragX, handleMarkAsUnread, handleDelete }) => {
     const { t } = useTranslation();
 
     const animatedStyle = useAnimatedStyle(() => ({
-      transform: [{ translateX: dragX.value + 160 }], // Total action width (2 buttons x 80)
+      transform: [{ translateX: dragX.value + 160 }],
     }));
-
-    const handleMarkAsUnread = () => {
-      // Placeholder for Mark as Unread action
-      console.log('Mark as Unread pressed');
-      // Implement your logic here
-    };
-
-    const handleDelete = () => {
-      // Placeholder for Delete action
-      console.log('Delete pressed');
-      // Implement your logic here
-    };
 
     return (
       <Reanimated.View style={[styles.rightActionsContainer, animatedStyle]}>
@@ -77,11 +65,39 @@ const RightActions: React.FC<RightActionsProps> = React.memo(
   },
 );
 
-export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
+export const ChatCard: React.FC<ChatCardProps> = ({ data }) => {
   const realm = useRealm();
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
   const [chatData, setChatData] = React.useState<any>(null);
+
+  const isNew = chatData?.isNew;
+  const createdAt = chatData?.members[0].createdAt;
+
+  const handleMarkAsUnread = useCallback(() => {
+    console.log('Mark as unread pressed');
+  }, []);
+
+  const handleDelete = useCallback(() => {
+    realm.write(() => {
+      const chatToDelete = realm.objectForPrimaryKey(
+        REALM_SCHEMA_NAMES.CHAT,
+        chatData?._id,
+      );
+
+      const messagesToDelete = realm
+        .objects(REALM_SCHEMA_NAMES.MESSAGE)
+        .filtered(`chatId == "${chatData?._id}"`);
+
+      if (chatToDelete) {
+        realm.delete(chatToDelete);
+      }
+
+      if (messagesToDelete.length > 0) {
+        realm.delete(messagesToDelete);
+      }
+    });
+  }, [realm, chatData?._id]);
 
   const messagesData: any = useMemo(() => {
     return realm
@@ -98,8 +114,8 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
     );
   }, [messagesData, chatData]);
 
-  const handleNavigateToChat = () => {
-    if (chatData?.isNew) {
+  const handleNavigateToChat = useCallback(() => {
+    if (isNew) {
       realm.write(() => {
         const objectToUpdate = realm.objectForPrimaryKey(
           REALM_SCHEMA_NAMES.CHAT,
@@ -112,7 +128,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
       });
     }
     navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id });
-  };
+  }, [isNew, chatData?._id, realm, navigation]);
 
   useEffect(() => {
     if (data) {
@@ -129,7 +145,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
     }
   }, [data, realm]);
 
-  const renderDot = () => {
+  const renderDot = useCallback(() => {
     if (messagesFilteredByStatusAndFrom.length > 0) {
       return (
         <View style={styles.dot}>
@@ -148,10 +164,10 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
     }
 
     return null;
-  };
+  }, [messagesFilteredByStatusAndFrom.length]);
 
-  const renderNewLabelOrDate = () => {
-    if (chatData?.isNew) {
+  const renderNewLabelOrDate = useCallback(() => {
+    if (isNew) {
       return (
         <View style={styles.newLabelContainer}>
           <CustomText
@@ -167,7 +183,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
     return (
       <>
         <CustomText
-          text={formatDate(chatData?.members[0].createdAt)}
+          text={formatDate(createdAt)}
           color={colors.shadowBlue}
           variant={'h7'}
           weight={'medium'}
@@ -175,14 +191,17 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
         {renderDot()}
       </>
     );
-  };
+  }, [isNew, createdAt, renderDot, t]);
 
-  // Memoize renderRightActions to prevent unnecessary re-renders
   const renderRightActions = useCallback(
-    (progress: SharedValue<number>, dragX: SharedValue<number>) => (
-      <RightActions progress={progress} dragX={dragX} />
+    (_: SharedValue<number>, dragX: SharedValue<number>) => (
+      <RightActions
+        dragX={dragX}
+        handleDelete={handleDelete}
+        handleMarkAsUnread={handleMarkAsUnread}
+      />
     ),
-    [],
+    [handleDelete, handleMarkAsUnread],
   );
 
   return (
@@ -250,12 +269,6 @@ const styles = StyleSheet.create({
   dateContainer: {
     justifyContent: 'center',
     alignItems: 'flex-end',
-  },
-  bottomBorder: {
-    height: 1,
-    width: '80%',
-    backgroundColor: colors.bluishWhiteDark,
-    marginTop: normalizeSize(30),
   },
   dot: {
     width: normalizeSize(19),

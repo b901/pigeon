@@ -12,6 +12,7 @@ import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { getData, removeData } from '~utils/asyncStorage';
 import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
+import ChatCardSeparator from '~components/ChatCardSeparator';
 
 const HomeView = ({ route }: { route: any }) => {
   useInitializeServerHandshake();
@@ -22,9 +23,8 @@ const HomeView = ({ route }: { route: any }) => {
 
   const { params } = route;
 
-  const renderItem = ({ item, index }: { item: any; index: number }) => {
-    const isLast = index === chats?.length - 1;
-    return <ChatCard data={item} isLast={isLast} />;
+  const renderItem = ({ item }: { item: any }) => {
+    return <ChatCard data={item} />;
   };
 
   useEffect(() => {
@@ -60,6 +60,7 @@ const HomeView = ({ route }: { route: any }) => {
         renderItem={renderItem}
         extraData={chatMessages}
         ListEmptyComponent={ChatListEmptyComponent}
+        ItemSeparatorComponent={ChatCardSeparator}
       />
     </View>
   );
