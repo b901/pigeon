@@ -1,8 +1,7 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
-  TextInput,
   Platform,
   Pressable,
   Linking,
@@ -43,6 +42,10 @@ import {
   archiveMimeTypes,
   documentMimeTypes,
 } from '~constants/mimeTypes';
+import PasteInput, {
+  PastedFile,
+  PasteInputRef,
+} from '@mattermost/react-native-paste-input';
 
 interface ISendMessageFooterProps {
   audioRecorderPlayer: AudioRecorderPlayer;
@@ -62,6 +65,14 @@ interface ISendMessageFooterProps {
   ) => void;
 }
 
+interface Attachment {
+  id: string;
+  description: string;
+  data: {
+    base64: string;
+  };
+}
+
 const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   audioRecorderPlayer,
   chatId,
@@ -69,12 +80,13 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   repliedToMessage,
   setRepliedToMessage,
 }) => {
+  const pasteInputRef = useRef<PasteInputRef>(null);
   const realm = useRealm();
   const [newMessageText, setNewMessageText] = useState('');
   const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
   const [messageSendingLoading, setMessageSendingLoading] = useState(false);
   const [audioRecordingTime, setAudioRecordingTime] = useState(0);
-  const [attachments, setAttachments] = useState<any>([]);
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
   const { compressMedia, isLoading, error } = useMediaCompressor();
 
   const isAudioRecordingInProgress = audioRecordingTime > 0;
@@ -503,6 +515,89 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     isLoading,
   ]);
 
+  const handlePaste = useCallback(
+    (e: string | null | undefined, files: PastedFile[]) => {
+      if (e) {
+        console.error('Error pasting files:', e);
+        Alert.alert('Error', 'Failed to paste files. Please try again.');
+        return;
+      }
+
+      setAttachmentAddingLoading(true);
+
+      const processFiles = async () => {
+        try {
+          for (const file of files) {
+            const { fileName, fileSize, type, uri } = file;
+            const fileType = checkFileType(type);
+
+            let attachment: Attachment | undefined;
+
+            if (
+              fileType === 'image' ||
+              fileType === 'video' ||
+              fileType === 'audio'
+            ) {
+              const compressedFile = await compressMedia(uri, type);
+
+              if (compressedFile.success && compressedFile.base64) {
+                attachment = {
+                  id: generateNewUUID(),
+                  description: JSON.stringify({
+                    fileName,
+                    fileSize,
+                    type,
+                  }),
+                  data: {
+                    base64: compressedFile.base64,
+                  },
+                };
+              } else {
+                console.log('Media compression failed for:', fileName);
+                continue;
+              }
+            } else if (fileType === 'document' || fileType === 'archive') {
+              const fileBase64 = await FileSystem.readAsStringAsync(uri, {
+                encoding: FileSystem.EncodingType.Base64,
+              });
+
+              attachment = {
+                id: generateNewUUID(),
+                description: JSON.stringify({
+                  fileName,
+                  fileSize,
+                  type,
+                }),
+                data: {
+                  base64: `data:${type};base64,${fileBase64}`,
+                },
+              };
+            } else {
+              console.log('Unsupported file type:', type);
+              continue;
+            }
+
+            setAttachments((prevAttachments: Attachment[]) => [
+              ...prevAttachments,
+              attachment as Attachment,
+            ]);
+          }
+        } catch (err) {
+          console.error('Error handling pasted files:', err);
+          Alert.alert(
+            'Error',
+            'Failed to process pasted files. Please try again.',
+          );
+        } finally {
+          setAttachmentAddingLoading(false);
+        }
+      };
+
+      processFiles();
+    },
+    [compressMedia, setAttachments, setAttachmentAddingLoading],
+  );
+
   const renderRecordingProgressOrTextInput = useCallback(() => {
     if (isAudioRecordingInProgress) {
       return (
@@ -543,7 +638,9 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
             }
           />
           <View style={styles.verticalSeparator} />
-          <TextInput
+          <PasteInput
+            ref={pasteInputRef}
+            disableCopyPaste={false}
             value={newMessageText}
             onChangeText={setNewMessageText}
             style={styles.textInput}
@@ -553,6 +650,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
             }
             multiline
             scrollEnabled
+            onPaste={handlePaste}
           />
         </>
       );
@@ -570,6 +668,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     attachmentsPresent,
     audioRecorderPlayer,
     isLoading,
+    handlePaste,
   ]);
 
   const renderReplyBox = useCallback(() => {
