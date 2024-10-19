@@ -1,4 +1,10 @@
-import React, { useLayoutEffect, useCallback, useState, useMemo } from 'react';
+import React, {
+  useLayoutEffect,
+  useCallback,
+  useState,
+  useMemo,
+  useEffect,
+} from 'react';
 import { StyleSheet } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import SearchContactsItem from '~components/SearchContactsItem';
@@ -8,7 +14,7 @@ import Button from '~components/Button';
 import { distances } from '~constants/distances';
 import SendCaption from '~components/SendCaption';
 import { useShareMenu } from '~providers/ShareMenuProvider';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { LocalSearchHeader } from '~containers/navigation/components/headers';
 import { useRealm } from '@realm/react';
 import { generateNewUUID } from '~utils/cryptographyHelpers';
@@ -32,6 +38,7 @@ const ContactsList = ({
 }: ContactsListProps) => {
   const realm = useRealm();
   const { contacts } = useContacts();
+  const isFocused = useIsFocused();
   const [sendingMessagesLoading, setSendingMessagesLoading] = useState(false);
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const navigation = useNavigation<any>();
@@ -67,6 +74,12 @@ const ContactsList = ({
       />
     );
   }, [handleReset, searchValue, resetSearch, handleSearch, HeaderTitle]);
+
+  useEffect(() => {
+    if (isFocused) {
+      setSelectedContact(null);
+    }
+  }, [isFocused]);
 
   useLayoutEffect(() => {
     if (parentNavigation) {

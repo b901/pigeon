@@ -27,6 +27,17 @@ const ChatsView = () => {
         contentContainerStyle={styles.contentContainer}
         data={chats}
         renderItem={renderItem}
+        ItemSeparatorComponent={() => (
+          <View
+            style={{
+              height: 1,
+              width: 100,
+              backgroundColor: 'black',
+              alignSelf: 'center',
+              marginVertical: normalizeSize(10),
+            }}
+          />
+        )}
       />
     </View>
   );

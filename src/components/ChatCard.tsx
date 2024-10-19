@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useCallback } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
@@ -11,11 +11,71 @@ import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { formatDate } from '~utils/strings';
+import Reanimated, {
+  useAnimatedStyle,
+  SharedValue,
+} from 'react-native-reanimated';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 type ChatCardProps = {
   isLast?: boolean;
   data?: any;
 };
+
+interface RightActionsProps {
+  progress: SharedValue<number>;
+  dragX: SharedValue<number>;
+}
+
+// Separate component for Right Actions
+const RightActions: React.FC<RightActionsProps> = React.memo(
+  ({ progress, dragX }) => {
+    const { t } = useTranslation();
+
+    const animatedStyle = useAnimatedStyle(() => ({
+      transform: [{ translateX: dragX.value + 160 }], // Total action width (2 buttons x 80)
+    }));
+
+    const handleMarkAsUnread = () => {
+      // Placeholder for Mark as Unread action
+      console.log('Mark as Unread pressed');
+      // Implement your logic here
+    };
+
+    const handleDelete = () => {
+      // Placeholder for Delete action
+      console.log('Delete pressed');
+      // Implement your logic here
+    };
+
+    return (
+      <Reanimated.View style={[styles.rightActionsContainer, animatedStyle]}>
+        <Pressable
+          style={styles.markAsUnreadButton}
+          onPress={handleMarkAsUnread}
+          accessibilityLabel={t('Mark as Unread')}
+          accessibilityRole="button">
+          <CustomText
+            text={t('Mark as Unread')}
+            color={colors.white}
+            weight={'medium'}
+          />
+        </Pressable>
+        <Pressable
+          style={styles.deleteButton}
+          onPress={handleDelete}
+          accessibilityLabel={t('Delete')}
+          accessibilityRole="button">
+          <CustomText
+            text={t('Delete')}
+            color={colors.white}
+            weight={'medium'}
+          />
+        </Pressable>
+      </Reanimated.View>
+    );
+  },
+);
 
 export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
   const realm = useRealm();
@@ -117,50 +177,66 @@ export const ChatCard: React.FC<ChatCardProps> = ({ isLast, data }) => {
     );
   };
 
+  // Memoize renderRightActions to prevent unnecessary re-renders
+  const renderRightActions = useCallback(
+    (progress: SharedValue<number>, dragX: SharedValue<number>) => (
+      <RightActions progress={progress} dragX={dragX} />
+    ),
+    [],
+  );
+
   return (
-    <Pressable style={styles.pressableContainer} onPress={handleNavigateToChat}>
-      <View
-        style={[
-          styles.containerChat,
-          chatData?.isNew && styles.containerNewChat,
-        ]}>
-        <View style={styles.imageContainer}>
-          <Avatar
-            avatar={chatData?.members?.[0].avatar}
-            displayName={chatData?.members?.[0].displayName}
-            variant={'h4'}
-          />
+    <ReanimatedSwipeable
+      renderRightActions={renderRightActions}
+      friction={2}
+      rightThreshold={40}>
+      <Pressable
+        style={styles.pressableContainer}
+        onPress={handleNavigateToChat}>
+        <View
+          style={[
+            styles.containerChat,
+            chatData?.isNew && styles.containerNewChat,
+          ]}>
+          <View style={styles.imageContainer}>
+            <Avatar
+              avatar={chatData?.members?.[0].avatar}
+              displayName={chatData?.members?.[0].displayName}
+              variant={'h4'}
+            />
+          </View>
+          <Spacer distance={'h5'} />
+          <View style={styles.textContainer}>
+            <CustomText
+              variant={'h4'}
+              color={colors.black}
+              text={chatData?.members?.[0].displayName}
+              weight={'medium'}
+            />
+            <CustomText
+              customStyle={styles.lastText}
+              variant={'h6'}
+              color={colors.darkGray}
+              weight={'regular'}
+              text={
+                chatData?.isNew || !lastMessage
+                  ? t('startChatNow')
+                  : lastMessage
+              }
+              numberOfLines={1}
+            />
+          </View>
+          <View style={styles.dateContainer}>{renderNewLabelOrDate()}</View>
         </View>
-        <Spacer distance={'h5'} />
-        <View style={styles.textContainer}>
-          <CustomText
-            variant={'h4'}
-            color={colors.black}
-            text={chatData?.members?.[0].displayName}
-            weight={'medium'}
-          />
-          <CustomText
-            customStyle={styles.lastText}
-            variant={'h6'}
-            color={colors.darkGray}
-            weight={'regular'}
-            text={
-              chatData?.isNew || !lastMessage ? t('startChatNow') : lastMessage
-            }
-            numberOfLines={1}
-          />
-        </View>
-        <View style={styles.dateContainer}>{renderNewLabelOrDate()}</View>
-      </View>
-      {!isLast && <View style={styles.bottomBorder} />}
-    </Pressable>
+      </Pressable>
+    </ReanimatedSwipeable>
   );
 };
 
 const styles = StyleSheet.create({
   pressableContainer: {
     paddingHorizontal: normalizeSize(30),
-    marginBottom: normalizeSize(30),
+    paddingVertical: normalizeSize(10),
     alignItems: 'center',
   },
   imageContainer: {
@@ -209,6 +285,25 @@ const styles = StyleSheet.create({
   },
   lastText: {
     maxWidth: '95%',
+  },
+  rightActionsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: 160, // Total width for two buttons (80 each)
+  },
+  markAsUnreadButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 80,
+    height: '100%',
+    backgroundColor: colors.orange, // Customize as needed
+  },
+  deleteButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 80,
+    height: '100%',
+    backgroundColor: colors.red, // Customize as needed
   },
 });
 
