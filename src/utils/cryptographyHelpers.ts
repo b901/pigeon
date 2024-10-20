@@ -427,8 +427,31 @@ export const receiveMessage = async (
       isPinned: false,
     };
 
+    const existingChat = realm.objectForPrimaryKey(
+      REALM_SCHEMA_NAMES.CHAT,
+      unpackedDidCommMessage.body.chatId,
+    );
+
+    const existingContact = realm
+      .objects(REALM_SCHEMA_NAMES.CONTACT)
+      .filtered(`theirDid == "${unpackedDidCommMessage.from}"`);
+
+    if (!existingChat) {
+      realm.write(() => {
+        realm.create(REALM_SCHEMA_NAMES.CHAT, {
+          _id: unpackedDidCommMessage.body.chatId,
+          members: [existingContact[0]._id],
+          isNew: false,
+          isMuted: false,
+          isHidden: false,
+          isPinned: false,
+          isMarkedAsUnread: false,
+        });
+      });
+    }
+
     realm.write(() => {
-      return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+      realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
     });
   }
 };

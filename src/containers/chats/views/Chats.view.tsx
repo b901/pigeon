@@ -45,14 +45,14 @@ const ChatsView = () => {
     });
   }, [chatIdToDelete, realm]);
 
-  const renderItem = ({ item }: { item: any }) => {
+  const renderItem = useCallback(({ item }: { item: any }) => {
     return (
       <ChatCard
         data={item}
         setChatIdToDelete={() => setChatIdToDelete(item?._id)}
       />
     );
-  };
+  }, []);
 
   const closeDeletionModal = useCallback(() => {
     setChatIdToDelete(null);

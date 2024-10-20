@@ -76,7 +76,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({
   const [chatData, setChatData] = React.useState<any>(null);
 
   const isNew = chatData?.isNew;
-  const createdAt = chatData?.members[0].createdAt;
+  const createdAt = chatData?.members?.[0]?.createdAt;
 
   const handleMarkAsUnread = useCallback(() => {
     console.log('Mark as unread pressed');
@@ -93,7 +93,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({
 
   const messagesFilteredByStatusAndFrom = useMemo(() => {
     return messagesData.filtered(
-      `status != "read" && didCommMessage.from != "${chatData?.members[0].myDid}"`,
+      `status != "read" && didCommMessage.from != "${chatData?.members?.[0]?.myDid}"`,
     );
   }, [messagesData, chatData]);
 
@@ -202,8 +202,8 @@ export const ChatCard: React.FC<ChatCardProps> = ({
           ]}>
           <View style={styles.imageContainer}>
             <Avatar
-              avatar={chatData?.members?.[0].avatar}
-              displayName={chatData?.members?.[0].displayName}
+              avatar={chatData?.members?.[0]?.avatar}
+              displayName={chatData?.members?.[0]?.displayName}
               variant={'h4'}
             />
           </View>
@@ -212,7 +212,7 @@ export const ChatCard: React.FC<ChatCardProps> = ({
             <CustomText
               variant={'h4'}
               color={colors.black}
-              text={chatData?.members?.[0].displayName}
+              text={chatData?.members?.[0]?.displayName}
               weight={'medium'}
             />
             <CustomText

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatCard from '~components/ChatCard';
@@ -13,8 +13,15 @@ import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { getData, removeData } from '~utils/asyncStorage';
 import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
 import ChatCardSeparator from '~components/ChatCardSeparator';
+import { useRealm } from '@realm/react';
+import PopUpModal from '~/components/PopUpModal';
+import { BlueWarning } from '~assets/icons';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 const HomeView = ({ route }: { route: any }) => {
+  const realm = useRealm();
+  const [chatIdToDelete, setChatIdToDelete] = useState<string | null>(null);
+  const [deletionLoading, setDeletionLoading] = useState(false);
   useInitializeServerHandshake();
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
@@ -23,9 +30,43 @@ const HomeView = ({ route }: { route: any }) => {
 
   const { params } = route;
 
-  const renderItem = ({ item }: { item: any }) => {
-    return <ChatCard data={item} />;
-  };
+  const handleDelete = useCallback(() => {
+    realm.write(() => {
+      setDeletionLoading(true);
+      const chatToDelete = realm.objectForPrimaryKey(
+        REALM_SCHEMA_NAMES.CHAT,
+        chatIdToDelete,
+      );
+
+      const messagesToDelete = realm
+        .objects(REALM_SCHEMA_NAMES.MESSAGE)
+        .filtered(`chatId == "${chatIdToDelete}"`);
+
+      if (chatToDelete) {
+        realm.delete(chatToDelete);
+      }
+
+      if (messagesToDelete.length > 0) {
+        realm.delete(messagesToDelete);
+      }
+
+      setChatIdToDelete(null);
+      setDeletionLoading(false);
+    });
+  }, [chatIdToDelete, realm]);
+
+  const renderItem = useCallback(({ item }: { item: any }) => {
+    return (
+      <ChatCard
+        data={item}
+        setChatIdToDelete={() => setChatIdToDelete(item?._id)}
+      />
+    );
+  }, []);
+
+  const closeDeletionModal = useCallback(() => {
+    setChatIdToDelete(null);
+  }, []);
 
   useEffect(() => {
     const checkForNewConnections = async () => {
@@ -61,6 +102,19 @@ const HomeView = ({ route }: { route: any }) => {
         extraData={chatMessages}
         ListEmptyComponent={ChatListEmptyComponent}
         ItemSeparatorComponent={ChatCardSeparator}
+      />
+      <PopUpModal
+        isVisible={!!chatIdToDelete}
+        onClose={closeDeletionModal}
+        title={
+          'Are you sure you want to delete selected this chat and all of its messages?'
+        }
+        icon={BlueWarning}
+        primaryAction={handleDelete}
+        primaryActionText={'Delete'}
+        secondaryAction={closeDeletionModal}
+        secondaryActionText={'Cancel'}
+        primaryLoading={deletionLoading}
       />
     </View>
   );
