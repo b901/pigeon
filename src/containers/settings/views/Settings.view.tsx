@@ -57,7 +57,7 @@ const LIST_ITEMS = [
     itemName: 'data-and-storage',
     icon: DatabaseIcon,
     text: 'Data and Storage',
-    routeName: '',
+    routeName: SCREENS.DATA_AND_STORAGE,
   },
   {
     itemName: 'backups',

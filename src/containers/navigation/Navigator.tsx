@@ -24,6 +24,7 @@ import GroupsView from '~containers/groups/views/Groups.view';
 import SettingsView from '~containers/settings/views/Settings.view';
 import ProfileView from '~containers/settings/views/Profile.view';
 import PrivacyView from '~containers/settings/views/Privacy.view';
+import DataAndStorage from '~containers/settings/views/DataAndStorage.view';
 import DisplayName from '~containers/settings/views/DisplayName.view';
 import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import CustomTopTabBar from '~containers/navigation/components/CustomTopTabBar';
@@ -54,6 +55,7 @@ import {
   PrivacyHeader,
   ProfileHeader,
   DisplayNameHeader,
+  DataAndStorageHeader,
 } from './components/headers';
 import { SetUpStackParamList } from '~types/navigation';
 import { ProfileStackParamList } from '~types/navigation/profile';
@@ -153,6 +155,13 @@ const SettingsStackNavigator = () => {
         component={PrivacyView}
         options={{
           header: PrivacyHeader,
+        }}
+      />
+      <SettingsStack.Screen
+        name={SCREENS.DATA_AND_STORAGE}
+        component={DataAndStorage}
+        options={{
+          header: DataAndStorageHeader,
         }}
       />
     </SettingsStack.Navigator>

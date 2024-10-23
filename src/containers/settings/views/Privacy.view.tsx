@@ -130,12 +130,13 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: normalizeSize(20),
     paddingBottom: normalizeSize(60),
+    marginTop: normalizeSize(10),
   },
   boxTextContainer: {
     paddingVertical: normalizeSize(15),
   },
   textContainer: {
-    marginTop: normalizeSize(30),
+    marginTop: normalizeSize(20),
     marginBottom: normalizeSize(10),
   },
   switchSection: {},

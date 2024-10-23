@@ -193,6 +193,15 @@ const PrivacyTitle = () => (
   />
 );
 
+const DataAndStorageTitle = () => (
+  <CustomText
+    text={'Data and Storage'}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+
 const BackButton = ({ onPress }: { onPress: () => void }) => (
   <IconButton icon={ChevronLeft} onPress={onPress} />
 );
@@ -336,6 +345,10 @@ const GroupChatHeader: React.FC<NativeStackHeaderProps> = React.memo(
   },
 );
 
+const DataAndStorageHeader = () => (
+  <Header title={DataAndStorageTitle} leftButton={BackButton} titleCenter />
+);
+
 export {
   WelcomeHeader,
   PinCodeHeader,
@@ -354,4 +367,5 @@ export {
   PrivacyHeader,
   ProfileHeader,
   DisplayNameHeader,
+  DataAndStorageHeader,
 };

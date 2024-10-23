@@ -77,5 +77,11 @@
   },
   "NEW": "NEW",
   "encryptedMessageText": " Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.",
-  "iUnderstand": "I understand"
+  "iUnderstand": "I understand",
+  "dataAndStorage": {
+    "deleteAllData": "Delete all data",
+    "deleteAllDataDescription": "This action is irreversible and will delete all your data from the app. You will not be able to recover any of your data after this action is completed.",
+    "manageYourData": "Manage your data",
+    "storageSummary": "Storage Summary"
+  }
 }

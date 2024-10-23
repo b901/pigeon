@@ -12364,6 +12364,7 @@ __metadata:
     react-native-bouncy-checkbox: "npm:^4.1.2"
     react-native-camera-kit: "npm:^13.0.0"
     react-native-confirmation-code-field: "npm:^7.4.0"
+    react-native-device-info: "npm:^13.1.0"
     react-native-dotenv: "npm:^3.4.11"
     react-native-dropdown-picker: "npm:^5.4.6"
     react-native-file-viewer: "npm:^2.1.5"
@@ -12946,6 +12947,15 @@ __metadata:
     react-native:
       optional: true
   checksum: 10c0/657cd4eb6fe931a4f2ac98ca7b4912cfb0577ec7e6ec5ea5c8921ae1aa2eb8b89ea4bff74db1e06bab8ba62422a9360c37535851fc1db4ebfb7cb5a67ab25271
+  languageName: node
+  linkType: hard
+
+"react-native-device-info@npm:^13.1.0":
+  version: 13.1.0
+  resolution: "react-native-device-info@npm:13.1.0"
+  peerDependencies:
+    react-native: "*"
+  checksum: 10c0/feea85858f3002a75782753382053c448511fbaa3a26d6f68e071ee903c1c73dfd8d6575cbf9fd48595080f40692c5d42c9e89bf3a8767d52f17c4ca024f1cd0
   languageName: node
   linkType: hard
 

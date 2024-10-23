@@ -9,6 +9,7 @@ enum SCREENS {
   GROUPS = 'Groups',
   SETTINGS = 'Settings',
   SETTINGS_TAB_NAVIGATOR = 'SETTINGS_TAB_NAVIGATOR',
+  DATA_AND_STORAGE = 'Data and Storage',
   PROFILE = 'Profile',
   PRIVACY = 'Privacy',
   CHAT = 'Chat',
