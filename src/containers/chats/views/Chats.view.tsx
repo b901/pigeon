@@ -11,7 +11,7 @@ import ChatCardSeparator from '~components/ChatCardSeparator';
 import PopUpModal from '~/components/PopUpModal';
 import { BlueWarning } from '~assets/icons';
 import { useRealm } from '@realm/react';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { deleteChat } from '~utils/cryptographyHelpers';
 
 const ChatsView = () => {
   const realm = useRealm();
@@ -21,42 +21,34 @@ const ChatsView = () => {
   const { chats } = useChatsAndGroups();
 
   const handleDelete = useCallback(() => {
-    realm.write(() => {
-      setDeletionLoading(true);
-      const chatToDelete = realm.objectForPrimaryKey(
-        REALM_SCHEMA_NAMES.CHAT,
-        chatIdToDelete,
-      );
-
-      const messagesToDelete = realm
-        .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatIdToDelete}"`);
-
-      if (chatToDelete) {
-        realm.delete(chatToDelete);
-      }
-
-      if (messagesToDelete.length > 0) {
-        realm.delete(messagesToDelete);
-      }
-
-      setChatIdToDelete(null);
-      setDeletionLoading(false);
-    });
+    setDeletionLoading(true);
+    deleteChat(realm, chatIdToDelete);
+    setChatIdToDelete(null);
+    setDeletionLoading(false);
   }, [chatIdToDelete, realm]);
 
   const renderItem = useCallback(({ item }: { item: any }) => {
-    return (
-      <ChatCard
-        data={item}
-        setChatIdToDelete={() => setChatIdToDelete(item?._id)}
-      />
-    );
+    if (!item?.isValid()) {
+      return null;
+    }
+
+    try {
+      return (
+        <ChatCard
+          data={item}
+          setChatIdToDelete={() => setChatIdToDelete(item._id)}
+        />
+      );
+    } catch {
+      return null;
+    }
   }, []);
 
   const closeDeletionModal = useCallback(() => {
     setChatIdToDelete(null);
   }, []);
+
+  const validChats = chats.filter((chat: any) => chat.isValid());
 
   return (
     <View style={styles.container}>
@@ -66,7 +58,7 @@ const ChatsView = () => {
         estimatedItemSize={normalizeSize(119)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
-        data={chats}
+        data={validChats}
         renderItem={renderItem}
         ItemSeparatorComponent={ChatCardSeparator}
       />

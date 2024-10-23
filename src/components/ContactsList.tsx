@@ -5,7 +5,7 @@ import React, {
   useMemo,
   useEffect,
 } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import SearchContactsItem from '~components/SearchContactsItem';
 import { FlashList } from '@shopify/flash-list';
@@ -17,9 +17,9 @@ import { useShareMenu } from '~providers/ShareMenuProvider';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { LocalSearchHeader } from '~containers/navigation/components/headers';
 import { useRealm } from '@realm/react';
-import { generateNewUUID } from '~utils/cryptographyHelpers';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
-import SCREENS from '~constants/screens';
+import PopUpModal from '~/components/PopUpModal';
+import { deleteContact, startNewChat } from '~utils/cryptographyHelpers';
+import { BlueWarning } from '~assets/icons';
 
 type Contact = {
   _id: string;
@@ -41,6 +41,9 @@ const ContactsList = ({
   const isFocused = useIsFocused();
   const [sendingMessagesLoading, setSendingMessagesLoading] = useState(false);
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const [openContactDeletionModal, setOpenContactDeletionModal] =
+    useState(false);
+  const [contactDeletionLoading, setContactDeletionLoading] = useState(false);
   const navigation = useNavigation<any>();
   const parentNavigation = navigation.getParent();
   const { handleReset } = useShareMenu();
@@ -103,58 +106,60 @@ const ContactsList = ({
 
   const renderItem = useCallback(
     ({ item }: { item: Contact }) => {
-      const isSelectedContact =
-        (selectedContact && selectedContact._id === item._id) || undefined;
+      if (!item?.isValid()) {
+        return null;
+      }
 
-      const selectItem = () => handleSelectItem(item);
+      try {
+        const isSelectedContact =
+          (selectedContact && selectedContact._id === item._id) || undefined;
 
-      return (
-        <SearchContactsItem
-          loading={sendingMessagesLoading}
-          data={item}
-          onPress={selectItem}
-          searchedSubstring={searchValue}
-          isSelected={isSelectedContact}
-        />
-      );
+        const selectItem = () => handleSelectItem(item);
+
+        return (
+          <SearchContactsItem
+            loading={sendingMessagesLoading}
+            data={{
+              _id: item._id,
+              displayName: item.displayName,
+              avatar: item.avatar,
+            }}
+            onPress={selectItem}
+            searchedSubstring={searchValue}
+            isSelected={isSelectedContact}
+          />
+        );
+      } catch {
+        return null;
+      }
     },
     [handleSelectItem, selectedContact, sendingMessagesLoading, searchValue],
   );
 
-  const startNewChat = useCallback(() => {
-    if (selectedContact) {
-      const existingChat = realm
-        .objects(REALM_SCHEMA_NAMES.CHAT)
-        .filtered(`ANY members == '${selectedContact?._id}'`);
-
-      if (existingChat.length > 0) {
-        navigation.navigate(SCREENS.CHAT, {
-          chatId: existingChat[0]._id,
-        });
-        return;
-      } else {
-        const newChat = {
-          _id: generateNewUUID(),
-          members: [selectedContact._id],
-          isNew: false,
-          isMuted: false,
-          isHidden: false,
-          isPinned: false,
-          isMarkedAsUnread: false,
-        };
-
-        const writtenNewChat = realm.write(() => {
-          return realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
-        });
-
-        if (writtenNewChat) {
-          navigation.navigate(SCREENS.CHAT, {
-            chatId: newChat._id,
-          });
-        }
-      }
-    }
+  const handleStartNewChat = useCallback(() => {
+    startNewChat(realm, selectedContact?._id, navigation);
   }, [selectedContact, realm, navigation]);
+
+  const toggleOpenContactDeletionModal = useCallback(() => {
+    setOpenContactDeletionModal(prev => !prev);
+  }, []);
+
+  const handleDeleteContact = useCallback(() => {
+    try {
+      setContactDeletionLoading(true);
+      deleteContact(realm, selectedContact?._id);
+    } catch (error) {
+      console.log('Error deleting contact', error);
+    } finally {
+      setContactDeletionLoading(false);
+      setSelectedContact(null);
+      setOpenContactDeletionModal(false);
+    }
+  }, [realm, selectedContact]);
+
+  const validFilteredContacts = useMemo(() => {
+    return filteredContacts.filter((contact: any) => contact.isValid());
+  }, [filteredContacts]);
 
   return (
     <>
@@ -163,17 +168,19 @@ const ContactsList = ({
         estimatedItemSize={normalizeSize(139)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
-        data={filteredContacts}
+        data={validFilteredContacts}
         renderItem={renderItem}
         extraData={selectedContact}
       />
       {!showSendCaption && selectedContact && (
-        <Button
-          overlay
-          label="Start chat"
-          onPress={startNewChat}
-          style={styles.button}
-        />
+        <View style={styles.buttonContainer}>
+          <Button overlay label="Start chat" onPress={handleStartNewChat} />
+          <Button
+            contour
+            label="Delete"
+            onPress={toggleOpenContactDeletionModal}
+          />
+        </View>
       )}
       {showSendCaption && selectedContact && (
         <SendCaption
@@ -183,6 +190,19 @@ const ContactsList = ({
           sendingMessagesLoading={sendingMessagesLoading}
         />
       )}
+      <PopUpModal
+        isVisible={openContactDeletionModal}
+        onClose={toggleOpenContactDeletionModal}
+        title={
+          "Are you sure you want to delete the selected contact? You won't be able to chat with them anymore."
+        }
+        icon={BlueWarning}
+        primaryAction={handleDeleteContact}
+        primaryActionText={'Delete'}
+        secondaryAction={toggleOpenContactDeletionModal}
+        secondaryActionText={'Cancel'}
+        primaryLoading={contactDeletionLoading}
+      />
     </>
   );
 };
@@ -192,10 +212,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalizeSize(30),
     paddingTop: normalizeSize(15),
   },
-  button: {
+  buttonContainer: {
     position: 'absolute',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     bottom: distances.h1 - distances.h5,
-    alignSelf: 'center',
+    width: '100%',
+    paddingHorizontal: normalizeSize(20),
   },
 });
 

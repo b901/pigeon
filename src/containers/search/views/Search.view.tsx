@@ -102,42 +102,69 @@ const SearchView: React.FC = () => {
 
     if (buttonSelected === 0) {
       return chats
+        .filter((chat: any) => chat?.isValid())
         .map((chat: Chat) => {
-          const memberId = chat.members[0];
-          const contact = realm.objectForPrimaryKey<Contact>(
-            REALM_SCHEMA_NAMES.CONTACT,
-            memberId,
-          );
-          return {
-            id: chat._id,
-            chatId: chat._id,
-            displayName: contact?.displayName || '',
-            avatar: contact?.avatar,
-          };
+          try {
+            const memberId = chat.members[0];
+            const contact = realm.objectForPrimaryKey<Contact>(
+              REALM_SCHEMA_NAMES.CONTACT,
+              memberId,
+            );
+
+            if (!contact?.isValid()) {
+              return null;
+            }
+
+            return {
+              id: chat._id,
+              chatId: chat._id,
+              displayName: contact?.displayName || '',
+              avatar: contact?.avatar,
+            };
+          } catch {
+            return null;
+          }
         })
-        .filter((item: FilteredItem) =>
-          item.displayName.toLowerCase().includes(searchValue.toLowerCase()),
+        .filter(
+          (item): item is NonNullable<typeof item> =>
+            !!item &&
+            item.displayName.toLowerCase().includes(searchValue.toLowerCase()),
         );
     } else {
       return messages
         .filtered('didCommMessage.body.textMessage CONTAINS[c] $0', searchValue)
+        .filter(message => message?.isValid())
         .map((message: Message) => {
-          const chat = chats.find((c: Chat) => c._id === message.chatId);
-          const contact = chat
-            ? realm.objectForPrimaryKey<Contact>(
-                REALM_SCHEMA_NAMES.CONTACT,
-                chat.members[0],
-              )
-            : null;
-          return {
-            id: message._id,
-            chatId: message.chatId,
-            displayName: contact?.displayName || '',
-            avatar: contact?.avatar,
-            message: message.didCommMessage.body.textMessage,
-            createdTime: message.didCommMessage.created_time,
-          };
-        });
+          try {
+            const chat = chats.find(
+              (c: any) => c?.isValid() && c._id === message.chatId,
+            );
+            if (!chat) {
+              return null;
+            }
+
+            const contact = realm.objectForPrimaryKey<Contact>(
+              REALM_SCHEMA_NAMES.CONTACT,
+              chat.members[0],
+            );
+
+            if (!contact?.isValid()) {
+              return null;
+            }
+
+            return {
+              id: message._id,
+              chatId: message.chatId,
+              displayName: contact?.displayName || '',
+              avatar: contact?.avatar,
+              message: message.didCommMessage.body.textMessage,
+              createdTime: message.didCommMessage.created_time,
+            };
+          } catch {
+            return null;
+          }
+        })
+        .filter((item): item is NonNullable<typeof item> => !!item);
     }
   }, [searchValue, chats, messages, realm, buttonSelected]);
 

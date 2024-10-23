@@ -16,7 +16,7 @@ import ChatCardSeparator from '~components/ChatCardSeparator';
 import { useRealm } from '@realm/react';
 import PopUpModal from '~/components/PopUpModal';
 import { BlueWarning } from '~assets/icons';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import { deleteChat } from '~utils/cryptographyHelpers';
 
 const HomeView = ({ route }: { route: any }) => {
   const realm = useRealm();
@@ -31,37 +31,27 @@ const HomeView = ({ route }: { route: any }) => {
   const { params } = route;
 
   const handleDelete = useCallback(() => {
-    realm.write(() => {
-      setDeletionLoading(true);
-      const chatToDelete = realm.objectForPrimaryKey(
-        REALM_SCHEMA_NAMES.CHAT,
-        chatIdToDelete,
-      );
-
-      const messagesToDelete = realm
-        .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatIdToDelete}"`);
-
-      if (chatToDelete) {
-        realm.delete(chatToDelete);
-      }
-
-      if (messagesToDelete.length > 0) {
-        realm.delete(messagesToDelete);
-      }
-
-      setChatIdToDelete(null);
-      setDeletionLoading(false);
-    });
+    setDeletionLoading(true);
+    deleteChat(realm, chatIdToDelete);
+    setChatIdToDelete(null);
+    setDeletionLoading(false);
   }, [chatIdToDelete, realm]);
 
   const renderItem = useCallback(({ item }: { item: any }) => {
-    return (
-      <ChatCard
-        data={item}
-        setChatIdToDelete={() => setChatIdToDelete(item?._id)}
-      />
-    );
+    if (!item?.isValid()) {
+      return null;
+    }
+
+    try {
+      return (
+        <ChatCard
+          data={item}
+          setChatIdToDelete={() => setChatIdToDelete(item._id)}
+        />
+      );
+    } catch {
+      return null;
+    }
   }, []);
 
   const closeDeletionModal = useCallback(() => {
@@ -87,6 +77,8 @@ const HomeView = ({ route }: { route: any }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.triggerGetNewAcceptedConnections, isFocused]);
 
+  const validChats = chats.filter((chat: any) => chat.isValid());
+
   return (
     <View style={styles.container}>
       <FlashList
@@ -97,7 +89,7 @@ const HomeView = ({ route }: { route: any }) => {
         estimatedItemSize={normalizeSize(119)}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
-        data={chats}
+        data={validChats}
         renderItem={renderItem}
         extraData={chatMessages}
         ListEmptyComponent={ChatListEmptyComponent}

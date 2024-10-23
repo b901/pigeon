@@ -19,6 +19,7 @@ interface ButtonProps {
   secondary?: boolean;
   ternary?: boolean;
   overlay?: boolean;
+  contour?: boolean;
   disabled?: boolean;
   loading?: boolean;
   rightIcon?: React.ReactNode;
@@ -33,6 +34,7 @@ const Button: React.FC<ButtonProps> = ({
   secondary,
   ternary,
   overlay,
+  contour,
   disabled,
   loading,
   rightIcon,
@@ -107,6 +109,16 @@ const Button: React.FC<ButtonProps> = ({
     };
   }
 
+  if (contour) {
+    buttonStyle = styles.contour;
+    customTextProps = {
+      variant: 'h5.5',
+      text: label,
+      weight: 'medium',
+      color: colors.shadowBlue,
+    };
+  }
+
   return (
     <Pressable
       onPress={onPress}
@@ -156,7 +168,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.green,
     paddingVertical: normalizeSize(15),
-    paddingHorizontal: normalizeSize(20),
+    width: '47%',
     borderRadius: 100,
     shadowColor: colors.green,
     shadowOffset: {
@@ -170,6 +182,16 @@ const styles = StyleSheet.create({
   disabled: {
     backgroundColor: colors.lightGray,
     shadowColor: colors.secondaryBlue,
+  },
+  contour: {
+    borderWidth: 1,
+    borderColor: colors.secondaryBlue,
+    backgroundColor: colors.white,
+    shadowColor: colors.secondaryBlue,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '47%',
+    borderRadius: 100,
   },
   rightIconContainer: {
     marginLeft: normalizeSize(7.5),

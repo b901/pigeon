@@ -13,9 +13,19 @@ import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { formatDate } from '~utils/strings';
 import Reanimated, {
   useAnimatedStyle,
-  SharedValue,
+  withTiming,
+  useSharedValue,
 } from 'react-native-reanimated';
-import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { DeleteChatIcon, PinChatIcon } from '~assets/svg/icons';
+
+const BUTTON_WIDTH = normalizeSize(49);
+const OPEN_THRESHOLD = -45;
+const TOTAL_BUTTONS_WIDTH = BUTTON_WIDTH * 2;
+const OPEN_VELOCITY_THRESHOLD = -400;
+const CLOSE_VELOCITY_THRESHOLD = 50;
+
+const ReanimatedPressable = Reanimated.createAnimatedComponent(Pressable);
 
 type ChatCardProps = {
   isLast?: boolean;
@@ -24,44 +34,31 @@ type ChatCardProps = {
 };
 
 interface RightActionsProps {
-  dragX: SharedValue<number>;
-  handleMarkAsUnread: () => void;
+  handlePinChat: () => void;
   setChatIdToDelete: () => void;
 }
 
 const RightActions: React.FC<RightActionsProps> = React.memo(
-  ({ dragX, handleMarkAsUnread, setChatIdToDelete }) => {
+  ({ handlePinChat, setChatIdToDelete }) => {
     const { t } = useTranslation();
 
-    const animatedStyle = useAnimatedStyle(() => ({
-      transform: [{ translateX: dragX.value + 160 }],
-    }));
-
     return (
-      <Reanimated.View style={[styles.rightActionsContainer, animatedStyle]}>
+      <View style={styles.rightActionsContainer}>
         <Pressable
-          style={styles.markAsUnreadButton}
-          onPress={handleMarkAsUnread}
+          style={styles.pinButton}
+          onPress={handlePinChat}
           accessibilityLabel={t('Mark as Unread')}
           accessibilityRole="button">
-          <CustomText
-            text={t('Mark as Unread')}
-            color={colors.white}
-            weight={'medium'}
-          />
+          <PinChatIcon />
         </Pressable>
         <Pressable
           style={styles.deleteButton}
           onPress={setChatIdToDelete}
           accessibilityLabel={t('Delete')}
           accessibilityRole="button">
-          <CustomText
-            text={t('Delete')}
-            color={colors.white}
-            weight={'medium'}
-          />
+          <DeleteChatIcon />
         </Pressable>
-      </Reanimated.View>
+      </View>
     );
   },
 );
@@ -75,11 +72,68 @@ export const ChatCard: React.FC<ChatCardProps> = ({
   const { t } = useTranslation();
   const [chatData, setChatData] = React.useState<any>(null);
 
+  const translateX = useSharedValue(0);
+  const contextX = useSharedValue(0);
+
   const isNew = chatData?.isNew;
   const createdAt = chatData?.members?.[0]?.createdAt;
 
-  const handleMarkAsUnread = useCallback(() => {
-    console.log('Mark as unread pressed');
+  const panGesture = Gesture.Pan()
+    .onStart(() => {
+      contextX.value = translateX.value;
+    })
+    .onUpdate(event => {
+      const newTranslateX = contextX.value + event.translationX;
+      const adjustedTranslateX =
+        newTranslateX < 0 ? newTranslateX * 0.7 : newTranslateX * 0.9;
+
+      translateX.value = Math.min(
+        0,
+        Math.max(-TOTAL_BUTTONS_WIDTH, adjustedTranslateX),
+      );
+    })
+    .onEnd(event => {
+      if (translateX.value > -TOTAL_BUTTONS_WIDTH / 2) {
+        if (event.velocityX >= CLOSE_VELOCITY_THRESHOLD) {
+          translateX.value = withTiming(0, {
+            duration: 200,
+          });
+          contextX.value = 0;
+        } else {
+          const shouldOpen =
+            event.velocityX < OPEN_VELOCITY_THRESHOLD ||
+            translateX.value < OPEN_THRESHOLD;
+
+          if (shouldOpen) {
+            translateX.value = withTiming(-TOTAL_BUTTONS_WIDTH, {
+              duration: 200,
+            });
+            contextX.value = -TOTAL_BUTTONS_WIDTH;
+          } else {
+            translateX.value = withTiming(0, {
+              duration: 200,
+            });
+            contextX.value = 0;
+          }
+        }
+      } else {
+        if (event.velocityX >= CLOSE_VELOCITY_THRESHOLD) {
+          translateX.value = withTiming(0, {
+            duration: 200,
+          });
+          contextX.value = 0;
+        } else {
+          translateX.value = withTiming(-TOTAL_BUTTONS_WIDTH, {
+            duration: 200,
+          });
+          contextX.value = -TOTAL_BUTTONS_WIDTH;
+        }
+      }
+    });
+
+  const handlePinChat = useCallback(() => {
+    // TODO: Implement pin
+    console.log('Pin chat');
   }, []);
 
   const messagesData: any = useMemo(() => {
@@ -112,6 +166,10 @@ export const ChatCard: React.FC<ChatCardProps> = ({
     }
     navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id });
   }, [isNew, chatData?._id, realm, navigation]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.value }],
+  }));
 
   useEffect(() => {
     if (data) {
@@ -176,70 +234,67 @@ export const ChatCard: React.FC<ChatCardProps> = ({
     );
   }, [isNew, createdAt, renderDot, t]);
 
-  const renderRightActions = useCallback(
-    (_: SharedValue<number>, dragX: SharedValue<number>) => (
-      <RightActions
-        dragX={dragX}
-        setChatIdToDelete={setChatIdToDelete}
-        handleMarkAsUnread={handleMarkAsUnread}
-      />
-    ),
-    [setChatIdToDelete, handleMarkAsUnread],
-  );
-
   return (
-    <ReanimatedSwipeable
-      renderRightActions={renderRightActions}
-      friction={2}
-      rightThreshold={40}>
-      <Pressable
-        style={styles.pressableContainer}
-        onPress={handleNavigateToChat}>
-        <View
-          style={[
-            styles.containerChat,
-            chatData?.isNew && styles.containerNewChat,
-          ]}>
-          <View style={styles.imageContainer}>
-            <Avatar
-              avatar={chatData?.members?.[0]?.avatar}
-              displayName={chatData?.members?.[0]?.displayName}
-              variant={'h4'}
-            />
+    <View style={styles.containerOuter}>
+      <RightActions
+        setChatIdToDelete={setChatIdToDelete}
+        handlePinChat={handlePinChat}
+      />
+      <GestureDetector gesture={panGesture}>
+        <ReanimatedPressable
+          style={[styles.pressableContainer, animatedStyle]}
+          onPress={handleNavigateToChat}>
+          <View
+            style={[
+              styles.containerChat,
+              chatData?.isNew && styles.containerNewChat,
+            ]}>
+            <View style={styles.imageContainer}>
+              <Avatar
+                avatar={chatData?.members?.[0]?.avatar}
+                displayName={chatData?.members?.[0]?.displayName}
+                variant={'h4'}
+              />
+            </View>
+            <Spacer distance={'h5'} />
+            <View style={styles.textContainer}>
+              <CustomText
+                variant={'h4'}
+                color={colors.black}
+                text={chatData?.members?.[0]?.displayName}
+                weight={'medium'}
+              />
+              <CustomText
+                customStyle={styles.lastText}
+                variant={'h6'}
+                color={colors.darkGray}
+                weight={'regular'}
+                text={
+                  chatData?.isNew || !lastMessage
+                    ? t('startChatNow')
+                    : lastMessage
+                }
+                numberOfLines={1}
+              />
+            </View>
+            <View style={styles.dateContainer}>{renderNewLabelOrDate()}</View>
           </View>
-          <Spacer distance={'h5'} />
-          <View style={styles.textContainer}>
-            <CustomText
-              variant={'h4'}
-              color={colors.black}
-              text={chatData?.members?.[0]?.displayName}
-              weight={'medium'}
-            />
-            <CustomText
-              customStyle={styles.lastText}
-              variant={'h6'}
-              color={colors.darkGray}
-              weight={'regular'}
-              text={
-                chatData?.isNew || !lastMessage
-                  ? t('startChatNow')
-                  : lastMessage
-              }
-              numberOfLines={1}
-            />
-          </View>
-          <View style={styles.dateContainer}>{renderNewLabelOrDate()}</View>
-        </View>
-      </Pressable>
-    </ReanimatedSwipeable>
+        </ReanimatedPressable>
+      </GestureDetector>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  containerOuter: {
+    position: 'relative',
+  },
   pressableContainer: {
+    backgroundColor: 'white',
     paddingHorizontal: normalizeSize(30),
     paddingVertical: normalizeSize(10),
     alignItems: 'center',
+    zIndex: 1,
   },
   imageContainer: {
     justifyContent: 'center',
@@ -283,23 +338,27 @@ const styles = StyleSheet.create({
     maxWidth: '95%',
   },
   rightActionsContainer: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    width: 160, // Total width for two buttons (80 each)
+    width: TOTAL_BUTTONS_WIDTH,
   },
-  markAsUnreadButton: {
+  pinButton: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: 80,
+    width: BUTTON_WIDTH,
     height: '100%',
-    backgroundColor: colors.orange, // Customize as needed
+    backgroundColor: colors.orange,
   },
   deleteButton: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: 80,
+    width: BUTTON_WIDTH,
     height: '100%',
-    backgroundColor: colors.red, // Customize as needed
+    backgroundColor: colors.red,
   },
 });
 
