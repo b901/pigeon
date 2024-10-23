@@ -1,11 +1,21 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
-import { View, StyleSheet, Image, Pressable, Platform } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Image,
+  Pressable,
+  Platform,
+  Alert,
+} from 'react-native';
+import * as FileSystem from 'expo-file-system';
+import BouncyCheckbox from 'react-native-bouncy-checkbox';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import ReactionBox from '~components/ReactionBox';
 import ReactionSelector from '~components/ReactionSelector';
 import ReplyBalloon from '~components/ReplyBalloon';
+import FileViewer from 'react-native-file-viewer';
 import Carousel from 'react-native-reanimated-carousel';
 import { checkFileType } from '~utils/strings';
 import {
@@ -19,7 +29,6 @@ import {
   MessageReceivedTicks,
 } from '~assets/icons';
 import Spacer from '~components/Spacer';
-import * as FileSystem from 'expo-file-system';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider';
 import AudioMessageTimer from '~components/AudioMessageTimer';
@@ -67,6 +76,7 @@ type BalloonProps = {
   shouldOpenReactionBox: boolean;
   messageIdToOpenReactionBox: string;
   onLayout?: (height: number) => void;
+  handleOpenImageViewModal: ([{ uri }]: [{ uri: string }]) => void;
 };
 
 const SWIPE_THRESHOLD = 100;
@@ -85,6 +95,7 @@ const Balloon: React.FC<BalloonProps> = ({
   shouldOpenReactionBox,
   messageIdToOpenReactionBox,
   onLayout,
+  handleOpenImageViewModal,
 }) => {
   const realm = useRealm();
   const [activeSlide, setActiveSlide] = useState(0);
@@ -191,11 +202,6 @@ const Balloon: React.FC<BalloonProps> = ({
     setActiveSlide(idx);
   }, []);
 
-  const switchedToRegularPress = useMemo(
-    () => selectedMessages.length > 0,
-    [selectedMessages],
-  );
-
   useEffect(() => {
     if (playingAudioId === audioId) {
       const listener = (e: any) => {
@@ -222,6 +228,52 @@ const Balloon: React.FC<BalloonProps> = ({
     setAudioPaused,
     setPlayingAudioId,
   ]);
+
+  const downloadAndOpenFile = useCallback(
+    async (attachment: AttachmentWithMetadata) => {
+      try {
+        const { attachmentMetadata, data } = attachment;
+
+        if (!data.base64) {
+          Alert.alert('Error', 'Invalid file format.');
+          return;
+        }
+
+        let base64Data = data.base64;
+        if (base64Data.includes(',')) {
+          base64Data = base64Data.split(',')[1];
+        }
+
+        if (!base64Data) {
+          Alert.alert('Error', 'Invalid file format.');
+          return;
+        }
+
+        const fileType = attachmentMetadata.type;
+        const fileName = attachmentMetadata.fileName || `file_${Date.now()}`;
+        const fileExtension = fileName.includes('.')
+          ? ''
+          : `.${fileType?.split('/')[1]}`;
+        const fullFileName = `${fileName}${fileExtension}`;
+        const fileUri = `${FileSystem.cacheDirectory}${fullFileName}`;
+
+        await FileSystem.writeAsStringAsync(fileUri, base64Data, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+
+        await FileViewer.open(fileUri, { showOpenWithDialog: true });
+      } catch (error) {
+        console.error('Error in downloadAndOpenFile:', error);
+        Alert.alert(
+          'Error',
+          `Failed to open the file. ${
+            error instanceof Error ? error.message : 'Unknown error occurred.'
+          }`,
+        );
+      }
+    },
+    [],
+  );
 
   const startPlayingAudio = useCallback(async () => {
     audioRecorderPlayer.setSubscriptionDuration(0.01);
@@ -291,34 +343,44 @@ const Balloon: React.FC<BalloonProps> = ({
     [audioId, playingAudioId, audioRecorderPlayer],
   );
 
+  const openImageModal = useCallback(() => {
+    const imageAttachments = attachmentsWithMetadata.filter(
+      (att: any) => checkFileType(att.attachmentMetadata.type) === 'image',
+    );
+    const images = imageAttachments.map((att: any) => ({
+      uri: att.data.base64,
+    }));
+    handleOpenImageViewModal(images);
+  }, [attachmentsWithMetadata, handleOpenImageViewModal]);
+
   const renderAttachmentFileIcon = useCallback(
-    (attachmentType: string, lengthIsOne?: boolean) => {
+    (attachmentType?: string, lengthIsOne?: boolean) => {
       if (attachmentType === 'document') {
         return (
           <DocumentAttachment
-            width={lengthIsOne ? 57 : 37.6}
-            height={lengthIsOne ? 70 : 47}
+            width={lengthIsOne ? normalizeSize(57) : normalizeSize(37.6)}
+            height={lengthIsOne ? normalizeSize(70) : normalizeSize(47)}
           />
         );
       } else if (attachmentType === 'video') {
         return (
           <VideoAttachment
-            width={lengthIsOne ? 57 : 37.6}
-            height={lengthIsOne ? 70 : 47}
+            width={lengthIsOne ? normalizeSize(57) : normalizeSize(37.6)}
+            height={lengthIsOne ? normalizeSize(70) : normalizeSize(47)}
           />
         );
       } else if (attachmentType === 'audio') {
         return (
           <AudioAttachment
-            width={lengthIsOne ? 57 : 37.6}
-            height={lengthIsOne ? 70 : 47}
+            width={lengthIsOne ? normalizeSize(57) : normalizeSize(37.6)}
+            height={lengthIsOne ? normalizeSize(70) : normalizeSize(47)}
           />
         );
       } else if (attachmentType === 'archive') {
         return (
           <ArchiveAttachment
-            width={lengthIsOne ? 57 : 37.6}
-            height={lengthIsOne ? 70 : 47}
+            width={lengthIsOne ? normalizeSize(57) : normalizeSize(37.6)}
+            height={lengthIsOne ? normalizeSize(70) : normalizeSize(47)}
           />
         );
       }
@@ -335,33 +397,45 @@ const Balloon: React.FC<BalloonProps> = ({
       const { attachmentMetadata, data } = attachment;
       const attachmentDimensions = size || { width: 250, height: 250 };
 
-      const fileType = checkFileType(attachmentMetadata.type || '');
+      let fileType;
+
+      if (attachmentMetadata.type) {
+        fileType = checkFileType(attachmentMetadata.type);
+      }
+
+      if (fileType === 'unknown') {
+        return null;
+      }
 
       if (fileType === 'image') {
         return (
-          <Image
-            source={{ uri: data.base64 }}
-            style={styles(attachmentDimensions).imageAttachment}
-          />
+          <Pressable onPress={openImageModal}>
+            <Image
+              source={{ uri: data.base64 }}
+              style={styles(attachmentDimensions).imageAttachment}
+            />
+          </Pressable>
         );
       } else {
         return (
-          <View style={styles(attachmentDimensions).fileAttachment}>
-            {renderAttachmentFileIcon(fileType, lengthIsOne)}
-            <Spacer distance={'h7'} vertical />
-            <CustomText
-              text={attachmentMetadata.fileName || ''}
-              color={colors.white}
-              variant={'h7'}
-              weight={'regular'}
-              ellipsizeMode={'middle'}
-              numberOfLines={1}
-            />
-          </View>
+          <Pressable onPress={() => downloadAndOpenFile(attachment)}>
+            <View style={styles(attachmentDimensions).fileAttachment}>
+              {renderAttachmentFileIcon(fileType, lengthIsOne)}
+              <Spacer distance={'h7'} vertical />
+              <CustomText
+                text={attachmentMetadata.fileName || ''}
+                color={colors.white}
+                variant={'h7'}
+                weight={'regular'}
+                ellipsizeMode={'middle'}
+                numberOfLines={1}
+              />
+            </View>
+          </Pressable>
         );
       }
     },
-    [renderAttachmentFileIcon],
+    [renderAttachmentFileIcon, openImageModal, downloadAndOpenFile],
   );
 
   const renderIcon = useCallback(() => {
@@ -413,7 +487,7 @@ const Balloon: React.FC<BalloonProps> = ({
               (index >= 2 || attachments.length === 2) &&
                 styles().attachmentCellMarginBottomZero,
             ]}>
-            {renderAttachment(attachment, { width: 120, height: 120 })}
+            {renderAttachment(attachment, { width: 120, height: 120 }, false)}
           </View>
         ))}
       </View>
@@ -571,52 +645,83 @@ const Balloon: React.FC<BalloonProps> = ({
             scrollToMessage={scrollToMessage}
           />
         )}
-        <Pressable
+        <View
           style={[
             styles().container,
             isSelected && styles().selectedContainer,
             shouldHighlight && styles().highlightedContainer,
-          ]}
-          delayLongPress={switchedToRegularPress ? 0 : 500}
-          onLongPress={handleSelectMessage}>
+          ]}>
           {isMyBalloon && (
             <View style={styles().dateContainer}>
               {renderMessageStatus()}
               <CustomText
-                variant={'h5'}
+                variant={'h8'}
                 text={formatDate(createdTime)}
-                weight={'medium'}
+                weight={'regular'}
                 color={colors.shadowBlue}
               />
             </View>
           )}
-          <View
-            style={[
-              styles().balloon,
-              isAttachmentBalloonButNotAudioMessage &&
-                styles().balloonWithAttachments,
-              isTextBalloon && styles().balloonTextContainer,
-              isMyBalloon ? null : styles().theirBalloon,
-            ]}>
-            {renderAttachments()}
-            {attachments.length > 4 &&
-              renderPagination(Math.ceil(attachments.length / 4), activeSlide)}
-            {renderTextOrAudioRecording()}
-            {reactions.length > 0 && (
-              <ReactionBox reactions={reactions} variant={'h8'} />
+          <View style={styles().balloonContainer}>
+            {isMyBalloon && (
+              <BouncyCheckbox
+                isChecked={isSelected}
+                useBuiltInState={false}
+                onPress={handleSelectMessage}
+                unFillColor={'transparent'}
+                size={normalizeSize(18)}
+                fillColor={colors.primaryBlue}
+                innerIconStyle={{
+                  borderColor: colors.primaryBlue,
+                }}
+                style={styles().myBalloonsCheckbox}
+              />
+            )}
+            <View
+              style={[
+                styles().balloon,
+                isAttachmentBalloonButNotAudioMessage &&
+                  styles().balloonWithAttachments,
+                isTextBalloon && styles().balloonTextContainer,
+                isMyBalloon ? null : styles().theirBalloon,
+              ]}>
+              {renderAttachments()}
+              {attachments.length > 4 &&
+                renderPagination(
+                  Math.ceil(attachments.length / 4),
+                  activeSlide,
+                )}
+              {renderTextOrAudioRecording()}
+              {reactions.length > 0 && (
+                <ReactionBox reactions={reactions} variant={'h8'} />
+              )}
+            </View>
+            {!isMyBalloon && (
+              <BouncyCheckbox
+                isChecked={isSelected}
+                useBuiltInState={false}
+                onPress={handleSelectMessage}
+                unFillColor={'transparent'}
+                size={normalizeSize(18)}
+                fillColor={colors.tertiaryBlue}
+                innerIconStyle={{
+                  borderColor: colors.tertiaryBlue,
+                }}
+                style={styles().theirBalloonsCheckbox}
+              />
             )}
           </View>
           {!isMyBalloon && (
             <View style={styles().dateContainer}>
               <CustomText
-                variant={'h5'}
+                variant={'h8'}
                 text={formatDate(createdTime)}
-                weight={'medium'}
+                weight={'regular'}
                 color={colors.shadowBlue}
               />
             </View>
           )}
-        </Pressable>
+        </View>
         {shouldOpenReactionBox && (
           <ReactionSelector
             messageId={messageIdToOpenReactionBox}
@@ -638,7 +743,7 @@ const styles = (imageSize?: { width: number; height: number }) =>
       backgroundColor: colors.white,
       flexDirection: 'row',
       marginTop: normalizeSize(10),
-      paddingHorizontal: normalizeSize(30),
+      paddingHorizontal: normalizeSize(20),
       paddingVertical: normalizeSize(5),
       justifyContent: 'space-between',
     },
@@ -662,8 +767,24 @@ const styles = (imageSize?: { width: number; height: number }) =>
       paddingVertical: Platform.select({ ios: 0, android: normalizeSize(10) }),
       paddingHorizontal: normalizeSize(20),
     },
+    checkbox: {
+      borderRadius: normalizeSize(10),
+      borderWidth: 1,
+      borderColor: colors.primaryBlue,
+      width: normalizeSize(30),
+      height: normalizeSize(30),
+    },
+    myBalloonsCheckbox: {
+      marginRight: normalizeSize(-10),
+    },
+    theirBalloonsCheckbox: {
+      marginLeft: normalizeSize(6),
+    },
     balloonTextContainer: {
       paddingVertical: normalizeSize(10),
+    },
+    balloonContainer: {
+      flexDirection: 'row',
     },
     theirBalloon: {
       borderTopLeftRadius: 0,

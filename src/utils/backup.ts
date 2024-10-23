@@ -7,20 +7,7 @@ import { gzip, ungzip } from 'pako';
 import { getMasterKey, writeMasterKey } from '~utils/masterKey';
 import { getData, setData } from '~utils/asyncStorage';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
-import {
-  Message,
-  Chat,
-  Group,
-  Contact,
-  Profile,
-  Attachment,
-  Body,
-  DidCommMessage,
-  AttachmentData,
-  DidData,
-  RepliedToMessage,
-  Reaction,
-} from '~constants/schemas';
+import { getRealmConfig } from './realmHelpers/getRealConfig';
 
 interface BackupMetadata {
   version: string;
@@ -213,23 +200,7 @@ export const restoreUserData = async (mnemonic: string, backupPath: string) => {
     );
     const realmDataObj = JSON.parse(realmDataJSON);
 
-    const realmConfig = {
-      schema: [
-        Message,
-        Chat,
-        Group,
-        Contact,
-        Profile,
-        Attachment,
-        Body,
-        DidCommMessage,
-        AttachmentData,
-        DidData,
-        RepliedToMessage,
-        Reaction,
-      ],
-      encryptionKey: masterKey,
-    };
+    const realmConfig = getRealmConfig(masterKey);
 
     const realm = await Realm.open(realmConfig);
 

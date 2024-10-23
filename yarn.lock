@@ -3241,6 +3241,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@mattermost/react-native-paste-input@npm:^0.8.0":
+  version: 0.8.0
+  resolution: "@mattermost/react-native-paste-input@npm:0.8.0"
+  dependencies:
+    semver: "npm:7.6.0"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/8b3c3bdb72dec30d59cbe55f1b65fa570ebb477ff2236eb56b30024e449648d919d2a5f528afb0c83a3d2c1557d5d573132702bf057c7c1a98eac4b6610c6e45
+  languageName: node
+  linkType: hard
+
 "@multiformats/base-x@npm:^4.0.1":
   version: 4.0.1
   resolution: "@multiformats/base-x@npm:4.0.1"
@@ -7966,15 +7978,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-sharing@npm:~12.0.1":
-  version: 12.0.1
-  resolution: "expo-sharing@npm:12.0.1"
-  peerDependencies:
-    expo: "*"
-  checksum: 10c0/9e66755ab3fbed482e700f8a9e0544fbc9abd3bb8e13b60df0d024e97c28c477e18058243410c51f5a39bd04e0775fffc252affa279eb3f3cdcc21aa0321aacf
-  languageName: node
-  linkType: hard
-
 "expo@npm:51.0.34":
   version: 51.0.34
   resolution: "expo@npm:51.0.34"
@@ -12302,6 +12305,7 @@ __metadata:
     "@babel/preset-react": "npm:^7.24.7"
     "@babel/runtime": "npm:^7.24.7"
     "@expo-google-fonts/inter": "npm:^0.2.3"
+    "@mattermost/react-native-paste-input": "npm:^0.8.0"
     "@noble/curves": "npm:^1.4.2"
     "@notifee/react-native": "npm:^7.8.2"
     "@react-native-async-storage/async-storage": "npm:^1.23.1"
@@ -12343,7 +12347,6 @@ __metadata:
     expo-file-system: "npm:~17.0.1"
     expo-local-authentication: "npm:~14.0.1"
     expo-navigation-bar: "npm:^3.0.7"
-    expo-sharing: "npm:~12.0.1"
     ffmpeg-kit-react-native: "npm:^6.0.2"
     i18next: "npm:^23.11.5"
     jest: "npm:^29.7.0"
@@ -12358,17 +12361,19 @@ __metadata:
     react-native: "npm:0.74.3"
     react-native-audio-recorder-player: "npm:^3.6.10"
     react-native-bootsplash: "npm:^5.5.3"
-    react-native-bouncy-checkbox: "npm:^4.0.1"
+    react-native-bouncy-checkbox: "npm:^4.1.2"
     react-native-camera-kit: "npm:^13.0.0"
     react-native-confirmation-code-field: "npm:^7.4.0"
     react-native-dotenv: "npm:^3.4.11"
     react-native-dropdown-picker: "npm:^5.4.6"
+    react-native-file-viewer: "npm:^2.1.5"
     react-native-fs: "npm:^2.20.0"
     react-native-gesture-handler: "npm:^2.17.1"
     react-native-get-random-values: "npm:^1.11.0"
     react-native-gradle-plugin: "npm:^0.71.19"
     react-native-image-picker: "npm:7.1.2"
-    react-native-keychain: "npm:^8.2.0"
+    react-native-image-viewing: "npm:^0.2.2"
+    react-native-keychain: "npm:^9.0.0"
     react-native-linear-gradient: "npm:^2.8.3"
     react-native-modal: "npm:^13.0.1"
     react-native-navigation-bar-color: "npm:^2.0.2"
@@ -12382,6 +12387,7 @@ __metadata:
     react-native-safe-area-context: "npm:^4.10.8"
     react-native-screens: "npm:^3.32.0"
     react-native-select-contact: "npm:^1.6.3"
+    react-native-share: "npm:^11.0.3"
     react-native-share-menu: "npm:^6.0.0"
     react-native-svg: "npm:15.7.1"
     react-native-svg-transformer: "npm:^1.5.0"
@@ -12907,7 +12913,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-bouncy-checkbox@npm:^4.0.1":
+"react-native-bouncy-checkbox@npm:^4.1.2":
   version: 4.1.2
   resolution: "react-native-bouncy-checkbox@npm:4.1.2"
   dependencies:
@@ -12961,6 +12967,15 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/29b29d6168dc71386a0fd9dc5dedebd23cbb7baa977e4f37f6ff6fd13a800628e73e6624d0563b7471cec9a5dd76e196aed0e41d2da4bac8abefacbd1f0eb347
+  languageName: node
+  linkType: hard
+
+"react-native-file-viewer@npm:^2.1.5":
+  version: 2.1.5
+  resolution: "react-native-file-viewer@npm:2.1.5"
+  peerDependencies:
+    react-native: ">=0.47"
+  checksum: 10c0/92bb7245c4c6dd82253d4eb2cbcca5cb4a1a0bcbd5a29d2d7171b2b0290dc6690b9df759b590fd7b5f1f2e64b5bbf35db6165aa4d5aaab8e8ff2f75b4a35b448
   languageName: node
   linkType: hard
 
@@ -13023,10 +13038,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-keychain@npm:^8.2.0":
-  version: 8.2.0
-  resolution: "react-native-keychain@npm:8.2.0"
-  checksum: 10c0/7c32335f673c60bd64576bd21b087cdf601087f1588296367546b5fca15aa83be86723d5414ea90667ebc251237918853f65147de7f8df0707b228e6a13ab829
+"react-native-image-viewing@npm:^0.2.2":
+  version: 0.2.2
+  resolution: "react-native-image-viewing@npm:0.2.2"
+  peerDependencies:
+    react: ">=16.11.0"
+    react-native: ">=0.61.3"
+  checksum: 10c0/b2a089b17e99008fa7f14a3a3a6776c343437742f1e48bc7a2639c429112e85448f288f81bb926c0d68c0ac1789faad89c2338be89f2dbb0b39d8192fb790eb2
+  languageName: node
+  linkType: hard
+
+"react-native-keychain@npm:^9.0.0":
+  version: 9.0.0
+  resolution: "react-native-keychain@npm:9.0.0"
+  checksum: 10c0/4758bb41eb55bf90e134ce2610e1e06fdf7cec73859ccdb30f6ec9038881e410aea911c8b3abba59a31713ba341d3c929ae710346d23385a8ab309d9748d63e6
   languageName: node
   linkType: hard
 
@@ -13203,6 +13228,13 @@ __metadata:
   version: 6.0.0
   resolution: "react-native-share-menu@npm:6.0.0"
   checksum: 10c0/c2a9142dfd16b93c1d19ff9c26fc7f0e5c7983cc1333d2825468aaff1019178a3e87ab59018f9a47a33ac1297d0c388b84872ea1e4414222dc06266f7e73a47b
+  languageName: node
+  linkType: hard
+
+"react-native-share@npm:^11.0.3":
+  version: 11.0.4
+  resolution: "react-native-share@npm:11.0.4"
+  checksum: 10c0/022f2bfd4bbeed55231eba39dbfa2b18297d7c558a6837cabf2faaed6c30bd9c3480831bd115fb17774fb48f8ede41e49c1d28f14b93f9da8b42906c22541d30
   languageName: node
   linkType: hard
 
@@ -13899,6 +13931,17 @@ __metadata:
     "@types/node-forge": "npm:^1.3.0"
     node-forge: "npm:^1"
   checksum: 10c0/521829ec36ea042f7e9963bf1da2ed040a815cf774422544b112ec53b7edc0bc50a0f8cc2ae7aa6cc19afa967c641fd96a15de0fc650c68651e41277d2e1df09
+  languageName: node
+  linkType: hard
+
+"semver@npm:7.6.0":
+  version: 7.6.0
+  resolution: "semver@npm:7.6.0"
+  dependencies:
+    lru-cache: "npm:^6.0.0"
+  bin:
+    semver: bin/semver.js
+  checksum: 10c0/fbfe717094ace0aa8d6332d7ef5ce727259815bd8d8815700853f4faf23aacbd7192522f0dc5af6df52ef4fa85a355ebd2f5d39f554bd028200d6cf481ab9b53
   languageName: node
   linkType: hard
 

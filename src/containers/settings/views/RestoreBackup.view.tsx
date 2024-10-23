@@ -374,6 +374,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
   },
+  selectedBackupContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primaryBlue,
+    borderRadius: 8,
+    paddingHorizontal: normalizeSize(10),
+    paddingVertical: normalizeSize(15),
+    marginBottom: normalizeSize(20),
+    width: '90%',
+  },
+  fileIcon: {
+    width: normalizeSize(30),
+    height: normalizeSize(30),
+    marginRight: normalizeSize(10),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fileInfoContainer: {
+    flex: 1,
+  },
 });
 
 export default RestoreBackup;

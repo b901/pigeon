@@ -1181,7 +1181,7 @@ const HeaderReply = (props?: SvgProps) => {
 
 const MessageSentTick = (props?: SvgProps) => {
   return (
-    <Svg width={14} height={11} viewBox="0 0 14 11" fill="none" {...props}>
+    <Svg width={12} height={9} viewBox="0 0 14 11" fill="none" {...props}>
       <Path
         d="M12.636 1.5l-8 8L1 5.864"
         stroke="#4E5C76"

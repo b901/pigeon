@@ -47,6 +47,7 @@ type OptionsHeaderProps = {
   shouldShowOptions: boolean;
   openDeletionModal: () => void;
   customGoBackHandler?: () => void;
+  closeOptions: () => void;
 };
 
 const OptionsHeader = React.memo(
@@ -59,6 +60,7 @@ const OptionsHeader = React.memo(
     shouldShowOptions,
     openDeletionModal,
     customGoBackHandler,
+    closeOptions,
   }: OptionsHeaderProps) => {
     return (
       <>
@@ -109,7 +111,7 @@ const OptionsHeader = React.memo(
                 onPress={openDeletionModal}
               />
             </View>
-            <IconButton icon={Close} onPress={() => {}} />
+            <IconButton icon={Close} onPress={closeOptions} />
           </View>
         )}
       </>
@@ -207,6 +209,10 @@ const ChatView = () => {
     }
   }, [realm, selectedMessages, toggleDeletionModal]);
 
+  const handleCloseOptions = useCallback(() => {
+    setSelectedMessages([]);
+  }, []);
+
   const memoizedHeader = useCallback(() => {
     return (
       <OptionsHeader
@@ -224,6 +230,7 @@ const ChatView = () => {
         canBePinned={selectedMessages.length === 1}
         shouldShowOptions={selectedMessages.length > 0}
         openDeletionModal={toggleDeletionModal}
+        closeOptions={handleCloseOptions}
       />
     );
   }, [
@@ -232,6 +239,7 @@ const ChatView = () => {
     toggleDeletionModal,
     params.fromShareMenu,
     navigation,
+    handleCloseOptions,
   ]);
 
   useLayoutEffect(() => {

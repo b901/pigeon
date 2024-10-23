@@ -66,43 +66,10 @@ import PushNotificationsProvider from '~providers/PushNotificationsProvider';
 import ShareMenuProvider from '~providers/ShareMenuProvider';
 import SocketProvider from '~providers/SocketProvider';
 import { getMasterKey, writeMasterKey } from '~utils/masterKey';
-import {
-  Attachment,
-  AttachmentData,
-  Body,
-  Chat,
-  Contact,
-  DidCommMessage,
-  DidData,
-  Group,
-  Message,
-  Profile,
-  RepliedToMessage,
-  Reaction,
-} from '~constants/schemas';
+import { getRealmConfig } from '~utils/realmHelpers/getRealConfig';
 import { RealmProvider } from '@realm/react';
 import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
 import { navigationRef } from './utils/navigationHelpers';
-
-const getRealmConfig = (encryptionKey: Uint8Array) => {
-  return {
-    schema: [
-      Attachment,
-      AttachmentData,
-      Body,
-      Chat,
-      Contact,
-      DidCommMessage,
-      DidData,
-      Group,
-      Message,
-      Profile,
-      RepliedToMessage,
-      Reaction,
-    ],
-    encryptionKey,
-  };
-};
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();

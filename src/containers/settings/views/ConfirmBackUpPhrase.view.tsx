@@ -16,7 +16,7 @@ import {
 import { useNavigation, RouteProp } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
+import Share from 'react-native-share';
 import { useRealm } from '@realm/react';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
@@ -141,17 +141,20 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
 
       await backupUserData(realm, mnemonicPhrase, backupPath);
 
-      if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert('Uh oh', "Sharing isn't available on your platform");
-        return;
+      const shareOptions = {
+        title: 'Share your backup file',
+        message: 'Here is your encrypted backup file.',
+        url: `file://${backupPath}`,
+        type: 'application/octet-stream',
+      };
+
+      const shareResponse = await Share.open(shareOptions);
+
+      if (shareResponse.success) {
+        setBackupSuccessful(true);
+      } else {
+        throw new Error('Share cancelled');
       }
-
-      await Sharing.shareAsync(backupPath, {
-        mimeType: 'application/octet-stream',
-        dialogTitle: 'Share your backup file',
-      });
-
-      setBackupSuccessful(true);
 
       await FileSystem.deleteAsync(backupPath, { idempotent: true });
     } catch (error) {
