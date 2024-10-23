@@ -13,6 +13,7 @@ import {
 import CustomDidResolver from '~utils/CustomDidResolver';
 import CustomSecretsResolver from '~utils/CustomSecretsResolver';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
+import SCREENS from '~constants/screens';
 
 const REACTIONS_MAP = {
   like: '👍',
@@ -427,9 +428,132 @@ export const receiveMessage = async (
       isPinned: false,
     };
 
+    const existingChat = realm.objectForPrimaryKey(
+      REALM_SCHEMA_NAMES.CHAT,
+      unpackedDidCommMessage.body.chatId,
+    );
+
+    const existingContact = realm
+      .objects(REALM_SCHEMA_NAMES.CONTACT)
+      .filtered(`theirDid == "${unpackedDidCommMessage.from}"`);
+
+    if (!existingChat) {
+      realm.write(() => {
+        realm.create(REALM_SCHEMA_NAMES.CHAT, {
+          _id: unpackedDidCommMessage.body.chatId,
+          members: [existingContact[0]._id],
+          isNew: false,
+          isMuted: false,
+          isHidden: false,
+          isPinned: false,
+          isMarkedAsUnread: false,
+        });
+      });
+    }
+
     realm.write(() => {
-      return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+      realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
     });
+  }
+};
+
+export const deleteChat = async (
+  realm: Realm,
+  chatIdToDelete: string | null,
+) => {
+  if (realm && chatIdToDelete) {
+    try {
+      const chatToDelete = realm.objectForPrimaryKey(
+        REALM_SCHEMA_NAMES.CHAT,
+        chatIdToDelete,
+      );
+
+      const messagesToDelete = realm
+        .objects(REALM_SCHEMA_NAMES.MESSAGE)
+        .filtered(`chatId == "${chatIdToDelete}"`);
+
+      if (chatToDelete) {
+        realm.write(() => {
+          realm.delete(chatToDelete);
+        });
+      }
+
+      if (messagesToDelete.length > 0) {
+        realm.write(() => {
+          realm.delete(messagesToDelete);
+        });
+      }
+    } catch (error) {
+      throw new Error('Failed to delete chat' + error);
+    }
+  } else {
+    throw new Error('Failed to delete chat, chatId is missing.');
+  }
+};
+
+export const deleteContact = async (realm: Realm, _id: string | undefined) => {
+  if (realm && _id) {
+    try {
+      const contactToDelete = realm.objectForPrimaryKey(
+        REALM_SCHEMA_NAMES.CONTACT,
+        _id,
+      );
+
+      if (contactToDelete) {
+        realm.write(() => {
+          realm.delete(contactToDelete);
+        });
+      }
+    } catch (error) {
+      throw new Error('Failed to delete contact' + error);
+    }
+  } else {
+    throw new Error('Failed to delete contact, _id is missing.');
+  }
+};
+
+export const startNewChat = async (
+  realm: Realm,
+  _id: string | undefined,
+  navigation: any,
+) => {
+  if (realm && _id) {
+    try {
+      const existingChat = realm
+        .objects(REALM_SCHEMA_NAMES.CHAT)
+        .filtered(`ANY members == '${_id}'`);
+
+      if (existingChat.length > 0) {
+        navigation.navigate(SCREENS.CHAT, {
+          chatId: existingChat[0]._id,
+        });
+        return;
+      } else {
+        const newChat = {
+          _id: generateNewUUID(),
+          members: [_id],
+          isNew: false,
+          isMuted: false,
+          isHidden: false,
+          isPinned: false,
+          isMarkedAsUnread: false,
+        };
+
+        const writtenNewChat = realm.write(() => {
+          return realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
+        });
+
+        if (writtenNewChat) {
+          navigation.navigate(SCREENS.CHAT, {
+            chatId: newChat._id,
+          });
+        }
+      }
+    } catch (error) {
+      throw new Error('Failed to start new chat' + error);
+    }
+  } else {
+    throw new Error('Failed to start new chat, _id is missing.');
   }
 };
 

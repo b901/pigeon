@@ -19,15 +19,15 @@ import { checkFileType } from '~utils/strings';
 
 type SendCaptionProps = {
   setSendingMessagesLoading: (loading: boolean) => void;
-  setSelectedContacts: (contacts: any[]) => void;
-  selectedContacts: any[];
+  setSelectedContact: (contact: any) => void;
+  selectedContact: any;
   sendingMessagesLoading: boolean;
 };
 
 const SendCaption = ({
   setSendingMessagesLoading,
-  setSelectedContacts,
-  selectedContacts,
+  setSelectedContact,
+  selectedContact,
   sendingMessagesLoading,
 }: SendCaptionProps) => {
   const navigation = useNavigation<any>();
@@ -126,14 +126,12 @@ const SendCaption = ({
 
       let tempChatId;
 
-      for (let contact of selectedContacts) {
+      for (let contact of selectedContact) {
         const chat: any = realm
           .objects(REALM_SCHEMA_NAMES.CHAT)
           .filtered('members CONTAINS $0', contact._id)[0];
 
-        if (selectedContacts.length === 1) {
-          tempChatId = chat._id;
-        }
+        tempChatId = chat._id;
 
         if (chat) {
           await sendMessage(
@@ -151,7 +149,7 @@ const SendCaption = ({
       }
 
       setCaption('');
-      setSelectedContacts([]);
+      setSelectedContact(undefined);
       handleReset();
       setSendingMessagesLoading(false);
 
@@ -190,12 +188,12 @@ const SendCaption = ({
     }
   }, [
     setSendingMessagesLoading,
-    selectedContacts,
+    selectedContact,
     realm,
     socketSendMessage,
     caption,
     handleReset,
-    setSelectedContacts,
+    setSelectedContact,
     sharedData,
     compressMedia,
     navigation,
