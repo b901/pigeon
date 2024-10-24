@@ -15,6 +15,8 @@ export enum ErrorCodes {
   RECEIVE_MESSAGE_ERROR = 'RECEIVE_MESSAGE_ERROR',
   DELETE_MESSAGE_ERROR = 'DELETE_MESSAGE_ERROR',
   MESSAGE_NOT_FOUND = 'MESSAGE_NOT_FOUND',
+  MESSAGE_ACK_ERROR = 'MESSAGE_ACK_ERROR',
+  REACTION_NOT_FOUND = 'REACTION_NOT_FOUND',
 
   // Socket Errors
   SOCKET_SEND_ERROR = 'SOCKET_SEND_ERROR',
@@ -29,6 +31,11 @@ export enum ErrorCodes {
   ENCRYPTION_ERROR = 'ENCRYPTION_ERROR',
   DECRYPTION_ERROR = 'DECRYPTION_ERROR',
   HASHING_ERROR = 'HASHING_ERROR',
+  GENERATE_PEER_DID_ERROR = 'GENERATE_PEER_DID_ERROR',
+  GENERATE_RANDOM_BYTES_ERROR = 'GENERATE_RANDOM_BYTES_ERROR',
+  BASE64_DECODE_ERROR = 'BASE64_DECODE_ERROR',
+  BASE64_ENCODE_ERROR = 'BASE64_ENCODE_ERROR',
+  GENERATE_UUID_ERROR = 'GENERATE_UUID_ERROR',
 
   // Validation Errors
   INVALID_INPUT_ERROR = 'INVALID_INPUT_ERROR',
@@ -38,6 +45,7 @@ export enum ErrorCodes {
   MNEMONIC_GENERATE_ERROR = 'MNEMONIC_GENERATE_ERROR',
   MNEMONIC_DERIVE_ERROR = 'MNEMONIC_DERIVE_ERROR',
   MNEMONIC_VALIDATE_ERROR = 'MNEMONIC_VALIDATE_ERROR',
+  MNEMONIC_TO_SEED_ERROR = 'MNEMONIC_TO_SEED_ERROR',
 
   // Contact and Chat Errors
   CONTACT_NOT_FOUND = 'CONTACT_NOT_FOUND',
@@ -66,6 +74,8 @@ export const ErrorMessages: { [key in ErrorCodes]: string } = {
   [ErrorCodes.RECEIVE_MESSAGE_ERROR]: 'Failed to receive the message.',
   [ErrorCodes.DELETE_MESSAGE_ERROR]: 'Failed to delete the message.',
   [ErrorCodes.MESSAGE_NOT_FOUND]: 'The specified message was not found.',
+  [ErrorCodes.MESSAGE_ACK_ERROR]: 'Failed to acknowledge the message.',
+  [ErrorCodes.REACTION_NOT_FOUND]: 'The specified reaction was not found.',
 
   // Socket Errors
   [ErrorCodes.SOCKET_SEND_ERROR]: 'Failed to send data over the socket.',
@@ -80,6 +90,11 @@ export const ErrorMessages: { [key in ErrorCodes]: string } = {
   [ErrorCodes.ENCRYPTION_ERROR]: 'Failed to encrypt data.',
   [ErrorCodes.DECRYPTION_ERROR]: 'Failed to decrypt data.',
   [ErrorCodes.HASHING_ERROR]: 'Failed to hash data.',
+  [ErrorCodes.GENERATE_PEER_DID_ERROR]: 'Failed to generate peer DID.',
+  [ErrorCodes.GENERATE_RANDOM_BYTES_ERROR]: 'Failed to generate random bytes.',
+  [ErrorCodes.BASE64_DECODE_ERROR]: 'Failed to decode base64 data.',
+  [ErrorCodes.BASE64_ENCODE_ERROR]: 'Failed to encode data to base64.',
+  [ErrorCodes.GENERATE_UUID_ERROR]: 'Failed to generate UUID.',
 
   // Validation Errors
   [ErrorCodes.INVALID_INPUT_ERROR]: 'Invalid input provided.',
@@ -89,6 +104,7 @@ export const ErrorMessages: { [key in ErrorCodes]: string } = {
   [ErrorCodes.MNEMONIC_GENERATE_ERROR]: 'Failed to generate mnemonic.',
   [ErrorCodes.MNEMONIC_DERIVE_ERROR]: 'Failed to derive key from mnemonic.',
   [ErrorCodes.MNEMONIC_VALIDATE_ERROR]: 'Invalid mnemonic.',
+  [ErrorCodes.MNEMONIC_TO_SEED_ERROR]: 'Failed to convert mnemonic to seed.',
 
   // Contact and Chat Errors
   [ErrorCodes.CONTACT_NOT_FOUND]: 'The specified contact was not found.',
