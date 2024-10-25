@@ -24,32 +24,36 @@ import SetUpStackNavigator from './stacks/SetUpStackNavigator';
 import LogInStackNavigator from './stacks/LogInStackNavigator';
 import MainStackNavigator from './stacks/MainStackNavigator';
 import { navigationRef } from './utils/navigationHelpers';
-import {
-  useFonts,
-  Inter_300Light,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-} from '@expo-google-fonts/inter';
+import { useFonts } from 'expo-font';
+
+const Inter_300Light = require('~assets/fonts/Inter_300Light.ttf');
+const Inter_400Regular = require('~assets/fonts/Inter_400Regular.ttf');
+const Inter_500Medium = require('~assets/fonts/Inter_500Medium.ttf');
+const Inter_600SemiBold = require('~assets/fonts/Inter_600SemiBold.ttf');
 
 const Navigator = () => {
-  const [askarMasterKey, setAskarMasterKey] = useState('');
-  const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
-  const [realmKey, setRealmKey] = useState(0);
-  const { isValidSession } = useSession();
-  const { setUpCompleted } = useAuth();
-  const [loading, error] = useFonts({
+  const [loaded, error] = useFonts({
     Inter_300Light,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
   });
+  const [navigationReady, setNavigationReady] = useState(false);
+  const [askarMasterKey, setAskarMasterKey] = useState('');
+  const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
+  const [realmKey, setRealmKey] = useState(0);
+  const { isValidSession } = useSession();
+  const { setUpCompleted } = useAuth();
 
-  const hideBootsplash = useCallback(async () => {
-    if (loading || error) {
-      await BootSplash.hide({ fade: true });
+  const hideSplash = useCallback(async () => {
+    await BootSplash.hide({ fade: true });
+  }, []);
+
+  useEffect(() => {
+    if ((loaded || error) && navigationReady) {
+      hideSplash();
     }
-  }, [loading, error]);
+  }, [hideSplash, navigationReady, error, loaded]);
 
   const fetchMasterKey = useCallback(async () => {
     if (isValidSession) {
@@ -73,6 +77,10 @@ const Navigator = () => {
     setRealmKey(prev => prev + 1);
     fetchMasterKey();
   }, [fetchMasterKey]);
+
+  const handleNavigationReady = useCallback(() => {
+    setNavigationReady(true);
+  }, []);
 
   useEffect(() => {
     fetchMasterKey();
@@ -114,7 +122,7 @@ const Navigator = () => {
   };
 
   return (
-    <NavigationContainer onReady={hideBootsplash} ref={navigationRef}>
+    <NavigationContainer onReady={handleNavigationReady} ref={navigationRef}>
       <TabNavigatorHistoryProvider>
         <ShareMenuProvider>{renderCorrectNavigator()}</ShareMenuProvider>
       </TabNavigatorHistoryProvider>
