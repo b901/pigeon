@@ -53,6 +53,20 @@ export enum ErrorCodes {
   DELETE_CHAT_ERROR = 'DELETE_CHAT_ERROR',
   DELETE_CONTACT_ERROR = 'DELETE_CONTACT_ERROR',
   START_CHAT_ERROR = 'START_CHAT_ERROR',
+
+  // REST API Errors
+  POST_DATA_ERROR = 'POST_DATA_ERROR',
+  GET_DATA_ERROR = 'GET_DATA_ERROR',
+
+  // Server Handshake Errors
+  SERVER_HANDSHAKE_ERROR = 'SERVER_HANDSHAKE_ERROR',
+
+  // Async Storage Errors
+  ASYNC_STORAGE_SET_ERROR = 'ASYNC_STORAGE_SET_ERROR',
+  ASYNC_STORAGE_GET_ERROR = 'ASYNC_STORAGE_GET_ERROR',
+  ASYNC_STORAGE_DELETE_ERROR = 'ASYNC_STORAGE_DELETE_ERROR',
+  ASYNC_STORAGE_SECURE_SET_ERROR = 'ASYNC_STORAGE_SECURE_SET_ERROR',
+  ASYNC_STORAGE_SECURE_GET_ERROR = 'ASYNC_STORAGE_SECURE_GET_ERROR',
 }
 
 export const ErrorMessages: { [key in ErrorCodes]: string } = {
@@ -112,4 +126,23 @@ export const ErrorMessages: { [key in ErrorCodes]: string } = {
   [ErrorCodes.DELETE_CHAT_ERROR]: 'Failed to delete the chat.',
   [ErrorCodes.DELETE_CONTACT_ERROR]: 'Failed to delete the contact.',
   [ErrorCodes.START_CHAT_ERROR]: 'Failed to start a new chat.',
+
+  // REST API Errors
+  [ErrorCodes.POST_DATA_ERROR]: 'Failed to post data to the REST API.',
+  [ErrorCodes.GET_DATA_ERROR]: 'Failed to get data from the REST API.',
+
+  // Server Handshake Errors
+  [ErrorCodes.SERVER_HANDSHAKE_ERROR]:
+    'Failed to initiate a handshake with the server.',
+
+  // Async Storage Errors
+  [ErrorCodes.ASYNC_STORAGE_SET_ERROR]: 'Failed to set data to Async Storage.',
+  [ErrorCodes.ASYNC_STORAGE_GET_ERROR]:
+    'Failed to get data from Async Storage.',
+  [ErrorCodes.ASYNC_STORAGE_DELETE_ERROR]:
+    'Failed to delete data from Async Storage.',
+  [ErrorCodes.ASYNC_STORAGE_SECURE_SET_ERROR]:
+    'Failed to securely set data to Async Storage.',
+  [ErrorCodes.ASYNC_STORAGE_SECURE_GET_ERROR]:
+    'Failed to securely get data from Async Storage.',
 };

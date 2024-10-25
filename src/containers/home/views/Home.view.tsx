@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import ChatCard from '~components/ChatCard';
@@ -8,7 +8,7 @@ import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useIsFocused } from '@react-navigation/native';
 import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections';
-import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
+import { useServerHandshake } from '~providers/ServerHandshakeProvider';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { getData, removeData } from '~utils/asyncStorage';
 import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
@@ -20,9 +20,13 @@ import { deleteChat } from '~utils/cryptographyHelpers';
 
 const HomeView = ({ route }: { route: any }) => {
   const realm = useRealm();
-  const [chatIdToDelete, setChatIdToDelete] = useState<string | null>(null);
+  const [chatIdToDelete, setChatIdToDelete] = useState('');
   const [deletionLoading, setDeletionLoading] = useState(false);
-  useInitializeServerHandshake();
+  const {
+    loading: handshakeLoading,
+    error: handshakeError,
+    retryHandshake,
+  } = useServerHandshake();
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
   const { chats, chatMessages } = useChatsAndGroups();
@@ -33,7 +37,7 @@ const HomeView = ({ route }: { route: any }) => {
   const handleDelete = useCallback(() => {
     setDeletionLoading(true);
     deleteChat(realm, chatIdToDelete);
-    setChatIdToDelete(null);
+    setChatIdToDelete('');
     setDeletionLoading(false);
   }, [chatIdToDelete, realm]);
 
@@ -55,7 +59,7 @@ const HomeView = ({ route }: { route: any }) => {
   }, []);
 
   const closeDeletionModal = useCallback(() => {
-    setChatIdToDelete(null);
+    setChatIdToDelete('');
   }, []);
 
   useEffect(() => {
@@ -74,10 +78,16 @@ const HomeView = ({ route }: { route: any }) => {
     };
 
     checkForNewConnections();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params?.triggerGetNewAcceptedConnections, isFocused]);
+  }, [
+    params?.triggerGetNewAcceptedConnections,
+    isFocused,
+    getNewAcceptedConnections,
+  ]);
 
-  const validChats = chats.filter((chat: any) => chat.isValid());
+  const validChats = useMemo(
+    () => chats.filter((chat: any) => chat.isValid()),
+    [chats],
+  );
 
   return (
     <View style={styles.container}>
@@ -92,7 +102,12 @@ const HomeView = ({ route }: { route: any }) => {
         data={validChats}
         renderItem={renderItem}
         extraData={chatMessages}
-        ListEmptyComponent={ChatListEmptyComponent}
+        ListEmptyComponent={
+          <ChatListEmptyComponent
+            retryHandshake={retryHandshake}
+            handshakeError={handshakeError}
+          />
+        }
         ItemSeparatorComponent={ChatCardSeparator}
       />
       <PopUpModal

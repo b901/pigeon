@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     alignItems: 'center',
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: normalizeSize(20),
   },
 });
 

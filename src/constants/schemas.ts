@@ -75,7 +75,7 @@ export class Body extends Realm.Object {
       textMessage: 'string?',
       chatId: 'string?',
       messageId: 'string?',
-      messageIds: 'string[]?',
+      messageIds: 'string?[]',
       repliedToMessage: 'RepliedToMessage?',
       reactions: 'Reaction[]',
     },

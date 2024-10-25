@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
   },
   pressableContainer: {
     backgroundColor: 'white',
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: normalizeSize(20),
     paddingVertical: normalizeSize(10),
     alignItems: 'center',
     zIndex: 1,
