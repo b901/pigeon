@@ -28,7 +28,7 @@ const initialState = {
   retryHandshake: async () => {},
 };
 
-const ServerHandshakeContext = createContext<any>(initialState);
+const ServerHandshakeContext = createContext(initialState);
 
 const ServerHandshakeProvider = ({ children }: any) => {
   const realm = useRealm();

@@ -1,5 +1,29 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import BootSplash from 'react-native-bootsplash';
+import { NavigationContainer } from '@react-navigation/native';
+import { RealmProvider } from '@realm/react';
+import AskarProvider from '~providers/AskarProvider';
+import { getRealmConfig } from '~utils/realmHelpers/getRealConfig';
+import {
+  getMasterKey,
+  writeMasterKey,
+  getAskarMasterKey,
+  writeAskarMasterKey,
+} from '~utils/masterKey';
+import { useSession } from '~providers/SessionProvider';
+import { useAuth } from '~providers/AuthProvider';
+import PushNotificationsProvider from '~providers/PushNotificationsProvider';
+import ServerHandshakeProvider from '~providers/ServerHandshakeProvider';
+import ContactsProvider from '~providers/ContactsProvider';
+import SocketProvider from '~providers/SocketProvider';
+import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
+import ShareMenuProvider from '~providers/ShareMenuProvider';
+import TabNavigatorHistoryProvider from '~providers/TabNavigatorHistoryProvider';
+import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
+import SetUpStackNavigator from './stacks/SetUpStackNavigator';
+import LogInStackNavigator from './stacks/LogInStackNavigator';
+import MainStackNavigator from './stacks/MainStackNavigator';
+import { navigationRef } from './utils/navigationHelpers';
 import {
   useFonts,
   Inter_300Light,
@@ -7,31 +31,14 @@ import {
   Inter_500Medium,
   Inter_600SemiBold,
 } from '@expo-google-fonts/inter';
-import { NavigationContainer } from '@react-navigation/native';
-import TabNavigatorHistoryProvider from '~providers/TabNavigatorHistoryProvider';
-import { useSession } from '~providers/SessionProvider';
-import { useAuth } from '~providers/AuthProvider';
-import ChatsAndGroupsProvider from '~providers/ChatsAndGroupsProvider';
-import ContactsProvider from '~providers/ContactsProvider';
-import PushNotificationsProvider from '~providers/PushNotificationsProvider';
-import ShareMenuProvider from '~providers/ShareMenuProvider';
-import SocketProvider from '~providers/SocketProvider';
-import { getMasterKey, writeMasterKey } from '~utils/masterKey';
-import { getRealmConfig } from '~utils/realmHelpers/getRealConfig';
-import { RealmProvider } from '@realm/react';
-import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
-import { navigationRef } from './utils/navigationHelpers';
-import SetUpStackNavigator from './stacks/SetUpStackNavigator';
-import LogInStackNavigator from './stacks/LogInStackNavigator';
-import MainStackNavigator from './stacks/MainStackNavigator';
-import ServerHandshakeProvider from '~providers/ServerHandshakeProvider';
 
 const Navigator = () => {
+  const [askarMasterKey, setAskarMasterKey] = useState('');
   const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
   const [realmKey, setRealmKey] = useState(0);
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
-  useFonts({
+  const [loading, error] = useFonts({
     Inter_300Light,
     Inter_400Regular,
     Inter_500Medium,
@@ -39,19 +46,26 @@ const Navigator = () => {
   });
 
   const hideBootsplash = useCallback(async () => {
-    // TODO: There is an ongoing issue with fontsLoaded from useFonts hook: https://github.com/expo/expo/issues/21885
-    //       We should check if the font has loaded and then to hide the splash screen, but for now we will hide it
-    //       nonetheless because fontsLoaded is almost always false.
-    await BootSplash.hide({ fade: true });
-  }, []);
+    if (loading || error) {
+      await BootSplash.hide({ fade: true });
+    }
+  }, [loading, error]);
 
   const fetchMasterKey = useCallback(async () => {
     if (isValidSession) {
       let key = await getMasterKey();
+      let askarKey = await getAskarMasterKey();
+
       if (!key) {
         key = await writeMasterKey();
       }
+
+      if (!askarKey) {
+        askarKey = await writeAskarMasterKey();
+      }
+
       setMasterKey(key);
+      setAskarMasterKey(askarKey);
     }
   }, [isValidSession]);
 
@@ -69,22 +83,29 @@ const Navigator = () => {
       return <SetUpStackNavigator onBackupRestored={handleBackupRestored} />;
     } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
-    } else if (setUpCompleted && isValidSession && masterKey) {
+    } else if (
+      setUpCompleted &&
+      isValidSession &&
+      masterKey &&
+      askarMasterKey
+    ) {
       const realmConfig = getRealmConfig(masterKey);
 
       return (
         <RealmProvider key={realmKey} {...realmConfig}>
-          <PushNotificationsProvider>
-            <ServerHandshakeProvider>
-              <ContactsProvider>
-                <SocketProvider>
-                  <ChatsAndGroupsProvider>
-                    <MainStackNavigator />
-                  </ChatsAndGroupsProvider>
-                </SocketProvider>
-              </ContactsProvider>
-            </ServerHandshakeProvider>
-          </PushNotificationsProvider>
+          <AskarProvider encryptionKey={askarMasterKey}>
+            <PushNotificationsProvider>
+              <ServerHandshakeProvider>
+                <ContactsProvider>
+                  <SocketProvider>
+                    <ChatsAndGroupsProvider>
+                      <MainStackNavigator />
+                    </ChatsAndGroupsProvider>
+                  </SocketProvider>
+                </ContactsProvider>
+              </ServerHandshakeProvider>
+            </PushNotificationsProvider>
+          </AskarProvider>
         </RealmProvider>
       );
     } else {

@@ -1,7 +1,9 @@
 PODS:
-  - boost (1.83.0)
-  - BVLinearGradient (2.8.3):
+  - aries-askar (0.2.3):
+    - React
+    - React-callinvoker
     - React-Core
+  - boost (1.83.0)
   - didcomm-react-native (0.0.21):
     - DidcommSDK
     - React-Core
@@ -1160,7 +1162,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-safe-area-context (4.11.0):
+  - react-native-safe-area-context (4.11.1):
     - React-Core
   - react-native-select-contact (1.6.3):
     - React-Core
@@ -1508,7 +1510,7 @@ PODS:
     - React-Core
   - RNPermissions (4.1.5):
     - React-Core
-  - RNReanimated (3.15.3):
+  - RNReanimated (3.16.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1528,10 +1530,32 @@ PODS:
     - React-utils
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNReanimated/reanimated (= 3.15.3)
-    - RNReanimated/worklets (= 3.15.3)
+    - RNReanimated/reanimated (= 3.16.1)
+    - RNReanimated/worklets (= 3.16.1)
     - Yoga
-  - RNReanimated/reanimated (3.15.3):
+  - RNReanimated/reanimated (3.16.1):
+    - DoubleConversion
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.01.01.00)
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Codegen
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-rendererdebug
+    - React-utils
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - RNReanimated/reanimated/apple (= 3.16.1)
+    - Yoga
+  - RNReanimated/reanimated/apple (3.16.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1552,7 +1576,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNReanimated/worklets (3.15.3):
+  - RNReanimated/worklets (3.16.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1624,8 +1648,8 @@ PODS:
   - Yoga (0.0.0)
 
 DEPENDENCIES:
+  - "aries-askar (from `../node_modules/@hyperledger/aries-askar-react-native`)"
   - boost (from `../node_modules/react-native/third-party-podspecs/boost.podspec`)
-  - BVLinearGradient (from `../node_modules/react-native-linear-gradient`)
   - "didcomm-react-native (from `../node_modules/@sicpa_open_source/didcomm-react-native`)"
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - EXConstants (from `../node_modules/expo-constants/ios`)
@@ -1743,10 +1767,10 @@ SPEC REPOS:
     - SocketRocket
 
 EXTERNAL SOURCES:
+  aries-askar:
+    :path: "../node_modules/@hyperledger/aries-askar-react-native"
   boost:
     :podspec: "../node_modules/react-native/third-party-podspecs/boost.podspec"
-  BVLinearGradient:
-    :path: "../node_modules/react-native-linear-gradient"
   didcomm-react-native:
     :path: "../node_modules/@sicpa_open_source/didcomm-react-native"
   DoubleConversion:
@@ -1940,8 +1964,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
+  aries-askar: 3a78d5cfc8faedbfc55a9ff35e2309fc4574a147
   boost: d3f49c53809116a5d38da093a8aa78bf551aed09
-  BVLinearGradient: 880f91a7854faff2df62518f0281afb1c60d49a3
   didcomm-react-native: de95ea9666337b8b88f959cae95876248bda06ab
   DidcommSDK: f471c9e6378f212c4dbf8a7edf3f5722a96b8a24
   DoubleConversion: 76ab83afb40bddeeee456813d9c04f67f78771b5
@@ -2003,7 +2027,7 @@ SPEC CHECKSUMS:
   react-native-paste-input: beef77dd2564cd3b2eb3be5f95e309d2f6fc5cae
   react-native-quick-base64: 3ed6e45cb43ffcb731055db0c2d0955dfd4e6b6a
   react-native-quick-crypto: 3b7e5dd28ddd76604b22377baa8135c306404be0
-  react-native-safe-area-context: 851c62c48dce80ccaa5637b6aa5991a1bc36eca9
+  react-native-safe-area-context: 5141f11858b033636f1788b14f32eaba92cee810
   react-native-select-contact: f88ccd9dbee6c4d1c32507291b431cf558a2ed42
   react-native-slider: 62302a10382d31ffb226f4d43383b451a9b384ed
   React-nativeconfig: 84806b820491db30175afbf027e99e8415dc63f0
@@ -2044,7 +2068,7 @@ SPEC CHECKSUMS:
   RNKeychain: 2fbd0d0c1edf9b2859d47e9784d4a3f321690adc
   RNNotifee: 935f3ea8c134c88cbf8b13ea0c97c72c09ad2116
   RNPermissions: 8e5f8de95db3a4345df798a41c3633dc93143207
-  RNReanimated: e2b3ca09939e02ff62c1d8f408f0d93209c07717
+  RNReanimated: 414b345db8bd8cf0767b9decd71c21558a26e669
   RNScreens: db442e7b8c7bc8befec2ce057927305ff8598cc8
   RNShare: 4e495e633deed6b386024d1e7301d960e53c56a8
   RNShareMenu: cb9dac548c8bf147d06f0bf07296ad51ea9f5fc3
