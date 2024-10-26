@@ -718,7 +718,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: normalizeSize(20),
     minHeight: Platform.select({
       ios: normalizeSize(80),
       android: normalizeSize(60),

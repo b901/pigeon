@@ -14,6 +14,9 @@ import CustomDidResolver from '~utils/CustomDidResolver';
 import CustomSecretsResolver from '~utils/CustomSecretsResolver';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import SCREENS from '~constants/screens';
+import { ErrorCodes, ErrorMessages } from '~utils/errors/ErrorCodes';
+import CustomError from '~utils/errors/CustomError';
+import { DidCommMessage } from '~constants/schemas';
 
 const REACTIONS_MAP = {
   like: '👍',
@@ -50,61 +53,96 @@ type Reaction = {
 };
 
 export const generateNewUUID = (): string => {
-  return new Realm.BSON.UUID().toString();
+  try {
+    return new Realm.BSON.UUID().toString();
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.GENERATE_UUID_ERROR], error);
+    throw new CustomError(ErrorCodes.GENERATE_UUID_ERROR);
+  }
 };
 
 export const encodeUInt8ArrayToBase64String = (arr: Uint8Array) => {
-  const base64String = btoa(String.fromCharCode(...arr));
+  try {
+    const base64String = btoa(String.fromCharCode(...arr));
 
-  return base64String
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/[=]+$/, '');
+    return base64String
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/[=]+$/, '');
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.BASE64_ENCODE_ERROR], error);
+    throw new CustomError(ErrorCodes.BASE64_ENCODE_ERROR);
+  }
 };
 
 export const decodeBase64StringToUInt8Array = (base64String: string) => {
-  let regularBase64 = base64String.replace(/-/g, '+').replace(/_/g, '/');
+  try {
+    let regularBase64 = base64String.replace(/-/g, '+').replace(/_/g, '/');
 
-  while (regularBase64.length % 4 !== 0) {
-    regularBase64 += '=';
+    while (regularBase64.length % 4 !== 0) {
+      regularBase64 += '=';
+    }
+
+    return new Uint8Array(
+      atob(regularBase64)
+        .split('')
+        .map(char => char.charCodeAt(0)),
+    );
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.BASE64_DECODE_ERROR], error);
+    throw new CustomError(ErrorCodes.BASE64_DECODE_ERROR);
   }
-
-  return new Uint8Array(
-    atob(regularBase64)
-      .split('')
-      .map(char => char.charCodeAt(0)),
-  );
 };
 
 export const hashValue = (value: string) => {
-  return Crypto.createHash('sha256').update(value).digest('hex');
+  try {
+    return Crypto.createHash('sha256').update(value).digest('hex');
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.HASHING_ERROR], error);
+    throw new CustomError(ErrorCodes.HASHING_ERROR);
+  }
 };
 
 export const generateRandomBytes = (length: number) => {
-  const randomBytes = Crypto.randomBytes(length);
-  return new Uint8Array(randomBytes);
+  try {
+    const randomBytes = Crypto.randomBytes(length);
+    return new Uint8Array(randomBytes);
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.GENERATE_RANDOM_BYTES_ERROR], error);
+    throw new CustomError(ErrorCodes.GENERATE_RANDOM_BYTES_ERROR);
+  }
 };
 
 const generateX25519KeyPair = () => {
-  const privateKey = x25519.utils.randomPrivateKey();
-  const publicKey = x25519.getPublicKey(privateKey);
+  try {
+    const privateKey = x25519.utils.randomPrivateKey();
+    const publicKey = x25519.getPublicKey(privateKey);
 
-  return { publicKey, privateKey };
+    return { publicKey, privateKey };
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.GENERATE_KEYPAIR_ERROR], error);
+    throw new CustomError(ErrorCodes.GENERATE_KEYPAIR_ERROR);
+  }
 };
 
 export const generatePeerDid = (): GeneratePeerDid => {
-  const { publicKey, privateKey } = generateX25519KeyPair();
+  try {
+    const { publicKey, privateKey } = generateX25519KeyPair();
 
-  const publicKeyMultihash = encodeMultihash(publicKey, 'sha2-256');
-  const base58PublicKeyMultihash = bs58.encode(publicKeyMultihash);
+    const publicKeyMultihash = encodeMultihash(publicKey, 'sha2-256');
+    const base58PublicKeyMultihash = bs58.encode(publicKeyMultihash);
 
-  const did = 'did:peer:0z' + base58PublicKeyMultihash;
+    const did = 'did:peer:0z' + base58PublicKeyMultihash;
 
-  return {
-    did,
-    publicKey,
-    privateKey,
-  };
+    return {
+      did,
+      publicKey,
+      privateKey,
+    };
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.GENERATE_PEER_DID_ERROR], error);
+    throw new CustomError(ErrorCodes.GENERATE_PEER_DID_ERROR);
+  }
 };
 
 const packMessage = async (
@@ -131,8 +169,9 @@ const packMessage = async (
     );
 
     return encryptedMsg;
-  } catch (err) {
-    throw err;
+  } catch (error) {
+    console.log(ErrorCodes.PACK_MESSAGE_ERROR, error);
+    throw new CustomError(ErrorCodes.PACK_MESSAGE_ERROR);
   }
 };
 
@@ -149,8 +188,9 @@ export const unpackMessage = async (encryptedMessage: string, realm: Realm) => {
     );
 
     return decryptedMessage.as_value();
-  } catch (err) {
-    console.log(err);
+  } catch (error) {
+    console.log(ErrorCodes.UNPACK_MESSAGE_ERROR, error);
+    throw new CustomError(ErrorCodes.UNPACK_MESSAGE_ERROR);
   }
 };
 
@@ -158,16 +198,33 @@ export const deleteMessagesForMe = (
   realm: Realm,
   messageIds: Array<string>,
 ) => {
+  let messagesToDelete: any;
+
+  try {
+    messagesToDelete = realm
+      .objects(REALM_SCHEMA_NAMES.MESSAGE)
+      .filtered('_id in $0', messageIds);
+
+    if (messagesToDelete.length === 0) {
+      console.log(ErrorCodes.MESSAGE_NOT_FOUND);
+      throw new CustomError(ErrorCodes.MESSAGE_NOT_FOUND);
+    }
+  } catch (error) {
+    if (error instanceof CustomError) {
+      throw error;
+    } else {
+      console.log(ErrorCodes.REALM_READ_ERROR, error);
+      throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+    }
+  }
+
   try {
     realm.write(() => {
-      const messagesToDelete = realm
-        .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered('_id in $0', messageIds);
-
       realm.delete(messagesToDelete);
     });
   } catch (error) {
-    throw error;
+    console.log(ErrorCodes.REALM_DELETE_ERROR, error);
+    throw new CustomError(ErrorCodes.REALM_DELETE_ERROR);
   }
 };
 
@@ -178,43 +235,72 @@ export const deleteMessages = async (
   theirDid: string,
   messageIds: Array<string>,
 ) => {
-  try {
-    const didCommMessage: DIDCommMessage = {
-      id: generateNewUUID(),
-      typ: 'application/didcomm-plain+json',
-      type: 'https://pigeonapp.org/protocol/didcomm/1.0/delete-messages',
-      from: myDid,
-      to: [theirDid],
-      body: { messageIds },
+  const didCommMessage: DIDCommMessage = {
+    id: generateNewUUID(),
+    typ: 'application/didcomm-plain+json',
+    type: 'https://pigeonapp.org/protocol/didcomm/1.0/delete-messages',
+    from: myDid,
+    to: [theirDid],
+    body: { messageIds },
+  };
+
+  const packedMessage = await packMessage(
+    didCommMessage,
+    myDid,
+    theirDid,
+    realm,
+  );
+
+  if (packedMessage) {
+    const messageToSend = {
+      packedMessage,
+      messageType: 'delete-messages', // TODO: Use this for now. This is because mediator currently cannot see message type using DIDComm.
     };
 
-    const packedMessage = await packMessage(
-      didCommMessage,
-      myDid,
-      theirDid,
-      realm,
-    );
-
-    if (packedMessage) {
-      const messageToSend = {
-        packedMessage,
-        messageType: 'delete-messages', // TODO: Use this for now. This is because mediator currently cannot see message type using DIDComm.
-      };
-
+    try {
       socketSendMessage(messageToSend, (response: any) => {
         if (response.status === 'OK') {
-          realm.write(() => {
-            const messagesToDelete = realm
+          let messagesToDelete: any;
+
+          try {
+            messagesToDelete = realm
               .objects(REALM_SCHEMA_NAMES.MESSAGE)
               .filtered('_id in $0', messageIds);
 
-            realm.delete(messagesToDelete);
-          });
+            if (messagesToDelete.length === 0) {
+              console.error(ErrorMessages[ErrorCodes.MESSAGE_NOT_FOUND]);
+              throw new CustomError(ErrorCodes.MESSAGE_NOT_FOUND);
+            }
+          } catch (error) {
+            if (error instanceof CustomError) {
+              throw error;
+            } else {
+              console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR]);
+              throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+            }
+          }
+
+          try {
+            realm.write(() => {
+              realm.delete(messagesToDelete);
+            });
+          } catch (error) {
+            console.error(ErrorMessages[ErrorCodes.REALM_DELETE_ERROR]);
+            throw new CustomError(ErrorCodes.REALM_DELETE_ERROR);
+          }
+        } else {
+          console.error(ErrorMessages[ErrorCodes.MESSAGE_ACK_ERROR]);
+          throw new CustomError(ErrorCodes.MESSAGE_ACK_ERROR);
         }
       });
+    } catch (error) {
+      if (error instanceof CustomError) {
+        throw error;
+      } else {
+        console.error(ErrorMessages[ErrorCodes.SOCKET_SEND_ERROR]);
+        throw new CustomError(ErrorCodes.SOCKET_SEND_ERROR);
+      }
     }
-  } catch (error) {
-    throw error;
   }
 };
 
@@ -226,63 +312,104 @@ export const reactToMessage = async (
   messageId: string,
   emojiCode: ReactionType | undefined,
 ) => {
+  const reaction = {
+    emoji: emojiCode,
+    myDid,
+    messageId,
+  };
+
+  const didCommMessage: DIDCommMessage = {
+    id: generateNewUUID(),
+    typ: 'application/didcomm-plain+json',
+    type: 'https://pigeonapp.org/protocol/didcomm/1.0/message-reaction',
+    from: myDid,
+    to: [theirDid],
+    body: { messageId, reactions: [reaction] },
+  };
+
+  const packedMessage = await packMessage(
+    didCommMessage,
+    myDid,
+    theirDid,
+    realm,
+  );
+
+  const messageToSend = {
+    packedMessage,
+    messageType: 'message-reaction', // TODO: Use this for now. This is because mediator currently cannot see message type using DIDComm.
+  };
+
   try {
-    const reaction = {
-      emoji: emojiCode,
-      myDid,
-      messageId,
-    };
+    socketSendMessage(messageToSend, (response: any) => {
+      if (response.status === 'OK') {
+        let messageToUpdate: WalletMessage;
 
-    const didCommMessage: DIDCommMessage = {
-      id: generateNewUUID(),
-      typ: 'application/didcomm-plain+json',
-      type: 'https://pigeonapp.org/protocol/didcomm/1.0/message-reaction',
-      from: myDid,
-      to: [theirDid],
-      body: { messageId, reactions: [reaction] },
-    };
+        try {
+          messageToUpdate = realm.objectForPrimaryKey(
+            REALM_SCHEMA_NAMES.MESSAGE,
+            messageId,
+          );
 
-    const packedMessage = await packMessage(
-      didCommMessage,
-      myDid,
-      theirDid,
-      realm,
-    );
+          if (!messageToUpdate) {
+            console.error(ErrorMessages[ErrorCodes.MESSAGE_NOT_FOUND]);
+            throw new CustomError(ErrorCodes.MESSAGE_NOT_FOUND);
+          }
+        } catch (error) {
+          if (error instanceof CustomError) {
+            throw error;
+          } else {
+            console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+            throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+          }
+        }
 
-    if (packedMessage) {
-      const messageToSend = {
-        packedMessage,
-        messageType: 'message-reaction', // TODO: Use this for now. This is because mediator currently cannot see message type using DIDComm.
-      };
+        let reactionToUpdate: Reaction;
 
-      socketSendMessage(messageToSend, (response: any) => {
-        if (response.status === 'OK') {
-          realm.write(() => {
-            const messageToUpdate: WalletMessage = realm.objectForPrimaryKey(
-              REALM_SCHEMA_NAMES.MESSAGE,
-              messageId,
+        try {
+          reactionToUpdate =
+            messageToUpdate?.didCommMessage.body.reactions.find(
+              (r: Reaction) => r.myDid === myDid,
             );
 
-            if (messageToUpdate) {
-              const reactionToUpdate =
-                messageToUpdate.didCommMessage.body.reactions.find(
-                  (r: Reaction) => r.myDid === myDid,
-                );
+          if (!reactionToUpdate) {
+            console.error(ErrorMessages[ErrorCodes.REACTION_NOT_FOUND]);
+            throw new CustomError(ErrorCodes.REACTION_NOT_FOUND);
+          }
+        } catch (error) {
+          if (error instanceof CustomError) {
+            throw error;
+          } else {
+            console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+            throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+          }
+        }
 
-              if (reactionToUpdate && !emojiCode) {
-                realm.delete(reactionToUpdate);
-              } else if (reactionToUpdate && emojiCode) {
-                reactionToUpdate.emoji = emojiCode;
-              } else {
-                messageToUpdate.didCommMessage.body.reactions.push(reaction);
-              }
+        try {
+          realm.write(() => {
+            if (reactionToUpdate && !emojiCode) {
+              realm.delete(reactionToUpdate);
+            } else if (reactionToUpdate && emojiCode) {
+              reactionToUpdate.emoji = emojiCode;
+            } else {
+              messageToUpdate?.didCommMessage.body.reactions.push(reaction);
             }
           });
+        } catch (error) {
+          console.error(ErrorMessages[ErrorCodes.REALM_WRITE_ERROR], error);
+          throw new CustomError(ErrorCodes.REALM_WRITE_ERROR);
         }
-      });
-    }
+      } else {
+        console.error(ErrorMessages[ErrorCodes.MESSAGE_ACK_ERROR]);
+        throw new CustomError(ErrorCodes.MESSAGE_ACK_ERROR);
+      }
+    });
   } catch (error) {
-    throw error;
+    if (error instanceof CustomError) {
+      throw error;
+    } else {
+      console.error(ErrorMessages[ErrorCodes.SEND_MESSAGE_ERROR], error);
+      throw new CustomError(ErrorCodes.SEND_MESSAGE_ERROR);
+    }
   }
 };
 
@@ -319,9 +446,14 @@ export const sendMessage = async (
     isPinned: false,
   };
 
-  const message = realm.write(() => {
-    return realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
-  });
+  try {
+    realm.write(() => {
+      realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+    });
+  } catch (error) {
+    console.error(ErrorCodes.REALM_WRITE_ERROR, error);
+    throw new CustomError(ErrorCodes.REALM_WRITE_ERROR);
+  }
 
   if (Platform.OS === 'ios') {
     // TODO: Because iOS Swift wrapper doesn't currently support snake case keys.
@@ -330,35 +462,62 @@ export const sendMessage = async (
     delete didCommMessage.created_time;
   }
 
-  if (message) {
-    const packedMessage = await packMessage(
-      didCommMessage,
-      myDid,
-      theirDid,
-      realm,
-    );
+  const packedMessage = await packMessage(
+    didCommMessage,
+    myDid,
+    theirDid,
+    realm,
+  );
 
-    const messageToSend = {
-      packedMessage,
-    };
+  const messageToSend = {
+    packedMessage,
+  };
 
-    if (packedMessage) {
-      try {
-        socketSendMessage(messageToSend, (response: any) => {
+  try {
+    socketSendMessage(messageToSend, (response: any) => {
+      if (response.status === 'OK') {
+        let objectToUpdate: WalletMessage;
+
+        try {
+          objectToUpdate = realm.objectForPrimaryKey(
+            REALM_SCHEMA_NAMES.MESSAGE,
+            didCommMessage.id,
+          );
+
+          if (!objectToUpdate) {
+            console.error(ErrorMessages[ErrorCodes.MESSAGE_NOT_FOUND]);
+            throw new CustomError(ErrorCodes.MESSAGE_NOT_FOUND);
+          }
+        } catch (error) {
+          if (error instanceof CustomError) {
+            throw error;
+          } else {
+            console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+            throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+          }
+        }
+
+        try {
           realm.write(() => {
-            const objectToUpdate = realm.objectForPrimaryKey(
-              REALM_SCHEMA_NAMES.MESSAGE,
-              didCommMessage.id,
-            );
-
-            if (objectToUpdate && response.status === 'OK') {
-              objectToUpdate.status = 'sent';
+            if (objectToUpdate) {
+              objectToUpdate.status = 'sent' as any;
             }
           });
-        });
-      } catch (e) {
-        console.error('Failed to send message:', e);
+        } catch (error) {
+          console.error(ErrorCodes.REALM_WRITE_ERROR, error);
+          throw new CustomError(ErrorCodes.REALM_WRITE_ERROR);
+        }
+      } else {
+        console.error(ErrorMessages[ErrorCodes.MESSAGE_ACK_ERROR]);
+        throw new CustomError(ErrorCodes.MESSAGE_ACK_ERROR);
       }
+    });
+  } catch (error) {
+    if (error instanceof CustomError) {
+      throw error;
+    } else {
+      console.error(ErrorMessages[ErrorCodes.SEND_MESSAGE_ERROR], error);
+      throw new CustomError(ErrorCodes.SEND_MESSAGE_ERROR);
     }
   }
 };
@@ -368,55 +527,116 @@ export const receiveMessage = async (
   realm: Realm,
   socketSendMessage: (message: string) => void,
 ) => {
-  const unpackedDidCommMessage = await unpackMessage(message, realm);
+  let unpackedDidCommMessage: DidCommMessage;
 
-  if (
-    unpackedDidCommMessage &&
-    unpackedDidCommMessage.type.includes('delete-messages')
-  ) {
+  try {
+    unpackedDidCommMessage = await unpackMessage(message, realm);
+  } catch (error) {
+    throw error;
+  }
+
+  if (unpackedDidCommMessage.type.includes('delete-messages')) {
     const messageIds = unpackedDidCommMessage.body.messageIds;
 
-    realm.write(() => {
-      const messagesToDelete = realm
+    let messagesToDelete: any;
+
+    try {
+      messagesToDelete = realm
         .objects(REALM_SCHEMA_NAMES.MESSAGE)
         .filtered('_id in $0', messageIds);
 
-      realm.delete(messagesToDelete);
-    });
-  } else if (
-    unpackedDidCommMessage &&
-    unpackedDidCommMessage.type.includes('message-reaction')
-  ) {
-    realm.write(() => {
-      const messageToUpdate: WalletMessage = realm.objectForPrimaryKey(
+      if (messagesToDelete.length === 0) {
+        console.error(ErrorMessages[ErrorCodes.MESSAGE_NOT_FOUND]);
+        throw new CustomError(ErrorCodes.MESSAGE_NOT_FOUND);
+      }
+    } catch (error) {
+      if (error instanceof CustomError) {
+        throw error;
+      } else {
+        console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+        throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+      }
+    }
+
+    try {
+      realm.write(() => {
+        realm.delete(messagesToDelete);
+      });
+    } catch (error) {
+      console.error(ErrorMessages[ErrorCodes.REALM_DELETE_ERROR], error);
+      throw new CustomError(ErrorCodes.REALM_DELETE_ERROR);
+    }
+  } else if (unpackedDidCommMessage.type.includes('message-reaction')) {
+    let messageToUpdate: WalletMessage;
+
+    try {
+      messageToUpdate = realm.objectForPrimaryKey(
         REALM_SCHEMA_NAMES.MESSAGE,
         unpackedDidCommMessage.body.messageId,
       );
 
-      if (messageToUpdate) {
-        const reactionToUpdate =
-          messageToUpdate.didCommMessage.body.reactions.find(
-            (r: Reaction) => r.myDid === unpackedDidCommMessage.from,
-          );
-
-        if (reactionToUpdate) {
-          reactionToUpdate.emoji =
-            unpackedDidCommMessage.body.reactions[0].emoji;
-        } else {
-          messageToUpdate.didCommMessage.body.reactions.push(
-            unpackedDidCommMessage.body.reactions[0],
-          );
-        }
+      if (!messageToUpdate) {
+        console.error(ErrorMessages[ErrorCodes.MESSAGE_NOT_FOUND]);
+        throw new CustomError(ErrorCodes.MESSAGE_NOT_FOUND);
       }
-    });
-  } else if (unpackedDidCommMessage) {
+    } catch (error) {
+      if (error instanceof CustomError) {
+        throw error;
+      } else {
+        console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+        throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+      }
+    }
+
+    let reactionToUpdate: Reaction;
+
+    try {
+      reactionToUpdate = messageToUpdate.didCommMessage.body.reactions.find(
+        (r: Reaction) => r.myDid === unpackedDidCommMessage.from,
+      );
+
+      if (!reactionToUpdate) {
+        console.error(ErrorMessages[ErrorCodes.REACTION_NOT_FOUND]);
+        throw new CustomError(ErrorCodes.REACTION_NOT_FOUND);
+      }
+    } catch (error) {
+      if (error instanceof CustomError) {
+        throw error;
+      } else {
+        console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+        throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+      }
+    }
+
+    try {
+      realm.write(() => {
+        if (messageToUpdate) {
+          if (reactionToUpdate) {
+            reactionToUpdate.emoji =
+              unpackedDidCommMessage.body.reactions?.[0].emoji;
+          } else {
+            messageToUpdate.didCommMessage.body.reactions.push(
+              unpackedDidCommMessage.body.reactions?.[0],
+            );
+          }
+        }
+      });
+    } catch (error) {
+      console.error(ErrorMessages[ErrorCodes.REALM_WRITE_ERROR], error);
+      throw new CustomError(ErrorCodes.REALM_WRITE_ERROR);
+    }
+  } else {
     const repackedDidCommMessage: DIDCommMessage = {
       id: unpackedDidCommMessage.id,
       typ: 'application/didcomm-plain+json',
       type: 'https://pigeonapp.org/protocol/didcomm/1.0/message',
       from: unpackedDidCommMessage.from,
       to: unpackedDidCommMessage.to,
-      created_time: parseInt(unpackedDidCommMessage.createdTime, 10),
+      created_time: parseInt(
+        unpackedDidCommMessage.created_time ||
+          unpackedDidCommMessage.createdTime,
+        10,
+      ),
       body: unpackedDidCommMessage.body,
       attachments: unpackedDidCommMessage.attachments,
     };
@@ -428,144 +648,253 @@ export const receiveMessage = async (
       isPinned: false,
     };
 
-    const existingChat = realm.objectForPrimaryKey(
+    let existingChat;
+    let existingContact: any;
+
+    try {
+      existingChat = realm.objectForPrimaryKey(
+        REALM_SCHEMA_NAMES.CHAT,
+        unpackedDidCommMessage.body.chatId,
+      );
+
+      if (!existingChat) {
+        console.error(ErrorMessages[ErrorCodes.CHAT_NOT_FOUND]);
+        throw new CustomError(ErrorCodes.CHAT_NOT_FOUND);
+      }
+    } catch (error) {
+      if (error instanceof CustomError) {
+        throw error;
+      } else {
+        console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+        throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+      }
+    }
+
+    try {
+      existingContact = realm
+        .objects(REALM_SCHEMA_NAMES.CONTACT)
+        .filtered(`theirDid == "${unpackedDidCommMessage.from}"`);
+
+      if (existingContact.length === 0) {
+        console.error(ErrorMessages[ErrorCodes.CONTACT_NOT_FOUND]);
+        throw new CustomError(ErrorCodes.CONTACT_NOT_FOUND);
+      }
+    } catch (error) {
+      if (error instanceof CustomError) {
+        throw error;
+      } else {
+        console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+        throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+      }
+    }
+
+    let createdChat: any;
+
+    try {
+      if (!existingChat) {
+        createdChat = realm.write(() => {
+          return realm.create(REALM_SCHEMA_NAMES.CHAT, {
+            _id: unpackedDidCommMessage.body.chatId,
+            members: [existingContact[0]._id],
+            isNew: false,
+            isMuted: false,
+            isHidden: false,
+            isPinned: false,
+            isMarkedAsUnread: false,
+          });
+        });
+      }
+
+      realm.write(() => {
+        realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+      });
+    } catch (error) {
+      // If the chat was created, delete it, if the message creation fails
+      if (createdChat) {
+        realm.write(() => {
+          realm.delete(createdChat);
+        });
+      }
+      console.error(ErrorMessages[ErrorCodes.REALM_WRITE_ERROR], error);
+      throw new CustomError(ErrorCodes.REALM_WRITE_ERROR);
+    }
+  }
+};
+
+export const deleteChat = async (realm: Realm, chatIdToDelete: string) => {
+  let chatToDelete: any;
+  let messagesToDelete: any;
+
+  try {
+    chatToDelete = realm.objectForPrimaryKey(
       REALM_SCHEMA_NAMES.CHAT,
-      unpackedDidCommMessage.body.chatId,
+      chatIdToDelete,
     );
 
-    const existingContact = realm
-      .objects(REALM_SCHEMA_NAMES.CONTACT)
-      .filtered(`theirDid == "${unpackedDidCommMessage.from}"`);
+    if (!chatToDelete) {
+      console.error(ErrorMessages[ErrorCodes.CHAT_NOT_FOUND]);
+      throw new CustomError(ErrorCodes.CHAT_NOT_FOUND);
+    }
+  } catch (error) {
+    if (error instanceof CustomError) {
+      throw error;
+    } else {
+      console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+      throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+    }
+  }
 
-    if (!existingChat) {
+  try {
+    messagesToDelete = realm
+      .objects(REALM_SCHEMA_NAMES.MESSAGE)
+      .filtered(`chatId == "${chatIdToDelete}"`);
+
+    if (messagesToDelete.length === 0) {
+      console.error(ErrorMessages[ErrorCodes.MESSAGE_NOT_FOUND]);
+      throw new CustomError(ErrorCodes.MESSAGE_NOT_FOUND);
+    }
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+    throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+  }
+
+  try {
+    realm.write(() => {
+      realm.delete(chatToDelete);
+    });
+
+    if (messagesToDelete.length > 0) {
       realm.write(() => {
-        realm.create(REALM_SCHEMA_NAMES.CHAT, {
-          _id: unpackedDidCommMessage.body.chatId,
-          members: [existingContact[0]._id],
-          isNew: false,
-          isMuted: false,
-          isHidden: false,
-          isPinned: false,
-          isMarkedAsUnread: false,
-        });
+        realm.delete(messagesToDelete);
       });
     }
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.REALM_DELETE_ERROR], error);
+    throw new CustomError(ErrorCodes.REALM_DELETE_ERROR);
+  }
+};
 
+export const deleteContact = async (realm: Realm, _id: string) => {
+  let contactToDelete: any;
+
+  try {
+    contactToDelete = realm.objectForPrimaryKey(
+      REALM_SCHEMA_NAMES.CONTACT,
+      _id,
+    );
+
+    if (!contactToDelete) {
+      console.error(ErrorMessages[ErrorCodes.CONTACT_NOT_FOUND]);
+      throw new CustomError(ErrorCodes.CONTACT_NOT_FOUND);
+    }
+  } catch (error) {
+    if (error instanceof CustomError) {
+      throw error;
+    } else {
+      console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+      throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+    }
+  }
+
+  try {
     realm.write(() => {
-      realm.create(REALM_SCHEMA_NAMES.MESSAGE, messageForWallet);
+      realm.delete(contactToDelete);
     });
-  }
-};
-
-export const deleteChat = async (
-  realm: Realm,
-  chatIdToDelete: string | null,
-) => {
-  if (realm && chatIdToDelete) {
-    try {
-      const chatToDelete = realm.objectForPrimaryKey(
-        REALM_SCHEMA_NAMES.CHAT,
-        chatIdToDelete,
-      );
-
-      const messagesToDelete = realm
-        .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatIdToDelete}"`);
-
-      if (chatToDelete) {
-        realm.write(() => {
-          realm.delete(chatToDelete);
-        });
-      }
-
-      if (messagesToDelete.length > 0) {
-        realm.write(() => {
-          realm.delete(messagesToDelete);
-        });
-      }
-    } catch (error) {
-      throw new Error('Failed to delete chat' + error);
-    }
-  } else {
-    throw new Error('Failed to delete chat, chatId is missing.');
-  }
-};
-
-export const deleteContact = async (realm: Realm, _id: string | undefined) => {
-  if (realm && _id) {
-    try {
-      const contactToDelete = realm.objectForPrimaryKey(
-        REALM_SCHEMA_NAMES.CONTACT,
-        _id,
-      );
-
-      if (contactToDelete) {
-        realm.write(() => {
-          realm.delete(contactToDelete);
-        });
-      }
-    } catch (error) {
-      throw new Error('Failed to delete contact' + error);
-    }
-  } else {
-    throw new Error('Failed to delete contact, _id is missing.');
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.REALM_DELETE_ERROR], error);
+    throw new CustomError(ErrorCodes.REALM_DELETE_ERROR);
   }
 };
 
 export const startNewChat = async (
   realm: Realm,
-  _id: string | undefined,
+  _id: string,
   navigation: any,
 ) => {
-  if (realm && _id) {
-    try {
-      const existingChat = realm
-        .objects(REALM_SCHEMA_NAMES.CHAT)
-        .filtered(`ANY members == '${_id}'`);
+  let existingChat;
 
-      if (existingChat.length > 0) {
-        navigation.navigate(SCREENS.CHAT, {
-          chatId: existingChat[0]._id,
-        });
-        return;
-      } else {
-        const newChat = {
-          _id: generateNewUUID(),
-          members: [_id],
-          isNew: false,
-          isMuted: false,
-          isHidden: false,
-          isPinned: false,
-          isMarkedAsUnread: false,
-        };
+  try {
+    existingChat = realm
+      .objects(REALM_SCHEMA_NAMES.CHAT)
+      .filtered(`ANY members == '${_id}'`);
 
-        const writtenNewChat = realm.write(() => {
-          return realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
-        });
-
-        if (writtenNewChat) {
-          navigation.navigate(SCREENS.CHAT, {
-            chatId: newChat._id,
-          });
-        }
-      }
-    } catch (error) {
-      throw new Error('Failed to start new chat' + error);
+    if (existingChat.length === 0) {
+      console.error(ErrorMessages[ErrorCodes.CHAT_NOT_FOUND]);
+      throw new CustomError(ErrorCodes.CHAT_NOT_FOUND);
     }
+  } catch (error) {
+    if (error instanceof CustomError) {
+      throw error;
+    } else {
+      console.error(ErrorMessages[ErrorCodes.REALM_READ_ERROR], error);
+      throw new CustomError(ErrorCodes.REALM_READ_ERROR);
+    }
+  }
+
+  if (existingChat.length > 0) {
+    navigation.navigate(SCREENS.CHAT, {
+      chatId: existingChat[0]._id,
+    });
+
+    return;
   } else {
-    throw new Error('Failed to start new chat, _id is missing.');
+    const newChat = {
+      _id: generateNewUUID(),
+      members: [_id],
+      isNew: false,
+      isMuted: false,
+      isHidden: false,
+      isPinned: false,
+      isMarkedAsUnread: false,
+    };
+
+    try {
+      realm.write(() => {
+        realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
+      });
+
+      navigation.navigate(SCREENS.CHAT, {
+        chatId: newChat._id,
+      });
+    } catch (error) {
+      console.error(ErrorMessages[ErrorCodes.REALM_WRITE_ERROR], error);
+      throw new CustomError(ErrorCodes.REALM_WRITE_ERROR);
+    }
   }
 };
 
 export function generateMnemonic(): string {
-  return bip39.generateMnemonic(128);
+  try {
+    return bip39.generateMnemonic(128);
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.MNEMONIC_GENERATE_ERROR], error);
+    throw new CustomError(ErrorCodes.MNEMONIC_GENERATE_ERROR);
+  }
 }
 
 export function deriveKey(mnemonic: string): Uint8Array {
-  const seed = bip39.mnemonicToSeedSync(mnemonic);
-  return Crypto.createHash('sha256').update(Buffer.from(seed)).digest();
+  let seed;
+
+  try {
+    seed = bip39.mnemonicToSeedSync(mnemonic);
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.MNEMONIC_TO_SEED_ERROR], error);
+    throw new CustomError(ErrorCodes.MNEMONIC_TO_SEED_ERROR);
+  }
+
+  try {
+    return Crypto.createHash('sha256').update(Buffer.from(seed)).digest();
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.MNEMONIC_DERIVE_ERROR], error);
+    throw new CustomError(ErrorCodes.MNEMONIC_DERIVE_ERROR);
+  }
 }
 
 export function validateMnemonic(mnemonic: string): boolean {
-  return bip39.validateMnemonic(mnemonic);
+  try {
+    return bip39.validateMnemonic(mnemonic);
+  } catch (error) {
+    console.error(ErrorMessages[ErrorCodes.MNEMONIC_VALIDATE_ERROR], error);
+    throw new CustomError(ErrorCodes.MNEMONIC_VALIDATE_ERROR);
+  }
 }
