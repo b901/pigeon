@@ -10,7 +10,7 @@ buildscript {
         // We use NDK 23 which has both M1 support and is the side-by-side NDK version from AGP.
         ndkVersion = "26.1.10909125"
         kotlin_version = "1.7.20" // This for react native camera kit
-        kotlinVersion = "1.9.22"
+        kotlinVersion = "1.9.24"
 
         ffmpegKitPackage = "full" // Replace with "video", "full", etc., as needed
 
