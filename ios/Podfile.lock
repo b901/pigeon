@@ -11,7 +11,7 @@ PODS:
   - DoubleConversion (1.1.6)
   - EXConstants (16.0.2):
     - ExpoModulesCore
-  - Expo (51.0.34):
+  - Expo (51.0.38):
     - ExpoModulesCore
   - ExpoAsset (10.0.10):
     - ExpoModulesCore
@@ -29,7 +29,7 @@ PODS:
     - ExpoModulesCore
   - ExpoLocalAuthentication (14.0.1):
     - ExpoModulesCore
-  - ExpoModulesCore (1.12.24):
+  - ExpoModulesCore (1.12.26):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1464,11 +1464,11 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-safe-area-context (4.11.1):
+  - react-native-safe-area-context (4.12.0):
     - React-Core
   - react-native-select-contact (1.6.3):
     - React-Core
-  - react-native-slider (4.5.3):
+  - react-native-slider (4.5.5):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1753,13 +1753,13 @@ PODS:
     - React-Core
   - RealmJS (12.13.1):
     - React
-  - RNAudioRecorderPlayer (3.6.11):
+  - RNAudioRecorderPlayer (3.6.12):
     - React-Core
-  - RNBootSplash (5.5.3):
+  - RNBootSplash (6.2.3):
     - React-Core
-  - RNCAsyncStorage (1.24.0):
+  - RNCAsyncStorage (2.0.0):
     - React-Core
-  - RNCPicker (2.8.1):
+  - RNCPicker (2.9.0):
     - React-Core
   - RNFBApp (20.5.0):
     - Firebase/CoreOnly (= 10.29.0)
@@ -1794,7 +1794,7 @@ PODS:
     - Yoga
   - RNFS (2.20.0):
     - React-Core
-  - RNGestureHandler (2.20.0):
+  - RNGestureHandler (2.20.2):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1815,7 +1815,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNKeychain (9.0.0):
+  - RNKeychain (9.1.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1836,12 +1836,12 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNNotifee (7.9.0):
+  - RNNotifee (9.1.2):
     - React-Core
-    - RNNotifee/NotifeeCore (= 7.9.0)
-  - RNNotifee/NotifeeCore (7.9.0):
+    - RNNotifee/NotifeeCore (= 9.1.2)
+  - RNNotifee/NotifeeCore (9.1.2):
     - React-Core
-  - RNPermissions (4.1.5):
+  - RNPermissions (5.0.2):
     - React-Core
   - RNReanimated (3.16.1):
     - DoubleConversion
@@ -1930,7 +1930,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNScreens (3.34.0):
+  - RNScreens (3.35.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1952,7 +1952,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNShare (11.0.3):
+  - RNShare (11.0.4):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1975,7 +1975,7 @@ PODS:
     - Yoga
   - RNShareMenu (6.0.0):
     - React
-  - RNSVG (15.7.1):
+  - RNSVG (15.8.0):
     - React-Core
   - SocketRocket (0.7.0)
   - Yoga (0.0.0)
@@ -2327,7 +2327,7 @@ SPEC CHECKSUMS:
   DidcommSDK: f471c9e6378f212c4dbf8a7edf3f5722a96b8a24
   DoubleConversion: 76ab83afb40bddeeee456813d9c04f67f78771b5
   EXConstants: 409690fbfd5afea964e5e9d6c4eb2c2b59222c59
-  Expo: 963ef4ae102e4f4ac114a8510d70127c44adffbf
+  Expo: 9b6666ef2fedcfc89c5b9be2aa1ce12b81f9e7f5
   ExpoAsset: 323700f291684f110fb55f0d4022a3362ea9f875
   ExpoBrightness: c184f0ef116a51d7f5c1dd4c253d4d9806a5e022
   ExpoClipboard: 23d203f5d4843699fbc45be1cc4fe1fbd811a6fa
@@ -2336,7 +2336,7 @@ SPEC CHECKSUMS:
   ExpoFont: 00756e6c796d8f7ee8d211e29c8b619e75cbf238
   ExpoKeepAwake: 3b8815d9dd1d419ee474df004021c69fdd316d08
   ExpoLocalAuthentication: 9e02a56a4cf9868f0052656a93d4c94101a42ed7
-  ExpoModulesCore: 218188b53162ff0a24127055e7ccd2132f0f95c4
+  ExpoModulesCore: 652c6599c9308d6d334987dbc5ddd9f72bd76cda
   FBLazyVector: 430e10366de01d1e3d57374500b1b150fe482e6d
   ffmpeg-kit-ios-full: 0099a769d22114dde52cdc238397941c32f75d27
   ffmpeg-kit-react-native: 3cea88c9c5cfad62e1465279ea7d800dfbba3b00
@@ -2389,9 +2389,9 @@ SPEC CHECKSUMS:
   react-native-paste-input: 6af21400a54098479811bb1f02daba12d644ffb2
   react-native-quick-base64: 9f802e143140a82ad2b3cdb21955e558cb07ad9c
   react-native-quick-crypto: b781b80216e0b21379349daaa43679926881f916
-  react-native-safe-area-context: 5141f11858b033636f1788b14f32eaba92cee810
+  react-native-safe-area-context: 142fade490cbebbe428640b8cbdb09daf17e8191
   react-native-select-contact: f88ccd9dbee6c4d1c32507291b431cf558a2ed42
-  react-native-slider: 5103fdf2444d1038fb614d6992aae8a65c0d1596
+  react-native-slider: 552edab18aa6e2a52e220a066cc6bf28b6181ac9
   React-nativeconfig: 31072ab0146e643594f6959c7f970a04b6c9ddd0
   React-NativeModulesApple: f49bb0befd8650ac3ff8fc2684072b16c09bf478
   React-perflogger: 59e1a3182dca2cee7b9f1f7aab204018d46d1914
@@ -2420,24 +2420,24 @@ SPEC CHECKSUMS:
   ReactCommon: 1007c09a406a451ddbd874e51511aa541d6034f6
   ReactNativeCameraKit: 9d46a5d7dd544ca64aa9c03c150d2348faf437eb
   RealmJS: 325a7b621587dd9945306d4cbfd6b641bc20e2dd
-  RNAudioRecorderPlayer: 0208ee1f2e19ec027552bea44b1ae682f187ed54
-  RNBootSplash: e025d4ee98d942ee6c8b495a6fe66339a6b5f6dd
-  RNCAsyncStorage: ec53e44dc3e75b44aa2a9f37618a49c3bc080a7a
-  RNCPicker: 0b6860a6b208d4046227d2f626ad0722f99a969c
+  RNAudioRecorderPlayer: 224c7de87722938aedce04000d09baa633148f5b
+  RNBootSplash: 90be86b162cea85ec32b7a4a816ed71321521a1c
+  RNCAsyncStorage: d35c79ffba52c1013013e16b1fc295aec2feabb6
+  RNCPicker: f963e01f78e546a93b98aa201501713dbda14e94
   RNFBApp: 017499cd7ea340963bfac43b4fcb28d2b0b21a09
   RNFBMessaging: 81f9447a3790df25c72753b446247ebeba95b182
   RNFileViewer: ce7ca3ac370e18554d35d6355cffd7c30437c592
   RNFlashList: 997257a094906e3e254183ef90fcf7a5a6a2612d
   RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
-  RNGestureHandler: b1bde7ef45d1472a8145a143efc097df8a9173a4
-  RNKeychain: 558bbfaeda2967063750b6b8f81c625e6aed50dd
-  RNNotifee: 935f3ea8c134c88cbf8b13ea0c97c72c09ad2116
-  RNPermissions: 8e5f8de95db3a4345df798a41c3633dc93143207
+  RNGestureHandler: 4b397b156d173028ff97960b5ebacfbb21232081
+  RNKeychain: c667d198beda87d6716ff0e037174f0c0e316d2b
+  RNNotifee: bc20a5e3d581f629db988075944fdd944d363dfe
+  RNPermissions: 11a0c376a5c076bce942a5909f41f712aaae265b
   RNReanimated: 131b50b14a60d02cd023c42c9a8fc486deeaf6d5
-  RNScreens: de55b9d7de8a017d1588dcb70415492d0b0597c2
-  RNShare: e50675232b4e43b929fb987aee1f092ca7711176
+  RNScreens: 16b782596e80e475b7f3ec769c9a97d789d9b0ed
+  RNShare: f1f2fc67c9032793f4203deffa611cb6c3c4c059
   RNShareMenu: cb9dac548c8bf147d06f0bf07296ad51ea9f5fc3
-  RNSVG: 4590aa95758149fa27c5c83e54a6a466349a1688
+  RNSVG: 8b1a777d54096b8c2a0fd38fc9d5a454332bbb4d
   SocketRocket: abac6f5de4d4d62d24e11868d7a2f427e0ef940d
   Yoga: a9ef4f5c2cd79ad812110525ef61048be6a582a4
 
