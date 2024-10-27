@@ -35,7 +35,18 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
     setChatMessages(messages);
   }, []);
 
-  const onChatsChange = useCallback((objects: any, _changes: any) => {
+  const onChatsChange = useCallback((objects: any, changes: any) => {
+    // Handle deletions first
+    const deletedIds = new Set(changes.deletions);
+
+    if (deletedIds) {
+      setChats(currentChats => {
+        return currentChats.filter(
+          chat => chat.isValid() && !deletedIds.has(chat._id),
+        );
+      });
+    }
+
     setChats([...objects]);
   }, []);
 

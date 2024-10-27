@@ -21,6 +21,8 @@ import HelpIcon from './help.svg';
 import LockV3Icon from './lock-v3.svg';
 import GiftIcon from './gift.svg';
 import ProfileHighlightIcon from './profile-highlight.svg';
+import DeleteChatIcon from './delete-chat.svg';
+import PinChatIcon from './pin-chat.svg';
 
 export {
   LockIcon,
@@ -46,4 +48,6 @@ export {
   LockV3Icon,
   GiftIcon,
   ProfileHighlightIcon,
+  DeleteChatIcon,
+  PinChatIcon,
 };

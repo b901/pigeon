@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     marginBottom: normalizeSize(100),
   },
   contentContainer: {
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: normalizeSize(20),
   },
 });
 

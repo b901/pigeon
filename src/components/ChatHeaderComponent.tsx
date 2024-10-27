@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     flexDirection: 'row',
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: normalizeSize(20),
     paddingVertical: normalizeSize(10),
     borderRadius: normalizeSize(22),
     maxWidth: normalizeSize(285),

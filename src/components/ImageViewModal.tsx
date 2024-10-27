@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: normalizeSize(26),
+    paddingHorizontal: normalizeSize(20),
     backgroundColor: 'transparent',
   },
   headerRightButtons: {

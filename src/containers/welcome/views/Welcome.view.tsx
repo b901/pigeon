@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { RouteProp } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import CustomText from '~components/CustomText';
 import Spacer from '~components/Spacer';
 import Button from '~components/Button';
@@ -14,18 +13,9 @@ import {
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 
-type WelcomeRouteProps = RouteProp<SetUpStackParamList, SCREENS.WELCOME>;
-
-interface WelcomeViewProps {
-  route: WelcomeRouteProps;
-}
-
-const Welcome: React.FC<WelcomeViewProps> = ({
-  route,
-}: {
-  route: RouteProp<SetUpStackParamList, SCREENS.WELCOME>;
-}) => {
+const Welcome: React.FC = () => {
   const { t } = useTranslation();
+  const route = useRoute<RouteProp<SetUpStackParamList, SCREENS.WELCOME>>();
   const isRestoreFlow = route.params?.isRestoreFlow ?? true;
   useChangeAndroidNavBarColor();
   const navigation = useNavigation<SetUpStackNavigationProp>();

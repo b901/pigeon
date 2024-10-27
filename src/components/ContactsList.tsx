@@ -1,5 +1,11 @@
-import React, { useLayoutEffect, useCallback, useState, useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import React, {
+  useLayoutEffect,
+  useCallback,
+  useState,
+  useMemo,
+  useEffect,
+} from 'react';
+import { StyleSheet, View } from 'react-native';
 import normalizeSize from '~utils/normalizeSize';
 import SearchContactsItem from '~components/SearchContactsItem';
 import { FlashList } from '@shopify/flash-list';
@@ -8,8 +14,12 @@ import Button from '~components/Button';
 import { distances } from '~constants/distances';
 import SendCaption from '~components/SendCaption';
 import { useShareMenu } from '~providers/ShareMenuProvider';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { LocalSearchHeader } from '~containers/navigation/components/headers';
+import { useRealm } from '@realm/react';
+import PopUpModal from '~/components/PopUpModal';
+import { deleteContact, startNewChat } from '~utils/cryptographyHelpers';
+import { BlueWarning } from '~assets/icons';
 
 type Contact = {
   _id: string;
@@ -26,10 +36,15 @@ const ContactsList = ({
   showSendCaption = false,
   HeaderTitle,
 }: ContactsListProps) => {
+  const realm = useRealm();
   const { contacts } = useContacts();
+  const isFocused = useIsFocused();
   const [sendingMessagesLoading, setSendingMessagesLoading] = useState(false);
-  const [selectedContacts, setSelectedContacts] = useState<Contact[]>([]);
-  const navigation = useNavigation();
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const [openContactDeletionModal, setOpenContactDeletionModal] =
+    useState(false);
+  const [contactDeletionLoading, setContactDeletionLoading] = useState(false);
+  const navigation = useNavigation<any>();
   const parentNavigation = navigation.getParent();
   const { handleReset } = useShareMenu();
   const [searchValue, setSearchValue] = useState('');
@@ -63,15 +78,18 @@ const ContactsList = ({
     );
   }, [handleReset, searchValue, resetSearch, handleSearch, HeaderTitle]);
 
+  useEffect(() => {
+    if (isFocused) {
+      setSelectedContact(null);
+    }
+  }, [isFocused]);
+
   useLayoutEffect(() => {
-    // NOTE: This is a workaround to set the header on the parent navigator because Material Top Tab Navigator doesn't support headers
-    // Use parentNavigation to set the header on the parent navigator
     if (parentNavigation) {
       parentNavigation.setOptions({
         header: memoizedHeader,
       });
     } else {
-      // If there's no parent, set options on the current navigator
       navigation.setOptions({
         header: memoizedHeader,
       });
@@ -79,41 +97,69 @@ const ContactsList = ({
   }, [parentNavigation, navigation, memoizedHeader]);
 
   const handleSelectItem = useCallback((contact: Contact) => {
-    setSelectedContacts(prevSelectedContacts => {
-      const isAlreadySelected = prevSelectedContacts.some(
-        selectedContact => selectedContact._id === contact._id,
-      );
-
-      if (isAlreadySelected) {
-        return prevSelectedContacts.filter(
-          selectedContact => selectedContact._id !== contact._id,
-        );
-      } else {
-        return [...prevSelectedContacts, contact];
-      }
-    });
+    setSelectedContact(prevSelectedContact =>
+      prevSelectedContact && prevSelectedContact._id === contact._id
+        ? null
+        : contact,
+    );
   }, []);
 
   const renderItem = useCallback(
     ({ item }: { item: Contact }) => {
-      const isSelectedContact = selectedContacts.some(
-        selectedItem => selectedItem._id === item._id,
-      );
+      if (!item?.isValid()) {
+        return null;
+      }
 
-      const selectItem = () => handleSelectItem(item);
+      try {
+        const isSelectedContact =
+          (selectedContact && selectedContact._id === item._id) || undefined;
 
-      return (
-        <SearchContactsItem
-          loading={sendingMessagesLoading}
-          data={item}
-          onPress={selectItem}
-          searchedSubstring={searchValue}
-          isSelected={isSelectedContact}
-        />
-      );
+        const selectItem = () => handleSelectItem(item);
+
+        return (
+          <SearchContactsItem
+            loading={sendingMessagesLoading}
+            data={{
+              _id: item._id,
+              displayName: item.displayName,
+              avatar: item.avatar,
+            }}
+            onPress={selectItem}
+            searchedSubstring={searchValue}
+            isSelected={isSelectedContact}
+          />
+        );
+      } catch {
+        return null;
+      }
     },
-    [handleSelectItem, selectedContacts, sendingMessagesLoading, searchValue],
+    [handleSelectItem, selectedContact, sendingMessagesLoading, searchValue],
   );
+
+  const handleStartNewChat = useCallback(() => {
+    startNewChat(realm, selectedContact?._id, navigation);
+  }, [selectedContact, realm, navigation]);
+
+  const toggleOpenContactDeletionModal = useCallback(() => {
+    setOpenContactDeletionModal(prev => !prev);
+  }, []);
+
+  const handleDeleteContact = useCallback(() => {
+    try {
+      setContactDeletionLoading(true);
+      deleteContact(realm, selectedContact?._id);
+    } catch (error) {
+      console.log('Error deleting contact', error);
+    } finally {
+      setContactDeletionLoading(false);
+      setSelectedContact(null);
+      setOpenContactDeletionModal(false);
+    }
+  }, [realm, selectedContact]);
+
+  const validFilteredContacts = useMemo(() => {
+    return filteredContacts.filter((contact: any) => contact.isValid());
+  }, [filteredContacts]);
 
   return (
     <>
@@ -122,41 +168,57 @@ const ContactsList = ({
         estimatedItemSize={normalizeSize(139)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainer}
-        data={filteredContacts}
+        data={validFilteredContacts}
         renderItem={renderItem}
-        extraData={selectedContacts}
+        extraData={selectedContact}
       />
-      {!showSendCaption && selectedContacts.length > 0 && (
-        <Button
-          overlay
-          label={
-            selectedContacts.length > 1 ? 'Start group chat' : 'Start chat'
-          }
-          onPress={() => {}}
-          style={styles.button}
-        />
+      {!showSendCaption && selectedContact && (
+        <View style={styles.buttonContainer}>
+          <Button overlay label="Start chat" onPress={handleStartNewChat} />
+          <Button
+            contour
+            label="Delete"
+            onPress={toggleOpenContactDeletionModal}
+          />
+        </View>
       )}
-      {showSendCaption && (
+      {showSendCaption && selectedContact && (
         <SendCaption
           setSendingMessagesLoading={setSendingMessagesLoading}
-          setSelectedContacts={setSelectedContacts}
-          selectedContacts={selectedContacts}
+          setSelectedContact={setSelectedContact}
+          selectedContact={selectedContact}
           sendingMessagesLoading={sendingMessagesLoading}
         />
       )}
+      <PopUpModal
+        isVisible={openContactDeletionModal}
+        onClose={toggleOpenContactDeletionModal}
+        title={
+          "Are you sure you want to delete the selected contact? You won't be able to chat with them anymore."
+        }
+        icon={BlueWarning}
+        primaryAction={handleDeleteContact}
+        primaryActionText={'Delete'}
+        secondaryAction={toggleOpenContactDeletionModal}
+        secondaryActionText={'Cancel'}
+        primaryLoading={contactDeletionLoading}
+      />
     </>
   );
 };
 
 const styles = StyleSheet.create({
   contentContainer: {
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: normalizeSize(20),
     paddingTop: normalizeSize(15),
   },
-  button: {
+  buttonContainer: {
     position: 'absolute',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     bottom: distances.h1 - distances.h5,
-    alignSelf: 'center',
+    width: '100%',
+    paddingHorizontal: normalizeSize(20),
   },
 });
 

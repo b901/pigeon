@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginTop: normalizeSize(40),
     marginBottom: normalizeSize(-10),
-    paddingHorizontal: normalizeSize(30),
+    paddingHorizontal: normalizeSize(20),
     paddingVertical: normalizeSize(5),
     justifyContent: 'flex-end',
   },
