@@ -5,20 +5,5 @@
     "usesIcloudStorage": true,
     "bundleIdentifier": "com.pigeon"
   },
-  "plugins": ["expo-document-picker"],
-  "expo": {
-    "plugins": [
-      [
-        "expo-font",
-        {
-          "fonts": [
-            "./src/assets/fonts/Inter_300Light.ttf",
-            "./src/assets/fonts/Inter_400Regular.ttf",
-            "./src/assets/fonts/Inter_500Medium.ttf",
-            "./src/assets/fonts/Inter_600SemiBold.ttf"
-          ]
-        }
-      ]
-    ]
-  }
+  "plugins": ["expo-document-picker"]
 }

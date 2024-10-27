@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   },
   listStyle: { flexGrow: 1 },
   contentContainer: {
-    paddingHorizontal: normalizeSize(20),
+    paddingHorizontal: normalizeSize(30),
   },
   boxContainer: {
     width: '100%',

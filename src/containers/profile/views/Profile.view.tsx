@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     marginBottom: normalizeSize(100),
   },
   contentContainer: {
-    paddingHorizontal: normalizeSize(20),
+    paddingHorizontal: normalizeSize(30),
   },
   textCenter: {
     alignItems: 'center',

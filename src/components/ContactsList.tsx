@@ -209,7 +209,7 @@ const ContactsList = ({
 
 const styles = StyleSheet.create({
   contentContainer: {
-    paddingHorizontal: normalizeSize(20),
+    paddingHorizontal: normalizeSize(30),
     paddingTop: normalizeSize(15),
   },
   buttonContainer: {

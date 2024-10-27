@@ -29,11 +29,11 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
   const [didForServer, setDidForServer] = useState('');
   const [pushNotificationsToken, setPushNotificationsToken] = useState('');
 
-  const handleForegroundNotification = useCallback(() => {
+  const handleForegroundNotification = () => {
     navigation.navigate(SCREENS.HOME, {
       triggerGetNewAcceptedConnections: true,
     });
-  }, [navigation]);
+  };
 
   const handleUpdatePushToken = useCallback(
     async (pushToken: string) => {
@@ -82,7 +82,8 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
     return () => {
       appStateEventSubscription.remove();
     };
-  }, [navigation]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     messaging()
@@ -157,7 +158,8 @@ const PushNotificationsProvider: React.FC<any> = ({ children }) => {
     // If you are using other push notification providers (ie Amazon SNS, etc.)
     // you might need to get APN tokens for iOS like this:
     // if(Platform.OS == 'ios') { messaging().getAPNSToken().then(token => { return saveTokenToDatabase(token); }); }
-  }, [handleUpdatePushToken, handleForegroundNotification]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handleUpdatePushToken]);
 
   return (
     <PushNotificationsContext.Provider

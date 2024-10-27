@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.white,
     alignItems: 'center',
-    paddingHorizontal: normalizeSize(20),
+    paddingHorizontal: normalizeSize(30),
   },
   infoTextContainer: {
     maxWidth: normalizeSize(300),

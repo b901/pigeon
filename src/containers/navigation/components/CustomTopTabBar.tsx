@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.white,
     justifyContent: 'space-evenly',
-    paddingHorizontal: normalizeSize(20),
+    paddingHorizontal: normalizeSize(30),
     paddingBottom: normalizeSize(15),
   },
   tab: {

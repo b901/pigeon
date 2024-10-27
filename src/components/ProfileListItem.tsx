@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     height: normalizeSize(52),
-    paddingHorizontal: normalizeSize(20),
+    paddingHorizontal: normalizeSize(30),
   },
   innerContainer: {
     flex: 1,
