@@ -91,7 +91,7 @@ const ReactionSelector: React.FC<ReactionSelectorProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: normalizeSize(20),
+    paddingHorizontal: normalizeSize(26),
   },
   contentContainer: {
     flexDirection: 'row',

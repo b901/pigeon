@@ -10,15 +10,7 @@ import Spacer from '~components/Spacer';
 import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens.ts';
 
-type ChatListEmptyComponentProps = {
-  retryHandshake?: () => void;
-  handshakeError?: string;
-};
-
-const ChatListEmptyComponent = ({
-  retryHandshake,
-  handshakeError,
-}: ChatListEmptyComponentProps) => {
+const ChatListEmptyComponent = () => {
   const navigation = useNavigation<any>();
   const { height } = useWindowDimensions();
 

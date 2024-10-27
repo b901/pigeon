@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   selectionButtonsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: normalizeSize(20),
+    paddingHorizontal: normalizeSize(30),
   },
   selectionButton: {
     width: normalizeSize(150),
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bluishWhiteLight,
   },
   contentContainer: {
-    paddingHorizontal: normalizeSize(20),
+    paddingHorizontal: normalizeSize(30),
     paddingBottom: normalizeSize(20),
   },
 });
