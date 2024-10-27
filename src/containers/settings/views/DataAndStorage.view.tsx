@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { useRealm, useQuery } from '@realm/react';
+import { View, StyleSheet, ScrollView, Alert } from 'react-native';
 import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import CustomText from '~components/CustomText';
 import DataUsageVisualization from '~components/DataUsageVisualization';
 import Button from '~components/Button';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
+import { getMasterKey } from '~utils/masterKey';
+import { REALM_SCHEMA_NAMES } from '~constants/keys';
 
 const DataAndStorage = () => {
   const [switchValues, setSwitchValues] = useState<{ [key: string]: boolean }>({
@@ -14,13 +17,67 @@ const DataAndStorage = () => {
     switch3: false,
     switch4: false,
   });
+  const [isDeleting, setIsDeleting] = useState(false);
   const { t } = useTranslation();
+  const realm = useRealm();
+  const allDidData = useQuery(REALM_SCHEMA_NAMES.DID_DATA);
+  const allChats = useQuery(REALM_SCHEMA_NAMES.CHAT);
+  const allGroups = useQuery(REALM_SCHEMA_NAMES.GROUP);
+  const allMessages = useQuery(REALM_SCHEMA_NAMES.MESSAGE);
+  const allContacts = useQuery(REALM_SCHEMA_NAMES.CONTACT);
 
   const handleSwitchChange = (value: boolean, key: string) => {
     setSwitchValues(prevValues => ({
       ...prevValues,
       [key]: value,
     }));
+  };
+
+  const deleteAllDataInSchema = async () => {
+    try {
+      realm.write(() => {
+        [allDidData, allChats, allGroups, allMessages, allContacts].forEach(
+          collection => {
+            collection.forEach(item => {
+              realm.delete(item);
+            });
+          },
+        );
+      });
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const handleDeleteAllData = () => {
+    Alert.alert(
+      t('dataAndStorage.deleteAllData'),
+      t('dataAndStorage.deleteAllDataDescription'),
+      [
+        { text: t('dataAndStorage.cancel'), style: 'cancel' },
+        {
+          text: t('dataAndStorage.delete'),
+          onPress: async () => {
+            try {
+              setIsDeleting(true);
+              const masterKey = await getMasterKey();
+              if (!masterKey) {
+                throw new Error('Master key not found');
+              }
+
+              await deleteAllDataInSchema();
+
+              console.log('All data deleted successfully');
+            } catch (error) {
+              console.error('Error deleting data:', error);
+            } finally {
+              setIsDeleting(false);
+              console.log('Realm closed');
+            }
+          },
+        },
+      ],
+    );
   };
 
   return (
@@ -61,9 +118,10 @@ const DataAndStorage = () => {
             />
             <View style={styles.buttonContainer}>
               <Button
+                loading={isDeleting}
                 label={t('dataAndStorage.deleteAllData')}
-                onPress={() => {}}
-                secondary
+                onPress={handleDeleteAllData}
+                dangerous
               />
             </View>
           </View>

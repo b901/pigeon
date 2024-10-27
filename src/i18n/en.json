@@ -81,6 +81,8 @@
   "dataAndStorage": {
     "deleteAllData": "Delete all data",
     "deleteAllDataDescription": "This action is irreversible and will delete all your data from the app. You will not be able to recover any of your data after this action is completed.",
+    "cancel": "Cancel",
+    "delete": "Delete",
     "manageYourData": "Manage your data",
     "storageSummary": "Storage Summary"
   }

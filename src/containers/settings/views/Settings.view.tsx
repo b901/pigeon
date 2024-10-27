@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import ProfileListItem from '~components/ProfileListItem';
 import Spacer from '~components/Spacer';
+import { useAuth } from '~providers/AuthProvider';
 import {
   Cloud,
   LogOut,
@@ -89,10 +90,18 @@ const LIST_ITEMS = [
 const SettingsView = () => {
   useChangeAndroidNavBarColor();
   const navigation = useNavigation<any>();
+  const { logOut } = useAuth();
 
   const renderItem = ({ item, index }: { item: IListItem; index: number }) => {
-    const onPress = () =>
-      item.routeName ? navigation.navigate(item.routeName) : {};
+    const onPress = () => {
+      if (item.itemName === 'logout') {
+        return logOut();
+      } else if (item.routeName) {
+        return navigation.navigate(item.routeName);
+      } else {
+        return {};
+      }
+    };
     return (
       <ProfileListItem
         key={index}
