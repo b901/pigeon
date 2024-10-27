@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { RouteProp } from '@react-navigation/native';
+import { RouteProp, useRoute } from '@react-navigation/native';
 import Spacer from '~components/Spacer';
 import CustomText from '~components/CustomText';
 import Button from '~components/Button';
@@ -23,18 +23,10 @@ const TERMS_AND_CONDITIONS =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras vulputate massa sit amet interdum placerat. Maecenas pharetra orci enim, ut vestibulum ante finibus ac. Suspendisse commodo urna nibh, ac vulputate tellus tincidunt vel. Donec mattis elit vitae urna iaculis, nec malesuada sapien rhoncus. Aliquam orci mauris, congue et odio quis, rutrum tristique urna. Aliquam placerat sapien leo, nec faucibus ipsum pulvinar vel. Nunc sollicitudin nisi in semper posuere.\n' +
   'Aenean placerat a orci pharetra placerat. Integer fermentum tincidunt elit, sed tristique sem fermentum vel. Aenean vestibulum mattis rutrum. Nulla aliquam scelerisque nunc quis facilisis. Nulla convallis vestibulum tortor. Vestibulum blandit nec turpis ut congue. Donec sit amet volutpat dui. Nam nec dui justo. Etiam quis cursus lacus, a placerat nibh. Duis volutpat sollicitudin metus eget consectetur. Nunc eget tempor arcu. Morbi ligula augue, vestibulum sed turpis ut, hendrerit viverra massa. In congue, ligula vel tincidunt tempor, nulla lacus consequat tellus, in cursus diam mi a nulla. Mauris faucibus at mi id vulputate. Vivamus venenatis nisl et metus convallis maximus. Integer commodo placerat tincidunt. Mauris nisi magna, blandit sed ligula vel, sodales vestibulum mi. Donec sagittis cursus nisi, id porttitor mi ultrices ac. Nulla quis orci nisl. Donec sollicitudin eros mauris, at pellentesque lectus sollicitudin ac. Proin';
 
-type TermsAndConditionsRouteProps = RouteProp<
-  SetUpStackParamList,
-  SCREENS.TERMS_AND_CONDITIONS
->;
-
-interface TermsAndConditionsViewProps {
-  route: TermsAndConditionsRouteProps;
-}
-const TermsAndConditionsView: React.FC<TermsAndConditionsViewProps> = ({
-  route,
-}) => {
+const TermsAndConditionsView: React.FC = () => {
   const navigation = useNavigation<SetUpStackNavigationProp>();
+  const route =
+    useRoute<RouteProp<SetUpStackParamList, SCREENS.TERMS_AND_CONDITIONS>>();
   const { pin, biometricsEnabled, displayName, avatar } = route.params;
   const [loading, setLoading] = useState(false);
   const { setUp } = useAuth();

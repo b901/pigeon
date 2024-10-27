@@ -18,6 +18,7 @@ interface ButtonProps {
   primary?: boolean;
   secondary?: boolean;
   ternary?: boolean;
+  dangerous?: boolean;
   overlay?: boolean;
   contour?: boolean;
   disabled?: boolean;
@@ -33,6 +34,7 @@ const Button: React.FC<ButtonProps> = ({
   primary,
   secondary,
   ternary,
+  dangerous,
   overlay,
   contour,
   disabled,
@@ -82,6 +84,20 @@ const Button: React.FC<ButtonProps> = ({
       ),
       weight: 'medium',
       color: colors.white,
+    };
+  }
+
+  if (dangerous) {
+    buttonStyle = [buttonStyle, styles.dangerous];
+    customTextProps = {
+      variant: 'h3',
+      text: loading ? (
+        <ActivityIndicator size={'small'} color={colors.red} />
+      ) : (
+        label
+      ),
+      weight: 'medium',
+      color: colors.red,
     };
   }
 
@@ -162,6 +178,10 @@ const styles = StyleSheet.create({
   ternary: {
     backgroundColor: colors.midnightBlue,
     shadowColor: colors.midnightBlue,
+  },
+  dangerous: {
+    backgroundColor: colors.paleRed,
+    shadowColor: colors.secondaryBlue,
   },
   overlay: {
     alignItems: 'center',

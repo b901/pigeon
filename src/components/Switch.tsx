@@ -22,8 +22,8 @@ const ReusableSwitch: FC<SwitchProps> = ({
         <CustomText
           text={`${label}`}
           variant={'h5.5'}
-          color={colors.black}
-          weight={'regular'}
+          color={colors.darkGray}
+          weight={'medium'}
         />
       </View>
 

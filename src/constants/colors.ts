@@ -17,6 +17,7 @@ export const colors = {
   bluishWhiteDark: '#ECF1FB',
   paleBlue: '#EEF1FF',
   white: '#FFFFFF',
+  offWhite: '#F6F6F6',
   bluishWhiteLight: '#FAFBFF',
   paleGray: '#F6F6F6',
   lightGray: '#F2F2F2',
@@ -28,6 +29,7 @@ export const colors = {
   green: '#67A536',
   orange: '#E48F52',
   red: '#E22B1F',
+  paleRed: '#FFBDBD',
   brickRed: '#D34646',
   pink: '#FFBDBD',
 };

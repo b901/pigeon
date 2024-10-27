@@ -45,6 +45,7 @@ const NO_BOTTOM_BORDER_ON_HEADER_SCREENS = [
   SCREENS.CONFIRM_BACKUP_PHRASE,
   SCREENS.RESTORE_BACKUP,
   SCREENS.CONTACTS_STACK_NAVIGATOR,
+  SCREENS.PRIVACY,
 ];
 
 const Header: React.FC<HeaderProps> = ({
@@ -64,6 +65,7 @@ const Header: React.FC<HeaderProps> = ({
   additionalLeftButtonHandler,
   inputSearchLeftButtonHandler,
   customGoBackHandler,
+  ...props
 }) => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -89,7 +91,7 @@ const Header: React.FC<HeaderProps> = ({
       customGoBackHandler ? customGoBackHandler() : navigation.goBack();
     }
   }, [additionalLeftButtonHandler, customGoBackHandler, navigation]);
-
+  console.log('props', props);
   return (
     <View
       style={[

@@ -1,7 +1,9 @@
 {
+  "native": true,
   "replaceAttrValues": {
     "#000": "{props.fill}",
     "#25314C": "{props.fill}",
-    "#2E63CA": "{props.fill}"
+    "#2E63CA": "{props.fill}",
+    "#4E5C76": "{props.stroke}"
   }
 }

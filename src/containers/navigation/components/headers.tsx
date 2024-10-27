@@ -86,6 +86,26 @@ const TermsAndConditionsSubtitle = () => (
   />
 );
 
+const ProfileTitle = () => {
+  return (
+    <CustomText
+      text={'Profile'}
+      variant={'h2.5'}
+      color={colors.black}
+      weight={'regular'}
+    />
+  );
+};
+
+const UpdateDisplayNameTitle = () => (
+  <CustomText
+    text={'Display Name'}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+
 const HomeTitle = () => {
   const [profile, setProfile] = useState({
     displayName: '',
@@ -160,6 +180,24 @@ const ChatSubtitle = () => (
     text={'online'}
     variant={'h6'}
     color={colors.green}
+    weight={'regular'}
+  />
+);
+
+const PrivacyTitle = () => (
+  <CustomText
+    text={'Privacy'}
+    variant={'h2.5'}
+    color={colors.black}
+    weight={'regular'}
+  />
+);
+
+const DataAndStorageTitle = () => (
+  <CustomText
+    text={'Data and Storage'}
+    variant={'h2.5'}
+    color={colors.black}
     weight={'regular'}
   />
 );
@@ -264,6 +302,18 @@ const RestoreBackupHeader = () => (
   <Header title={RestoreBackupTitle} leftButton={BackButton} titleCenter />
 );
 
+const PrivacyHeader = () => (
+  <Header title={PrivacyTitle} leftButton={BackButton} titleCenter />
+);
+
+const ProfileHeader = () => (
+  <Header title={ProfileTitle} leftButton={BackButton} titleCenter />
+);
+
+const DisplayNameHeader = () => (
+  <Header title={UpdateDisplayNameTitle} leftButton={BackButton} titleCenter />
+);
+
 const ChatHeader = React.memo(({ avatar, title, customGoBackHandler }: any) => {
   return (
     <Header
@@ -295,6 +345,10 @@ const GroupChatHeader: React.FC<NativeStackHeaderProps> = React.memo(
   },
 );
 
+const DataAndStorageHeader = () => (
+  <Header title={DataAndStorageTitle} leftButton={BackButton} titleCenter />
+);
+
 export {
   WelcomeHeader,
   PinCodeHeader,
@@ -310,4 +364,8 @@ export {
   LocalSearchHeader,
   SearchHeader,
   RestoreBackupHeader,
+  PrivacyHeader,
+  ProfileHeader,
+  DisplayNameHeader,
+  DataAndStorageHeader,
 };

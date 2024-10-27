@@ -8,17 +8,17 @@ import Svg, {
   ClipPath,
   Circle,
   Rect,
+  SvgProps,
 } from 'react-native-svg';
 import normalizeSize from '~utils/normalizeSize';
 
-const LogoWithText = (props?: any) => {
+const LogoWithText = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(98)}
       height={normalizeSize(38)}
       viewBox="0 0 98 38"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <G clipPath="url(#clip0_45_948)">
         <Path
@@ -63,14 +63,13 @@ const LogoWithText = (props?: any) => {
   );
 };
 
-const KeyboardDelete = (props?: any) => {
+const KeyboardDelete = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(24)}
       height={normalizeSize(18)}
       viewBox="0 0 24 18"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M21 1H8L1 9l7 8h13a2 2 0 002-2V3a2 2 0 00-2-2zM18 6l-6 6M12 6l6 6"
@@ -83,14 +82,13 @@ const KeyboardDelete = (props?: any) => {
   );
 };
 
-const KeyboardClear = (props?: any) => {
+const KeyboardClear = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(24)}
       height={normalizeSize(20)}
       viewBox="0 0 24 20"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M1 1.998v6h6M23 17.998v-6h-6"
@@ -110,14 +108,13 @@ const KeyboardClear = (props?: any) => {
   );
 };
 
-const ArrowUp = (props?: any) => {
+const ArrowUp = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(10)}
       height={normalizeSize(6)}
       viewBox="0 0 10 6"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M9 1L5 5 1 1"
@@ -130,14 +127,13 @@ const ArrowUp = (props?: any) => {
   );
 };
 
-const ArrowDown = (props?: any) => {
+const ArrowDown = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(10)}
       height={normalizeSize(6)}
       viewBox="0 0 10 6"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M9 1L5 5 1 1"
@@ -150,14 +146,13 @@ const ArrowDown = (props?: any) => {
   );
 };
 
-const HomeBlurred = (props?: any) => {
+const HomeBlurred = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(20)}
       height={normalizeSize(20)}
       viewBox="0 0 20 20"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M8 1H1v7h7V1zM19 1h-7v7h7V1zM19 12h-7v7h7v-7zM8 12H1v7h7v-7z"
@@ -170,14 +165,13 @@ const HomeBlurred = (props?: any) => {
   );
 };
 
-const HomeFocused = (props?: any) => {
+const HomeFocused = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(18)}
       height={normalizeSize(18)}
       viewBox="0 0 18 18"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M7 0H0v7h7V0zM18 0h-7v7h7V0zM18 11h-7v7h7v-7zM7 11H0v7h7v-7z"
@@ -187,14 +181,13 @@ const HomeFocused = (props?: any) => {
   );
 };
 
-const ChatBlurred = (props?: any) => {
+const ChatBlurred = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(20)}
       height={normalizeSize(20)}
       viewBox="0 0 20 20"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M19 13a2 2 0 01-2 2H5l-4 4V3a2 2 0 012-2h14a2 2 0 012 2v10z"
@@ -207,14 +200,13 @@ const ChatBlurred = (props?: any) => {
   );
 };
 
-const Trash = (props?: any) => {
+const Trash = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(24)}
       height={normalizeSize(24)}
       viewBox="0 0 24 24"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M9 3H15M3 6H21M19 6L18.2987 16.5193C18.1935 18.0975 18.1409 18.8867 17.8 19.485C17.4999 20.0118 17.0472 20.4353 16.5017 20.6997C15.882 21 15.0911 21 13.5093 21H10.4907C8.90891 21 8.11803 21 7.49834 20.6997C6.95276 20.4353 6.50009 20.0118 6.19998 19.485C5.85911 18.8867 5.8065 18.0975 5.70129 16.5193L5 6"
@@ -227,14 +219,13 @@ const Trash = (props?: any) => {
   );
 };
 
-const ChatFocused = (props?: any) => {
+const ChatFocused = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(18)}
       height={normalizeSize(18)}
       viewBox="0 0 18 18"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M18 12a2 2 0 01-2 2H4l-4 4V2a2 2 0 012-2h14a2 2 0 012 2v10z"
@@ -244,14 +235,13 @@ const ChatFocused = (props?: any) => {
   );
 };
 
-const GroupsBlurred = (props?: any) => {
+const GroupsBlurred = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(24)}
       height={normalizeSize(20)}
       viewBox="0 0 24 20"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 9a4 4 0 100-8 4 4 0 000 8zM23 19v-2a4 4 0 00-3-3.87M16 1.13a4 4 0 010 7.75"
@@ -264,14 +254,13 @@ const GroupsBlurred = (props?: any) => {
   );
 };
 
-const GroupsFocused = (props?: any) => {
+const GroupsFocused = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(24)}
       height={normalizeSize(20)}
       viewBox="0 0 24 20"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" fill="#2F63C6" />
       <Path
@@ -299,14 +288,13 @@ const GroupsFocused = (props?: any) => {
   );
 };
 
-const ProfileBlurred = (props?: any) => {
+const ProfileBlurred = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(18)}
       height={normalizeSize(20)}
       viewBox="0 0 18 20"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 9a4 4 0 100-8 4 4 0 000 8z"
@@ -319,14 +307,13 @@ const ProfileBlurred = (props?: any) => {
   );
 };
 
-const ProfileFocused = (props?: any) => {
+const ProfileFocused = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(18)}
       height={normalizeSize(19)}
       viewBox="0 0 18 19"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path d="M17 19v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" fill="#2E63CA" />
       <Path
@@ -347,14 +334,13 @@ const ProfileFocused = (props?: any) => {
   );
 };
 
-const ChatPlus = (props?: any) => {
+const ChatPlus = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(27)}
       height={normalizeSize(27)}
       viewBox="0 0 27 27"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M25.72 12.673c.004 1.813-.42 3.6-1.237 5.219a11.674 11.674 0 01-10.437 6.454c-1.812.005-3.6-.419-5.218-1.236L1 25.72l2.61-7.828a11.508 11.508 0 01-1.237-5.219A11.673 11.673 0 018.828 2.236 11.508 11.508 0 0114.046 1h.687a11.645 11.645 0 0110.986 10.986v.687zM14.132 7.952v9.27M9.497 12.587h9.27"
@@ -367,15 +353,9 @@ const ChatPlus = (props?: any) => {
   );
 };
 
-const WhiteClose = (props?: any) => {
+const WhiteClose = (props?: SvgProps) => {
   return (
-    <Svg
-      width={17}
-      height={17}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={17} height={17} viewBox="0 0 20 20" fill="none" {...props}>
       <Path
         d="M1.5 1.5l17 17M1.5 18.5l17-17"
         stroke="#FFF5F5"
@@ -387,14 +367,13 @@ const WhiteClose = (props?: any) => {
   );
 };
 
-const PaperClip = (props?: any) => {
+const PaperClip = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(22)}
       height={normalizeSize(23)}
       viewBox="0 0 22 23"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M20.438 10.662l-9.19 9.19a6.003 6.003 0 11-8.49-8.49l9.19-9.19a4.002 4.002 0 015.66 5.66l-9.2 9.19a2.001 2.001 0 11-2.83-2.83l8.49-8.48"
@@ -407,15 +386,9 @@ const PaperClip = (props?: any) => {
   );
 };
 
-const BluePaperClip = (props?: any) => {
+const BluePaperClip = (props?: SvgProps) => {
   return (
-    <Svg
-      width={22}
-      height={23}
-      viewBox="0 0 22 23"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={22} height={23} viewBox="0 0 22 23" fill="none" {...props}>
       <Path
         d="M20.438 10.662l-9.19 9.19a6.003 6.003 0 11-8.49-8.49l9.19-9.19a4.002 4.002 0 015.66 5.66l-9.2 9.19a2.001 2.001 0 11-2.83-2.83l8.49-8.48"
         stroke="#2E63C9"
@@ -427,15 +400,9 @@ const BluePaperClip = (props?: any) => {
   );
 };
 
-const PaperPlane = (props?: any) => {
+const PaperPlane = (props?: SvgProps) => {
   return (
-    <Svg
-      width={17}
-      height={18}
-      viewBox="0 0 17 18"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={17} height={18} viewBox="0 0 17 18" fill="none" {...props}>
       <Path
         d="M16.173 1.577L8.029 9.72M16.173 1.577l-5.182 14.808L8.029 9.72 1.365 6.76l14.808-5.183z"
         stroke="#fff"
@@ -447,15 +414,9 @@ const PaperPlane = (props?: any) => {
   );
 };
 
-const Microphone = (props?: any) => {
+const Microphone = (props?: SvgProps) => {
   return (
-    <Svg
-      width={13}
-      height={17}
-      viewBox="0 0 13 17"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={13} height={17} viewBox="0 0 13 17" fill="none" {...props}>
       <Path
         d="M11.433 6.77v1.48a5.183 5.183 0 01-5.183 5.183M1.067 6.769V8.25a5.183 5.183 0 005.183 5.183m0 0v2.22m-2.962 0h5.923M6.25 10.472A2.221 2.221 0 014.029 8.25V3.067a2.221 2.221 0 014.442 0V8.25a2.221 2.221 0 01-2.221 2.221z"
         stroke="#fff"
@@ -467,15 +428,9 @@ const Microphone = (props?: any) => {
   );
 };
 
-const PlayAudioRecording = (props?: any) => {
+const PlayAudioRecording = (props?: SvgProps) => {
   return (
-    <Svg
-      width={14}
-      height={17}
-      viewBox="0 0 14 17"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={14} height={17} viewBox="0 0 14 17" fill="none" {...props}>
       <Path
         fillRule="evenodd"
         clipRule="evenodd"
@@ -486,30 +441,18 @@ const PlayAudioRecording = (props?: any) => {
   );
 };
 
-const PauseAudioRecording = (props?: any) => {
+const PauseAudioRecording = (props?: SvgProps) => {
   return (
-    <Svg
-      width={13}
-      height={17}
-      viewBox="0 0 13 17"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={13} height={17} viewBox="0 0 13 17" fill="none" {...props}>
       <Rect width={5} height={17} rx={2.5} fill="#ADB8D2" />
       <Rect x={8} width={5} height={17} rx={2.5} fill="#ADB8D2" />
     </Svg>
   );
 };
 
-const MutedBell = (props?: any) => {
+const MutedBell = (props?: SvgProps) => {
   return (
-    <Svg
-      width={17}
-      height={17}
-      viewBox="0 0 17 17"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={17} height={17} viewBox="0 0 17 17" fill="none" {...props}>
       <Path
         d="M9.68 14.636a1.364 1.364 0 01-2.36 0M4.586 4.586a3.996 3.996 0 00-.177 1.187c0 4.773-2.045 6.136-2.045 6.136h9.545M12.59 5.773a4.09 4.09 0 00-6.36-3.41M1 1l15 15"
         stroke="#4E5C76"
@@ -521,15 +464,9 @@ const MutedBell = (props?: any) => {
   );
 };
 
-const Bell = (props?: any) => {
+const Bell = (props?: SvgProps) => {
   return (
-    <Svg
-      width={21}
-      height={22}
-      viewBox="0 0 21 22"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={21} height={22} viewBox="0 0 21 22" fill="none" {...props}>
       <Path
         d="M16.454 6.835a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9zM12.184 19.835a2 2 0 01-3.46 0"
         stroke="#4E5C76"
@@ -541,15 +478,9 @@ const Bell = (props?: any) => {
   );
 };
 
-const ChevronLeft = (props?: any) => {
+const ChevronLeft = (props?: SvgProps) => {
   return (
-    <Svg
-      width={8}
-      height={14}
-      viewBox="0 0 8 14"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={8} height={14} viewBox="0 0 8 14" fill="none" {...props}>
       <Path
         d="M7 13L1 7l6-6"
         stroke="#283D59"
@@ -561,15 +492,9 @@ const ChevronLeft = (props?: any) => {
   );
 };
 
-const Phone = (props?: any) => {
+const Phone = (props?: SvgProps) => {
   return (
-    <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none" {...props}>
       <Path
         d="M19.888 14.92v3a2 2 0 01-2.18 2 19.791 19.791 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 011.998 0h3a2 2 0 012 1.72c.127.96.362 1.903.7 2.81a2 2 0 01-.45 2.11l-1.27 1.27a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.574 2.81.7a2 2 0 011.72 2.03z"
         fill="#283D59"
@@ -578,15 +503,9 @@ const Phone = (props?: any) => {
   );
 };
 
-const Lock = (props?: any) => {
+const Lock = (props?: SvgProps) => {
   return (
-    <Svg
-      width={10}
-      height={11}
-      viewBox="0 0 10 11"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={10} height={11} viewBox="0 0 10 11" fill="none" {...props}>
       <Path
         d="M8.2 5.05H1.9a.9.9 0 00-.9.9V9.1a.9.9 0 00.9.9h6.3a.9.9 0 00.9-.9V5.95a.9.9 0 00-.9-.9zM2.8 5.05v-1.8a2.25 2.25 0 014.5 0v1.8"
         stroke="#4E5C76"
@@ -597,14 +516,13 @@ const Lock = (props?: any) => {
     </Svg>
   );
 };
-const LockProfile = (props?: any) => {
+const LockProfile = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(22)}
       height={normalizeSize(22)}
       viewBox="0 0 22 22"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M1.8335 14.6667C1.8335 12.074 1.8335 10.7776 2.63895 9.97213C3.44441 9.16666 4.74077 9.16666 7.3335 9.16666H14.6668C17.2595 9.16666 18.5559 9.16666 19.3614 9.97213C20.1668 10.7776 20.1668 12.074 20.1668 14.6667C20.1668 17.2594 20.1668 18.5557 19.3614 19.3612C18.5559 20.1667 17.2595 20.1667 14.6668 20.1667H7.3335C4.74077 20.1667 3.44441 20.1667 2.63895 19.3612C1.8335 18.5557 1.8335 17.2594 1.8335 14.6667Z"
@@ -628,18 +546,28 @@ const LockProfile = (props?: any) => {
   );
 };
 
-const Close = (props?: any) => {
+const Close = ({
+  width = 13,
+  height = 12,
+  fill = 'none',
+  stroke = '#283D59',
+  ...props
+}: SvgProps & {
+  width?: number;
+  height?: number;
+  fill?: string;
+  stroke?: string;
+}) => {
   return (
     <Svg
-      width={13}
-      height={12}
+      width={width}
+      height={height}
       viewBox="0 0 13 12"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+      fill={fill}
       {...props}>
       <Path
         d="M1.95 1.05l9.9 9.9M1.95 10.95l9.9-9.9"
-        stroke="#283D59"
+        stroke={stroke}
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -648,15 +576,9 @@ const Close = (props?: any) => {
   );
 };
 
-const Cancel = (props?: any) => {
+const Cancel = (props?: SvgProps) => {
   return (
-    <Svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      {...props}>
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
       <Path
         d="M18 6L6 18M6 6l12 12"
         stroke="#283D59"
@@ -667,15 +589,9 @@ const Cancel = (props?: any) => {
   );
 };
 
-const BlueWarning = (props?: any) => {
+const BlueWarning = (props?: SvgProps) => {
   return (
-    <Svg
-      width={22}
-      height={22}
-      viewBox="0 0 22 22"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={22} height={22} viewBox="0 0 22 22" fill="none" {...props}>
       <Path
         d="M6.86 1h8.28L21 6.86v8.28L15.14 21H6.86L1 15.14V6.86L6.86 1zM11 7v4M11 15h.01"
         stroke="#2E63C8"
@@ -687,15 +603,9 @@ const BlueWarning = (props?: any) => {
   );
 };
 
-const RedWarning = (props?: any) => {
+const RedWarning = (props?: SvgProps) => {
   return (
-    <Svg
-      width={22}
-      height={22}
-      viewBox="0 0 22 22"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={22} height={22} viewBox="0 0 22 22" fill="none" {...props}>
       <Path
         d="M6.86 1h8.28L21 6.86v8.28L15.14 21H6.86L1 15.14V6.86L6.86 1zM11 7v4M11 15h.01"
         stroke="#E22B1F"
@@ -707,15 +617,9 @@ const RedWarning = (props?: any) => {
   );
 };
 
-const Cloud = (props?: any) => {
+const Cloud = (props?: SvgProps) => {
   return (
-    <Svg
-      width={25}
-      height={18}
-      viewBox="0 0 25 18"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={25} height={18} viewBox="0 0 25 18" fill="none" {...props}>
       <Path
         d="M18.006 7h-1.26a8 8 0 10-7.74 10h9a5 5 0 000-10z"
         stroke="#4E5C76"
@@ -727,15 +631,9 @@ const Cloud = (props?: any) => {
   );
 };
 
-const QRCode = (props?: any) => {
+const QRCode = (props?: SvgProps) => {
   return (
-    <Svg
-      width={19}
-      height={19}
-      viewBox="0 0 19 19"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={19} height={19} viewBox="0 0 19 19" fill="none" {...props}>
       <Path
         d="M1.9 2.85a.95.95 0 01.95-.95h1.9a.95.95 0 000-1.9h-1.9A2.85 2.85 0 000 2.85v1.9a.95.95 0 101.9 0v-1.9zM17.1 16.15a.95.95 0 01-.95.95h-1.9a.95.95 0 000 1.9h1.9A2.85 2.85 0 0019 16.15v-1.9a.95.95 0 10-1.9 0v1.9zM1.9 16.15c0 .525.425.95.95.95h1.9a.95.95 0 110 1.9h-1.9A2.85 2.85 0 010 16.15v-1.9a.95.95 0 111.9 0v1.9zM16.15 1.9a.95.95 0 01.95.95v1.9a.95.95 0 001.9 0v-1.9A2.85 2.85 0 0016.15 0h-1.9a.95.95 0 000 1.9h1.9zM3.8 7.6c0 .525.425.95.95.95H7.6a.95.95 0 00.95-.95V4.75a.95.95 0 00-.95-.95H4.75a.95.95 0 00-.95.95V7.6zM3.8 14.25c0 .525.425.95.95.95H7.6a.95.95 0 00.95-.95V11.4a.95.95 0 00-.95-.95H4.75a.95.95 0 00-.95.95v2.85zM10.45 7.6c0 .525.425.95.95.95h2.85a.95.95 0 00.95-.95V4.75a.95.95 0 00-.95-.95H11.4a.95.95 0 00-.95.95V7.6zM10.45 14.25c0 .525.425.95.95.95h2.85a.95.95 0 00.95-.95V11.4a.95.95 0 00-.95-.95H11.4a.95.95 0 00-.95.95v2.85z"
         fill="#4E5C76"
@@ -744,15 +642,9 @@ const QRCode = (props?: any) => {
   );
 };
 
-const LogOut = (props?: any) => {
+const LogOut = (props?: SvgProps) => {
   return (
-    <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none" {...props}>
       <Path
         d="M7 19H3a2 2 0 01-2-2V3a2 2 0 012-2h4M14 15l5-5-5-5M19 10H7"
         stroke="#4E5C76"
@@ -764,15 +656,9 @@ const LogOut = (props?: any) => {
   );
 };
 
-const RoundFingerprint = (props?: any) => {
+const RoundFingerprint = (props?: SvgProps) => {
   return (
-    <Svg
-      width={80}
-      height={80}
-      viewBox="0 0 80 80"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={80} height={80} viewBox="0 0 80 80" fill="none" {...props}>
       <Path
         d="M49.222 60.784a54.288 54.288 0 008.736-13.02.838.838 0 111.513.723 55.958 55.958 0 01-9.005 13.421 84.833 84.833 0 01-3.235 3.385.84.84 0 11-1.18-1.19 83.35 83.35 0 003.171-3.319zM56.637 56.634a.838.838 0 111.389.94 56.708 56.708 0 01-4.056 5.288.839.839 0 01-1.268-1.098 54.997 54.997 0 003.935-5.13zM48.861 16.51a21.032 21.032 0 00-8.578-1.833 20.8 20.8 0 00-12.425 4.119c-1.33.983-2.541 2.12-3.607 3.385a.837.837 0 01-1.39-.152.838.838 0 01.108-.928 22.818 22.818 0 013.893-3.654 22.525 22.525 0 0119.358-3.655c1.138.31 2.25.707 3.327 1.188a.838.838 0 01-.685 1.53zM58.003 22.928a.838.838 0 01-1.176-.149 20.861 20.861 0 00-5.255-4.805.839.839 0 01.905-1.413 22.538 22.538 0 015.675 5.19.838.838 0 01-.149 1.177z"
         fill="#2E63C8"
@@ -810,15 +696,9 @@ const RoundFingerprint = (props?: any) => {
   );
 };
 
-const LargeBlueCheckmark = (props?: any) => {
+const LargeBlueCheckmark = (props?: SvgProps) => {
   return (
-    <Svg
-      width={64}
-      height={64}
-      viewBox="0 0 64 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={64} height={64} viewBox="0 0 64 64" fill="none" {...props}>
       <Path
         d="M62.17 8.75a2.411 2.411 0 00-3.41-.005l-28.937 28.86-10.44-11.338a2.413 2.413 0 00-3.55 3.267l12.141 13.185a2.41 2.41 0 003.478.075L62.165 12.16c.944-.94.946-2.469.005-3.412z"
         fill="#2E63C8"
@@ -831,15 +711,9 @@ const LargeBlueCheckmark = (props?: any) => {
   );
 };
 
-const PenWriting = (props?: any) => {
+const PenWriting = (props?: SvgProps) => {
   return (
-    <Svg
-      width={18}
-      height={17}
-      viewBox="0 0 18 17"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={18} height={17} viewBox="0 0 18 17" fill="none" {...props}>
       <Path
         d="M9 16.219h8M13 1.552a1.886 1.886 0 112.667 2.667L4.556 15.33 1 16.22l.889-3.556L13 1.553z"
         stroke="#fff"
@@ -851,14 +725,13 @@ const PenWriting = (props?: any) => {
   );
 };
 
-const AvatarPlaceholder = (props?: any) => {
+const AvatarPlaceholder = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(150)}
       height={normalizeSize(150)}
       viewBox="0 0 166 166"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         clipRule="evenodd"
@@ -894,14 +767,13 @@ const AvatarPlaceholder = (props?: any) => {
   );
 };
 
-const Search = (props?: any) => {
+const Search = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(20)}
       height={normalizeSize(20)}
       viewBox="0 0 20 20"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M9 17A8 8 0 109 1a8 8 0 000 16zM19 19l-4.35-4.35"
@@ -914,14 +786,13 @@ const Search = (props?: any) => {
   );
 };
 
-const LeftArrow = (props?: any) => {
+const LeftArrow = (props?: SvgProps) => {
   return (
     <Svg
       width={normalizeSize(8)}
       height={normalizeSize(14)}
       viewBox="0 0 8 14"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <Path
         d="M7 13L1 7l6-6"
@@ -934,15 +805,9 @@ const LeftArrow = (props?: any) => {
   );
 };
 
-const WhiteCheckmark = (props?: any) => {
+const WhiteCheckmark = (props?: SvgProps) => {
   return (
-    <Svg
-      width={24}
-      height={18}
-      viewBox="0 0 24 18"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={24} height={18} viewBox="0 0 24 18" fill="none" {...props}>
       <Path
         d="M23.576.356a1.21 1.21 0 00-1.712-.002L7.341 14.838l-5.24-5.69a1.211 1.211 0 00-1.781 1.64l6.093 6.617c.224.242.536.383.865.39h.026c.32 0 .628-.127.855-.353L23.574 2.068a1.21 1.21 0 00.002-1.712z"
         fill="#fff"
@@ -951,15 +816,9 @@ const WhiteCheckmark = (props?: any) => {
   );
 };
 
-const ReplyToMessage = (props?: any) => {
+const ReplyToMessage = (props?: SvgProps) => {
   return (
-    <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none" {...props}>
       <Path
         d="M3.333 3.333V4.5c0 2.8 0 4.2.545 5.27a5 5 0 002.186 2.185c1.07.545 2.47.545 5.27.545h5.333m0 0L12.5 8.333m4.167 4.167L12.5 16.667"
         stroke="#2E63CA"
@@ -971,15 +830,9 @@ const ReplyToMessage = (props?: any) => {
   );
 };
 
-const CopyMessage = (props?: any) => {
+const CopyMessage = (props?: SvgProps) => {
   return (
-    <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none" {...props}>
       <G clipPath="url(#clip0_779_3973)">
         <Path
           d="M4.167 12.5c-.777 0-1.165 0-1.472-.127a1.666 1.666 0 01-.902-.902c-.126-.306-.126-.694-.126-1.47V4.332c0-.933 0-1.4.181-1.756.16-.314.415-.569.729-.729.356-.181.823-.181 1.756-.181H10c.776 0 1.165 0 1.471.127.408.169.733.493.902.902.127.306.127.694.127 1.47m-2.334 14.167h5.5c.934 0 1.4 0 1.757-.181.314-.16.569-.415.729-.729.181-.356.181-.823.181-1.756v-5.5c0-.934 0-1.4-.181-1.757a1.667 1.667 0 00-.729-.728C17.067 7.5 16.6 7.5 15.667 7.5h-5.5c-.934 0-1.4 0-1.757.182-.314.16-.569.414-.729.728-.181.357-.181.823-.181 1.757v5.5c0 .933 0 1.4.181 1.756.16.314.415.569.729.729.356.181.823.181 1.756.181z"
@@ -998,15 +851,9 @@ const CopyMessage = (props?: any) => {
   );
 };
 
-const ReactToMessage = (props?: any) => {
+const ReactToMessage = (props?: SvgProps) => {
   return (
-    <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none" {...props}>
       <G clipPath="url(#clip0_779_3981)">
         <Path
           d="M6.667 11.667s1.25 1.666 3.333 1.666 3.333-1.666 3.333-1.666M12.5 7.5h.008M7.5 7.5h.008M18.333 10a8.333 8.333 0 11-16.666 0 8.333 8.333 0 0116.666 0zm-5.416-2.5a.417.417 0 11-.834 0 .417.417 0 01.833 0zm-5 0a.417.417 0 11-.834 0 .417.417 0 01.833 0z"
@@ -1025,15 +872,9 @@ const ReactToMessage = (props?: any) => {
   );
 };
 
-const Help = (props?: any) => {
+const Help = (props?: SvgProps) => {
   return (
-    <Svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
       <Path
         d="M9.09 9C9.3251 8.33167 9.78915 7.76811 10.4 7.40913C11.0108 7.05016 11.7289 6.91894 12.4272 7.03871C13.1255 7.15849 13.7588 7.52152 14.2151 8.06353C14.6713 8.60553 14.9211 9.29152 14.92 10C14.92 12 11.92 13 11.92 13M12 17H12.01M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
         stroke="#4E5C76"
@@ -1045,15 +886,9 @@ const Help = (props?: any) => {
   );
 };
 
-const PinMessage = (props?: any) => {
+const PinMessage = (props?: SvgProps) => {
   return (
-    <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none" {...props}>
       <Path
         d="M6.98 13.014l-4.713 4.714M9.745 5.535l-1.3 1.3c-.106.107-.16.16-.22.202a.834.834 0 01-.172.092 1.753 1.753 0 01-.29.071l-3.053.61c-.794.16-1.19.239-1.376.448a.833.833 0 00-.203.668c.039.277.325.563.897 1.135l5.905 5.905c.572.572.858.858 1.136.897a.833.833 0 00.667-.202c.21-.186.289-.583.447-1.376l.611-3.054c.03-.147.044-.22.071-.29a.836.836 0 01.092-.172 1.75 1.75 0 01.202-.22l1.3-1.3c.068-.068.102-.102.14-.132a.825.825 0 01.104-.07c.042-.024.086-.043.174-.08l2.079-.892c.606-.26.91-.39 1.047-.6a.834.834 0 00.12-.622c-.05-.246-.283-.48-.75-.946l-4.286-4.286c-.466-.466-.7-.7-.946-.75a.833.833 0 00-.622.12c-.21.138-.34.441-.6 1.048l-.89 2.078c-.039.088-.058.133-.081.174a.833.833 0 01-.071.105c-.03.037-.064.071-.132.139z"
         stroke="#2E63C9"
@@ -1065,15 +900,9 @@ const PinMessage = (props?: any) => {
   );
 };
 
-const DeleteItem = (props?: any) => {
+const DeleteItem = (props?: SvgProps) => {
   return (
-    <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none" {...props}>
       <Path
         d="M7.5 2.5h5M2.5 5h15m-1.667 0l-.584 8.766c-.088 1.315-.132 1.973-.416 2.472a2.5 2.5 0 01-1.082 1.012c-.516.25-1.175.25-2.493.25H8.742c-1.318 0-1.977 0-2.493-.25a2.5 2.5 0 01-1.082-1.012c-.284-.5-.328-1.157-.416-2.472L4.167 5m4.166 3.75v4.167m3.334-4.167v4.167"
         stroke="#D34646"
@@ -1085,15 +914,9 @@ const DeleteItem = (props?: any) => {
   );
 };
 
-const Gift = (props?: any) => {
+const Gift = (props?: SvgProps) => {
   return (
-    <Svg
-      width={19}
-      height={23}
-      viewBox="0 0 19 23"
-      fill="#4E5C76"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={19} height={23} viewBox="0 0 19 23" fill="#4E5C76" {...props}>
       <Path
         d="M0.156261 8.77594V19.7369C0.156259 20.0556 0.219148 20.3711 0.341324 20.6655C0.463499 20.9598 0.642559 21.2272 0.868242 21.4522C1.09392 21.6772 1.36179 21.8555 1.6565 21.9768C1.9512 22.0981 2.26695 22.16 2.58564 22.1591H16.4216C17.064 22.1591 17.6801 21.9039 18.1343 21.4496C18.5886 20.9954 18.8438 20.3793 18.8438 19.7369V8.77594C18.8438 8.13288 18.5888 7.51604 18.1348 7.06065C17.6807 6.60526 17.0646 6.34847 16.4216 6.34657H14.8834C15.0956 6.12779 15.2835 5.88682 15.4441 5.62782C15.7514 5.1131 15.9208 4.52782 15.9359 3.92851C15.9511 3.3292 15.8113 2.73612 15.5303 2.20657C15.2859 1.77968 14.9301 1.42717 14.501 1.18666C14.0719 0.94615 13.5855 0.82666 13.0938 0.840944C12.5553 0.823779 12.0194 0.923469 11.5231 1.13316C11.0268 1.34284 10.5818 1.65755 10.2188 2.05563C9.93157 2.35969 9.68952 2.70341 9.50001 3.07626C9.32158 2.70561 9.09171 2.36201 8.8172 2.05563C8.45413 1.65755 8.00914 1.34284 7.51284 1.13316C7.01654 0.923469 6.48071 0.823779 5.9422 0.840944C5.45026 0.826192 4.96348 0.944637 4.53332 1.18376C4.10316 1.42288 3.7456 1.77378 3.49845 2.19938C3.21742 2.72893 3.07772 3.32201 3.09283 3.92132C3.10794 4.52063 3.27735 5.10591 3.5847 5.62063C3.74525 5.87963 3.93321 6.1206 4.14532 6.33938H2.58564C2.266 6.33938 1.94951 6.40246 1.65429 6.52499C1.35908 6.64753 1.09094 6.82712 0.865262 7.05347C0.639579 7.27982 0.460783 7.54848 0.339119 7.84406C0.217455 8.13963 0.155315 8.45631 0.156261 8.77594ZM17.4063 8.77594V19.7369C17.4063 19.8662 17.3808 19.9942 17.3313 20.1137C17.2818 20.2332 17.2093 20.3417 17.1179 20.4332C17.0264 20.5246 16.9179 20.5971 16.7984 20.6466C16.6789 20.6961 16.5509 20.7216 16.4216 20.7216H10.2188L10.2691 7.78407H16.4431C16.7012 7.79155 16.9461 7.89935 17.126 8.08456C17.3058 8.26976 17.4064 8.51779 17.4063 8.77594ZM13.0938 2.30719C13.3336 2.29103 13.5732 2.34239 13.7854 2.45545C13.9975 2.56852 14.1737 2.73876 14.2941 2.94688C14.4521 3.25719 14.5266 3.6033 14.5102 3.95114C14.4938 4.29897 14.3871 4.63655 14.2006 4.93063C13.8916 5.46969 13.0794 6.36813 11.1244 6.36813H10.2188C10.2188 5.49844 10.3841 3.95313 11.2178 3.04032C11.454 2.78155 11.745 2.57884 12.0695 2.44702C12.3941 2.3152 12.7441 2.2576 13.0938 2.27844V2.30719ZM4.80657 4.90188C4.6201 4.6078 4.51342 4.27022 4.49704 3.92239C4.48065 3.57455 4.55513 3.22844 4.71314 2.91813C4.83291 2.71116 5.008 2.54166 5.21876 2.42867C5.42951 2.31567 5.66759 2.26365 5.90626 2.27844C6.24674 2.25754 6.5877 2.31101 6.90544 2.43512C7.22318 2.55924 7.5101 2.75104 7.74626 2.99719C8.5872 3.93157 8.73814 5.47688 8.78126 6.34657H7.88282C5.90626 6.34657 5.11564 5.44094 4.80657 4.90188ZM1.59376 8.77594C1.59376 8.51288 1.69826 8.2606 1.88427 8.07458C2.07029 7.88857 2.32257 7.78407 2.58564 7.78407H8.78126L8.73095 20.7216H2.58564C2.45572 20.7225 2.3269 20.6977 2.2066 20.6487C2.08631 20.5996 1.9769 20.5272 1.88471 20.4357C1.79251 20.3442 1.71933 20.2353 1.6694 20.1154C1.61946 19.9954 1.59376 19.8668 1.59376 19.7369V8.77594Z"
         stroke="#4E5C76"
@@ -1105,15 +928,9 @@ const Gift = (props?: any) => {
   );
 };
 
-const ReloadQRCode = (props?: any) => {
+const ReloadQRCode = (props?: SvgProps) => {
   return (
-    <Svg
-      width={33}
-      height={27}
-      viewBox="0 0 33 27"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={33} height={27} viewBox="0 0 33 27" fill="none" {...props}>
       <Path
         d="M27.691 9.906a11.864 11.864 0 00-19.575-4.43L2 11.225m29 5.273l-6.116 5.747a11.864 11.864 0 01-19.575-4.429"
         stroke="#4E5C76"
@@ -1125,15 +942,9 @@ const ReloadQRCode = (props?: any) => {
   );
 };
 
-const InviteFriend = (props?: any) => {
+const InviteFriend = (props?: SvgProps) => {
   return (
-    <Svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
       <Path
         d="M12 15.5H7.5C6.10444 15.5 5.40665 15.5 4.83886 15.6722C3.56045 16.06 2.56004 17.0605 2.17224 18.3389C2 18.9067 2 19.6044 2 21M19 21V15M16 18H22M14.5 7.5C14.5 9.98528 12.4853 12 10 12C7.51472 12 5.5 9.98528 5.5 7.5C5.5 5.01472 7.51472 3 10 3C12.4853 3 14.5 5.01472 14.5 7.5Z"
         stroke="#4E5C76"
@@ -1145,15 +956,9 @@ const InviteFriend = (props?: any) => {
   );
 };
 
-const Image = (props?: any) => {
+const Image = (props?: SvgProps) => {
   return (
-    <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none" {...props}>
       <Path
         d="M1 5.8c0-1.68 0-2.52.327-3.162a3 3 0 011.311-1.311C3.28 1 4.12 1 5.8 1h8.4c1.68 0 2.52 0 3.162.327a3 3 0 011.311 1.311C19 3.28 19 4.12 19 5.8v8.4c0 1.68 0 2.52-.327 3.162a3 3 0 01-1.311 1.311C16.72 19 15.88 19 14.2 19H5.8c-1.68 0-2.52 0-3.162-.327a3 3 0 01-1.311-1.311C1 16.72 1 15.88 1 14.2V5.8z"
         stroke="#546B82"
@@ -1172,15 +977,9 @@ const Image = (props?: any) => {
   );
 };
 
-const File = (props?: any) => {
+const File = (props?: SvgProps) => {
   return (
-    <Svg
-      width={18}
-      height={22}
-      viewBox="0 0 18 22"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={18} height={22} viewBox="0 0 18 22" fill="none" {...props}>
       <Path
         d="M11 1.27V5.4c0 .56 0 .84.109 1.054a1 1 0 00.437.437c.214.11.494.11 1.054.11h4.13M11 16H5m8-4H5m12-3.012V16.2c0 1.68 0 2.52-.327 3.162a3 3 0 01-1.311 1.311C14.72 21 13.88 21 12.2 21H5.8c-1.68 0-2.52 0-3.162-.327a3 3 0 01-1.311-1.311C1 18.72 1 17.88 1 16.2V5.8c0-1.68 0-2.52.327-3.162a3 3 0 011.311-1.311C3.28 1 4.12 1 5.8 1h3.212c.734 0 1.1 0 1.446.083.306.073.598.195.867.36.303.185.562.444 1.08.963l3.19 3.188c.518.519.777.778.963 1.081a3 3 0 01.36.867c.082.346.082.712.082 1.446z"
         stroke="#546B82"
@@ -1192,15 +991,9 @@ const File = (props?: any) => {
   );
 };
 
-const Camera = (props?: any) => {
+const Camera = (props?: SvgProps) => {
   return (
-    <Svg
-      width={21}
-      height={17}
-      viewBox="0 0 21 17"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={21} height={17} viewBox="0 0 21 17" fill="none" {...props}>
       <Path
         d="M20.703 3.894a2.48 2.48 0 00-2.56-2.08h-2.94a2.862 2.862 0 000-.31 1.93 1.93 0 00-2-1.5h-5.67a1.94 1.94 0 00-1.86 1.13 2.9 2.9 0 00-.18.57.52.52 0 010 .11h-2.88a3 3 0 00-.66.06 2.43 2.43 0 00-1.4.88 2.47 2.47 0 00-.55 1.56v9.53a2.34 2.34 0 00.35 1.35 2.55 2.55 0 002.28 1.2h15.57a2.37 2.37 0 002.11-1.09c.14-.224.248-.466.32-.72a3.29 3.29 0 00.1-.53c.18-3.77-.03-10.16-.03-10.16zm-18.09 11.08a1.07 1.07 0 01-1.07-.59 1.46 1.46 0 01-.11-.55v-9.48a1.05 1.05 0 011.12-1.16h3.53a.76.76 0 00.85-.85v-.09-.4a.46.46 0 01.15-.31.47.47 0 01.33-.14h5.67a.74.74 0 01.58.19.69.69 0 01.15.54 1.697 1.697 0 000 .23v.1a.749.749 0 00.79.73h3.49a1.09 1.09 0 011.146.653c.075.175.104.367.084.557V12.934a6.52 6.52 0 010 1 1.05 1.05 0 01-1.19 1H2.613v.04z"
         fill="#546B82"
@@ -1213,15 +1006,9 @@ const Camera = (props?: any) => {
   );
 };
 
-const Contacts = (props?: any) => {
+const Contacts = (props?: SvgProps) => {
   return (
-    <Svg
-      width={19}
-      height={21}
-      viewBox="0 0 19 21"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={19} height={21} viewBox="0 0 19 21" fill="none" {...props}>
       <Path
         d="M18.002 7.447v-4.72a3.694 3.694 0 000-.58 2.56 2.56 0 00-2.6-2.14h-11.2a4.73 4.73 0 00-.52 0 2.59 2.59 0 00-2.09 2.59v.82h-.84a.76.76 0 00-.55.22.64.64 0 00-.18.47.67.67 0 00.75.66h.82v2.72h-.94a.58.58 0 00-.26.06.8.8 0 00-.19.16.62.62 0 00-.14.23.82.82 0 000 .26.68.68 0 00.68.65h.9v2.72h-.94a.79.79 0 00-.52.21.71.71 0 00-.122.752.661.661 0 00.652.388h.86v2.73h-.92a.68.68 0 00-.44.19.61.61 0 00-.21.43.69.69 0 00.13.46.7.7 0 00.42.25c.12.015.24.015.36 0h.68v.75c-.001.215.022.43.07.64a2.58 2.58 0 002.63 2h11c.198-.001.395-.018.59-.05a2.6 2.6 0 002.1-2.66c.02-3.38.02-6.79.02-10.21zm-15 9.55h.86a.68.68 0 00.69-.47.65.65 0 00-.326-.8.71.71 0 00-.314-.08h-.9v-2.73h.86a.67.67 0 00.685-.871.7.7 0 00-.135-.249.689.689 0 00-.54-.23h-.92v-2.73h.9a.66.66 0 00.67-.63.67.67 0 00-.66-.69h-.91v-2.76h.9a.69.69 0 00.69-.68.65.65 0 00-.09-.33.71.71 0 00-.65-.34h-.88a1.93 1.93 0 000-.24 5.7 5.7 0 01.08-.96 1.12 1.12 0 011-.87h11.33a1.23 1.23 0 011.27.9c.036.147.053.299.05.45v15a1.25 1.25 0 01-1.34 1.35h-11a1.252 1.252 0 01-1.37-1.33l.05-.71z"
         fill="#546B82"
@@ -1234,15 +1021,9 @@ const Contacts = (props?: any) => {
   );
 };
 
-const Location = (props?: any) => {
+const Location = (props?: SvgProps) => {
   return (
-    <Svg
-      width={14}
-      height={21}
-      viewBox="0 0 14 21"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={14} height={21} viewBox="0 0 14 21" fill="none" {...props}>
       <Path
         d="M13.39 16.37a4.294 4.294 0 00-.85-.68 7 7 0 00-2.19-.8l-.62-.13.24-.31.55-.69c.7-.89 1.43-1.82 2.06-2.8a7.43 7.43 0 001.24-4.76 6.9 6.9 0 00-5.07-6c-.3-.08-.6-.13-.9-.18L7.41 0H6.17l-.58.09a6.91 6.91 0 00-5.45 8 8.15 8.15 0 001.44 3.27c.59.81 1.22 1.62 1.82 2.4l.77 1c-.744.123-1.472.328-2.17.61a3.74 3.74 0 00-1.59 1.07 1.5 1.5 0 000 2.06 3.74 3.74 0 001 .77 9.602 9.602 0 003.52 1l.81.08h2.42l.82-.08a10.688 10.688 0 003.1-.79 3.72 3.72 0 001.34-.93 1.55 1.55 0 00-.03-2.18zm-6.6-.11c-.21-.28-.41-.56-.62-.83L5.05 14c-.66-.84-1.32-1.69-2-2.54A9.6 9.6 0 011.5 8.78a5.63 5.63 0 01.25-4.41A5.76 5.76 0 016.92 1.2a5.81 5.81 0 013 .87 5.63 5.63 0 012.64 3.91 5.88 5.88 0 01-.91 4.17c-.56.88-1.2 1.73-1.82 2.55l-.2.25c-.64.85-1.29 1.69-1.94 2.53l-.78 1-.12-.22zm-2.45-.31l.61-.12h.06l.84 1.13.53.71a.7.7 0 00.56.35.71.71 0 00.56-.35c.45-.61.9-1.22 1.37-1.83a8.839 8.839 0 012.9.8c.227.12.439.268.63.44a.58.58 0 01.23.39.6.6 0 01-.23.41 3.739 3.739 0 01-1.46.77c-1.4.425-2.859.62-4.32.58a12 12 0 01-4.16-.74 4.15 4.15 0 01-1-.58.59.59 0 01-.25-.42c0-.14.08-.29.27-.46a3.92 3.92 0 011.65-.83c.4-.09.81-.17 1.21-.25z"
         fill="#546B82"
@@ -1255,15 +1036,9 @@ const Location = (props?: any) => {
   );
 };
 
-const RemoveAttachment = (props?: any) => {
+const RemoveAttachment = (props?: SvgProps) => {
   return (
-    <Svg
-      width={7}
-      height={7}
-      viewBox="0 0 7 7"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={7} height={7} viewBox="0 0 7 7" fill="none" {...props}>
       <Path
         d="M6.25.75l-5.5 5.5m0-5.5l5.5 5.5"
         stroke="#fff"
@@ -1273,15 +1048,9 @@ const RemoveAttachment = (props?: any) => {
   );
 };
 
-const DocumentAttachment = (props?: any) => {
+const DocumentAttachment = (props?: SvgProps) => {
   return (
-    <Svg
-      width={25}
-      height={31}
-      viewBox="0 0 25 31"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={25} height={31} viewBox="0 0 25 31" fill="none" {...props}>
       <Path
         d="M15.167 1.382v5.851c0 .794 0 1.19.154 1.494.136.266.353.483.62.619.302.154.699.154 1.492.154h5.852m-8.118 12.75h-8.5M18 16.583H6.667m17-4.266v10.216c0 2.38 0 3.57-.464 4.48a4.25 4.25 0 01-1.857 1.857c-.909.463-2.1.463-4.48.463H7.8c-2.38 0-3.57 0-4.48-.463a4.25 4.25 0 01-1.857-1.857C1 26.103 1 24.913 1 22.533V7.8c0-2.38 0-3.57.463-4.48a4.25 4.25 0 011.858-1.857C4.23 1 5.42 1 7.8 1h4.55c1.04 0 1.56 0 2.048.117a4.25 4.25 0 011.229.51c.429.262.796.63 1.531 1.365l4.517 4.516c.735.735 1.103 1.103 1.365 1.532.233.38.405.795.51 1.228.117.49.117 1.01.117 2.049z"
         stroke="#fff"
@@ -1293,15 +1062,9 @@ const DocumentAttachment = (props?: any) => {
   );
 };
 
-const VideoAttachment = (props?: any) => {
+const VideoAttachment = (props?: SvgProps) => {
   return (
-    <Svg
-      width={29}
-      height={28}
-      viewBox="0 0 29 28"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={29} height={28} viewBox="0 0 29 28" fill="none" {...props}>
       <Path
         d="M0 23.304v-18.6c0-.074.041-.157.058-.231a5.067 5.067 0 012.97-3.97A11.628 11.628 0 014.68 0h18.7l.123.05a5.191 5.191 0 014.523 5.149v17.627A5.182 5.182 0 0122.859 28H5.199a5.174 5.174 0 01-5.05-4.01c-.058-.207-.1-.446-.149-.686zm1.931-14.45v13.774a3.301 3.301 0 003.441 3.45h17.28a3.3 3.3 0 003.442-3.434V8.854H1.93zm15.605-6.923l.09.165 3.442 4.654c.085.088.2.138.322.14H26.078V5.365a3.301 3.301 0 00-3.442-3.433h-5.1zM1.931 6.882h8.525l-.042-.115A1481.49 1481.49 0 006.94 2.07a.371.371 0 00-.264-.132H5.2a3.3 3.3 0 00-3.095 2.245 9.804 9.804 0 00-.173 2.698zm7.336-4.951l.091.165 3.433 4.638c.09.091.21.144.338.148h5.612l-.074-.123c-1.156-1.56-2.303-3.12-3.466-4.68a.512.512 0 00-.347-.14H9.267v-.008z"
         fill="#fff"
@@ -1314,15 +1077,9 @@ const VideoAttachment = (props?: any) => {
   );
 };
 
-const ArchiveAttachment = (props?: any) => {
+const ArchiveAttachment = (props?: SvgProps) => {
   return (
-    <Svg
-      width={29}
-      height={26}
-      viewBox="0 0 29 26"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={29} height={26} viewBox="0 0 29 26" fill="none" {...props}>
       <G clipPath="url(#clip0_554_3328)">
         <Path
           d="M28.18 19.4c0 .137-.082.289-.137.427a2.563 2.563 0 01-2.466 1.763h-5.994v.882a2.576 2.576 0 11-5.152.096v-.978H3.408a2.59 2.59 0 01-2.755-2.755V3.679A2.576 2.576 0 013.408.924h5.856a2.755 2.755 0 012.08.868c.717.73 1.378 1.378 2.15 2.15a1.254 1.254 0 001.047.426h2.356a.867.867 0 01.964.965v2.48h.813a.854.854 0 010 1.708h-.8v1.722h.814a.87.87 0 01.683 1.513.868.868 0 01-.683.21h-.813v1.722h.758a.854.854 0 010 1.708h-.744v1.722h.785a.868.868 0 01.91.91v.813h5.855a.895.895 0 001.02-1.034V7.151c0-.702-.318-1.02-1.02-1.02h-4.891a.868.868 0 01-.854-1.17.813.813 0 01.785-.551h5.318a2.535 2.535 0 012.315 2.025.69.69 0 00.069.18V19.4zM16.14 16.493h-.827a.854.854 0 110-1.709h.8v-1.777h-.786a.87.87 0 01-.91-.854.87.87 0 01.896-.868h.8V9.604h-.772a.854.854 0 010-1.709h.758V6.132h-1.681a2.755 2.755 0 01-2.053-.84l-2.232-2.246a1.13 1.13 0 00-.868-.331h-5.87a.895.895 0 00-1.005 1.02V18.89a.882.882 0 001.006 1.006h11.022v-.772a.854.854 0 01.937-.95h.771l.014-1.681zm1.722 3.458H16.14v2.617a.826.826 0 00.854.8.855.855 0 00.854-.8c.028-.923.014-1.777.014-2.672v.055z"
@@ -1342,15 +1099,9 @@ const ArchiveAttachment = (props?: any) => {
   );
 };
 
-const AudioAttachment = (props?: any) => {
+const AudioAttachment = (props?: SvgProps) => {
   return (
-    <Svg
-      width={29}
-      height={29}
-      viewBox="0 0 29 29"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={29} height={29} viewBox="0 0 29 29" fill="none" {...props}>
       <Path
         d="M28.005.017a1.79 1.79 0 00-.49 0L10.317 4.455a1.063 1.063 0 00-.748.414 1.096 1.096 0 00-.215.836v12.066H7.126c-.694 0-1.373 0-2.005.112a5.456 5.456 0 00-3.763 1.887 5.616 5.616 0 00-1.346 4.034 5.595 5.595 0 001.86 3.818 5.435 5.435 0 003.976 1.366h.394a5.385 5.385 0 003.687-1.749 5.542 5.542 0 001.446-3.86V7.966a1.91 1.91 0 01.398-1.325 1.858 1.858 0 011.181-.694 488.18 488.18 0 006.933-1.747l2.306-.593 2.243-.56 1.074-.273 1.468-.385v11.057h-3.41a5.391 5.391 0 00-3.72 1.516 5.547 5.547 0 00-1.682 3.691 5.555 5.555 0 00.3 2.171 5.495 5.495 0 001.116 1.878c.493.543 1.089.98 1.752 1.284.663.303 1.38.468 2.107.484h.19a5.394 5.394 0 003.795-1.631A5.554 5.554 0 0029 18.973V1.187c0-.77-.332-1.17-.995-1.17zM9.338 23.667a3.482 3.482 0 01-1.061 2.262c-.62.594-1.436.93-2.287.944a3.4 3.4 0 01-2.25-.871 3.493 3.493 0 01-1.13-2.158 3.418 3.418 0 01.632-2.464 3.325 3.325 0 012.148-1.317 7.8 7.8 0 011.12 0h2.844V22c0 .577.015 1.106-.016 1.667zm17.577-4.181a3.347 3.347 0 01-1.107 2.102 3.257 3.257 0 01-2.21.814h-.125a3.354 3.354 0 01-2.182-.9 3.447 3.447 0 01-1.072-2.128A3.387 3.387 0 0120.796 17c.48-.69 1.2-1.17 2.013-1.344.679-.11 1.366-.159 2.053-.144h2.085V17.643c.031.614.02 1.23-.032 1.843z"
         fill="#fff"
@@ -1359,15 +1110,9 @@ const AudioAttachment = (props?: any) => {
   );
 };
 
-const HeaderDelete = (props?: any) => {
+const HeaderDelete = (props?: SvgProps) => {
   return (
-    <Svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
       <Path
         d="M9 3h6M3 6h18m-2 0l-.701 10.52c-.105 1.578-.158 2.367-.499 2.965a3 3 0 01-1.298 1.215c-.62.3-1.41.3-2.993.3h-3.018c-1.582 0-2.373 0-2.993-.3A3 3 0 016.2 19.485c-.34-.598-.394-1.387-.499-2.966L5 6m5 4.5v5m4-5v5"
         stroke="#D34646"
@@ -1379,15 +1124,9 @@ const HeaderDelete = (props?: any) => {
   );
 };
 
-const HeaderPin = (props?: any) => {
+const HeaderPin = (props?: SvgProps) => {
   return (
-    <Svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
       <Path
         d="M16 5v7l1.7 1.7c.1.1.175.213.225.338.05.124.075.254.075.387V15c0 .283-.096.52-.288.713A.968.968 0 0117 16h-4v5.85c0 .283-.096.52-.287.712a.968.968 0 01-.713.288.968.968 0 01-.713-.288.968.968 0 01-.287-.712V16H7a.967.967 0 01-.713-.287A.968.968 0 016 15v-.575c0-.133.025-.263.075-.388A.999.999 0 016.3 13.7L8 12V5a.968.968 0 01-.713-.287A.968.968 0 017 4c0-.283.096-.52.287-.712A.968.968 0 018 3h8c.283 0 .52.096.712.288.192.191.288.429.288.712s-.096.52-.288.713A.968.968 0 0116 5zm-7.15 9h6.3L14 12.85V5h-4v7.85L8.85 14z"
         fill="#4E5C76"
@@ -1396,15 +1135,9 @@ const HeaderPin = (props?: any) => {
   );
 };
 
-const HeaderEdit = (props?: any) => {
+const HeaderEdit = (props?: SvgProps) => {
   return (
-    <Svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
       <Path
         d="M5 19h1.425L16.2 9.225 14.775 7.8 5 17.575V19zm-1 2a.967.967 0 01-.712-.288A.968.968 0 013 20v-2.425a1.975 1.975 0 01.575-1.4L16.2 3.575c.2-.183.42-.325.663-.425.241-.1.495-.15.762-.15s.525.05.775.15c.25.1.467.25.65.45L20.425 5c.2.183.346.4.438.65a2.165 2.165 0 010 1.512 1.874 1.874 0 01-.438.663l-12.6 12.6a1.975 1.975 0 01-1.4.575H4zM15.475 8.525l-.7-.725L16.2 9.225l-.725-.7z"
         fill="#4E5C76"
@@ -1413,15 +1146,9 @@ const HeaderEdit = (props?: any) => {
   );
 };
 
-const HeaderForward = (props?: any) => {
+const HeaderForward = (props?: SvgProps) => {
   return (
-    <Svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
       <Path
         d="M19.175 11L15.3 7.125c-.2-.2-.3-.437-.3-.712 0-.275.1-.513.3-.713.2-.183.438-.275.712-.275.276 0 .505.092.688.275l4.6 4.6c.1.1.17.208.212.325.042.117.063.242.063.375s-.02.258-.063.375a.877.877 0 01-.212.325l-4.6 4.6c-.2.2-.433.296-.7.287a1.054 1.054 0 01-.7-.287c-.2-.2-.304-.433-.313-.7a.916.916 0 01.288-.7l3.9-3.9zm-6 1H7c-.833 0-1.542.292-2.125.875A2.893 2.893 0 004 15v3c0 .283-.096.52-.288.712A.967.967 0 013 19a.967.967 0 01-.712-.288A.967.967 0 012 18v-3c0-1.383.487-2.563 1.462-3.537C4.438 10.488 5.617 10 7 10h6.175L10.3 7.125c-.2-.2-.3-.437-.3-.712 0-.275.1-.513.3-.713.2-.183.438-.275.712-.275.275 0 .505.092.688.275l4.6 4.6c.1.1.17.208.212.325.042.117.063.242.063.375s-.02.258-.063.375a.877.877 0 01-.212.325l-4.6 4.6c-.2.2-.433.296-.7.287a1.054 1.054 0 01-.7-.287c-.2-.2-.304-.433-.313-.7a.916.916 0 01.288-.7l2.9-2.9z"
         fill="#4E5C76"
@@ -1430,15 +1157,9 @@ const HeaderForward = (props?: any) => {
   );
 };
 
-const HeaderCopy = (props?: any) => {
+const HeaderCopy = (props?: SvgProps) => {
   return (
-    <Svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
       <Path
         d="M9 18c-.55 0-1.02-.196-1.412-.587A1.926 1.926 0 017 16V4c0-.55.196-1.02.588-1.413A1.926 1.926 0 019 2h9c.55 0 1.02.196 1.413.587C19.803 2.98 20 3.45 20 4v12c0 .55-.196 1.02-.587 1.413A1.926 1.926 0 0118 18H9zm0-2h9V4H9v12zm-4 6c-.55 0-1.02-.196-1.413-.587A1.926 1.926 0 013 20V7c0-.283.096-.52.288-.713A.968.968 0 014 6c.283 0 .52.096.713.287.191.192.287.43.287.713v13h10c.283 0 .52.096.713.288.191.191.287.429.287.712s-.096.52-.287.712A.968.968 0 0115 22H5z"
         fill="#4E5C76"
@@ -1447,15 +1168,9 @@ const HeaderCopy = (props?: any) => {
   );
 };
 
-const HeaderReply = (props?: any) => {
+const HeaderReply = (props?: SvgProps) => {
   return (
-    <Svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
       <Path
         d="M6.825 12l2.9 2.9c.2.2.296.433.287.7-.008.267-.112.5-.312.7-.2.183-.433.28-.7.287a.916.916 0 01-.7-.287l-4.6-4.6a.96.96 0 01-.3-.7c0-.267.1-.5.3-.7l4.6-4.6a.933.933 0 01.688-.275c.275 0 .512.092.712.275.2.2.3.438.3.713 0 .275-.1.512-.3.712L6.825 10H16c1.383 0 2.563.488 3.538 1.463C20.512 12.438 21 13.617 21 15v3c0 .283-.096.52-.288.712A.967.967 0 0120 19a.968.968 0 01-.712-.288A.968.968 0 0119 18v-3c0-.833-.292-1.542-.875-2.125A2.893 2.893 0 0016 12H6.825z"
         fill="#4E5C76"
@@ -1464,15 +1179,9 @@ const HeaderReply = (props?: any) => {
   );
 };
 
-const MessageSentTick = (props?: any) => {
+const MessageSentTick = (props?: SvgProps) => {
   return (
-    <Svg
-      width={12}
-      height={9}
-      viewBox="0 0 14 11"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={12} height={9} viewBox="0 0 14 11" fill="none" {...props}>
       <Path
         d="M12.636 1.5l-8 8L1 5.864"
         stroke="#4E5C76"
@@ -1484,15 +1193,9 @@ const MessageSentTick = (props?: any) => {
   );
 };
 
-const MessageReceivedTicks = (props?: any) => {
+const MessageReceivedTicks = (props?: SvgProps) => {
   return (
-    <Svg
-      width={20}
-      height={11}
-      viewBox="0 0 20 11"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+    <Svg width={20} height={11} viewBox="0 0 20 11" fill="none" {...props}>
       <Path
         d="M12.636 1.5l-8 8L1 5.864M19.182 1.5l-8 8-1.818-1.818"
         stroke="#4E5C76"
@@ -1503,6 +1206,109 @@ const MessageReceivedTicks = (props?: any) => {
     </Svg>
   );
 };
+
+const ProfileIcon = (props: SvgProps) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M22.75 12C22.75 6.072 17.928 1.25 12 1.25C6.072 1.25 1.25 6.072 1.25 12C1.25 15.47 2.90899 18.552 5.46899 20.519C5.47299 20.523 5.47903 20.5251 5.48303 20.5291C7.29403 21.9161 9.54898 22.75 12.001 22.75C14.453 22.75 16.708 21.9161 18.519 20.5291C18.523 20.5251 18.529 20.523 18.533 20.519C21.091 18.552 22.75 15.47 22.75 12ZM2.75 12C2.75 6.899 6.899 2.75 12 2.75C17.101 2.75 21.25 6.899 21.25 12C21.25 14.523 20.232 16.8121 18.588 18.4821C18.139 16.5811 16.702 14.8199 13.71 14.8199H10.29C7.29804 14.8199 5.85999 16.5811 5.41199 18.4821C3.76799 16.8121 2.75 14.523 2.75 12ZM6.75903 19.614C6.81703 18.588 7.28604 16.3199 10.29 16.3199H13.71C16.714 16.3199 17.183 18.588 17.241 19.614C15.75 20.644 13.945 21.25 12 21.25C10.055 21.25 8.25003 20.643 6.75903 19.614ZM12.0081 13.75C14.0751 13.75 15.7581 12.068 15.7581 10C15.7581 7.932 14.0751 6.25 12.0081 6.25C9.94106 6.25 8.25806 7.932 8.25806 10C8.25806 12.068 9.94006 13.75 12.0081 13.75ZM12.0081 7.75C13.2481 7.75 14.2581 8.759 14.2581 10C14.2581 11.241 13.2481 12.25 12.0081 12.25C10.7681 12.25 9.75806 11.241 9.75806 10C9.75806 8.759 10.7681 7.75 12.0081 7.75Z"
+      fill={props.fill || '#25314C'}
+    />
+  </Svg>
+);
+
+const ChatIcon = (props: SvgProps) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M21 14.3333C21 14.9227 20.7659 15.4879 20.3491 15.9047C19.9324 16.3214 19.3671 16.5556 18.7778 16.5556H5.44444L1 21V3.22222C1 2.63285 1.23413 2.06762 1.65087 1.65087C2.06762 1.23413 2.63285 1 3.22222 1H18.7778C19.3671 1 19.9324 1.23413 20.3491 1.65087C20.7659 2.06762 21 2.63285 21 3.22222V14.3333Z"
+      stroke={props.stroke || '#4E5C76'}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+const NotificationsIcon = (props: SvgProps) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M16 7C16 5.4087 15.3679 3.88258 14.2426 2.75736C13.1174 1.63214 11.5913 1 10 1C8.4087 1 6.88258 1.63214 5.75736 2.75736C4.63214 3.88258 4 5.4087 4 7C4 14 1 16 1 16H19C19 16 16 14 16 7Z"
+      stroke={props.stroke || '#4E5C76'}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M11.73 20C11.5542 20.3031 11.3019 20.5547 10.9982 20.7295C10.6946 20.9044 10.3504 20.9965 10 20.9965C9.64964 20.9965 9.30541 20.9044 9.00179 20.7295C8.69818 20.5547 8.44583 20.3031 8.27002 20"
+      stroke={props.stroke || '#4E5C76'}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+const DatabaseIcon = (props: SvgProps) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M12 2.25C7.094 2.25 3.25 4.336 3.25 7V17C3.25 19.575 7.257 21.75 12 21.75C16.743 21.75 20.75 19.575 20.75 17V7C20.75 4.336 16.906 2.25 12 2.25ZM19.25 12C19.25 13.537 16.272 15.25 12 15.25C7.728 15.25 4.75 13.537 4.75 12V9.69189C6.311 10.9419 8.949 11.75 12 11.75C15.051 11.75 17.689 10.9419 19.25 9.69189V12ZM12 3.75C16.272 3.75 19.25 5.463 19.25 7C19.25 8.537 16.272 10.25 12 10.25C7.728 10.25 4.75 8.537 4.75 7C4.75 5.463 7.728 3.75 12 3.75ZM12 20.25C7.642 20.25 4.75 18.294 4.75 17V14.6919C6.311 15.9419 8.949 16.75 12 16.75C15.051 16.75 17.689 15.9419 19.25 14.6919V17C19.25 18.294 16.358 20.25 12 20.25Z"
+      fill={props.fill || '#25314C'}
+    />
+  </Svg>
+);
+
+const InternetIcon = (props: SvgProps) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M10.5 20.1609C15.7467 20.1609 20 15.9077 20 10.6609C20 5.41424 15.7467 1.16095 10.5 1.16095C5.25329 1.16095 1 5.41424 1 10.6609C1 15.9077 5.25329 20.1609 10.5 20.1609Z"
+      stroke={props.stroke || '#4E5C76'}
+      strokeWidth={1.8}
+      strokeLinecap="square"
+    />
+    <Path
+      d="M10.6665 19.161C13.3332 17.1003 14.6665 14.267 14.6665 10.6609C14.6665 7.05489 13.3332 4.22156 10.6665 2.16095C7.99984 4.22156 6.6665 7.05489 6.6665 10.6609C6.6665 14.267 7.99984 17.1003 10.6665 19.161Z"
+      stroke={props.stroke || '#4E5C76'}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+    />
+    <Path
+      d="M1.4751 7.81097H19.5251M1.4751 13.511H19.5251"
+      stroke={props.stroke || '#4E5C76'}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+const SettingsUnfocused = (props: SvgProps) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M12 8.25C9.932 8.25 8.25 9.932 8.25 12c0 2.068 1.682 3.75 3.75 3.75 2.068 0 3.75-1.682 3.75-3.75 0-2.068-1.682-3.75-3.75-3.75zm0 6c-1.241 0-2.25-1.009-2.25-2.25 0-1.241 1.009-2.25 2.25-2.25 1.241 0 2.25 1.009 2.25 2.25 0 1.241-1.009 2.25-2.25 2.25zm9.208-.297c-.694-.402-1.126-1.15-1.127-1.953-.001-.801.428-1.548 1.131-1.955.515-.299.691-.962.393-1.478l-1.672-2.886c-.298-.515-.961-.692-1.477-.395-.699.403-1.568.403-2.269-.004-.691-.401-1.121-1.146-1.121-1.945 0-.599-.488-1.086-1.087-1.086h-3.955c-.6 0-1.087.487-1.087 1.086 0 .799-.43 1.544-1.123 1.947-.699.405-1.567.406-2.266.003-.517-.298-1.179-.12-1.477.395l-1.674 2.889c-.298.515-.121 1.177.399 1.479.693.401 1.125 1.148 1.127 1.949.002.802-.428 1.551-1.13 1.958-.25.145-.43.378-.504.658-.075.279-.037.57.109.821l1.671 2.884c.298.516.961.695 1.479.396.699-.403 1.566-.402 2.255.997l.002.001c.003.002.006.004.01.006.691.401 1.12 1.146 1.119 1.946 0 .599.487 1.086 1.086 1.086h3.959c.599 0 1.086-.487 1.086-1.085 0-.8.43-1.545 1.124-1.948.698-.405 1.566-.407 2.266-.003.516.298 1.178.121 1.477-.394l1.674-2.889c.297-.517.12-1.18-.398-1.48zm-2.377 3.274c-1.09-.475-2.355-.41-3.397.193-1.033.599-1.715 1.658-1.847 2.83h-3.177c-.13-1.172-.814-2.233-1.847-2.831-1.04-.603-2.307-.667-3.394-.192l-1.276-2.203c.955-.703 1.532-1.831 1.529-3.031-.003-1.192-.579-2.312-1.529-3.015l1.277-2.204c1.088.474 2.355.41 3.397-.194 1.032-.598 1.714-1.658 1.846-2.829h3.175c.131 1.172.814 2.231 1.848 2.831 1.039.603 2.306.667 3.395.192l1.277 2.203c-.953.702-1.529 1.83-1.527 3.026.001 1.194.577 2.316 1.528 3.021l-1.278 2.202z"
+      fill={props.fill || '#546B82'}
+    />
+  </Svg>
+);
+
+const SettingsFocused = (props: SvgProps) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M20.83 14.6c-.93-.54-1.5-1.53-1.5-2.6 0-1.07.57-2.06 1.5-2.6.16-.1.22-.3.12-.46l-1.67-2.88c-.06-.11-.17-.17-.28-.17-.06 0-.12.02-.17.05-.46.26-.98.4-1.5.4-.53 0-1.05-.14-1.52-.41-.93-.54-1.5-1.52-1.5-2.59 0-.19-.15-.34-.33-.34h-3.96c-.18 0-.33.15-.33.34 0 1.07-.57 2.05-1.5 2.59-.47.27-.99.41-1.52.41-.52 0-1.04-.14-1.5-.4-.16-.1-.36-.04-.45.12l-1.68 2.88c-.03.05-.04.11-.04.16 0 .12.06.23.17.3.93.54 1.5 1.52 1.5 2.59 0 1.08-.57 2.07-1.49 2.61h-.01c-.16.1-.22.3-.12.46l1.67 2.88c.06.11.17.17.28.17.06 0 .12-.02.17-.05.94-.53 2.09-.53 3.02.01.92.54 1.49 1.52 1.49 2.59 0 .19.15.34.34.34h3.96c.18 0 .33-.15.33-.34 0-1.07.57-2.05 1.5-2.59.47-.27.99-.41 1.52-.41.52 0 1.04.14 1.5.4.16.1.36.04.45-.12l1.68-2.88c.03-.05.04-.11.04-.16 0-.12-.06-.23-.17-.3zM12 15c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"
+      fill={props.fill || '#2E63C9'}
+    />
+  </Svg>
+);
+
+const RightArrow = ({
+  width = 24,
+  height = 24,
+  ...props
+}: SvgProps & { width?: number; height?: number }) => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M9 19.75c-.192 0-.384-.073-.53-.22a.75.75 0 010-1.061L14.94 12 8.47 5.53a.75.75 0 011.061-1.061l7 7a.75.75 0 010 1.061l-7 7a.748.748 0 01-.531.22z"
+      fill={props.fill || '#25314C'}
+    />
+  </Svg>
+);
 
 export {
   LogoWithText,
@@ -1541,6 +1347,7 @@ export {
   AvatarPlaceholder,
   Search,
   LeftArrow,
+  RightArrow,
   WhiteCheckmark,
   Cancel,
   ReplyToMessage,
@@ -1574,4 +1381,11 @@ export {
   HeaderReply,
   MessageSentTick,
   MessageReceivedTicks,
+  ProfileIcon,
+  ChatIcon,
+  NotificationsIcon,
+  DatabaseIcon,
+  InternetIcon,
+  SettingsUnfocused,
+  SettingsFocused,
 };

@@ -6,7 +6,7 @@ import { colors } from '~constants/colors';
 import Spacer from '~components/Spacer';
 
 interface IProfileListItemProps {
-  icon: React.FC;
+  icon: React.FC<React.SVGProps<SVGSVGElement>>;
   text: string;
   onPress: () => void;
   isLast?: boolean;
@@ -22,7 +22,7 @@ const ProfileListItem: React.FC<IProfileListItemProps> = ({
     <Pressable onPress={onPress}>
       <View style={styles.container}>
         <View style={styles.innerContainer}>
-          <Icon />
+          <Icon width={24} height={24} color={colors.black} />
           <Spacer distance={'h5.5'} />
           <CustomText
             text={text}

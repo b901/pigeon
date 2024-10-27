@@ -1464,7 +1464,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-safe-area-context (4.11.1):
+  - react-native-safe-area-context (4.12.0):
     - React-Core
   - react-native-select-contact (1.6.3):
     - React-Core
@@ -1761,6 +1761,8 @@ PODS:
     - React-Core
   - RNCPicker (2.8.1):
     - React-Core
+  - RNDeviceInfo (13.1.0):
+    - React-Core
   - RNFBApp (20.5.0):
     - Firebase/CoreOnly (= 10.29.0)
     - React-Core
@@ -1841,7 +1843,7 @@ PODS:
     - RNNotifee/NotifeeCore (= 7.9.0)
   - RNNotifee/NotifeeCore (7.9.0):
     - React-Core
-  - RNPermissions (4.1.5):
+  - RNPermissions (3.10.1):
     - React-Core
   - RNReanimated (3.16.1):
     - DoubleConversion
@@ -1952,7 +1954,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNShare (11.0.3):
+  - RNShare (11.0.4):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2073,6 +2075,7 @@ DEPENDENCIES:
   - RNBootSplash (from `../node_modules/react-native-bootsplash`)
   - "RNCAsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - "RNCPicker (from `../node_modules/@react-native-picker/picker`)"
+  - RNDeviceInfo (from `../node_modules/react-native-device-info`)
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
   - RNFileViewer (from `../node_modules/react-native-file-viewer`)
@@ -2289,6 +2292,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-async-storage/async-storage"
   RNCPicker:
     :path: "../node_modules/@react-native-picker/picker"
+  RNDeviceInfo:
+    :path: "../node_modules/react-native-device-info"
   RNFBApp:
     :path: "../node_modules/@react-native-firebase/app"
   RNFBMessaging:
@@ -2389,7 +2394,7 @@ SPEC CHECKSUMS:
   react-native-paste-input: 6af21400a54098479811bb1f02daba12d644ffb2
   react-native-quick-base64: 9f802e143140a82ad2b3cdb21955e558cb07ad9c
   react-native-quick-crypto: b781b80216e0b21379349daaa43679926881f916
-  react-native-safe-area-context: 5141f11858b033636f1788b14f32eaba92cee810
+  react-native-safe-area-context: 142fade490cbebbe428640b8cbdb09daf17e8191
   react-native-select-contact: f88ccd9dbee6c4d1c32507291b431cf558a2ed42
   react-native-slider: 5103fdf2444d1038fb614d6992aae8a65c0d1596
   React-nativeconfig: 31072ab0146e643594f6959c7f970a04b6c9ddd0
@@ -2424,6 +2429,7 @@ SPEC CHECKSUMS:
   RNBootSplash: e025d4ee98d942ee6c8b495a6fe66339a6b5f6dd
   RNCAsyncStorage: ec53e44dc3e75b44aa2a9f37618a49c3bc080a7a
   RNCPicker: 0b6860a6b208d4046227d2f626ad0722f99a969c
+  RNDeviceInfo: e13b7d68878fba693c9fbb13ca4d56ad57d95917
   RNFBApp: 017499cd7ea340963bfac43b4fcb28d2b0b21a09
   RNFBMessaging: 81f9447a3790df25c72753b446247ebeba95b182
   RNFileViewer: ce7ca3ac370e18554d35d6355cffd7c30437c592
@@ -2432,10 +2438,10 @@ SPEC CHECKSUMS:
   RNGestureHandler: b1bde7ef45d1472a8145a143efc097df8a9173a4
   RNKeychain: 558bbfaeda2967063750b6b8f81c625e6aed50dd
   RNNotifee: 935f3ea8c134c88cbf8b13ea0c97c72c09ad2116
-  RNPermissions: 8e5f8de95db3a4345df798a41c3633dc93143207
+  RNPermissions: 2c0eec471f4de66d04d226c339898d10a6e123c4
   RNReanimated: 131b50b14a60d02cd023c42c9a8fc486deeaf6d5
   RNScreens: de55b9d7de8a017d1588dcb70415492d0b0597c2
-  RNShare: e50675232b4e43b929fb987aee1f092ca7711176
+  RNShare: f1f2fc67c9032793f4203deffa611cb6c3c4c059
   RNShareMenu: cb9dac548c8bf147d06f0bf07296ad51ea9f5fc3
   RNSVG: 4590aa95758149fa27c5c83e54a6a466349a1688
   SocketRocket: abac6f5de4d4d62d24e11868d7a2f427e0ef940d

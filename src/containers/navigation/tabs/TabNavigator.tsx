@@ -7,7 +7,7 @@ import ChatsView from '~containers/chats/views/Chats.view';
 import GroupsView from '~containers/groups/views/Groups.view';
 import CustomTabBar from '~containers/navigation/components/CustomTabBar';
 import SCREENS from '~constants/screens';
-import ProfileStackNavigator from '../stacks/ProfileStackNavigator';
+import SettingsStackNavigator from '../stacks/SettingsStackNavigator';
 import ContactsStackNavigator from '../stacks/ContactsStackNavigator';
 
 const Tab = createBottomTabNavigator<any>();
@@ -38,8 +38,8 @@ const TabNavigator = () => {
         listeners={{ state: onTabStateChange }}
       />
       <Tab.Screen
-        name={SCREENS.PROFILE_STACK_NAVIGATOR}
-        component={ProfileStackNavigator}
+        name={SCREENS.SETTINGS_TAB_NAVIGATOR}
+        component={SettingsStackNavigator}
         options={{ headerShown: false }}
         listeners={{ state: onTabStateChange }}
       />

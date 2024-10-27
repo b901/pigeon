@@ -4,7 +4,7 @@ import PinCodeSetUpView from '~containers/pinCode/views/PinCodeSetUp.view';
 import BiometricsView from '~containers/biometrics/views/Biometrics.view';
 import AboutYouView from '~containers/aboutYou/views/AboutYou.view';
 import TermsAndConditionsView from '~containers/termsAndConditions/views/TermsAndConditions.view';
-import RestoreBackup from '~containers/profile/views/RestoreBackup.view';
+import RestoreBackup from '~containers/settings/views/RestoreBackup.view';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import SCREENS from '~constants/screens';
 import {
@@ -15,8 +15,9 @@ import {
   TermsAndConditionsHeader,
   RestoreBackupHeader,
 } from '../components/headers';
+import { SetUpStackParamList } from '../../../types/navigation/index';
 
-const SetUpStack = createNativeStackNavigator<any>();
+const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
 
 const SetUpStackNavigator = ({
   onBackupRestored,
