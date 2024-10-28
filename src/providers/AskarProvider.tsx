@@ -7,6 +7,8 @@ import {
 import * as FileSystem from 'expo-file-system';
 import bs58 from 'bs58';
 
+// AskarProvider is a React Context Provider that initializes the Askar store
+
 const AskarContext = createContext<{ storeHandle: StoreHandle | null }>({
   storeHandle: null,
 });

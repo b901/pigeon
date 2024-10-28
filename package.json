@@ -95,8 +95,8 @@
     "realm": "^12.13.1",
     "socket.io-client": "^4.8.1",
     "text-encoding": "^0.7.0",
-    "uuid": "^11.0.0",
-    "yarn": "^1.22.19"
+    "uuid": "^11.0.1",
+    "yarn": "^1.22.22"
   },
   "devDependencies": {
     "@babel/core": "^7.24.7",
