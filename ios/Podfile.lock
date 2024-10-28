@@ -1792,8 +1792,6 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNFS (2.20.0):
-    - React-Core
   - RNGestureHandler (2.20.2):
     - DoubleConversion
     - glog
@@ -2077,7 +2075,6 @@ DEPENDENCIES:
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
   - RNFileViewer (from `../node_modules/react-native-file-viewer`)
   - "RNFlashList (from `../node_modules/@shopify/flash-list`)"
-  - RNFS (from `../node_modules/react-native-fs`)
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
   - RNKeychain (from `../node_modules/react-native-keychain`)
   - "RNNotifee (from `../node_modules/@notifee/react-native`)"
@@ -2297,8 +2294,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-file-viewer"
   RNFlashList:
     :path: "../node_modules/@shopify/flash-list"
-  RNFS:
-    :path: "../node_modules/react-native-fs"
   RNGestureHandler:
     :path: "../node_modules/react-native-gesture-handler"
   RNKeychain:
@@ -2428,7 +2423,6 @@ SPEC CHECKSUMS:
   RNFBMessaging: 81f9447a3790df25c72753b446247ebeba95b182
   RNFileViewer: ce7ca3ac370e18554d35d6355cffd7c30437c592
   RNFlashList: 997257a094906e3e254183ef90fcf7a5a6a2612d
-  RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
   RNGestureHandler: 4b397b156d173028ff97960b5ebacfbb21232081
   RNKeychain: c667d198beda87d6716ff0e037174f0c0e316d2b
   RNNotifee: bc20a5e3d581f629db988075944fdd944d363dfe
@@ -2441,6 +2435,6 @@ SPEC CHECKSUMS:
   SocketRocket: abac6f5de4d4d62d24e11868d7a2f427e0ef940d
   Yoga: a9ef4f5c2cd79ad812110525ef61048be6a582a4
 
-PODFILE CHECKSUM: b5abdbeb8034fc710642ddf7eb1a911122b38985
+PODFILE CHECKSUM: 5a37a6d31d6d1ca60fbdf8380f13280fddcb10e4
 
 COCOAPODS: 1.15.2
