@@ -1,6 +1,5 @@
 #import "AppDelegate.h"
 #import "RNBootSplash.h"
-#import <RNShareMenu/ShareMenuManager.h>
 
 #import <Firebase.h>
 
@@ -44,12 +43,5 @@
 
   return rootView;
 }
-
-- (BOOL)application:(UIApplication *)app
-            openURL:(NSURL *)url
-            options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options
-    {
-      return [ShareMenuManager application:app openURL:url options:options];
-    }
 
 @end
