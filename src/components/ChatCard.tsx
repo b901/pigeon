@@ -8,8 +8,6 @@ import SCREENS from '~constants/screens';
 import Spacer from '~components/Spacer';
 import Avatar from '~components/Avatar';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
-import { useRealm } from '@realm/react';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { formatDate } from '~utils/strings';
 import Reanimated, {
   useAnimatedStyle,
@@ -67,7 +65,6 @@ export const ChatCard: React.FC<ChatCardProps> = ({
   data,
   setChatIdToDelete,
 }) => {
-  const realm = useRealm();
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
   const [chatData, setChatData] = React.useState<any>(null);
@@ -137,10 +134,10 @@ export const ChatCard: React.FC<ChatCardProps> = ({
   }, []);
 
   const messagesData: any = useMemo(() => {
-    return realm
-      .objects(REALM_SCHEMA_NAMES.MESSAGE)
-      .filtered(`chatId == "${chatData?._id}"`);
-  }, [chatData, realm]);
+    // return realm
+    //   .objects(REALM_SCHEMA_NAMES.MESSAGE)
+    //   .filtered(`chatId == "${chatData?._id}"`);
+  }, []);
 
   const lastMessage =
     messagesData?.[messagesData.length - 1]?.didCommMessage?.body?.textMessage;
@@ -153,38 +150,38 @@ export const ChatCard: React.FC<ChatCardProps> = ({
 
   const handleNavigateToChat = useCallback(() => {
     if (isNew) {
-      realm.write(() => {
-        const objectToUpdate = realm.objectForPrimaryKey(
-          REALM_SCHEMA_NAMES.CHAT,
-          chatData?._id,
-        );
-
-        if (objectToUpdate) {
-          objectToUpdate.isNew = false;
-        }
-      });
+      // realm.write(() => {
+      //   const objectToUpdate = realm.objectForPrimaryKey(
+      //     REALM_SCHEMA_NAMES.CHAT,
+      //     chatData?._id,
+      //   );
+      //
+      //   if (objectToUpdate) {
+      //     objectToUpdate.isNew = false;
+      //   }
+      // });
     }
     navigation.navigate(SCREENS.CHAT, { chatId: chatData?._id });
-  }, [isNew, chatData?._id, realm, navigation]);
+  }, [isNew, chatData?._id, navigation]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.value }],
   }));
 
   useEffect(() => {
-    if (data) {
-      const chatMemberId = data.members?.[0];
-
-      const contacts = realm
-        .objects(REALM_SCHEMA_NAMES.CONTACT)
-        .filtered(`_id == "${chatMemberId}"`);
-
-      setChatData({
-        ...data,
-        members: contacts,
-      });
-    }
-  }, [data, realm]);
+    // if (data) {
+    //   const chatMemberId = data.members?.[0];
+    //
+    //   const contacts = realm
+    //     .objects(REALM_SCHEMA_NAMES.CONTACT)
+    //     .filtered(`_id == "${chatMemberId}"`);
+    //
+    //   setChatData({
+    //     ...data,
+    //     members: contacts,
+    //   });
+    // }
+  }, [data]);
 
   const renderDot = useCallback(() => {
     if (messagesFilteredByStatusAndFrom.length > 0) {

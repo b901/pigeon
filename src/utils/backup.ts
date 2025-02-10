@@ -1,5 +1,4 @@
 import * as FileSystem from 'expo-file-system';
-import Realm from 'realm';
 import Crypto from 'react-native-quick-crypto';
 import { deriveKey } from './cryptographyHelpers';
 import { Buffer } from 'buffer';
@@ -76,7 +75,7 @@ export const encryptDatabase = async (
 };
 
 export const backupUserData = async (
-  realm: Realm,
+  db: any,
   mnemonic: string,
   path: string,
 ): Promise<void> => {
@@ -87,37 +86,37 @@ export const backupUserData = async (
     throw new Error('Master key not found');
   }
 
-  try {
-    const manualBackup: { [key: string]: any } = {};
-    realm.schema.forEach(schema => {
-      if (!schema.embedded) {
-        const objects = realm.objects(schema.name);
-        manualBackup[schema.name] = objects.map(obj => Object.assign({}, obj));
-      }
-    });
-
-    const realmData = Buffer.from(JSON.stringify(manualBackup)).toString(
-      'base64',
-    );
-
-    const profile = await getData(ASYNC_STORAGE_KEYS.PROFILE);
-
-    const backupData = {
-      realmData: realmData,
-      masterKey: Array.from(masterKey),
-      profile,
-    };
-
-    const jsonData = JSON.stringify(backupData);
-    const encryptedData = await encryptDatabase(jsonData, key);
-
-    await FileSystem.writeAsStringAsync(path, encryptedData, {
-      encoding: FileSystem.EncodingType.UTF8,
-    });
-  } catch (error) {
-    console.error('Error during backup process:', error);
-    throw error;
-  }
+  // try {
+  //   const manualBackup: { [key: string]: any } = {};
+  //   realm.schema.forEach(schema => {
+  //     if (!schema.embedded) {
+  //       const objects = realm.objects(schema.name);
+  //       manualBackup[schema.name] = objects.map(obj => Object.assign({}, obj));
+  //     }
+  //   });
+  //
+  //   const realmData = Buffer.from(JSON.stringify(manualBackup)).toString(
+  //     'base64',
+  //   );
+  //
+  //   const profile = await getData(ASYNC_STORAGE_KEYS.PROFILE);
+  //
+  //   const backupData = {
+  //     realmData: realmData,
+  //     masterKey: Array.from(masterKey),
+  //     profile,
+  //   };
+  //
+  //   const jsonData = JSON.stringify(backupData);
+  //   const encryptedData = await encryptDatabase(jsonData, key);
+  //
+  //   await FileSystem.writeAsStringAsync(path, encryptedData, {
+  //     encoding: FileSystem.EncodingType.UTF8,
+  //   });
+  // } catch (error) {
+  //   console.error('Error during backup process:', error);
+  //   throw error;
+  // }
 };
 
 export const restoreUserData = async (mnemonic: string, backupPath: string) => {
@@ -202,44 +201,44 @@ export const restoreUserData = async (mnemonic: string, backupPath: string) => {
 
     const realmConfig = getRealmConfig(masterKey);
 
-    const realm = await Realm.open(realmConfig);
-
-    realm.write(() => {
-      realm.deleteAll();
-    });
-
-    realm.write(() => {
-      Object.keys(realmDataObj).forEach(schemaName => {
-        const objects = realmDataObj[schemaName];
-        if (objects && objects.length > 0) {
-          objects.forEach((obj: any) => {
-            realm.create(schemaName, obj, Realm.UpdateMode.All);
-          });
-        }
-      });
-    });
-
-    realm.close();
-
-    await setData(ASYNC_STORAGE_KEYS.PROFILE, profile);
+    // const realm = await Realm.open(realmConfig);
+    //
+    // realm.write(() => {
+    //   realm.deleteAll();
+    // });
+    //
+    // realm.write(() => {
+    //   Object.keys(realmDataObj).forEach(schemaName => {
+    //     const objects = realmDataObj[schemaName];
+    //     if (objects && objects.length > 0) {
+    //       objects.forEach((obj: any) => {
+    //         realm.create(schemaName, obj, Realm.UpdateMode.All);
+    //       });
+    //     }
+    //   });
+    // });
+    //
+    // realm.close();
+    //
+    // await setData(ASYNC_STORAGE_KEYS.PROFILE, profile);
   } catch (error) {
     console.error('Error restoring backup:', error);
     throw error;
   }
 };
 
-export const getBackupSize = async (realm: Realm): Promise<number> => {
-  const fileInfo = await FileSystem.getInfoAsync(realm.path, { size: true });
-  if (fileInfo.exists && 'size' in fileInfo) {
-    return fileInfo.size;
-  }
-  throw new Error('Unable to get file size');
+export const getBackupSize = async (db: any): any => {
+  // const fileInfo = await FileSystem.getInfoAsync(realm.path, { size: true });
+  // if (fileInfo.exists && 'size' in fileInfo) {
+  //   return fileInfo.size;
+  // }
+  // throw new Error('Unable to get file size');
 };
 
-const logObject = (obj: Realm.Object, indent: string = '') => {
+const logObject = (obj: any, indent: string = '') => {
   Object.keys(obj).forEach(key => {
     const value = (obj as any)[key];
-    if (value instanceof Realm.Object) {
+    if (value) {
       console.log(`${indent}${key}:`);
       logObject(value, indent + '  ');
     } else if (Array.isArray(value)) {
@@ -250,26 +249,26 @@ const logObject = (obj: Realm.Object, indent: string = '') => {
   });
 };
 
-export const logRealmData = (realm: Realm) => {
+export const logRealmData = (db: any) => {
   console.log('--- Realm Data Log ---');
 
-  realm.schema.forEach(schema => {
-    if (!schema.embedded) {
-      console.log(`\n${schema.name}:`);
-      const objects = realm.objects(schema.name);
-
-      if (objects.length === 0) {
-        console.log('  No objects of this type');
-      } else {
-        objects.forEach((obj, index) => {
-          console.log(`  Object ${index + 1}:`);
-          logObject(obj, '    ');
-        });
-      }
-    } else {
-      console.log(`\n${schema.name}: [Embedded Object]`);
-    }
-  });
+  // realm.schema.forEach(schema => {
+  //   if (!schema.embedded) {
+  //     console.log(`\n${schema.name}:`);
+  //     const objects = realm.objects(schema.name);
+  //
+  //     if (objects.length === 0) {
+  //       console.log('  No objects of this type');
+  //     } else {
+  //       objects.forEach((obj, index) => {
+  //         console.log(`  Object ${index + 1}:`);
+  //         logObject(obj, '    ');
+  //       });
+  //     }
+  //   } else {
+  //     console.log(`\n${schema.name}: [Embedded Object]`);
+  //   }
+  // });
 
   console.log('\n--- End of Realm Data Log ---');
 };

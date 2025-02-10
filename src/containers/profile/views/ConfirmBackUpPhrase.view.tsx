@@ -17,7 +17,6 @@ import { useNavigation, RouteProp } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system';
 import Share from 'react-native-share';
-import { useRealm } from '@realm/react';
 import { colors } from '~constants/colors';
 import SCREENS from '~constants/screens';
 import normalizeSize from '~utils/normalizeSize';
@@ -48,7 +47,6 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
   const navigation = useNavigation<ProfileStackParamListStackNavigationProp>();
   const { mnemonicPhrase } = route.params as any;
   const { t } = useTranslation();
-  const realm = useRealm();
 
   const [phraseWords, setPhraseWords] = useState(Array(12).fill(''));
   const [incorrectWords, setIncorrectWords] = useState(Array(12).fill(false));
@@ -139,7 +137,7 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
       const backupFilename = `backup-${timestamp}.enc`;
       const backupPath = `${FileSystem.cacheDirectory}${backupFilename}`;
 
-      await backupUserData(realm, mnemonicPhrase, backupPath);
+      await backupUserData(null, mnemonicPhrase, backupPath);
 
       const shareOptions = {
         title: 'Share your backup file',
@@ -167,7 +165,7 @@ const ConfirmBackupPhrase: React.FC<ConfirmBackUpPhraseRoutePropsViewProps> = ({
     } finally {
       setIsCreatingBackup(false);
     }
-  }, [realm, mnemonicPhrase]);
+  }, [mnemonicPhrase]);
 
   const handleNavigation = useCallback(() => {
     if (isBackupSuccessful) {

@@ -29,12 +29,12 @@ import {
 import { postData } from '~utils/comm/rest';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { getData } from '~utils/asyncStorage';
-import { useQuery, useRealm } from '@realm/react';
 import { Contact } from '~constants/schemas';
+
+const server: any = {};
 
 const ScanQrCodeView = () => {
   useChangeAndroidNavBarColor();
-  const realm = useRealm();
   const isFocused = useIsFocused();
   const [profile, setProfile] = useState<any>(null);
   const navigation = useNavigation<any>();
@@ -48,9 +48,9 @@ const ScanQrCodeView = () => {
     });
   }, []);
 
-  const server = useQuery(Contact, contacts => {
-    return contacts.filtered('isServer == true');
-  })[0];
+  // const server = useQuery(Contact, contacts => {
+  //   return contacts.filtered('isServer == true');
+  // })[0];
 
   const handleNavigation = useCallback(() => {
     navigation.jumpTo(SCREENS.GENERATE_QR_CODE);
@@ -111,16 +111,16 @@ const ScanQrCodeView = () => {
               publicKey: res.publicKey,
             };
 
-            realm.write(() => {
-              realm.create(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
-            });
-            realm.write(() => {
-              realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
-            });
-
-            realm.write(() => {
-              realm.create(REALM_SCHEMA_NAMES.CONTACT, connectionAcceptance);
-            });
+            // realm.write(() => {
+            //   realm.create(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
+            // });
+            // realm.write(() => {
+            //   realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
+            // });
+            //
+            // realm.write(() => {
+            //   realm.create(REALM_SCHEMA_NAMES.CONTACT, connectionAcceptance);
+            // });
 
             const newChat = {
               _id: chatId,
@@ -132,9 +132,9 @@ const ScanQrCodeView = () => {
               isMarkedAsUnread: false,
             };
 
-            realm.write(() => {
-              realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
-            });
+            // realm.write(() => {
+            //   realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
+            // });
 
             navigation.navigate(SCREENS.HOME);
           }
@@ -146,7 +146,7 @@ const ScanQrCodeView = () => {
           setLoading(false);
         });
     }
-  }, [navigation, profile, realm, scannedData, server.myDid, server.theirDid]);
+  }, [navigation, profile, scannedData]);
 
   const renderCameraOrError = () => {
     return (

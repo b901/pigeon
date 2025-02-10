@@ -9,12 +9,10 @@ import SendMessageFooter from '~components/SendMessageFooter';
 import MessagesList from '~components/MessagesList';
 import { colors } from '~constants/colors';
 import useChangeAndroidNavBarColor from '~hooks/useChangeAndroidNavBarColor';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { ChatHeader } from '~containers/navigation/components/headers';
-import { useRealm } from '@realm/react';
 import IconButton from '~components/IconButton';
 import { useSocket } from '~providers/SocketProvider';
 import {
@@ -124,7 +122,6 @@ const audioRecorderPlayer = new AudioRecorderPlayer();
 const ChatView = () => {
   useChangeAndroidNavBarColor();
   const { socketSendMessage } = useSocket();
-  const realm = useRealm();
   const navigation = useNavigation<any>();
   const { params } = useRoute<any>();
   const { selectChatById } = useChatsAndGroups();
@@ -143,12 +140,12 @@ const ChatView = () => {
   const chatData = selectChatById(params?.chatId);
 
   useEffect(() => {
-    const member = realm
-      .objects(REALM_SCHEMA_NAMES.CONTACT)
-      .filtered(`_id == "${chatData?.members[0]}"`)[0];
-
-    setChatMember(member);
-  }, [chatData, realm]);
+    // const member = realm
+    //   .objects(REALM_SCHEMA_NAMES.CONTACT)
+    //   .filtered(`_id == "${chatData?.members[0]}"`)[0];
+    //
+    // setChatMember(member);
+  }, [chatData]);
 
   const selectMessages = useCallback((newMessage: any) => {
     setSelectedMessages(prevMessages => {
@@ -171,7 +168,7 @@ const ChatView = () => {
         const selectedIds = selectedMessages.map(msg => msg._id);
         setDeletionForEveryoneLoading(true);
         await deleteMessages(
-          realm,
+          null,
           socketSendMessage,
           chatMember?.myDid,
           chatMember?.theirDid,
@@ -186,7 +183,6 @@ const ChatView = () => {
       toggleDeletionModal();
     }
   }, [
-    realm,
     selectedMessages,
     chatMember,
     socketSendMessage,
@@ -198,7 +194,7 @@ const ChatView = () => {
       try {
         const selectedIds = selectedMessages.map(msg => msg._id);
         setDeletionForMeLoading(true);
-        deleteMessagesForMe(realm, selectedIds);
+        deleteMessagesForMe(null, selectedIds);
         setSelectedMessages([]);
       } catch (error) {
         console.log(error);
@@ -207,7 +203,7 @@ const ChatView = () => {
         toggleDeletionModal();
       }
     }
-  }, [realm, selectedMessages, toggleDeletionModal]);
+  }, [selectedMessages, toggleDeletionModal]);
 
   const handleCloseOptions = useCallback(() => {
     setSelectedMessages([]);

@@ -7,22 +7,21 @@ import {
 } from '~utils/cryptographyHelpers';
 import {
   ASYNC_STORAGE_KEYS,
-  REALM_SCHEMA_NAMES,
   SERVER_PATHS,
 } from '~constants/keys';
 import { usePushNotifications } from '~providers/PushNotificationsProvider';
 import { setData } from '~utils/asyncStorage';
-import { useQuery, useRealm } from '@realm/react';
 import { Contact } from '~constants/schemas';
 
+const serverConnection = null;
+
 const useInitializeServerHandshake = () => {
-  const realm = useRealm();
   const { setDidForServer } = usePushNotifications();
   const [loading, setLoading] = useState(false);
 
-  const serverConnection = useQuery(Contact, contacts => {
-    return contacts.filtered('isServer == true');
-  })[0];
+  // const serverConnection = useQuery(Contact, contacts => {
+  //   return contacts.filtered('isServer == true');
+  // })[0];
 
   useEffect(() => {
     setLoading(true);
@@ -62,17 +61,17 @@ const useInitializeServerHandshake = () => {
             publicKey: serverContactData.publicKey,
           };
 
-          realm.write(() => {
-            realm.create(REALM_SCHEMA_NAMES.CONTACT, serverContact);
-          });
-
-          realm.write(() => {
-            realm.create(REALM_SCHEMA_NAMES.DID_DATA, myServerDidData);
-          });
-
-          realm.write(() => {
-            realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirServerDidData);
-          });
+          // realm.write(() => {
+          //   realm.create(REALM_SCHEMA_NAMES.CONTACT, serverContact);
+          // });
+          //
+          // realm.write(() => {
+          //   realm.create(REALM_SCHEMA_NAMES.DID_DATA, myServerDidData);
+          // });
+          //
+          // realm.write(() => {
+          //   realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirServerDidData);
+          // });
 
           await setData(ASYNC_STORAGE_KEYS.DID_FOR_SERVER, did);
 
@@ -88,7 +87,7 @@ const useInitializeServerHandshake = () => {
           setLoading(false);
         });
     }
-  }, [realm, serverConnection, setDidForServer]);
+  }, [setDidForServer]);
 
   return {
     loading,

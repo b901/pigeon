@@ -1,6 +1,4 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
-import { useRealm } from '@realm/react';
 
 const initialState = {
   contacts: [],
@@ -9,7 +7,6 @@ const initialState = {
 const ContactsContext = createContext<any>(initialState);
 
 const ContactsProvider: React.FC<any> = ({ children }) => {
-  const realm = useRealm();
   const [contacts, setContacts] = useState([]);
 
   const onWalletContactsChange = (objects: any, _changes: any) => {
@@ -22,18 +19,18 @@ const ContactsProvider: React.FC<any> = ({ children }) => {
   };
 
   useEffect(() => {
-    const contactWalletObjects = realm.objects(REALM_SCHEMA_NAMES.CONTACT);
-
-    try {
-      contactWalletObjects.addListener(onWalletContactsChange);
-    } catch (error) {
-      console.log(
-        `An exception was thrown within the wallet onChange listener: ${error}`,
-      );
-    }
-
-    return () => contactWalletObjects.removeListener(onWalletContactsChange);
-  }, [realm]);
+    // const contactWalletObjects = realm.objects(REALM_SCHEMA_NAMES.CONTACT);
+    //
+    // try {
+    //   contactWalletObjects.addListener(onWalletContactsChange);
+    // } catch (error) {
+    //   console.log(
+    //     `An exception was thrown within the wallet onChange listener: ${error}`,
+    //   );
+    // }
+    //
+    // return () => contactWalletObjects.removeListener(onWalletContactsChange);
+  }, []);
 
   return (
     <ContactsContext.Provider value={{ contacts }}>

@@ -60,8 +60,6 @@ import PushNotificationsProvider from '~providers/PushNotificationsProvider';
 import ShareMenuProvider from '~providers/ShareMenuProvider';
 import SocketProvider from '~providers/SocketProvider';
 import { getMasterKey, writeMasterKey } from '~utils/masterKey';
-import { getRealmConfig } from '~utils/realmHelpers/getRealConfig';
-import { RealmProvider } from '@realm/react';
 import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
 import { navigationRef } from './utils/navigationHelpers';
 
@@ -283,7 +281,6 @@ const MainStackNavigator = () => {
 
 const Navigator = () => {
   const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
-  const [realmKey, setRealmKey] = useState(0);
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
   useFonts({
@@ -311,7 +308,6 @@ const Navigator = () => {
   }, [isValidSession]);
 
   const handleBackupRestored = useCallback(() => {
-    setRealmKey(prev => prev + 1);
     fetchMasterKey();
   }, [fetchMasterKey]);
 
@@ -325,10 +321,7 @@ const Navigator = () => {
     } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
     } else if (setUpCompleted && isValidSession && masterKey) {
-      const realmConfig = getRealmConfig(masterKey);
-
       return (
-        <RealmProvider key={realmKey} {...realmConfig}>
           <PushNotificationsProvider>
             <ContactsProvider>
               <SocketProvider>
@@ -338,7 +331,6 @@ const Navigator = () => {
               </SocketProvider>
             </ContactsProvider>
           </PushNotificationsProvider>
-        </RealmProvider>
       );
     } else {
       return <LoadingOverlay />;

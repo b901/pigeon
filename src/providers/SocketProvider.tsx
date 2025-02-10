@@ -11,7 +11,6 @@ import { usePushNotifications } from '~providers/PushNotificationsProvider';
 import { useContacts } from '~providers/ContactsProvider';
 import { SOCKET_MESSAGE_TYPES } from '~constants/keys';
 import { receiveMessage } from '~utils/cryptographyHelpers';
-import { useRealm } from '@realm/react';
 import { BASE_URL_WEBSOCKET } from '@env';
 
 interface SocketContextType {
@@ -36,7 +35,6 @@ interface SocketProviderProps {
 }
 
 const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
-  const realm = useRealm();
   const { contacts } = useContacts();
   const { pushNotificationsToken } = usePushNotifications();
   const socketRef = useRef<Socket | null>(null);
@@ -101,7 +99,7 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
       sock.on(
         SOCKET_MESSAGE_TYPES.MEDIATOR_TO_CLIENT,
         async (message: string) => {
-          await receiveMessage(message, realm, socketSendMessage);
+          await receiveMessage(message, null, socketSendMessage);
         },
       );
 
@@ -116,7 +114,7 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         setIsConnected(false);
       });
     }
-  }, [pushNotificationsToken, contacts, realm, socketSendMessage]);
+  }, [pushNotificationsToken, contacts, socketSendMessage]);
 
   const disconnectSocket = useCallback(() => {
     if (socketRef.current) {

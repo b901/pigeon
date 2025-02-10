@@ -6,7 +6,6 @@ import React, {
   useContext,
 } from 'react';
 import { Platform } from 'react-native';
-import ShareMenu from 'react-native-share-menu';
 import SCREENS from '~constants/screens';
 import { useSession } from '~providers/SessionProvider';
 import { navigate } from '~containers/navigation/utils/navigationHelpers';
@@ -86,15 +85,15 @@ const ShareMenuProvider = ({ children }: { children: React.ReactNode }) => {
   }, [sharedData, isValidSession]);
 
   useEffect(() => {
-    ShareMenu.getInitialShare(handleShare);
+    // ShareMenu.getInitialShare(handleShare);
   }, [handleShare]);
 
   useEffect(() => {
-    const listener = ShareMenu.addNewShareListener(handleShare);
-
-    return () => {
-      listener.remove();
-    };
+    // const listener = ShareMenu.addNewShareListener(handleShare);
+    //
+    // return () => {
+    //   listener.remove();
+    // };
   }, [handleShare]);
 
   return (

@@ -10,11 +10,9 @@ import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import ChatCardSeparator from '~components/ChatCardSeparator';
 import PopUpModal from '~/components/PopUpModal';
 import { BlueWarning } from '~assets/icons';
-import { useRealm } from '@realm/react';
 import { deleteChat } from '~utils/cryptographyHelpers';
 
 const ChatsView = () => {
-  const realm = useRealm();
   const [chatIdToDelete, setChatIdToDelete] = useState<string | null>(null);
   const [deletionLoading, setDeletionLoading] = useState(false);
   useChangeAndroidNavBarColor();
@@ -22,10 +20,10 @@ const ChatsView = () => {
 
   const handleDelete = useCallback(() => {
     setDeletionLoading(true);
-    deleteChat(realm, chatIdToDelete);
+    deleteChat(null, chatIdToDelete);
     setChatIdToDelete(null);
     setDeletionLoading(false);
-  }, [chatIdToDelete, realm]);
+  }, [chatIdToDelete]);
 
   const renderItem = useCallback(({ item }: { item: any }) => {
     if (!item?.isValid()) {

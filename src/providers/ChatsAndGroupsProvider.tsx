@@ -5,8 +5,6 @@ import React, {
   useEffect,
   useState,
 } from 'react';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
-import { useRealm } from '@realm/react';
 
 const initialState = {
   chats: [],
@@ -20,7 +18,6 @@ const initialState = {
 const ChatsAndGroupsContext = createContext<any>(initialState);
 
 const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
-  const realm = useRealm();
   const [chats, setChats] = useState<any[]>([]);
   const [chatMessages, setChatMessages] = useState<any[]>([]);
   const [isFetching, setIsFetching] = useState(false);
@@ -52,38 +49,38 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
 
   const fetchPaginatedMessages = useCallback(
     (chatId: string) => {
-      if (isFetching || !hasMoreMessages) {
-        return;
-      }
-
-      setIsFetching(true);
-
-      // Latest to oldest
-      const messages = realm
-        .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatId}"`)
-        .sorted('didCommMessage.created_time', true);
-
-      const totalLoaded = chatMessages.length;
-      const totalMessages = messages.length;
-
-      if (totalLoaded >= totalMessages) {
-        setHasMoreMessages(false);
-        setIsFetching(false);
-        return;
-      }
-
-      const startIndex = totalLoaded;
-      const endIndex = Math.min(totalLoaded + 20, totalMessages);
-
-      const newMessages = messages.slice(startIndex, endIndex);
-
-      // Append older messages
-      setChatMessages(currentMessages => [...currentMessages, ...newMessages]);
-
-      setIsFetching(false);
+      // if (isFetching || !hasMoreMessages) {
+      //   return;
+      // }
+      //
+      // setIsFetching(true);
+      //
+      // // Latest to oldest
+      // const messages = realm
+      //   .objects(REALM_SCHEMA_NAMES.MESSAGE)
+      //   .filtered(`chatId == "${chatId}"`)
+      //   .sorted('didCommMessage.created_time', true);
+      //
+      // const totalLoaded = chatMessages.length;
+      // const totalMessages = messages.length;
+      //
+      // if (totalLoaded >= totalMessages) {
+      //   setHasMoreMessages(false);
+      //   setIsFetching(false);
+      //   return;
+      // }
+      //
+      // const startIndex = totalLoaded;
+      // const endIndex = Math.min(totalLoaded + 20, totalMessages);
+      //
+      // const newMessages = messages.slice(startIndex, endIndex);
+      //
+      // // Append older messages
+      // setChatMessages(currentMessages => [...currentMessages, ...newMessages]);
+      //
+      // setIsFetching(false);
     },
-    [chatMessages.length, isFetching, hasMoreMessages, realm],
+    [],
   );
 
   const onChatMessagesChange = useCallback((objects: any, changes: any) => {
@@ -124,82 +121,82 @@ const ChatsAndGroupsProvider: React.FC<any> = ({ children }) => {
   const findMessage = useCallback(
     async (chatId: string, messageId: string) => {
       // Latest to oldest
-      const messages = realm
-        .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatId}"`)
-        .sorted('didCommMessage.created_time', true);
-
-      const messageIndexInAllMessages = messages.findIndex(
-        msg => msg._id === messageId,
-      );
-
-      if (messageIndexInAllMessages === -1) {
-        // Message not found
-        return null;
-      }
-
-      const indexInChatMessages = chatMessages.findIndex(
-        msg => msg._id === messageId,
-      );
-
-      if (indexInChatMessages !== -1) {
-        // Message is already loaded
-        return {
-          message: messages[messageIndexInAllMessages],
-          index: indexInChatMessages,
-        };
-      }
-
-      // Load messages up to the target message
-      const messagesToLoad = messages.slice(
-        chatMessages.length,
-        messageIndexInAllMessages + 1,
-      );
-
-      // Update chatMessages and find the new index
-      return new Promise(resolve => {
-        setChatMessages(currentMessages => {
-          const mergedMessages = [...currentMessages];
-
-          messagesToLoad.forEach(msg => {
-            // Append older messages at the end
-            mergedMessages.push(msg);
-          });
-
-          const newIndexInChatMessages = mergedMessages.findIndex(
-            msg => msg._id === messageId,
-          );
-
-          resolve({
-            message: messages[messageIndexInAllMessages],
-            index: newIndexInChatMessages,
-          });
-
-          return mergedMessages;
-        });
-      });
+      // const messages = realm
+      //   .objects(REALM_SCHEMA_NAMES.MESSAGE)
+      //   .filtered(`chatId == "${chatId}"`)
+      //   .sorted('didCommMessage.created_time', true);
+      //
+      // const messageIndexInAllMessages = messages.findIndex(
+      //   msg => msg._id === messageId,
+      // );
+      //
+      // if (messageIndexInAllMessages === -1) {
+      //   // Message not found
+      //   return null;
+      // }
+      //
+      // const indexInChatMessages = chatMessages.findIndex(
+      //   msg => msg._id === messageId,
+      // );
+      //
+      // if (indexInChatMessages !== -1) {
+      //   // Message is already loaded
+      //   return {
+      //     message: messages[messageIndexInAllMessages],
+      //     index: indexInChatMessages,
+      //   };
+      // }
+      //
+      // // Load messages up to the target message
+      // const messagesToLoad = messages.slice(
+      //   chatMessages.length,
+      //   messageIndexInAllMessages + 1,
+      // );
+      //
+      // // Update chatMessages and find the new index
+      // return new Promise(resolve => {
+      //   setChatMessages(currentMessages => {
+      //     const mergedMessages = [...currentMessages];
+      //
+      //     messagesToLoad.forEach(msg => {
+      //       // Append older messages at the end
+      //       mergedMessages.push(msg);
+      //     });
+      //
+      //     const newIndexInChatMessages = mergedMessages.findIndex(
+      //       msg => msg._id === messageId,
+      //     );
+      //
+      //     resolve({
+      //       message: messages[messageIndexInAllMessages],
+      //       index: newIndexInChatMessages,
+      //     });
+      //
+      //     return mergedMessages;
+      //   });
+      // });
     },
-    [chatMessages, realm],
+    [],
   );
 
   useEffect(() => {
-    const chatWalletObjects = realm.objects(REALM_SCHEMA_NAMES.CHAT);
-    const chatMessagesWalletObjects = realm.objects(REALM_SCHEMA_NAMES.MESSAGE);
-
-    try {
-      chatWalletObjects.addListener(onChatsChange);
-      chatMessagesWalletObjects.addListener(onChatMessagesChange);
-    } catch (error) {
-      console.log(
-        `An exception was thrown within the wallet onChange listener: ${error}`,
-      );
-    }
-
-    return () => {
-      chatWalletObjects.removeListener(onChatsChange);
-      chatMessagesWalletObjects.removeListener(onChatMessagesChange);
-    };
-  }, [realm, onChatsChange, onChatMessagesChange]);
+    // const chatWalletObjects = realm.objects(REALM_SCHEMA_NAMES.CHAT);
+    // const chatMessagesWalletObjects = realm.objects(REALM_SCHEMA_NAMES.MESSAGE);
+    //
+    // try {
+    //   chatWalletObjects.addListener(onChatsChange);
+    //   chatMessagesWalletObjects.addListener(onChatMessagesChange);
+    // } catch (error) {
+    //   console.log(
+    //     `An exception was thrown within the wallet onChange listener: ${error}`,
+    //   );
+    // }
+    //
+    // return () => {
+    //   chatWalletObjects.removeListener(onChatsChange);
+    //   chatMessagesWalletObjects.removeListener(onChatMessagesChange);
+    // };
+  }, []);
 
   return (
     <ChatsAndGroupsContext.Provider
