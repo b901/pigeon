@@ -11,13 +11,13 @@
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		263F9C8093DB8624FE503D55 /* Pods_pigeon_pigeonTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8766E8650B45A032732007D9 /* Pods_pigeon_pigeonTests.framework */; };
+		15A78AFA6EAF0E16473A1EFE /* Pods_pigeon_pigeonTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1C39C82FC6DBA76EE5E99C48 /* Pods_pigeon_pigeonTests.framework */; };
 		3FD52B3F29E64CDC99F708D1 /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = EBE7C1995EB2466B9D31229E /* BootSplash.storyboard */; };
 		8DFA92D41A1758A0DF86B093 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B402278BE2822E1C0AA69873 /* ExpoModulesProvider.swift */; };
 		A54B5D96A95BF568B4BA858D /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 474FF580B341736A5114B87A /* ExpoModulesProvider.swift */; };
+		BB7541AFA92A615CB2DFD2EB /* Pods_pigeon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 21E9556B5FFCD7332128842D /* Pods_pigeon.framework */; };
 		BD1FFB412B0816F20032F587 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = BD1FFB402B0816F20032F587 /* GoogleService-Info.plist */; };
 		BD9D2BDC2BD2F5D1002BACE3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BD9D2BDB2BD2F5D1002BACE3 /* PrivacyInfo.xcprivacy */; };
-		E550EC170F6C51759EAD1A62 /* Pods_pigeon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 872A1DE27722B436431DFF4F /* Pods_pigeon.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,13 +53,12 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = pigeon/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = pigeon/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = pigeon/main.m; sourceTree = "<group>"; };
-		142352F3C1E0CD806DD47F9D /* Pods-pigeon-pigeonTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon-pigeonTests.release.xcconfig"; path = "Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests.release.xcconfig"; sourceTree = "<group>"; };
+		1C39C82FC6DBA76EE5E99C48 /* Pods_pigeon_pigeonTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_pigeon_pigeonTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		21E9556B5FFCD7332128842D /* Pods_pigeon.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_pigeon.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		474FF580B341736A5114B87A /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-pigeon-pigeonTests/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		5780DA22E69BFAB33FC24E6E /* Pods-pigeon.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon.release.xcconfig"; path = "Target Support Files/Pods-pigeon/Pods-pigeon.release.xcconfig"; sourceTree = "<group>"; };
-		872A1DE27722B436431DFF4F /* Pods_pigeon.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_pigeon.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		8766E8650B45A032732007D9 /* Pods_pigeon_pigeonTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_pigeon_pigeonTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		92D196535BD0659B205AA102 /* Pods-pigeon.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon.debug.xcconfig"; path = "Target Support Files/Pods-pigeon/Pods-pigeon.debug.xcconfig"; sourceTree = "<group>"; };
-		A8676DB1FD0F02198674C781 /* Pods-pigeon-pigeonTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon-pigeonTests.debug.xcconfig"; path = "Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests.debug.xcconfig"; sourceTree = "<group>"; };
+		4D6D378ED8D2C95922F50A7C /* Pods-pigeon.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon.release.xcconfig"; path = "Target Support Files/Pods-pigeon/Pods-pigeon.release.xcconfig"; sourceTree = "<group>"; };
+		806D907D52E34133F8A0BB0C /* Pods-pigeon-pigeonTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon-pigeonTests.release.xcconfig"; path = "Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests.release.xcconfig"; sourceTree = "<group>"; };
+		98271D0523E64768A2509444 /* Pods-pigeon.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon.debug.xcconfig"; path = "Target Support Files/Pods-pigeon/Pods-pigeon.debug.xcconfig"; sourceTree = "<group>"; };
 		B402278BE2822E1C0AA69873 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-pigeon/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		BD0862D72B08E25B0039FED1 /* pigeon.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = pigeon.entitlements; path = pigeon/pigeon.entitlements; sourceTree = "<group>"; };
 		BD1FFB402B0816F20032F587 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
@@ -94,6 +93,7 @@
 		BD8477862C6D2E140015BABD /* DidcommSDK */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DidcommSDK; path = ../../DidcommSDK; sourceTree = "<group>"; };
 		BD9D2BDB2BD2F5D1002BACE3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		BDBBC5592CA1E30700101A5A /* pigeonDebug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = pigeonDebug.entitlements; path = pigeon/pigeonDebug.entitlements; sourceTree = "<group>"; };
+		D10BE364DEC293009DD0B8E8 /* Pods-pigeon-pigeonTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-pigeon-pigeonTests.debug.xcconfig"; path = "Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests.debug.xcconfig"; sourceTree = "<group>"; };
 		EBE7C1995EB2466B9D31229E /* BootSplash.storyboard */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = BootSplash.storyboard; path = pigeon/BootSplash.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -103,7 +103,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				263F9C8093DB8624FE503D55 /* Pods_pigeon_pigeonTests.framework in Frameworks */,
+				15A78AFA6EAF0E16473A1EFE /* Pods_pigeon_pigeonTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -111,7 +111,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E550EC170F6C51759EAD1A62 /* Pods_pigeon.framework in Frameworks */,
+				BB7541AFA92A615CB2DFD2EB /* Pods_pigeon.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -154,8 +154,8 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				872A1DE27722B436431DFF4F /* Pods_pigeon.framework */,
-				8766E8650B45A032732007D9 /* Pods_pigeon_pigeonTests.framework */,
+				21E9556B5FFCD7332128842D /* Pods_pigeon.framework */,
+				1C39C82FC6DBA76EE5E99C48 /* Pods_pigeon_pigeonTests.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -203,10 +203,10 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				92D196535BD0659B205AA102 /* Pods-pigeon.debug.xcconfig */,
-				5780DA22E69BFAB33FC24E6E /* Pods-pigeon.release.xcconfig */,
-				A8676DB1FD0F02198674C781 /* Pods-pigeon-pigeonTests.debug.xcconfig */,
-				142352F3C1E0CD806DD47F9D /* Pods-pigeon-pigeonTests.release.xcconfig */,
+				98271D0523E64768A2509444 /* Pods-pigeon.debug.xcconfig */,
+				4D6D378ED8D2C95922F50A7C /* Pods-pigeon.release.xcconfig */,
+				D10BE364DEC293009DD0B8E8 /* Pods-pigeon-pigeonTests.debug.xcconfig */,
+				806D907D52E34133F8A0BB0C /* Pods-pigeon-pigeonTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -325,13 +325,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "pigeonTests" */;
 			buildPhases = (
-				92B55CD959A6022CAFA4C477 /* [CP] Check Pods Manifest.lock */,
+				356BA8B3A92A12F12C0458FD /* [CP] Check Pods Manifest.lock */,
 				57E3E1E17739FF1E27346554 /* [Expo] Configure project */,
 				00E356EA1AD99517003FC87E /* Sources */,
 				00E356EB1AD99517003FC87E /* Frameworks */,
 				00E356EC1AD99517003FC87E /* Resources */,
-				014BCE9CAF1CDCF7BE5D8598 /* [CP] Embed Pods Frameworks */,
-				BAB2A454F266DE968213F9B0 /* [CP] Copy Pods Resources */,
+				2BABE0F1D26264C58A414541 /* [CP] Embed Pods Frameworks */,
+				D2BC4FAAE2FBBF84741827FF /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -347,15 +347,15 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "pigeon" */;
 			buildPhases = (
-				B514972935E470A19D0DC61B /* [CP] Check Pods Manifest.lock */,
+				F81B0DCC79BE96401CA22E5D /* [CP] Check Pods Manifest.lock */,
 				806F0A425942B70AC3F636BE /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				BDBBC54F2CA1DAC400101A5A /* Embed Foundation Extensions */,
-				1EB249D6C220182026100320 /* [CP] Embed Pods Frameworks */,
-				21D71911FBBDCC307B44BC24 /* [CP] Copy Pods Resources */,
+				A98D1AA45DF3368935236C37 /* [CP] Embed Pods Frameworks */,
+				A8DEECD74330527DCBB59D2A /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -441,7 +441,7 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		014BCE9CAF1CDCF7BE5D8598 /* [CP] Embed Pods Frameworks */ = {
+		2BABE0F1D26264C58A414541 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -458,38 +458,26 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		1EB249D6C220182026100320 /* [CP] Embed Pods Frameworks */ = {
+		356BA8B3A92A12F12C0458FD /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Embed Pods Frameworks";
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-pigeon-pigeonTests-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		21D71911FBBDCC307B44BC24 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-resources.sh\"\n";
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
 		57E3E1E17739FF1E27346554 /* [Expo] Configure project */ = {
@@ -530,29 +518,58 @@
 			shellPath = /bin/sh;
 			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-pigeon/expo-configure-project.sh\"\n";
 		};
-		92B55CD959A6022CAFA4C477 /* [CP] Check Pods Manifest.lock */ = {
+		A8DEECD74330527DCBB59D2A /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
+			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-pigeon-pigeonTests-checkManifestLockResult.txt",
+				"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		B514972935E470A19D0DC61B /* [CP] Check Pods Manifest.lock */ = {
+		A98D1AA45DF3368935236C37 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-pigeon/Pods-pigeon-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		D2BC4FAAE2FBBF84741827FF /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		F81B0DCC79BE96401CA22E5D /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -572,23 +589,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		BAB2A454F266DE968213F9B0 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-pigeon-pigeonTests/Pods-pigeon-pigeonTests-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -637,7 +637,7 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = A8676DB1FD0F02198674C781 /* Pods-pigeon-pigeonTests.debug.xcconfig */;
+			baseConfigurationReference = D10BE364DEC293009DD0B8E8 /* Pods-pigeon-pigeonTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -667,7 +667,7 @@
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 142352F3C1E0CD806DD47F9D /* Pods-pigeon-pigeonTests.release.xcconfig */;
+			baseConfigurationReference = 806D907D52E34133F8A0BB0C /* Pods-pigeon-pigeonTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
@@ -693,7 +693,7 @@
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 92D196535BD0659B205AA102 /* Pods-pigeon.debug.xcconfig */;
+			baseConfigurationReference = 98271D0523E64768A2509444 /* Pods-pigeon.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -726,7 +726,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5780DA22E69BFAB33FC24E6E /* Pods-pigeon.release.xcconfig */;
+			baseConfigurationReference = 4D6D378ED8D2C95922F50A7C /* Pods-pigeon.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
