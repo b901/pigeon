@@ -24,10 +24,11 @@ buildscript {
     }
 }
 
-// Ovo je za react-native-camera-kit
+// This is for react-native-camera-kit
 allprojects {
     repositories {
         google()
+        mavenCentral()
     }
 }
 

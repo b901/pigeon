@@ -8,7 +8,6 @@ import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useIsFocused } from '@react-navigation/native';
 import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections';
-import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { getData, removeData } from '~utils/asyncStorage';
 import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
@@ -20,7 +19,6 @@ import { deleteChat } from '~utils/cryptographyHelpers';
 const HomeView = ({ route }: { route: any }) => {
   const [chatIdToDelete, setChatIdToDelete] = useState<string | null>(null);
   const [deletionLoading, setDeletionLoading] = useState(false);
-  useInitializeServerHandshake();
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
   const { chats, chatMessages } = useChatsAndGroups();

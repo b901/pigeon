@@ -22,12 +22,6 @@ const REACTIONS_MAP = {
 
 type ReactionType = keyof typeof REACTIONS_MAP;
 
-type GeneratePeerDid = {
-  did: string;
-  publicKey: Uint8Array;
-  privateKey: Uint8Array;
-};
-
 type WalletMessage = {
   _id: 'string';
   chatId: 'string';
@@ -76,28 +70,6 @@ export const hashValue = (value: string) => {
 export const generateRandomBytes = (length: number) => {
   const randomBytes = Crypto.randomBytes(length);
   return new Uint8Array(randomBytes);
-};
-
-const generateX25519KeyPair = () => {
-  const privateKey = x25519.utils.randomPrivateKey();
-  const publicKey = x25519.getPublicKey(privateKey);
-
-  return { publicKey, privateKey };
-};
-
-export const generatePeerDid = (): GeneratePeerDid => {
-  const { publicKey, privateKey } = generateX25519KeyPair();
-
-  const publicKeyMultihash = encodeMultihash(publicKey, 'sha2-256');
-  const base58PublicKeyMultihash = bs58.encode(publicKeyMultihash);
-
-  const did = 'did:peer:0z' + base58PublicKeyMultihash;
-
-  return {
-    did,
-    publicKey,
-    privateKey,
-  };
 };
 
 const packMessage = async (

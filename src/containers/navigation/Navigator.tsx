@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback } from 'react';
 import BootSplash from 'react-native-bootsplash';
 import {
   useFonts,
@@ -59,9 +59,9 @@ import ContactsProvider from '~providers/ContactsProvider';
 import PushNotificationsProvider from '~providers/PushNotificationsProvider';
 import ShareMenuProvider from '~providers/ShareMenuProvider';
 import SocketProvider from '~providers/SocketProvider';
-import { getMasterKey, writeMasterKey } from '~utils/masterKey';
 import LoadingOverlay from '~containers/navigation/components/LoadingOverlay';
 import { navigationRef } from './utils/navigationHelpers';
+import NaviaProvider from '~providers/NaviaProvider';
 
 const MainStack = createNativeStackNavigator<any>();
 const SetUpStack = createNativeStackNavigator<SetUpStackParamList>();
@@ -130,11 +130,7 @@ const ProfileStackNavigator = () => {
   );
 };
 
-const SetUpStackNavigator = ({
-  onBackupRestored,
-}: {
-  onBackupRestored: () => void;
-}) => {
+const SetUpStackNavigator = () => {
   // TODO: Prevent back button on Android as well.
   return (
     <SetUpStack.Navigator screenOptions={{ gestureEnabled: false }}>
@@ -173,7 +169,7 @@ const SetUpStackNavigator = ({
           header: TermsAndConditionsHeader,
         }}
       />
-      <SetUpStack.Screen
+      {/* <SetUpStack.Screen
         name={SCREENS.RESTORE_BACKUP}
         options={{
           header: RestoreBackupHeader,
@@ -185,7 +181,7 @@ const SetUpStackNavigator = ({
             onBackupRestored={onBackupRestored}
           />
         )}
-      </SetUpStack.Screen>
+      </SetUpStack.Screen> */}
     </SetUpStack.Navigator>
   );
 };
@@ -280,7 +276,6 @@ const MainStackNavigator = () => {
 };
 
 const Navigator = () => {
-  const [masterKey, setMasterKey] = useState<Uint8Array | undefined>();
   const { isValidSession } = useSession();
   const { setUpCompleted } = useAuth();
   useFonts({
@@ -297,31 +292,18 @@ const Navigator = () => {
     await BootSplash.hide({ fade: true });
   }, []);
 
-  const fetchMasterKey = useCallback(async () => {
-    if (isValidSession) {
-      let key = await getMasterKey();
-      if (!key) {
-        key = await writeMasterKey();
-      }
-      setMasterKey(key);
-    }
-  }, [isValidSession]);
-
-  const handleBackupRestored = useCallback(() => {
-    fetchMasterKey();
-  }, [fetchMasterKey]);
-
-  useEffect(() => {
-    fetchMasterKey();
-  }, [isValidSession, fetchMasterKey]);
+  // const handleBackupRestored = useCallback(() => {
+  //   fetchMasterKey();
+  // }, [fetchMasterKey]);
 
   const renderCorrectNavigator = () => {
     if (!setUpCompleted && !isValidSession) {
-      return <SetUpStackNavigator onBackupRestored={handleBackupRestored} />;
+      return <SetUpStackNavigator />;
     } else if (setUpCompleted && !isValidSession) {
       return <LogInStackNavigator />;
-    } else if (setUpCompleted && isValidSession && masterKey) {
+    } else if (setUpCompleted && isValidSession) {
       return (
+        <NaviaProvider>
           <PushNotificationsProvider>
             <ContactsProvider>
               <SocketProvider>
@@ -331,6 +313,7 @@ const Navigator = () => {
               </SocketProvider>
             </ContactsProvider>
           </PushNotificationsProvider>
+        </NaviaProvider>
       );
     } else {
       return <LoadingOverlay />;
