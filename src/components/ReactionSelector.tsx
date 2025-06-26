@@ -4,7 +4,6 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { reactToMessage } from '~utils/cryptographyHelpers';
 import CustomText from '~components/CustomText';
-import { useRealm } from '@realm/react';
 import { useSocket } from '~providers/SocketProvider';
 
 const REACTIONS_MAP = {
@@ -36,14 +35,13 @@ const ReactionSelector: React.FC<ReactionSelectorProps> = ({
   setMessageIdToOpenReactionBox,
   initialReaction,
 }) => {
-  const realm = useRealm();
   const { socketSendMessage } = useSocket();
 
   const onReactionSelect = useCallback(
     async (emojiCode: ReactionType) => {
       try {
         await reactToMessage(
-          realm,
+          null,
           socketSendMessage,
           myDid,
           theirDid,
@@ -59,7 +57,6 @@ const ReactionSelector: React.FC<ReactionSelectorProps> = ({
       messageId,
       myDid,
       theirDid,
-      realm,
       socketSendMessage,
       setMessageIdToOpenReactionBox,
       initialReaction,

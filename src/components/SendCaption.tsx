@@ -6,12 +6,10 @@ import { colors } from '~constants/colors';
 import normalizeSize from '~utils/normalizeSize';
 import { fontSizes } from '~constants/fonts';
 import Spacer from '~components/Spacer';
-import { useRealm } from '@realm/react';
 import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
 import { useSocket } from '~providers/SocketProvider';
 import { useShareMenu } from '~providers/ShareMenuProvider';
 import * as FileSystem from 'expo-file-system';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import useMediaCompressor from '~hooks/useMediaCompressor';
 import { useNavigation } from '@react-navigation/native';
 import SCREENS from '~constants/screens';
@@ -32,7 +30,6 @@ const SendCaption = ({
 }: SendCaptionProps) => {
   const navigation = useNavigation<any>();
   const [caption, setCaption] = useState('');
-  const realm = useRealm();
   const { socketSendMessage } = useSocket();
   const { sharedData, handleReset } = useShareMenu();
   const { compressMedia, isLoading, error } = useMediaCompressor();
@@ -126,27 +123,27 @@ const SendCaption = ({
 
       let tempChatId;
 
-      for (let contact of selectedContact) {
-        const chat: any = realm
-          .objects(REALM_SCHEMA_NAMES.CHAT)
-          .filtered('members CONTAINS $0', contact._id)[0];
-
-        tempChatId = chat._id;
-
-        if (chat) {
-          await sendMessage(
-            realm,
-            socketSendMessage,
-            contact.myDid,
-            contact.theirDid,
-            chat._id,
-            caption,
-            attachments,
-          );
-        } else {
-          console.log(`No chat found for contact: ${contact._id}`);
-        }
-      }
+      // for (let contact of selectedContact) {
+      //   const chat: any = realm
+      //     .objects(REALM_SCHEMA_NAMES.CHAT)
+      //     .filtered('members CONTAINS $0', contact._id)[0];
+      //
+      //   tempChatId = chat._id;
+      //
+      //   if (chat) {
+      //     await sendMessage(
+      //       realm,
+      //       socketSendMessage,
+      //       contact.myDid,
+      //       contact.theirDid,
+      //       chat._id,
+      //       caption,
+      //       attachments,
+      //     );
+      //   } else {
+      //     console.log(`No chat found for contact: ${contact._id}`);
+      //   }
+      // }
 
       setCaption('');
       setSelectedContact(undefined);
@@ -189,7 +186,6 @@ const SendCaption = ({
   }, [
     setSendingMessagesLoading,
     selectedContact,
-    realm,
     socketSendMessage,
     caption,
     handleReset,

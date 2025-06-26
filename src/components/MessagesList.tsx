@@ -17,8 +17,6 @@ import ChatHeaderComponent from '~components/ChatHeaderComponent';
 import Balloon from '~components/Balloon';
 import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
-import { useRealm } from '@realm/react';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
 import { colors } from '~constants/colors';
 import ImageViewModal from '~components/ImageViewModal';
@@ -53,7 +51,6 @@ const MessagesList: React.FC<MessagesListProps> = ({
   >(null);
   const [scrollToIndex, setScrollToIndex] = useState<number | null>(null);
   const messagesListRef = useRef<FlashList<any>>(null);
-  const realm = useRealm();
   const { arrivedMessageRendered } = usePushNotifications();
   const {
     chatMessages,
@@ -74,19 +71,19 @@ const MessagesList: React.FC<MessagesListProps> = ({
   }, [fetchPaginatedMessages, chatId]);
 
   useEffect(() => {
-    try {
-      const messages = realm
-        .objects(REALM_SCHEMA_NAMES.MESSAGE)
-        .filtered(`chatId == "${chatId}"`)
-        .sorted('didCommMessage.created_time', true); // Latest to oldest
-
-      const latestMessages = messages?.slice(0, 20);
-
-      initializeChatMessages([...latestMessages]);
-    } catch (error) {
-      console.log(error);
-    }
-  }, [chatId, realm, initializeChatMessages]);
+    // try {
+    //   const messages = realm
+    //     .objects(REALM_SCHEMA_NAMES.MESSAGE)
+    //     .filtered(`chatId == "${chatId}"`)
+    //     .sorted('didCommMessage.created_time', true); // Latest to oldest
+    //
+    //   const latestMessages = messages?.slice(0, 20);
+    //
+    //   initializeChatMessages([...latestMessages]);
+    // } catch (error) {
+    //   console.log(error);
+    // }
+  }, [chatId, initializeChatMessages]);
 
   useEffect(() => {
     if (isFocused) {

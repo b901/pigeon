@@ -16,19 +16,18 @@ import {
 } from '~utils/cryptographyHelpers';
 import {
   ASYNC_STORAGE_KEYS,
-  REALM_SCHEMA_NAMES,
   SERVER_PATHS,
 } from '~constants/keys';
 import { useIsFocused } from '@react-navigation/native';
 import IconButton from '~components/IconButton';
 import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { getData } from '~utils/asyncStorage';
-import { useQuery, useRealm } from '@realm/react';
 import { Contact } from '~constants/schemas';
+
+const server: any = {};
 
 const GenerateQRCodeView = () => {
   useChangeAndroidNavBarColor();
-  const realm = useRealm();
   const isFocused = useIsFocused();
   const [profile, setProfile] = useState<any>(null);
   const [idToRenderAsQRCode, setIdToRenderAsQRCode] = useState('');
@@ -37,9 +36,9 @@ const GenerateQRCodeView = () => {
   const { t } = useTranslation();
 
   // TODO: Fix this deprecation
-  const server = useQuery(Contact, contacts => {
-    return contacts.filtered('isServer == true');
-  })[0];
+  // const server = useQuery(Contact, contacts => {
+  //   return contacts.filtered('isServer == true');
+  // })[0];
 
   const generateQrCode = useCallback(() => {
     setIdToRenderAsQRCode('');
@@ -79,12 +78,12 @@ const GenerateQRCodeView = () => {
 
       postData(SERVER_PATHS.CONNECTION_OFFER, connectionOfferMessage)
         .then(async id => {
-          realm.write(() => {
-            realm.create(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
-          });
-          realm.write(() => {
-            realm.create(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
-          });
+          // realm.write(() => {
+          //   realm.create(REALM_SCHEMA_NAMES.CONTACT, connectionOffer);
+          // });
+          // realm.write(() => {
+          //   realm.create(REALM_SCHEMA_NAMES.DID_DATA, myDidData);
+          // });
 
           setLoading(false);
           setIdToRenderAsQRCode(id);
@@ -95,7 +94,7 @@ const GenerateQRCodeView = () => {
           setLoading(false);
         });
     }
-  }, [profile, realm, server]);
+  }, [profile]);
 
   const renderLoadingOrQRCode = useCallback(() => {
     if (error) {

@@ -33,8 +33,6 @@ import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { useAudioRecordingPlayback } from '~providers/AudioRecordingPlaybackProvider';
 import AudioMessageTimer from '~components/AudioMessageTimer';
 import SliderWrapper from '~components/SliderWrapper';
-import { useRealm } from '@realm/react';
-import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import { formatDate } from '~utils/strings';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -97,7 +95,6 @@ const Balloon: React.FC<BalloonProps> = ({
   onLayout,
   handleOpenImageViewModal,
 }) => {
-  const realm = useRealm();
   const [activeSlide, setActiveSlide] = useState(0);
   const translateX = useSharedValue(0);
 
@@ -159,19 +156,19 @@ const Balloon: React.FC<BalloonProps> = ({
   }));
 
   useEffect(() => {
-    if (!isMyBalloon && messageStatus !== 'read') {
-      realm.write(() => {
-        const messageToUpdate = realm.objectForPrimaryKey(
-          REALM_SCHEMA_NAMES.MESSAGE,
-          message._id,
-        );
-
-        if (messageToUpdate) {
-          messageToUpdate.status = 'read';
-        }
-      });
-    }
-  }, [isMyBalloon, message._id, messageStatus, realm]);
+    // if (!isMyBalloon && messageStatus !== 'read') {
+    //   realm.write(() => {
+    //     const messageToUpdate = realm.objectForPrimaryKey(
+    //       REALM_SCHEMA_NAMES.MESSAGE,
+    //       message._id,
+    //     );
+    //
+    //     if (messageToUpdate) {
+    //       messageToUpdate.status = 'read';
+    //     }
+    //   });
+    // }
+  }, [isMyBalloon, message._id, messageStatus]);
 
   const renderPagination = useCallback(
     (total: number, currentIndex: number) => {

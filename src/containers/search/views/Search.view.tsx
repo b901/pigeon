@@ -11,7 +11,6 @@ import { useTranslation } from '~providers/LanguageSwitchProvider';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { LocalSearchHeader } from '~containers/navigation/components/headers';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
-import { useRealm } from '@realm/react';
 import { REALM_SCHEMA_NAMES } from '~constants/keys';
 import SCREENS from '~constants/screens';
 
@@ -57,16 +56,15 @@ const HeaderTitle: React.FC = () => (
 
 const SearchView: React.FC = () => {
   useChangeAndroidNavBarColor();
-  const realm = useRealm();
   const navigation = useNavigation<NavigationProp<any>>();
   const [searchValue, setSearchValue] = useState<string>('');
   const [buttonSelected, setButtonSelected] = useState<number>(0);
   const { t } = useTranslation();
   const { chats } = useChatsAndGroups();
 
-  const messages = realm
-    .objects<Message>(REALM_SCHEMA_NAMES.MESSAGE)
-    .sorted('didCommMessage.created_time', true);
+  // const messages = realm
+  //   .objects<Message>(REALM_SCHEMA_NAMES.MESSAGE)
+  //   .sorted('didCommMessage.created_time', true);
 
   const handleSearch = useCallback((value: string) => {
     setSearchValue(value);
@@ -101,72 +99,72 @@ const SearchView: React.FC = () => {
     }
 
     if (buttonSelected === 0) {
-      return chats
-        .filter((chat: any) => chat?.isValid())
-        .map((chat: Chat) => {
-          try {
-            const memberId = chat.members[0];
-            const contact = realm.objectForPrimaryKey<Contact>(
-              REALM_SCHEMA_NAMES.CONTACT,
-              memberId,
-            );
-
-            if (!contact?.isValid()) {
-              return null;
-            }
-
-            return {
-              id: chat._id,
-              chatId: chat._id,
-              displayName: contact?.displayName || '',
-              avatar: contact?.avatar,
-            };
-          } catch {
-            return null;
-          }
-        })
-        .filter(
-          (item): item is NonNullable<typeof item> =>
-            !!item &&
-            item.displayName.toLowerCase().includes(searchValue.toLowerCase()),
-        );
+      // return chats
+      //   .filter((chat: any) => chat?.isValid())
+      //   .map((chat: Chat) => {
+      //     try {
+      //       const memberId = chat.members[0];
+      //       const contact = realm.objectForPrimaryKey<Contact>(
+      //         REALM_SCHEMA_NAMES.CONTACT,
+      //         memberId,
+      //       );
+      //
+      //       if (!contact?.isValid()) {
+      //         return null;
+      //       }
+      //
+      //       return {
+      //         id: chat._id,
+      //         chatId: chat._id,
+      //         displayName: contact?.displayName || '',
+      //         avatar: contact?.avatar,
+      //       };
+      //     } catch {
+      //       return null;
+      //     }
+      //   })
+      //   .filter(
+      //     (item): item is NonNullable<typeof item> =>
+      //       !!item &&
+      //       item.displayName.toLowerCase().includes(searchValue.toLowerCase()),
+      //   );
     } else {
-      return messages
-        .filtered('didCommMessage.body.textMessage CONTAINS[c] $0', searchValue)
-        .filter(message => message?.isValid())
-        .map((message: Message) => {
-          try {
-            const chat = chats.find(
-              (c: any) => c?.isValid() && c._id === message.chatId,
-            );
-            if (!chat) {
-              return null;
-            }
-
-            const contact = realm.objectForPrimaryKey<Contact>(
-              REALM_SCHEMA_NAMES.CONTACT,
-              chat.members[0],
-            );
-
-            if (!contact?.isValid()) {
-              return null;
-            }
-
-            return {
-              id: message._id,
-              chatId: message.chatId,
-              displayName: contact?.displayName || '',
-              avatar: contact?.avatar,
-              message: message.didCommMessage.body.textMessage,
-              createdTime: message.didCommMessage.created_time,
-            };
-          } catch {
-            return null;
-          }
-        })
-        .filter((item): item is NonNullable<typeof item> => !!item);
+      // return messages
+      //   .filtered('didCommMessage.body.textMessage CONTAINS[c] $0', searchValue)
+      //   .filter(message => message?.isValid())
+      //   .map((message: Message) => {
+      //     try {
+      //       const chat = chats.find(
+      //         (c: any) => c?.isValid() && c._id === message.chatId,
+      //       );
+      //       if (!chat) {
+      //         return null;
+      //       }
+      //
+      //       const contact = realm.objectForPrimaryKey<Contact>(
+      //         REALM_SCHEMA_NAMES.CONTACT,
+      //         chat.members[0],
+      //       );
+      //
+      //       if (!contact?.isValid()) {
+      //         return null;
+      //       }
+      //
+      //       return {
+      //         id: message._id,
+      //         chatId: message.chatId,
+      //         displayName: contact?.displayName || '',
+      //         avatar: contact?.avatar,
+      //         message: message.didCommMessage.body.textMessage,
+      //         createdTime: message.didCommMessage.created_time,
+      //       };
+      //     } catch {
+      //       return null;
+      //     }
+      //   })
+      //   .filter((item): item is NonNullable<typeof item> => !!item);
     }
-  }, [searchValue, chats, messages, realm, buttonSelected]);
+  }, [buttonSelected, searchValue]);
 
   const renderSelectionButtons = useCallback(() => {
     return (

@@ -25,10 +25,11 @@ export enum ASYNC_STORAGE_KEYS {
   TRIGGER_GET_NEW_MESSAGES = 'TRIGGER_GET_NEW_MESSAGES',
   LANGUAGE_KEY = 'LANGUAGE_KEY',
   DID_FOR_SERVER = 'DID_FOR_SERVER',
+  MEDIATOR_DID = 'MEDIATOR_DID',
 }
 
 export enum SOCKET_MESSAGE_TYPES {
-  CONNECT = 'connect',
+  AUTH = 'AUTH',
   DISCONNECT = 'disconnect',
   CLIENT_TO_MEDIATOR = 'client-to-mediator',
   MEDIATOR_TO_CLIENT = 'mediator-to-client',

@@ -1,19 +1,18 @@
 import { useCallback, useState } from 'react';
-import { REALM_SCHEMA_NAMES, SERVER_PATHS } from '~constants/keys';
+import { SERVER_PATHS } from '~constants/keys';
 import { postData } from '~utils/comm/rest';
-import { useQuery, useRealm } from '@realm/react';
-import Realm from 'realm';
+
+const pendingConnectionOffers: any = [];
 
 const useGetNewAcceptedConnections = () => {
-  const realm = useRealm();
   const [loading, setLoading] = useState(false);
 
-  const pendingConnectionOffers = useQuery(
-    REALM_SCHEMA_NAMES.CONTACT,
-    contacts => {
-      return contacts.filtered('isServer == false && status == "pending"');
-    },
-  );
+  // const pendingConnectionOffers = useQuery(
+  //   REALM_SCHEMA_NAMES.CONTACT,
+  //   contacts => {
+  //     return contacts.filtered('isServer == false && status == "pending"');
+  //   },
+  // );
 
   const getNewAcceptedConnections = useCallback(async () => {
     try {
@@ -46,17 +45,17 @@ const useGetNewAcceptedConnections = () => {
               publicKey: acceptedConnectionOffer.publicKey,
             };
 
-            realm.write(() => {
-              realm.create(
-                REALM_SCHEMA_NAMES.CONTACT,
-                contactToUpdate,
-                Realm.UpdateMode.Modified,
-              );
-            });
-
-            realm.write(() => {
-              realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
-            });
+            // realm.write(() => {
+            //   realm.create(
+            //     REALM_SCHEMA_NAMES.CONTACT,
+            //     contactToUpdate,
+            //     Realm.UpdateMode.Modified,
+            //   );
+            // });
+            //
+            // realm.write(() => {
+            //   realm.create(REALM_SCHEMA_NAMES.DID_DATA, theirDidData);
+            // });
 
             const newChat = {
               _id: acceptedConnectionOffer.chatId,
@@ -68,9 +67,9 @@ const useGetNewAcceptedConnections = () => {
               isMarkedAsUnread: false,
             };
 
-            realm.write(() => {
-              realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
-            });
+            // realm.write(() => {
+            //   realm.create(REALM_SCHEMA_NAMES.CHAT, newChat);
+            // });
           }
         }
       }
@@ -79,7 +78,7 @@ const useGetNewAcceptedConnections = () => {
     } finally {
       setLoading(false);
     }
-  }, [pendingConnectionOffers, realm]);
+  }, []);
 
   return { loading, getNewAcceptedConnections, setLoading };
 };

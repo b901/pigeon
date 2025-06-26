@@ -8,21 +8,17 @@ import normalizeSize from '~utils/normalizeSize';
 import { useChatsAndGroups } from '~providers/ChatsAndGroupsProvider';
 import { useIsFocused } from '@react-navigation/native';
 import useGetNewAcceptedConnections from '~hooks/useGetNewAcceptedConnections';
-import useInitializeServerHandshake from '~hooks/useInitializeServerHandshake';
 import { ASYNC_STORAGE_KEYS } from '~constants/keys';
 import { getData, removeData } from '~utils/asyncStorage';
 import ChatListEmptyComponent from '~components/ChatListEmptyComponent';
 import ChatCardSeparator from '~components/ChatCardSeparator';
-import { useRealm } from '@realm/react';
 import PopUpModal from '~/components/PopUpModal';
 import { BlueWarning } from '~assets/icons';
 import { deleteChat } from '~utils/cryptographyHelpers';
 
 const HomeView = ({ route }: { route: any }) => {
-  const realm = useRealm();
   const [chatIdToDelete, setChatIdToDelete] = useState<string | null>(null);
   const [deletionLoading, setDeletionLoading] = useState(false);
-  useInitializeServerHandshake();
   useChangeAndroidNavBarColor();
   const isFocused = useIsFocused();
   const { chats, chatMessages } = useChatsAndGroups();
@@ -32,10 +28,10 @@ const HomeView = ({ route }: { route: any }) => {
 
   const handleDelete = useCallback(() => {
     setDeletionLoading(true);
-    deleteChat(realm, chatIdToDelete);
+    deleteChat(null, chatIdToDelete);
     setChatIdToDelete(null);
     setDeletionLoading(false);
-  }, [chatIdToDelete, realm]);
+  }, [chatIdToDelete]);
 
   const renderItem = useCallback(({ item }: { item: any }) => {
     if (!item?.isValid()) {

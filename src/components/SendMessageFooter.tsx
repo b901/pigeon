@@ -31,7 +31,6 @@ import AudioRecorderPlayer, {
 } from 'react-native-audio-recorder-player';
 import { useSocket } from '~providers/SocketProvider';
 import { sendMessage, generateNewUUID } from '~utils/cryptographyHelpers';
-import { useRealm } from '@realm/react';
 import ReplyBox from './ReplyBox';
 import useMediaCompressor from '~hooks/useMediaCompressor';
 import { checkFileType } from '~utils/strings';
@@ -81,7 +80,6 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
   setRepliedToMessage,
 }) => {
   const pasteInputRef = useRef<PasteInputRef>(null);
-  const realm = useRealm();
   const [newMessageText, setNewMessageText] = useState('');
   const [attachmentAddingLoading, setAttachmentAddingLoading] = useState(false);
   const [messageSendingLoading, setMessageSendingLoading] = useState(false);
@@ -222,7 +220,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       const contactTextMessage = `${selectedContact.name} \n ${selectedContact.phones[0]?.number}`;
 
       await sendMessage(
-        realm,
+        null,
         socketSendMessage,
         chatMember?.myDid,
         chatMember?.theirDid,
@@ -240,7 +238,6 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     chatId,
     chatMember?.myDid,
     chatMember?.theirDid,
-    realm,
     socketSendMessage,
   ]);
 
@@ -353,7 +350,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
 
     try {
       await sendMessage(
-        realm,
+        null,
         socketSendMessage,
         chatMember?.myDid,
         chatMember?.theirDid,
@@ -377,7 +374,6 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     chatMember?.myDid,
     chatMember?.theirDid,
     newMessageText,
-    realm,
     socketSendMessage,
     setRepliedToMessage,
     repliedToMessage,
@@ -442,7 +438,7 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
       };
 
       await sendMessage(
-        realm,
+        null,
         socketSendMessage,
         chatMember?.myDid,
         chatMember?.theirDid,
@@ -461,7 +457,6 @@ const SendMessageFooter: React.FC<ISendMessageFooterProps> = ({
     audioRecordingTime,
     newMessageText,
     chatMember,
-    realm,
     socketSendMessage,
     audioRecorderPlayer,
     chatId,

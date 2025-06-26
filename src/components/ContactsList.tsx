@@ -16,7 +16,6 @@ import SendCaption from '~components/SendCaption';
 import { useShareMenu } from '~providers/ShareMenuProvider';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { LocalSearchHeader } from '~containers/navigation/components/headers';
-import { useRealm } from '@realm/react';
 import PopUpModal from '~/components/PopUpModal';
 import { deleteContact, startNewChat } from '~utils/cryptographyHelpers';
 import { BlueWarning } from '~assets/icons';
@@ -36,7 +35,6 @@ const ContactsList = ({
   showSendCaption = false,
   HeaderTitle,
 }: ContactsListProps) => {
-  const realm = useRealm();
   const { contacts } = useContacts();
   const isFocused = useIsFocused();
   const [sendingMessagesLoading, setSendingMessagesLoading] = useState(false);
@@ -137,8 +135,8 @@ const ContactsList = ({
   );
 
   const handleStartNewChat = useCallback(() => {
-    startNewChat(realm, selectedContact?._id, navigation);
-  }, [selectedContact, realm, navigation]);
+    startNewChat(null, selectedContact?._id, navigation);
+  }, [selectedContact, navigation]);
 
   const toggleOpenContactDeletionModal = useCallback(() => {
     setOpenContactDeletionModal(prev => !prev);
@@ -147,7 +145,7 @@ const ContactsList = ({
   const handleDeleteContact = useCallback(() => {
     try {
       setContactDeletionLoading(true);
-      deleteContact(realm, selectedContact?._id);
+      deleteContact(null, selectedContact?._id);
     } catch (error) {
       console.log('Error deleting contact', error);
     } finally {
@@ -155,7 +153,7 @@ const ContactsList = ({
       setSelectedContact(null);
       setOpenContactDeletionModal(false);
     }
-  }, [realm, selectedContact]);
+  }, [selectedContact]);
 
   const validFilteredContacts = useMemo(() => {
     return filteredContacts.filter((contact: any) => contact.isValid());
