@@ -95,7 +95,7 @@
     "realm": "^12.13.1",
     "socket.io-client": "^4.7.5",
     "text-encoding": "^0.7.0",
-    "uuid": "^10.0.0",
+    "uuid": "^14.0.0",
     "yarn": "^1.22.19"
   },
   "devDependencies": {
